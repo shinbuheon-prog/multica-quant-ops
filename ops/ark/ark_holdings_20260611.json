@@ -1,0 +1,2558 @@
+{
+ "ARKF": {
+  "fullName": "ARK Blockchain & Fintech Innovation ETF",
+  "asOf": "06/11/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "SHOPIFY INC - CLASS A",
+    "ticker": "SHOP",
+    "cusip": "82509L107",
+    "shares": 632754,
+    "market_value": 68463982.8,
+    "weight": 9.47
+   },
+   {
+    "rank": 2,
+    "name": "ARK BITCOIN ETF HOLDCO (ARKF)",
+    "ticker": "",
+    "cusip": "MM005473T",
+    "shares": 2096992,
+    "market_value": 43021887.87,
+    "weight": 5.95
+   },
+   {
+    "rank": 3,
+    "name": "ROBINHOOD MARKETS INC - A",
+    "ticker": "HOOD",
+    "cusip": "770700102",
+    "shares": 469304,
+    "market_value": 40529093.44,
+    "weight": 5.61
+   },
+   {
+    "rank": 4,
+    "name": "BLOCK INC",
+    "ticker": "XYZ",
+    "cusip": "852234103",
+    "shares": 594145,
+    "market_value": 39587881.35,
+    "weight": 5.48
+   },
+   {
+    "rank": 5,
+    "name": "CIRCLE INTERNET GROUP INC",
+    "ticker": "CRCL",
+    "cusip": "172573107",
+    "shares": 478046,
+    "market_value": 37732170.78,
+    "weight": 5.22
+   },
+   {
+    "rank": 6,
+    "name": "COINBASE GLOBAL INC -CLASS A",
+    "ticker": "COIN",
+    "cusip": "19260Q107",
+    "shares": 244961,
+    "market_value": 37716645.17,
+    "weight": 5.22
+   },
+   {
+    "rank": 7,
+    "name": "PALANTIR TECHNOLOGIES INC-A",
+    "ticker": "PLTR",
+    "cusip": "69608A108",
+    "shares": 238210,
+    "market_value": 31017324.1,
+    "weight": 4.29
+   },
+   {
+    "rank": 8,
+    "name": "TOAST INC-CLASS A",
+    "ticker": "TOST",
+    "cusip": "888787108",
+    "shares": 1204676,
+    "market_value": 29273626.8,
+    "weight": 4.05
+   },
+   {
+    "rank": 9,
+    "name": "AMAZON.COM INC",
+    "ticker": "AMZN",
+    "cusip": "023135106",
+    "shares": 115018,
+    "market_value": 27374284.0,
+    "weight": 3.79
+   },
+   {
+    "rank": 10,
+    "name": "ADVANCED MICRO DEVICES",
+    "ticker": "AMD",
+    "cusip": "007903107",
+    "shares": 57405,
+    "market_value": 25970022.0,
+    "weight": 3.59
+   },
+   {
+    "rank": 11,
+    "name": "MERCADOLIBRE INC",
+    "ticker": "MELI",
+    "cusip": "58733R102",
+    "shares": 14040,
+    "market_value": 22299591.6,
+    "weight": 3.08
+   },
+   {
+    "rank": 12,
+    "name": "ROKU INC",
+    "ticker": "ROKU",
+    "cusip": "77543R102",
+    "shares": 188837,
+    "market_value": 22082598.78,
+    "weight": 3.05
+   },
+   {
+    "rank": 13,
+    "name": "OPENAI GROUP PBC SERIES C",
+    "ticker": "PPOPENAIC",
+    "cusip": "",
+    "shares": 31991,
+    "market_value": 21999791.62,
+    "weight": 3.04
+   },
+   {
+    "rank": 14,
+    "name": "META PLATFORMS INC-CLASS A",
+    "ticker": "META",
+    "cusip": "30303M102",
+    "shares": 36957,
+    "market_value": 21101707.86,
+    "weight": 2.92
+   },
+   {
+    "rank": 15,
+    "name": "BULLISH",
+    "ticker": "BLSH",
+    "cusip": "G16910120",
+    "shares": 776603,
+    "market_value": 20269338.3,
+    "weight": 2.8
+   },
+   {
+    "rank": 16,
+    "name": "SOFI TECHNOLOGIES INC",
+    "ticker": "SOFI",
+    "cusip": "83406F102",
+    "shares": 1230658,
+    "market_value": 19530542.46,
+    "weight": 2.7
+   },
+   {
+    "rank": 17,
+    "name": "NVIDIA CORP",
+    "ticker": "NVDA",
+    "cusip": "67066G104",
+    "shares": 90433,
+    "market_value": 18124581.86,
+    "weight": 2.51
+   },
+   {
+    "rank": 18,
+    "name": "DRAFTKINGS INC-CL A",
+    "ticker": "DKNG",
+    "cusip": "26142V105",
+    "shares": 604328,
+    "market_value": 17398603.12,
+    "weight": 2.41
+   },
+   {
+    "rank": 19,
+    "name": "ROBLOX CORP -CLASS A",
+    "ticker": "RBLX",
+    "cusip": "771049103",
+    "shares": 414007,
+    "market_value": 17181290.5,
+    "weight": 2.38
+   },
+   {
+    "rank": 20,
+    "name": "CROWDSTRIKE HOLDINGS INC - A",
+    "ticker": "CRWD",
+    "cusip": "22788C105",
+    "shares": 23065,
+    "market_value": 14940123.1,
+    "weight": 2.07
+   },
+   {
+    "rank": 21,
+    "name": "ADYEN NV",
+    "ticker": "ADYEN",
+    "cusip": "BZ1HM42",
+    "shares": 15454,
+    "market_value": 14324254.88,
+    "weight": 1.98
+   },
+   {
+    "rank": 22,
+    "name": "SEA LTD-ADR",
+    "ticker": "SE",
+    "cusip": "81141R100",
+    "shares": 164875,
+    "market_value": 13592295.0,
+    "weight": 1.88
+   },
+   {
+    "rank": 23,
+    "name": "SPOTIFY TECHNOLOGY SA",
+    "ticker": "SPOT",
+    "cusip": "L8681T102",
+    "shares": 26964,
+    "market_value": 13565588.4,
+    "weight": 1.88
+   },
+   {
+    "rank": 24,
+    "name": "NU HOLDINGS LTD/CAYMAN ISL-A",
+    "ticker": "NU",
+    "cusip": "G6683N103",
+    "shares": 1115304,
+    "market_value": 12959832.48,
+    "weight": 1.79
+   },
+   {
+    "rank": 25,
+    "name": "BITMINE IMMERSION TECHNOLOGI",
+    "ticker": "BMNR",
+    "cusip": "09175A206",
+    "shares": 794786,
+    "market_value": 12430453.04,
+    "weight": 1.72
+   },
+   {
+    "rank": 26,
+    "name": "KLARNA GROUP PLC",
+    "ticker": "KLAR",
+    "cusip": "G5279N105",
+    "shares": 741301,
+    "market_value": 11697729.78,
+    "weight": 1.62
+   },
+   {
+    "rank": 27,
+    "name": "AIRBNB INC-CLASS A",
+    "ticker": "ABNB",
+    "cusip": "009066101",
+    "shares": 89057,
+    "market_value": 11497258.7,
+    "weight": 1.59
+   },
+   {
+    "rank": 28,
+    "name": "ETORO GROUP LTD-A",
+    "ticker": "ETOR",
+    "cusip": "G32089107",
+    "shares": 268209,
+    "market_value": 10127571.84,
+    "weight": 1.4
+   },
+   {
+    "rank": 29,
+    "name": "FUTU HOLDINGS LTD-ADR",
+    "ticker": "FUTU",
+    "cusip": "36118L106",
+    "shares": 104768,
+    "market_value": 9736090.24,
+    "weight": 1.35
+   },
+   {
+    "rank": 30,
+    "name": "DOORDASH INC - A",
+    "ticker": "DASH",
+    "cusip": "25809K105",
+    "shares": 61102,
+    "market_value": 9226402.0,
+    "weight": 1.28
+   },
+   {
+    "rank": 31,
+    "name": "ALIBABA GROUP HOLDING-SP ADR",
+    "ticker": "BABA",
+    "cusip": "01609W102",
+    "shares": 70822,
+    "market_value": 8098495.7,
+    "weight": 1.12
+   },
+   {
+    "rank": 32,
+    "name": "ZILLOW GROUP INC - C",
+    "ticker": "Z",
+    "cusip": "98954M200",
+    "shares": 158800,
+    "market_value": 5388084.0,
+    "weight": 0.75
+   },
+   {
+    "rank": 33,
+    "name": "3IQ ETHER STAKING ETF",
+    "ticker": "ETHQ/U",
+    "cusip": "BQ84B35",
+    "shares": 538277,
+    "market_value": 3455738.34,
+    "weight": 0.48
+   },
+   {
+    "rank": 34,
+    "name": "JSC KASPI.KZ ADR",
+    "ticker": "KSPI",
+    "cusip": "BJY21K1",
+    "shares": 43220,
+    "market_value": 3396011.5,
+    "weight": 0.47
+   },
+   {
+    "rank": 35,
+    "name": "PAYPAY CORP",
+    "ticker": "PAYP",
+    "cusip": "70450C101",
+    "shares": 254990,
+    "market_value": 3429615.5,
+    "weight": 0.47
+   },
+   {
+    "rank": 36,
+    "name": "3IQ SOLANA STAKING ETF",
+    "ticker": "SOLQ/U",
+    "cusip": "BTRDQ40",
+    "shares": 382283,
+    "market_value": 2006985.75,
+    "weight": 0.28
+   },
+   {
+    "rank": 37,
+    "name": "CANTON STRATEGIC HOLDINGS IN",
+    "ticker": "CNTN",
+    "cusip": "432705309",
+    "shares": 422075,
+    "market_value": 1245121.25,
+    "weight": 0.17
+   },
+   {
+    "rank": 38,
+    "name": "GOLDMAN FS TRSY OBLIG INST 468",
+    "ticker": "",
+    "cusip": "X9USDGSFT",
+    "shares": 569193,
+    "market_value": 569192.74,
+    "weight": 0.08
+   },
+   {
+    "rank": 39,
+    "name": "BRERA HOLDINGS PLC-CL",
+    "ticker": "B",
+    "cusip": "G13311132",
+    "shares": 91322,
+    "market_value": 459349.66,
+    "weight": 0.06
+   },
+   {
+    "rank": 40,
+    "name": "BRERA HOLDINGS PLC WTS",
+    "ticker": "BREADUMMY",
+    "cusip": "",
+    "shares": 78805,
+    "market_value": 211198.2,
+    "weight": 0.03
+   }
+  ]
+ },
+ "ARKG": {
+  "fullName": "ARK Genomic Revolution ETF",
+  "asOf": "06/11/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "TWIST BIOSCIENCE CORP",
+    "ticker": "TWST",
+    "cusip": "90184D100",
+    "shares": 1650237,
+    "market_value": 111836561.49,
+    "weight": 9.15
+   },
+   {
+    "rank": 2,
+    "name": "TEMPUS AI INC-CL A",
+    "ticker": "TEM",
+    "cusip": "88023B103",
+    "shares": 1988778,
+    "market_value": 98404735.44,
+    "weight": 8.05
+   },
+   {
+    "rank": 3,
+    "name": "CRISPR THERAPEUTICS AG",
+    "ticker": "CRSP",
+    "cusip": "H17182108",
+    "shares": 1887920,
+    "market_value": 93338764.8,
+    "weight": 7.63
+   },
+   {
+    "rank": 4,
+    "name": "10X GENOMICS INC-CLASS A",
+    "ticker": "TXG",
+    "cusip": "88025U109",
+    "shares": 2864831,
+    "market_value": 83395230.41,
+    "weight": 6.82
+   },
+   {
+    "rank": 5,
+    "name": "PERSONALIS INC",
+    "ticker": "PSNL",
+    "cusip": "71535D106",
+    "shares": 7241722,
+    "market_value": 69592948.42,
+    "weight": 5.69
+   },
+   {
+    "rank": 6,
+    "name": "ABSCI CORP",
+    "ticker": "ABSI",
+    "cusip": "00091E109",
+    "shares": 10752391,
+    "market_value": 68600254.58,
+    "weight": 5.61
+   },
+   {
+    "rank": 7,
+    "name": "BEAM THERAPEUTICS INC",
+    "ticker": "BEAM",
+    "cusip": "07373V105",
+    "shares": 1985254,
+    "market_value": 58545140.46,
+    "weight": 4.79
+   },
+   {
+    "rank": 8,
+    "name": "GUARDANT HEALTH INC",
+    "ticker": "GH",
+    "cusip": "40131M109",
+    "shares": 448080,
+    "market_value": 58564056.0,
+    "weight": 4.79
+   },
+   {
+    "rank": 9,
+    "name": "ILLUMINA INC",
+    "ticker": "ILMN",
+    "cusip": "452327109",
+    "shares": 354835,
+    "market_value": 57650042.45,
+    "weight": 4.71
+   },
+   {
+    "rank": 10,
+    "name": "NATERA INC",
+    "ticker": "NTRA",
+    "cusip": "632307104",
+    "shares": 237347,
+    "market_value": 51385625.5,
+    "weight": 4.2
+   },
+   {
+    "rank": 11,
+    "name": "VERACYTE INC",
+    "ticker": "VCYT",
+    "cusip": "92337F107",
+    "shares": 866692,
+    "market_value": 41748553.64,
+    "weight": 3.41
+   },
+   {
+    "rank": 12,
+    "name": "CAREDX INC",
+    "ticker": "CDNA",
+    "cusip": "14167L103",
+    "shares": 1696047,
+    "market_value": 39789262.62,
+    "weight": 3.25
+   },
+   {
+    "rank": 13,
+    "name": "INTELLIA THERAPEUTICS INC",
+    "ticker": "NTLA",
+    "cusip": "45826J105",
+    "shares": 2992624,
+    "market_value": 36510012.8,
+    "weight": 2.99
+   },
+   {
+    "rank": 14,
+    "name": "RECURSION PHARMACEUTICALS-A",
+    "ticker": "RXRX",
+    "cusip": "75629V104",
+    "shares": 11335320,
+    "market_value": 34459372.8,
+    "weight": 2.82
+   },
+   {
+    "rank": 15,
+    "name": "COMPASS PATHWAYS PLC",
+    "ticker": "CMPS",
+    "cusip": "20451W101",
+    "shares": 2995356,
+    "market_value": 33038776.68,
+    "weight": 2.7
+   },
+   {
+    "rank": 16,
+    "name": "ADAPTIVE BIOTECHNOLOGIES",
+    "ticker": "ADPT",
+    "cusip": "00650F109",
+    "shares": 1840538,
+    "market_value": 31417983.66,
+    "weight": 2.57
+   },
+   {
+    "rank": 17,
+    "name": "SCHRODINGER INC",
+    "ticker": "SDGR",
+    "cusip": "80810D103",
+    "shares": 1890719,
+    "market_value": 26753673.85,
+    "weight": 2.19
+   },
+   {
+    "rank": 18,
+    "name": "BUTTERFLY NETWORK INC",
+    "ticker": "BFLY",
+    "cusip": "124155102",
+    "shares": 4416149,
+    "market_value": 23803043.11,
+    "weight": 1.95
+   },
+   {
+    "rank": 19,
+    "name": "NURIX THERAPEUTICS INC",
+    "ticker": "NRIX",
+    "cusip": "67080M103",
+    "shares": 1557014,
+    "market_value": 23822314.2,
+    "weight": 1.95
+   },
+   {
+    "rank": 20,
+    "name": "GENEDX HOLDINGS CORP",
+    "ticker": "WGS",
+    "cusip": "81663L200",
+    "shares": 413785,
+    "market_value": 22476801.2,
+    "weight": 1.84
+   },
+   {
+    "rank": 21,
+    "name": "IONIS PHARMACEUTICALS INC",
+    "ticker": "IONS",
+    "cusip": "462222100",
+    "shares": 260390,
+    "market_value": 19091794.8,
+    "weight": 1.56
+   },
+   {
+    "rank": 22,
+    "name": "ARCTURUS THERAPEUTICS HOLDIN",
+    "ticker": "ARCT",
+    "cusip": "03969T109",
+    "shares": 2537363,
+    "market_value": 17482431.07,
+    "weight": 1.43
+   },
+   {
+    "rank": 23,
+    "name": "CERUS CORP",
+    "ticker": "CERS",
+    "cusip": "157085101",
+    "shares": 6686126,
+    "market_value": 17116482.56,
+    "weight": 1.4
+   },
+   {
+    "rank": 24,
+    "name": "ATAIBECKLEY INC",
+    "ticker": "ATAI",
+    "cusip": "04650F101",
+    "shares": 3958684,
+    "market_value": 14963825.52,
+    "weight": 1.22
+   },
+   {
+    "rank": 25,
+    "name": "908 DEVICES INC",
+    "ticker": "MASS",
+    "cusip": "65443P102",
+    "shares": 1763672,
+    "market_value": 14127012.72,
+    "weight": 1.16
+   },
+   {
+    "rank": 26,
+    "name": "PACIFIC BIOSCIENCES OF CALIF",
+    "ticker": "PACB",
+    "cusip": "69404D108",
+    "shares": 9839943,
+    "market_value": 13480721.91,
+    "weight": 1.1
+   },
+   {
+    "rank": 27,
+    "name": "ELI LILLY & CO",
+    "ticker": "LLY",
+    "cusip": "532457108",
+    "shares": 11371,
+    "market_value": 12921663.27,
+    "weight": 1.06
+   },
+   {
+    "rank": 28,
+    "name": "PRIME MEDICINE INC",
+    "ticker": "PRME",
+    "cusip": "74168J101",
+    "shares": 4449384,
+    "market_value": 12057830.64,
+    "weight": 0.99
+   },
+   {
+    "rank": 29,
+    "name": "ALAMAR BIOSCIENCES INC",
+    "ticker": "ALMR",
+    "cusip": "010911105",
+    "shares": 538905,
+    "market_value": 11591846.55,
+    "weight": 0.95
+   },
+   {
+    "rank": 30,
+    "name": "BIONTECH SE-ADR",
+    "ticker": "BNTX",
+    "cusip": "09075V102",
+    "shares": 114689,
+    "market_value": 9880457.35,
+    "weight": 0.81
+   },
+   {
+    "rank": 31,
+    "name": "GENERATE BIOMEDICINES INC",
+    "ticker": "GENB",
+    "cusip": "370920100",
+    "shares": 454891,
+    "market_value": 5986365.56,
+    "weight": 0.49
+   },
+   {
+    "rank": 32,
+    "name": "QUANTUM-SI INC",
+    "ticker": "QSI",
+    "cusip": "74765K105",
+    "shares": 6258183,
+    "market_value": 5923370.21,
+    "weight": 0.48
+   },
+   {
+    "rank": 33,
+    "name": "GOLDMAN FS TRSY OBLIG INST 468",
+    "ticker": "",
+    "cusip": "X9USDGSFT",
+    "shares": 3011928,
+    "market_value": 3011928.34,
+    "weight": 0.25
+   }
+  ]
+ },
+ "ARKK": {
+  "fullName": "ARK Innovation ETF",
+  "asOf": "06/11/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "TESLA INC",
+    "ticker": "TSLA",
+    "cusip": "88160R101",
+    "shares": 1786141,
+    "market_value": 681573544.19,
+    "weight": 10.15
+   },
+   {
+    "rank": 2,
+    "name": "TEMPUS AI INC-CL A",
+    "ticker": "TEM",
+    "cusip": "88023B103",
+    "shares": 7186646,
+    "market_value": 355595244.08,
+    "weight": 5.29
+   },
+   {
+    "rank": 3,
+    "name": "ROBINHOOD MARKETS INC - A",
+    "ticker": "HOOD",
+    "cusip": "770700102",
+    "shares": 3842276,
+    "market_value": 331818955.36,
+    "weight": 4.94
+   },
+   {
+    "rank": 4,
+    "name": "CRISPR THERAPEUTICS AG",
+    "ticker": "CRSP",
+    "cusip": "H17182108",
+    "shares": 6661973,
+    "market_value": 329367945.12,
+    "weight": 4.9
+   },
+   {
+    "rank": 5,
+    "name": "ADVANCED MICRO DEVICES",
+    "ticker": "AMD",
+    "cusip": "007903107",
+    "shares": 689280,
+    "market_value": 311830272.0,
+    "weight": 4.64
+   },
+   {
+    "rank": 6,
+    "name": "SHOPIFY INC - CLASS A",
+    "ticker": "SHOP",
+    "cusip": "82509L107",
+    "shares": 2788313,
+    "market_value": 301695466.6,
+    "weight": 4.49
+   },
+   {
+    "rank": 7,
+    "name": "ROKU INC",
+    "ticker": "ROKU",
+    "cusip": "77543R102",
+    "shares": 2421406,
+    "market_value": 283159217.64,
+    "weight": 4.22
+   },
+   {
+    "rank": 8,
+    "name": "COINBASE GLOBAL INC -CLASS A",
+    "ticker": "COIN",
+    "cusip": "19260Q107",
+    "shares": 1609761,
+    "market_value": 247854901.17,
+    "weight": 3.69
+   },
+   {
+    "rank": 9,
+    "name": "CIRCLE INTERNET GROUP INC",
+    "ticker": "CRCL",
+    "cusip": "172573107",
+    "shares": 3111264,
+    "market_value": 245572067.52,
+    "weight": 3.66
+   },
+   {
+    "rank": 10,
+    "name": "TWIST BIOSCIENCE CORP",
+    "ticker": "TWST",
+    "cusip": "90184D100",
+    "shares": 3272358,
+    "market_value": 221767701.66,
+    "weight": 3.3
+   },
+   {
+    "rank": 11,
+    "name": "BEAM THERAPEUTICS INC",
+    "ticker": "BEAM",
+    "cusip": "07373V105",
+    "shares": 7191324,
+    "market_value": 212072144.76,
+    "weight": 3.16
+   },
+   {
+    "rank": 12,
+    "name": "10X GENOMICS INC-CLASS A",
+    "ticker": "TXG",
+    "cusip": "88025U109",
+    "shares": 7058781,
+    "market_value": 205481114.91,
+    "weight": 3.06
+   },
+   {
+    "rank": 13,
+    "name": "PALANTIR TECHNOLOGIES INC-A",
+    "ticker": "PLTR",
+    "cusip": "69608A108",
+    "shares": 1576609,
+    "market_value": 205290257.89,
+    "weight": 3.06
+   },
+   {
+    "rank": 14,
+    "name": "OPENAI GROUP PBC SERIES C",
+    "ticker": "PPOPENAIC",
+    "cusip": "",
+    "shares": 254476,
+    "market_value": 174999811.56,
+    "weight": 2.61
+   },
+   {
+    "rank": 15,
+    "name": "AMAZON.COM INC",
+    "ticker": "AMZN",
+    "cusip": "023135106",
+    "shares": 732710,
+    "market_value": 174384980.0,
+    "weight": 2.6
+   },
+   {
+    "rank": 16,
+    "name": "ROBLOX CORP -CLASS A",
+    "ticker": "RBLX",
+    "cusip": "771049103",
+    "shares": 4135188,
+    "market_value": 171610302.0,
+    "weight": 2.56
+   },
+   {
+    "rank": 17,
+    "name": "COREWEAVE INC-CL A",
+    "ticker": "CRWV",
+    "cusip": "21873S108",
+    "shares": 1706698,
+    "market_value": 163177395.78,
+    "weight": 2.43
+   },
+   {
+    "rank": 18,
+    "name": "INTELLIA THERAPEUTICS INC",
+    "ticker": "NTLA",
+    "cusip": "45826J105",
+    "shares": 11593770,
+    "market_value": 141443994.0,
+    "weight": 2.11
+   },
+   {
+    "rank": 19,
+    "name": "ALPHABET INC-CL C",
+    "ticker": "GOOG",
+    "cusip": "02079K107",
+    "shares": 372180,
+    "market_value": 131498637.6,
+    "weight": 1.96
+   },
+   {
+    "rank": 20,
+    "name": "BULLISH",
+    "ticker": "BLSH",
+    "cusip": "G16910120",
+    "shares": 4606205,
+    "market_value": 120221950.5,
+    "weight": 1.79
+   },
+   {
+    "rank": 21,
+    "name": "NVIDIA CORP",
+    "ticker": "NVDA",
+    "cusip": "67066G104",
+    "shares": 586168,
+    "market_value": 117479790.56,
+    "weight": 1.75
+   },
+   {
+    "rank": 22,
+    "name": "ILLUMINA INC",
+    "ticker": "ILMN",
+    "cusip": "452327109",
+    "shares": 663330,
+    "market_value": 107771225.1,
+    "weight": 1.6
+   },
+   {
+    "rank": 23,
+    "name": "BITMINE IMMERSION TECHNOLOGI",
+    "ticker": "BMNR",
+    "cusip": "09175A206",
+    "shares": 6633617,
+    "market_value": 103749769.88,
+    "weight": 1.54
+   },
+   {
+    "rank": 24,
+    "name": "BLOCK INC",
+    "ticker": "XYZ",
+    "cusip": "852234103",
+    "shares": 1524051,
+    "market_value": 101547518.13,
+    "weight": 1.51
+   },
+   {
+    "rank": 25,
+    "name": "NATERA INC",
+    "ticker": "NTRA",
+    "cusip": "632307104",
+    "shares": 435111,
+    "market_value": 94201531.5,
+    "weight": 1.4
+   },
+   {
+    "rank": 26,
+    "name": "ALIBABA GROUP HOLDING-SP ADR",
+    "ticker": "BABA",
+    "cusip": "01609W102",
+    "shares": 773001,
+    "market_value": 88392664.35,
+    "weight": 1.32
+   },
+   {
+    "rank": 27,
+    "name": "ARCHER AVIATION INC-A",
+    "ticker": "ACHR",
+    "cusip": "03945R102",
+    "shares": 17137124,
+    "market_value": 86542476.2,
+    "weight": 1.29
+   },
+   {
+    "rank": 28,
+    "name": "CEREBRAS SYSTEMS INC - A",
+    "ticker": "CBRS",
+    "cusip": "15675D103",
+    "shares": 358193,
+    "market_value": 85009944.69,
+    "weight": 1.27
+   },
+   {
+    "rank": 29,
+    "name": "DEERE & CO",
+    "ticker": "DE",
+    "cusip": "244199105",
+    "shares": 144546,
+    "market_value": 80952987.3,
+    "weight": 1.21
+   },
+   {
+    "rank": 30,
+    "name": "BROADCOM INC",
+    "ticker": "AVGO",
+    "cusip": "11135F101",
+    "shares": 209982,
+    "market_value": 78134302.2,
+    "weight": 1.16
+   },
+   {
+    "rank": 31,
+    "name": "VERACYTE INC",
+    "ticker": "VCYT",
+    "cusip": "92337F107",
+    "shares": 1611364,
+    "market_value": 77619403.88,
+    "weight": 1.16
+   },
+   {
+    "rank": 32,
+    "name": "RECURSION PHARMACEUTICALS-A",
+    "ticker": "RXRX",
+    "cusip": "75629V104",
+    "shares": 23381672,
+    "market_value": 71080282.88,
+    "weight": 1.06
+   },
+   {
+    "rank": 33,
+    "name": "KRATOS DEFENSE & SECURITY",
+    "ticker": "KTOS",
+    "cusip": "50077B207",
+    "shares": 1286529,
+    "market_value": 70527519.78,
+    "weight": 1.05
+   },
+   {
+    "rank": 34,
+    "name": "TAIWAN SEMICONDUCTOR-SP ADR",
+    "ticker": "TSM",
+    "cusip": "874039100",
+    "shares": 165001,
+    "market_value": 67286568.77,
+    "weight": 1.0
+   },
+   {
+    "rank": 35,
+    "name": "META PLATFORMS INC-CLASS A",
+    "ticker": "META",
+    "cusip": "30303M102",
+    "shares": 116076,
+    "market_value": 66277074.48,
+    "weight": 0.99
+   },
+   {
+    "rank": 36,
+    "name": "TERADYNE INC",
+    "ticker": "TER",
+    "cusip": "880770102",
+    "shares": 185790,
+    "market_value": 64578746.1,
+    "weight": 0.96
+   },
+   {
+    "rank": 37,
+    "name": "GENEDX HOLDINGS CORP",
+    "ticker": "WGS",
+    "cusip": "81663L200",
+    "shares": 1110613,
+    "market_value": 60328498.16,
+    "weight": 0.9
+   },
+   {
+    "rank": 38,
+    "name": "BWX TECHNOLOGIES INC",
+    "ticker": "BWXT",
+    "cusip": "05605H100",
+    "shares": 324483,
+    "market_value": 59380389.0,
+    "weight": 0.88
+   },
+   {
+    "rank": 39,
+    "name": "X-ENERGY INC",
+    "ticker": "XE",
+    "cusip": "98386P102",
+    "shares": 2826790,
+    "market_value": 50938755.8,
+    "weight": 0.76
+   },
+   {
+    "rank": 40,
+    "name": "FIGMA INC-CL A",
+    "ticker": "FIG",
+    "cusip": "316841105",
+    "shares": 1894356,
+    "market_value": 37489305.24,
+    "weight": 0.56
+   },
+   {
+    "rank": 41,
+    "name": "SOFI TECHNOLOGIES INC",
+    "ticker": "SOFI",
+    "cusip": "83406F102",
+    "shares": 2350604,
+    "market_value": 37304085.48,
+    "weight": 0.56
+   },
+   {
+    "rank": 42,
+    "name": "ALPHABET INC-CL A",
+    "ticker": "GOOGL",
+    "cusip": "02079K305",
+    "shares": 101416,
+    "market_value": 36142634.08,
+    "weight": 0.54
+   },
+   {
+    "rank": 43,
+    "name": "CERUS CORP",
+    "ticker": "CERS",
+    "cusip": "157085101",
+    "shares": 10262315,
+    "market_value": 26271526.4,
+    "weight": 0.39
+   },
+   {
+    "rank": 44,
+    "name": "PACIFIC BIOSCIENCES OF CALIF",
+    "ticker": "PACB",
+    "cusip": "69404D108",
+    "shares": 15687904,
+    "market_value": 21492428.48,
+    "weight": 0.32
+   },
+   {
+    "rank": 45,
+    "name": "GOLDMAN FS TRSY OBLIG INST 468",
+    "ticker": "",
+    "cusip": "X9USDGSFT",
+    "shares": 12425601,
+    "market_value": 12425600.99,
+    "weight": 0.19
+   },
+   {
+    "rank": 46,
+    "name": "BRERA HOLDINGS PLC-CL",
+    "ticker": "B",
+    "cusip": "G13311132",
+    "shares": 364423,
+    "market_value": 1833047.69,
+    "weight": 0.03
+   },
+   {
+    "rank": 47,
+    "name": "BRERA HOLDINGS PLC WTS",
+    "ticker": "BREADUMMY",
+    "cusip": "",
+    "shares": 431626,
+    "market_value": 1156756.88,
+    "weight": 0.02
+   },
+   {
+    "rank": 48,
+    "name": "BAIDU INC - SPON ADR",
+    "ticker": "BIDU",
+    "cusip": "056752108",
+    "shares": 294,
+    "market_value": 34539.12,
+    "weight": 0.0
+   }
+  ]
+ },
+ "ARKQ": {
+  "fullName": "ARK Autonomous Tech. & Robotics ETF",
+  "asOf": "06/11/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "TESLA INC",
+    "ticker": "TSLA",
+    "cusip": "88160R101",
+    "shares": 558808,
+    "market_value": 213235544.72,
+    "weight": 10.25
+   },
+   {
+    "rank": 2,
+    "name": "ADVANCED MICRO DEVICES",
+    "ticker": "AMD",
+    "cusip": "007903107",
+    "shares": 375390,
+    "market_value": 169826436.0,
+    "weight": 8.16
+   },
+   {
+    "rank": 3,
+    "name": "TERADYNE INC",
+    "ticker": "TER",
+    "cusip": "880770102",
+    "shares": 428051,
+    "market_value": 148786247.09,
+    "weight": 7.15
+   },
+   {
+    "rank": 4,
+    "name": "ROCKET LAB",
+    "ticker": "RKLB",
+    "cusip": "773121108",
+    "shares": 1112765,
+    "market_value": 116895963.25,
+    "weight": 5.62
+   },
+   {
+    "rank": 5,
+    "name": "KRATOS DEFENSE & SECURITY",
+    "ticker": "KTOS",
+    "cusip": "50077B207",
+    "shares": 2092404,
+    "market_value": 114705587.28,
+    "weight": 5.51
+   },
+   {
+    "rank": 6,
+    "name": "ALPHABET INC-CL C",
+    "ticker": "GOOG",
+    "cusip": "02079K107",
+    "shares": 278987,
+    "market_value": 98571686.84,
+    "weight": 4.74
+   },
+   {
+    "rank": 7,
+    "name": "DEERE & CO",
+    "ticker": "DE",
+    "cusip": "244199105",
+    "shares": 150529,
+    "market_value": 84303766.45,
+    "weight": 4.05
+   },
+   {
+    "rank": 8,
+    "name": "PALANTIR TECHNOLOGIES INC-A",
+    "ticker": "PLTR",
+    "cusip": "69608A108",
+    "shares": 593134,
+    "market_value": 77231978.14,
+    "weight": 3.71
+   },
+   {
+    "rank": 9,
+    "name": "TAIWAN SEMICONDUCTOR-SP ADR",
+    "ticker": "TSM",
+    "cusip": "874039100",
+    "shares": 165330,
+    "market_value": 67420733.3,
+    "weight": 3.24
+   },
+   {
+    "rank": 10,
+    "name": "AMAZON.COM INC",
+    "ticker": "AMZN",
+    "cusip": "023135106",
+    "shares": 269850,
+    "market_value": 64224300.0,
+    "weight": 3.09
+   },
+   {
+    "rank": 11,
+    "name": "L3HARRIS TECHNOLOGIES INC",
+    "ticker": "LHX",
+    "cusip": "502431109",
+    "shares": 210765,
+    "market_value": 63861795.0,
+    "weight": 3.07
+   },
+   {
+    "rank": 12,
+    "name": "NVIDIA CORP",
+    "ticker": "NVDA",
+    "cusip": "67066G104",
+    "shares": 299187,
+    "market_value": 59963058.54,
+    "weight": 2.88
+   },
+   {
+    "rank": 13,
+    "name": "AEROVIRONMENT INC",
+    "ticker": "AVAV",
+    "cusip": "008073108",
+    "shares": 326113,
+    "market_value": 56394721.09,
+    "weight": 2.71
+   },
+   {
+    "rank": 14,
+    "name": "CATERPILLAR INC",
+    "ticker": "CAT",
+    "cusip": "149123101",
+    "shares": 56342,
+    "market_value": 48237766.72,
+    "weight": 2.32
+   },
+   {
+    "rank": 15,
+    "name": "INTUITIVE MACHINES INC",
+    "ticker": "LUNR",
+    "cusip": "46125A100",
+    "shares": 1794209,
+    "market_value": 47609335.82,
+    "weight": 2.29
+   },
+   {
+    "rank": 16,
+    "name": "ARCHER AVIATION INC-A",
+    "ticker": "ACHR",
+    "cusip": "03945R102",
+    "shares": 9198517,
+    "market_value": 46452510.85,
+    "weight": 2.23
+   },
+   {
+    "rank": 17,
+    "name": "TRIMBLE INC",
+    "ticker": "TRMB",
+    "cusip": "896239100",
+    "shares": 766605,
+    "market_value": 38790213.0,
+    "weight": 1.86
+   },
+   {
+    "rank": 18,
+    "name": "KOMATSU LTD -SPONS ADR",
+    "ticker": "KMTUY",
+    "cusip": "500458401",
+    "shares": 933631,
+    "market_value": 37662674.54,
+    "weight": 1.81
+   },
+   {
+    "rank": 19,
+    "name": "ELBIT SYSTEMS LTD",
+    "ticker": "ESLT",
+    "cusip": "M3760D101",
+    "shares": 41267,
+    "market_value": 33796434.99,
+    "weight": 1.62
+   },
+   {
+    "rank": 20,
+    "name": "IRIDIUM COMMUNICATIONS INC",
+    "ticker": "IRDM",
+    "cusip": "46269C102",
+    "shares": 735271,
+    "market_value": 33535710.31,
+    "weight": 1.61
+   },
+   {
+    "rank": 21,
+    "name": "AURORA INNOVATION INC",
+    "ticker": "AUR",
+    "cusip": "051774107",
+    "shares": 5446359,
+    "market_value": 32950471.95,
+    "weight": 1.58
+   },
+   {
+    "rank": 22,
+    "name": "BWX TECHNOLOGIES INC",
+    "ticker": "BWXT",
+    "cusip": "05605H100",
+    "shares": 179007,
+    "market_value": 32758281.0,
+    "weight": 1.57
+   },
+   {
+    "rank": 23,
+    "name": "BAIDU INC - SPON ADR",
+    "ticker": "BIDU",
+    "cusip": "056752108",
+    "shares": 275888,
+    "market_value": 32411322.24,
+    "weight": 1.56
+   },
+   {
+    "rank": 24,
+    "name": "CAMECO CORP",
+    "ticker": "CCJ",
+    "cusip": "13321L108",
+    "shares": 341489,
+    "market_value": 32451699.67,
+    "weight": 1.56
+   },
+   {
+    "rank": 25,
+    "name": "BROADCOM INC",
+    "ticker": "AVGO",
+    "cusip": "11135F101",
+    "shares": 85502,
+    "market_value": 31815294.2,
+    "weight": 1.53
+   },
+   {
+    "rank": 26,
+    "name": "JOBY AVIATION INC",
+    "ticker": "JOBY",
+    "cusip": "G65163100",
+    "shares": 3485126,
+    "market_value": 30878216.36,
+    "weight": 1.48
+   },
+   {
+    "rank": 27,
+    "name": "SYMBOTIC INC",
+    "ticker": "SYM",
+    "cusip": "87151X101",
+    "shares": 690304,
+    "market_value": 28468136.96,
+    "weight": 1.37
+   },
+   {
+    "rank": 28,
+    "name": "INTUITIVE SURGICAL INC",
+    "ticker": "ISRG",
+    "cusip": "46120E602",
+    "shares": 62627,
+    "market_value": 25803576.54,
+    "weight": 1.24
+   },
+   {
+    "rank": 29,
+    "name": "DOORDASH INC - A",
+    "ticker": "DASH",
+    "cusip": "25809K105",
+    "shares": 149618,
+    "market_value": 22592318.0,
+    "weight": 1.09
+   },
+   {
+    "rank": 30,
+    "name": "TELEDYNE TECHNOLOGIES INC",
+    "ticker": "TDY",
+    "cusip": "879360105",
+    "shares": 35659,
+    "market_value": 21443539.65,
+    "weight": 1.03
+   },
+   {
+    "rank": 31,
+    "name": "SYNOPSYS INC",
+    "ticker": "SNPS",
+    "cusip": "871607107",
+    "shares": 45973,
+    "market_value": 21172405.42,
+    "weight": 1.02
+   },
+   {
+    "rank": 32,
+    "name": "WERIDE INC-ADR",
+    "ticker": "WRD",
+    "cusip": "950915108",
+    "shares": 3495319,
+    "market_value": 21321445.9,
+    "weight": 1.02
+   },
+   {
+    "rank": 33,
+    "name": "OKLO INC",
+    "ticker": "OKLO",
+    "cusip": "02156V109",
+    "shares": 374485,
+    "market_value": 20229679.7,
+    "weight": 0.97
+   },
+   {
+    "rank": 34,
+    "name": "KODIAK AI INC",
+    "ticker": "KDK",
+    "cusip": "500081104",
+    "shares": 3466036,
+    "market_value": 20068348.44,
+    "weight": 0.96
+   },
+   {
+    "rank": 35,
+    "name": "STRATA CRITICAL MEDICAL INC",
+    "ticker": "SRTA",
+    "cusip": "092667104",
+    "shares": 3539227,
+    "market_value": 19394963.96,
+    "weight": 0.93
+   },
+   {
+    "rank": 36,
+    "name": "BYD CO LTD-UNSPONSORED ADR",
+    "ticker": "BYDDY",
+    "cusip": "05606L100",
+    "shares": 1731642,
+    "market_value": 19048062.0,
+    "weight": 0.92
+   },
+   {
+    "rank": 37,
+    "name": "X-ENERGY INC",
+    "ticker": "XE",
+    "cusip": "98386P102",
+    "shares": 975776,
+    "market_value": 17583483.52,
+    "weight": 0.85
+   },
+   {
+    "rank": 38,
+    "name": "PONY AI INC",
+    "ticker": "PONY",
+    "cusip": "732908108",
+    "shares": 2073518,
+    "market_value": 16961377.24,
+    "weight": 0.82
+   },
+   {
+    "rank": 39,
+    "name": "GOLDMAN FS TRSY OBLIG INST 468",
+    "ticker": "",
+    "cusip": "X9USDGSFT",
+    "shares": 6014616,
+    "market_value": 6014615.56,
+    "weight": 0.29
+   },
+   {
+    "rank": 40,
+    "name": "ALPHABET INC-CL A",
+    "ticker": "GOOGL",
+    "cusip": "02079K305",
+    "shares": 16456,
+    "market_value": 5864589.28,
+    "weight": 0.28
+   }
+  ]
+ },
+ "ARKVX": {
+  "fullName": "ARK Venture Fund",
+  "asOf": "05/31/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "SPACEX",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 11.38
+   },
+   {
+    "rank": 2,
+    "name": "OPENAI",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 8.48
+   },
+   {
+    "rank": 3,
+    "name": "ANTHROPIC, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 6.4
+   },
+   {
+    "rank": 4,
+    "name": "TENSTORRENT HOLDINGS INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 4.52
+   },
+   {
+    "rank": 5,
+    "name": "KALSHI INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 3.96
+   },
+   {
+    "rank": 6,
+    "name": "REPLIT, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 3.49
+   },
+   {
+    "rank": 7,
+    "name": "AYAR LABS",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 3.17
+   },
+   {
+    "rank": 8,
+    "name": "FIGURE AI INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 2.99
+   },
+   {
+    "rank": 9,
+    "name": "ABSCI",
+    "ticker": "ABSI",
+    "cusip": "00091E109",
+    "shares": null,
+    "market_value": null,
+    "weight": 2.38
+   },
+   {
+    "rank": 10,
+    "name": "CELLARES INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 2.34
+   },
+   {
+    "rank": 11,
+    "name": "DATABRICKS, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 2.33
+   },
+   {
+    "rank": 12,
+    "name": "ZIPLINE INTERNATIONAL INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 2.15
+   },
+   {
+    "rank": 13,
+    "name": "RADIANT INDUSTRIES, INC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.99
+   },
+   {
+    "rank": 14,
+    "name": "BOOM TECHNOLOGY, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.96
+   },
+   {
+    "rank": 15,
+    "name": "NEURALINK CORP.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.93
+   },
+   {
+    "rank": 16,
+    "name": "BEAM THERAPEUTICS",
+    "ticker": "BEAM",
+    "cusip": "07373V105",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.83
+   },
+   {
+    "rank": 17,
+    "name": "HYDRA HOST, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.75
+   },
+   {
+    "rank": 18,
+    "name": "CRISPR THERAPEUTICS AG",
+    "ticker": "CRSP",
+    "cusip": "H17182108",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.63
+   },
+   {
+    "rank": 19,
+    "name": "X-ENERGY REACTOR COMPANY, LLC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.62
+   },
+   {
+    "rank": 20,
+    "name": "MANNA DRONE DELIVERY INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.61
+   },
+   {
+    "rank": 21,
+    "name": "10X GENOMICS, INC.",
+    "ticker": "TXG",
+    "cusip": "88025U109",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.45
+   },
+   {
+    "rank": 22,
+    "name": "EPIC GAMES, INC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.43
+   },
+   {
+    "rank": 23,
+    "name": "IAMBIC THERAPEUTICS, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.42
+   },
+   {
+    "rank": 24,
+    "name": "TEMPUS AI",
+    "ticker": "TEM",
+    "cusip": "88023B103",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.42
+   },
+   {
+    "rank": 25,
+    "name": "LAMBDA",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.41
+   },
+   {
+    "rank": 26,
+    "name": "ALAMAR BIOSCIENCES, INC.",
+    "ticker": "ALMR",
+    "cusip": "010911105",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.27
+   },
+   {
+    "rank": 27,
+    "name": "SHIELD AI",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.21
+   },
+   {
+    "rank": 28,
+    "name": "CANTON STRATEGIC HOLDINGS",
+    "ticker": "THAR",
+    "cusip": "432705309",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.18
+   },
+   {
+    "rank": 29,
+    "name": "SECURITIZE, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.17
+   },
+   {
+    "rank": 30,
+    "name": "LUCRA INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.16
+   },
+   {
+    "rank": 31,
+    "name": "APPTRONIK, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.15
+   },
+   {
+    "rank": 32,
+    "name": "CRUSOE INC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.15
+   },
+   {
+    "rank": 33,
+    "name": "IMPULSE LABS INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.14
+   },
+   {
+    "rank": 34,
+    "name": "ARCHITECT FINANCIAL TECHNOLOGIES INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.05
+   },
+   {
+    "rank": 35,
+    "name": "PRIME MEDICINE",
+    "ticker": "PRME",
+    "cusip": "74168J101",
+    "shares": null,
+    "market_value": null,
+    "weight": 1.03
+   },
+   {
+    "rank": 36,
+    "name": "INTELLIA THERAPEUTICS",
+    "ticker": "NTLA",
+    "cusip": "45826J105",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.94
+   },
+   {
+    "rank": 37,
+    "name": "KODIAK ROBOTICS, INC.",
+    "ticker": "KDK",
+    "cusip": "500081104",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.81
+   },
+   {
+    "rank": 38,
+    "name": "GATIK AI INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.71
+   },
+   {
+    "rank": 39,
+    "name": "TESLA, INC.",
+    "ticker": "TSLA",
+    "cusip": "88160R101",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.67
+   },
+   {
+    "rank": 40,
+    "name": "DISCORD INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.64
+   },
+   {
+    "rank": 41,
+    "name": "HAMMERSPACE, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.64
+   },
+   {
+    "rank": 42,
+    "name": "BLOCKDAEMON, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.63
+   },
+   {
+    "rank": 43,
+    "name": "PORTAL SPACE SYSTEMS",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.61
+   },
+   {
+    "rank": 44,
+    "name": "HARK LABS, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.58
+   },
+   {
+    "rank": 45,
+    "name": "ROBINHOOD MARKETS, INC.",
+    "ticker": "HOOD",
+    "cusip": "770700102",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.57
+   },
+   {
+    "rank": 46,
+    "name": "TWIST BIOSCIENCES",
+    "ticker": "TWST",
+    "cusip": "90184D100",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.54
+   },
+   {
+    "rank": 47,
+    "name": "RECURSION PHARMACEUTICALS, INC.",
+    "ticker": "RXRX",
+    "cusip": "75629V104",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.46
+   },
+   {
+    "rank": 48,
+    "name": "MYTHICAL, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.44
+   },
+   {
+    "rank": 49,
+    "name": "PERPLEXITY AI, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.41
+   },
+   {
+    "rank": 50,
+    "name": "REVOLUT GROUP HOLDINGS LTD",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.38
+   },
+   {
+    "rank": 51,
+    "name": "GENEDX HOLDINGS CORP",
+    "ticker": "WGS",
+    "cusip": "81663L200",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.37
+   },
+   {
+    "rank": 52,
+    "name": "GENERATE:BIOMEDICINES, INC.",
+    "ticker": "GENB",
+    "cusip": "370920100",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.37
+   },
+   {
+    "rank": 53,
+    "name": "LILA SCIENCES, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.37
+   },
+   {
+    "rank": 54,
+    "name": "RELATION THERAPEUTICS INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.37
+   },
+   {
+    "rank": 55,
+    "name": "UMOJA BIOPHARMA",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.35
+   },
+   {
+    "rank": 56,
+    "name": "COINBASE GLOBAL, INC.",
+    "ticker": "COIN",
+    "cusip": "19260Q107",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.3
+   },
+   {
+    "rank": 57,
+    "name": "ARCHER AVIATION INC.",
+    "ticker": "ACHR",
+    "cusip": "03945R102",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.29
+   },
+   {
+    "rank": 58,
+    "name": "SHOPIFY INC.",
+    "ticker": "SHOP",
+    "cusip": "82509L107",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.27
+   },
+   {
+    "rank": 59,
+    "name": "PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",
+    "ticker": "PACB",
+    "cusip": "69404D108",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.24
+   },
+   {
+    "rank": 60,
+    "name": "BITMINE IMMERSION TECHNOLOGIES, INC.",
+    "ticker": "BMNR",
+    "cusip": "09175A206",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.22
+   },
+   {
+    "rank": 61,
+    "name": "ROBLOX CORPORATION",
+    "ticker": "RBLX",
+    "cusip": "771049103",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.2
+   },
+   {
+    "rank": 62,
+    "name": "FREENOME, INC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.14
+   },
+   {
+    "rank": 63,
+    "name": "CHIPPER CASH",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.13
+   },
+   {
+    "rank": 64,
+    "name": "GAMEFAM, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.12
+   },
+   {
+    "rank": 65,
+    "name": "GROQ, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.12
+   },
+   {
+    "rank": 66,
+    "name": "ATOMIC VAULTS, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.09
+   },
+   {
+    "rank": 67,
+    "name": "FIRMLY, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.09
+   },
+   {
+    "rank": 68,
+    "name": "KINO TECH, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.08
+   },
+   {
+    "rank": 69,
+    "name": "PAVE FINANCIAL INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.08
+   },
+   {
+    "rank": 70,
+    "name": "AXIOM SPACE, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.07
+   },
+   {
+    "rank": 71,
+    "name": "FLEXPORT, INC",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.0
+   },
+   {
+    "rank": 72,
+    "name": "OUTRIDER TECHNOLOGIES, INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.0
+   },
+   {
+    "rank": 73,
+    "name": "SORTIUM INC.",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.0
+   },
+   {
+    "rank": 74,
+    "name": "TILDA TECHNOLOGIES INC. (DBA HUMATA)",
+    "ticker": "",
+    "cusip": "",
+    "shares": null,
+    "market_value": null,
+    "weight": 0.0
+   }
+  ]
+ },
+ "ARKW": {
+  "fullName": "ARK Next Generation Internet ETF",
+  "asOf": "06/11/2026",
+  "holdings": [
+   {
+    "rank": 1,
+    "name": "TESLA INC",
+    "ticker": "TSLA",
+    "cusip": "88160R101",
+    "shares": 367331,
+    "market_value": 140169836.29,
+    "weight": 8.72
+   },
+   {
+    "rank": 2,
+    "name": "ADVANCED MICRO DEVICES",
+    "ticker": "AMD",
+    "cusip": "007903107",
+    "shares": 285508,
+    "market_value": 129163819.2,
+    "weight": 8.03
+   },
+   {
+    "rank": 3,
+    "name": "ROBINHOOD MARKETS INC - A",
+    "ticker": "HOOD",
+    "cusip": "770700102",
+    "shares": 1036210,
+    "market_value": 89487095.6,
+    "weight": 5.56
+   },
+   {
+    "rank": 4,
+    "name": "ARK BITCOIN ETF HOLDCO (ARKW)",
+    "ticker": "",
+    "cusip": "MM0051EWE",
+    "shares": 3775474,
+    "market_value": 77472348.93,
+    "weight": 4.82
+   },
+   {
+    "rank": 5,
+    "name": "SHOPIFY INC - CLASS A",
+    "ticker": "SHOP",
+    "cusip": "82509L107",
+    "shares": 665346,
+    "market_value": 71990437.2,
+    "weight": 4.48
+   },
+   {
+    "rank": 6,
+    "name": "ROKU INC",
+    "ticker": "ROKU",
+    "cusip": "77543R102",
+    "shares": 565321,
+    "market_value": 66108637.74,
+    "weight": 4.11
+   },
+   {
+    "rank": 7,
+    "name": "ALPHABET INC-CL C",
+    "ticker": "GOOG",
+    "cusip": "02079K107",
+    "shares": 179859,
+    "market_value": 63547781.88,
+    "weight": 3.95
+   },
+   {
+    "rank": 8,
+    "name": "AMAZON.COM INC",
+    "ticker": "AMZN",
+    "cusip": "023135106",
+    "shares": 257592,
+    "market_value": 61306896.0,
+    "weight": 3.81
+   },
+   {
+    "rank": 9,
+    "name": "CIRCLE INTERNET GROUP INC",
+    "ticker": "CRCL",
+    "cusip": "172573107",
+    "shares": 711190,
+    "market_value": 56134226.7,
+    "weight": 3.49
+   },
+   {
+    "rank": 10,
+    "name": "COREWEAVE INC-CL A",
+    "ticker": "CRWV",
+    "cusip": "21873S108",
+    "shares": 582344,
+    "market_value": 55677909.84,
+    "weight": 3.46
+   },
+   {
+    "rank": 11,
+    "name": "COINBASE GLOBAL INC -CLASS A",
+    "ticker": "COIN",
+    "cusip": "19260Q107",
+    "shares": 323314,
+    "market_value": 49780656.58,
+    "weight": 3.1
+   },
+   {
+    "rank": 12,
+    "name": "BLOCK INC",
+    "ticker": "XYZ",
+    "cusip": "852234103",
+    "shares": 653131,
+    "market_value": 43518118.53,
+    "weight": 2.71
+   },
+   {
+    "rank": 13,
+    "name": "OPENAI GROUP PBC SERIES C",
+    "ticker": "PPOPENAIC",
+    "cusip": "",
+    "shares": 62528,
+    "market_value": 42999686.48,
+    "weight": 2.67
+   },
+   {
+    "rank": 14,
+    "name": "PALANTIR TECHNOLOGIES INC-A",
+    "ticker": "PLTR",
+    "cusip": "69608A108",
+    "shares": 330142,
+    "market_value": 42987789.82,
+    "weight": 2.67
+   },
+   {
+    "rank": 15,
+    "name": "CROWDSTRIKE HOLDINGS INC - A",
+    "ticker": "CRWD",
+    "cusip": "22788C105",
+    "shares": 65566,
+    "market_value": 42469720.84,
+    "weight": 2.64
+   },
+   {
+    "rank": 16,
+    "name": "DATADOG INC - CLASS A",
+    "ticker": "DDOG",
+    "cusip": "23804L103",
+    "shares": 180836,
+    "market_value": 41163698.68,
+    "weight": 2.56
+   },
+   {
+    "rank": 17,
+    "name": "ROBLOX CORP -CLASS A",
+    "ticker": "RBLX",
+    "cusip": "771049103",
+    "shares": 952031,
+    "market_value": 39509286.5,
+    "weight": 2.46
+   },
+   {
+    "rank": 18,
+    "name": "TAIWAN SEMICONDUCTOR-SP ADR",
+    "ticker": "TSM",
+    "cusip": "874039100",
+    "shares": 87892,
+    "market_value": 35841910.67,
+    "weight": 2.23
+   },
+   {
+    "rank": 19,
+    "name": "BROADCOM INC",
+    "ticker": "AVGO",
+    "cusip": "11135F101",
+    "shares": 94640,
+    "market_value": 35215544.0,
+    "weight": 2.19
+   },
+   {
+    "rank": 20,
+    "name": "CLOUDFLARE INC - CLASS A",
+    "ticker": "NET",
+    "cusip": "18915M107",
+    "shares": 156841,
+    "market_value": 34453262.47,
+    "weight": 2.14
+   },
+   {
+    "rank": 21,
+    "name": "META PLATFORMS INC-CLASS A",
+    "ticker": "META",
+    "cusip": "30303M102",
+    "shares": 57536,
+    "market_value": 32851905.28,
+    "weight": 2.04
+   },
+   {
+    "rank": 22,
+    "name": "NVIDIA CORP",
+    "ticker": "NVDA",
+    "cusip": "67066G104",
+    "shares": 129009,
+    "market_value": 25855983.78,
+    "weight": 1.61
+   },
+   {
+    "rank": 23,
+    "name": "BULLISH",
+    "ticker": "BLSH",
+    "cusip": "G16910120",
+    "shares": 929202,
+    "market_value": 24252172.2,
+    "weight": 1.51
+   },
+   {
+    "rank": 24,
+    "name": "BITMINE IMMERSION TECHNOLOGI",
+    "ticker": "BMNR",
+    "cusip": "09175A206",
+    "shares": 1526737,
+    "market_value": 23878166.68,
+    "weight": 1.48
+   },
+   {
+    "rank": 25,
+    "name": "RUBRIK INC-A",
+    "ticker": "RBRK",
+    "cusip": "781154109",
+    "shares": 334226,
+    "market_value": 23836998.32,
+    "weight": 1.48
+   },
+   {
+    "rank": 26,
+    "name": "EVERPURE INC-A",
+    "ticker": "P",
+    "cusip": "74624M102",
+    "shares": 331959,
+    "market_value": 22085232.27,
+    "weight": 1.37
+   },
+   {
+    "rank": 27,
+    "name": "CEREBRAS SYSTEMS INC - A",
+    "ticker": "CBRS",
+    "cusip": "15675D103",
+    "shares": 91902,
+    "market_value": 21811101.66,
+    "weight": 1.36
+   },
+   {
+    "rank": 28,
+    "name": "GENIUS SPORTS LTD",
+    "ticker": "GENI",
+    "cusip": "G3934V109",
+    "shares": 3145396,
+    "market_value": 21388692.8,
+    "weight": 1.33
+   },
+   {
+    "rank": 29,
+    "name": "FIGMA INC-CL A",
+    "ticker": "FIG",
+    "cusip": "316841105",
+    "shares": 1012405,
+    "market_value": 20035494.95,
+    "weight": 1.25
+   },
+   {
+    "rank": 30,
+    "name": "DRAFTKINGS INC-CL A",
+    "ticker": "DKNG",
+    "cusip": "26142V105",
+    "shares": 663459,
+    "market_value": 19100984.61,
+    "weight": 1.19
+   },
+   {
+    "rank": 31,
+    "name": "SPOTIFY TECHNOLOGY SA",
+    "ticker": "SPOT",
+    "cusip": "L8681T102",
+    "shares": 38069,
+    "market_value": 19152513.9,
+    "weight": 1.19
+   },
+   {
+    "rank": 32,
+    "name": "NETFLIX INC",
+    "ticker": "NFLX",
+    "cusip": "64110L106",
+    "shares": 230709,
+    "market_value": 18918138.0,
+    "weight": 1.18
+   },
+   {
+    "rank": 33,
+    "name": "GITLAB INC-CL A",
+    "ticker": "GTLB",
+    "cusip": "37637K108",
+    "shares": 634217,
+    "market_value": 18081526.67,
+    "weight": 1.12
+   },
+   {
+    "rank": 34,
+    "name": "TOAST INC-CLASS A",
+    "ticker": "TOST",
+    "cusip": "888787108",
+    "shares": 720752,
+    "market_value": 17514273.6,
+    "weight": 1.09
+   },
+   {
+    "rank": 35,
+    "name": "BAIDU INC - SPON ADR",
+    "ticker": "BIDU",
+    "cusip": "056752108",
+    "shares": 130766,
+    "market_value": 15362389.68,
+    "weight": 0.96
+   },
+   {
+    "rank": 36,
+    "name": "ALIBABA GROUP HOLDING-SP ADR",
+    "ticker": "BABA",
+    "cusip": "01609W102",
+    "shares": 130831,
+    "market_value": 14960524.85,
+    "weight": 0.93
+   },
+   {
+    "rank": 37,
+    "name": "DOORDASH INC - A",
+    "ticker": "DASH",
+    "cusip": "25809K105",
+    "shares": 94674,
+    "market_value": 14295774.0,
+    "weight": 0.89
+   },
+   {
+    "rank": 38,
+    "name": "MERCADOLIBRE INC",
+    "ticker": "MELI",
+    "cusip": "58733R102",
+    "shares": 8760,
+    "market_value": 13913420.4,
+    "weight": 0.87
+   },
+   {
+    "rank": 39,
+    "name": "AIRBNB INC-CLASS A",
+    "ticker": "ABNB",
+    "cusip": "009066101",
+    "shares": 64384,
+    "market_value": 8311974.4,
+    "weight": 0.52
+   },
+   {
+    "rank": 40,
+    "name": "3IQ ETHER STAKING ETF",
+    "ticker": "ETHQ/U",
+    "cusip": "BQ84B35",
+    "shares": 805379,
+    "market_value": 5170533.18,
+    "weight": 0.32
+   },
+   {
+    "rank": 41,
+    "name": "ALPHABET INC-CL A",
+    "ticker": "GOOGL",
+    "cusip": "02079K305",
+    "shares": 12353,
+    "market_value": 4402362.14,
+    "weight": 0.27
+   },
+   {
+    "rank": 42,
+    "name": "3IQ SOLANA STAKING ETF",
+    "ticker": "SOLQ/U",
+    "cusip": "BTRDQ40",
+    "shares": 430307,
+    "market_value": 2259111.75,
+    "weight": 0.14
+   },
+   {
+    "rank": 43,
+    "name": "BRERA HOLDINGS PLC-CL",
+    "ticker": "B",
+    "cusip": "G13311132",
+    "shares": 144292,
+    "market_value": 725788.76,
+    "weight": 0.05
+   },
+   {
+    "rank": 44,
+    "name": "GOLDMAN FS TRSY OBLIG INST 468",
+    "ticker": "",
+    "cusip": "X9USDGSFT",
+    "shares": 785447,
+    "market_value": 785446.82,
+    "weight": 0.05
+   },
+   {
+    "rank": 45,
+    "name": "BRERA HOLDINGS PLC WTS",
+    "ticker": "BREADUMMY",
+    "cusip": "",
+    "shares": 139569,
+    "market_value": 374045.19,
+    "weight": 0.02
+   }
+  ]
+ }
+}
