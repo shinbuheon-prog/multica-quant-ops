@@ -2,7 +2,7 @@
 # One ticker per line, '#' starts a comment. Stooq US-listed tickers need no
 # suffix (AAPL); non-US tickers use Stooq's own suffix (e.g. 7203.jp).
 #
-# Populated 2026-09-03 from the Cowork pipeline's universe.csv (44 tickers,
+# Populated 2026-09-03 from the Cowork pipeline's universe.csv (59 tickers,
 # see docs/FUNDAMENTALS_INTEGRATION.md Phase 6/9-4) -- all NASDAQ/NYSE listed,
 # so Stooq's default ".us" suffix (StooqMarketDataProvider._build_url) applies
 # cleanly to every line below.
@@ -16,30 +16,44 @@
 # all, which is worse than leaving them out -- consistent with this
 # project's "지어내지 않는다" principle. Add them here only after confirming
 # each symbol resolves correctly on https://stooq.com/q/d/l/?s=<sym>&i=d.
+#
+# Updated 2026-09-07: +15 tickers as the scored
+# universe grew 44 -> 59 (AAOI, ALAB, ANET, BEAM, CRWD, FORM, JPM, MSFT, ORCL, PFE, PLTR, QBTS, RGTI, RKLB, TEM).
+# All NASDAQ/NYSE listed, so the default '.us' suffix rule above still applies.
+# tests/test_ops_ticker_universe_sync.py now fails if this file drifts from
+# ops/fundamentals/universe.csv again -- the drift above went unnoticed for days.
+AAOI
 AAPL
+ALAB
 AMZN
+ANET
 ATI
 AVAV
 BE
+BEAM
 BKR
 BWXT
 COHR
 COIN
 CRCL
 CRSP
+CRWD
 ETN
+FORM
 GLW
 GOOGL
 HOOD
 INSM
 IONQ
 JNJ
+JPM
 LEU
 LHX
 LLY
 MDT
 MRK
 MRVL
+MSFT
 MUFG
 NEE
 NRIX
@@ -48,15 +62,22 @@ NVTS
 OII
 OKLO
 ON
+ORCL
 PANW
+PFE
+PLTR
 PLUG
 PSNL
 PTC
+QBTS
 QCOM
 QS
+RGTI
+RKLB
 RMBS
 RVMD
 SPCX
+TEM
 TSLA
 TWST
 VRT
