@@ -67,9 +67,24 @@
 var GITHUB_SHEET_EXPORT_CONFIG = {
   // Change 'main' if the workflow/commits land on a different branch.
   RAW_URL: 'https://raw.githubusercontent.com/shinbuheon-prog/multica-quant-ops/main/ops/fundamentals/sheet_export.csv',
-  // Set true only after confirming the repo is private and GITHUB_PAT is set
-  // in Script Properties.
-  REQUIRES_AUTH: false,
+  // 2026-09-07 DECISION (recorded in the Cowork session's
+  // constraints_ledger.json under 'drive-upload-must-be-typed'): the repo
+  // stays PRIVATE. So this must be true, and GITHUB_PAT (fine-grained,
+  // read-only Contents on this repo only) must be set in Script Properties
+  // before this file is pasted into the live Apps Script project.
+  //
+  // Why private rather than public: going public would not remove a manual
+  // step, only the PAT. This bridge serves a file that is "as old as the
+  // last git push", and sheet_export.csv is produced in the Cowork session,
+  // which has no push credential -- so a human still moves it either way
+  // (Drive drag-and-drop today, git push instead). Public would have traded
+  // a permanent, irreversible exposure of 59 tickers' 논지/킬기준/투자점수/
+  // 목표주가 for a one-time five-minute PAT setup. See the ledger entry for
+  // the full reasoning and for when this bridge becomes worth wiring:
+  // when sheet_export.csv can reach GitHub without a human. (The existing
+  // refresh-daily-prices.yml workflow does commit+push, but only the
+  // ops/prices/* files it generates inside GitHub itself.)
+  REQUIRES_AUTH: true,
 };
 
 /**
