@@ -68,8 +68,20 @@ var GITHUB_SHEET_EXPORT_CONFIG = {
   // Change 'main' if the workflow/commits land on a different branch.
   RAW_URL: 'https://raw.githubusercontent.com/shinbuheon-prog/multica-quant-ops/main/ops/fundamentals/sheet_export.csv',
   // 2026-09-07 DECISION (recorded in the Cowork session's
-  // constraints_ledger.json under 'drive-upload-must-be-typed'): the repo
-  // stays PRIVATE. So this must be true, and GITHUB_PAT (fine-grained,
+  // constraints_ledger.json under 'drive-upload-must-be-typed'): the repo is
+  // to be PRIVATE.
+  //
+  // Correction, 2026-09-08: this comment first said the repo "stays private",
+  // which assumed private was the current state. It was not -- an
+  // unauthenticated `git ls-remote` and an unauthenticated fetch of
+  // raw.githubusercontent.com both succeeded, so the repo was public at the
+  // time of writing. The intended and the observed state are now tracked
+  // separately in the ledger (GOAL 'repo-still-public'), and the Cowork
+  // session's verify_pipeline.py reports the gap with its age until a human
+  // flips the setting. This flag is set to the *intended* state so the file
+  // is correct the moment that switch happens.
+  //
+  // So this must be true, and GITHUB_PAT (fine-grained,
   // read-only Contents on this repo only) must be set in Script Properties
   // before this file is pasted into the live Apps Script project.
   //

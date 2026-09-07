@@ -2,7 +2,8 @@
 # One ticker per line, '#' starts a comment. Stooq US-listed tickers need no
 # suffix (AAPL); non-US tickers use Stooq's own suffix (e.g. 7203.jp).
 #
-# Populated 2026-09-03 from the Cowork pipeline's universe.csv (59 tickers,
+# Populated 2026-09-03, resynced 2026-09-07 from the Cowork pipeline's
+# universe.csv (69 tickers,
 # see docs/FUNDAMENTALS_INTEGRATION.md Phase 6/9-4) -- all NASDAQ/NYSE listed,
 # so Stooq's default ".us" suffix (StooqMarketDataProvider._build_url) applies
 # cleanly to every line below.
@@ -24,20 +25,24 @@
 # ops/fundamentals/universe.csv again -- the drift above went unnoticed for days.
 AAOI
 AAPL
+ABT
 ALAB
 AMZN
 ANET
 ATI
 AVAV
+AVGO
 BE
 BEAM
 BKR
 BWXT
+CCJ
 COHR
 COIN
 CRCL
 CRSP
 CRWD
+ENPH
 ETN
 FORM
 GLW
@@ -51,6 +56,7 @@ LEU
 LHX
 LLY
 MDT
+MP
 MRK
 MRVL
 MSFT
@@ -58,12 +64,14 @@ MUFG
 NEE
 NRIX
 NTRA
+NTSK
 NVTS
 OII
 OKLO
 ON
 ORCL
 PANW
+PATH
 PFE
 PLTR
 PLUG
@@ -76,8 +84,11 @@ RGTI
 RKLB
 RMBS
 RVMD
+SOFI
 SPCX
 TEM
+TENB
 TSLA
 TWST
 VRT
+XOM
