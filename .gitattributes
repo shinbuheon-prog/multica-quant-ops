@@ -1,0 +1,11 @@
+# 2026-09-08 — 이 레포의 기존 저장 관례를 명시적으로 못박는다. Windows 체크아웃에서도 항상
+# LF를 쓰도록 강제해 CRLF 드리프트 재발을 막는다(HEAD 블롭 표본 py/md/ps1/json/yml/gs 전부 LF).
+* text=auto eol=lf
+
+# ★ 예외: .csv 3개(sheet_export.csv·universe.csv·daily_prices.csv)는 전체 커밋 이력에서
+#   한 번도 예외 없이 CRLF 원문 그대로 저장돼 있었다(GitHub Actions가 ubuntu-latest에서 만든
+#   daily_prices.csv도 포함 — csv.writer 기본 \r\n, RFC 4180 관례). git의 text 정규화를 아예
+#   끄고(-text) 지금 저장된 원문 바이트를 그대로 둔다 — eol=crlf로 "관리"하면 git이 저장 시점에
+#   LF로 재정규화했다가 체크아웃 시 되돌리는 절차를 새로 타면서 기존 블롭과 다른 해시가 생겨
+#   불필요한 diff를 만든다(2026-09-08 직접 확인). -text가 지금 상태를 정확히 그대로 보존한다.
+*.csv -text
