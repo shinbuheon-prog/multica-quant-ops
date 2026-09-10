@@ -70,9 +70,15 @@ private이면 각 파일의 `..._CONFIG.REQUIRES_AUTH`를 `true`로 바꾸고, A
 2. 이 저장소의 `ops/fundamentals/sheet_export.csv`가 최신인지 먼저 확인하세요 —
    이 다리는 저장소에 있는 파일을 그대로 읽으므로, 저장소가 오래되면 시트도 오래된
    채로 새로고침됩니다. Cowork 세션 쪽엔 `/home/claude/sync_sheet_export_to_repo.sh`가
-   있어 파이프라인이 만든 최신 `sheet_export.csv`를 이 저장소 클론에 복사하고 git
-   diff를 보여줍니다(커밋·push는 안 합니다 -- 그 VM엔 push 자격증명이 없어서, 항상
-   그래왔듯 Windows 터미널에서 pull → 확인 → 커밋 → push 하시면 됩니다).
+   있어 파이프라인이 만든 최신 산출물(`sheet_export.csv`·`universe.csv`·
+   `filing_alert_latest.json`·`quant/quant_summary.json`)을 세션 컨테이너의 참고용
+   클론에 복사하고 git diff로 미리 보여줍니다 -- **git pull 대상이 아닙니다**: 그
+   컨테이너엔 push 자격증명이 없어 원격에 커밋 자체를 남길 수 없습니다(2026-09-08
+   `git push --dry-run` 403으로 확인). 실제 반영 경로는 Cowork 세션이
+   device-bridge(사용자 PC와 연결돼 있을 때)로 Windows 클론에 파일을 직접 써 넣고,
+   Windows 터미널에서 그 4개 파일만 이름으로 지정해 `git add`(→ commit → push) 하는
+   것입니다(-A/. 로 통째로 add하지 마세요 -- 이 클론엔 이 파일들과 무관한
+   CRLF/LF 줄바꿈 불일치가 ~140개 파일에 있어 같이 쓸려 들어갈 수 있습니다).
 3. `github_sheet_export_source.gs`의 두 함수(`fetchGithubSheetExportCsv_`,
    `refreshMetricsFromGithub`)를 기존 Cowork 시트의 Apps Script 프로젝트에 새 파일로
    추가하세요(기존 `refreshMetrics()` 등은 건드리지 않습니다 -- A와 같은 원칙).
