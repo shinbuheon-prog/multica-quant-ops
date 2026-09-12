@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run daily price refresh
+      - name: Run daily price refresh (US, Alpha Vantage)
         env:
           PYTHONPATH: src
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
@@ -59,7 +59,27 @@ jobs:
         run: |
           python -m multica_quant_ops.data.refresh_daily_prices \
             --tickers-file ops/tickers.txt \
-            --output ops/prices/daily_prices.csv
+            --output ops/prices/daily_prices.csv \
+            --currency USD \
+            --history-file ops/prices/prices_av_backup.csv
+
+      # 2026-09-12: Tokyo-listed price-only watchlist (9 tickers) via Yahoo.
+      # GOOGLEFINANCE("TYO:xxxx") returned NA for all nine in the Cowork sheet and
+      # Alpha Vantage's free tier has no Tokyo coverage, so this is the only
+      # automated source for them. yfinance is unofficial and breaks a few times
+      # a year; the module carries the previous row forward as stale=true and the
+      # step never fails the job (|| true) -- the US rows above must still commit.
+      - name: Run daily price refresh (Tokyo, Yahoo)
+        env:
+          PYTHONPATH: src
+        run: |
+          pip install --quiet yfinance
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers_jp.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency JPY \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::Tokyo step failed -- previous rows carried forward"
 
       - name: Commit updated prices
         run: |
@@ -74,7 +94,7 @@ jobs:
           # alphavantage_usage_2/_3.json only exist once a second/third key
           # is registered and actually used (9-11) -- add them if present,
           # skip quietly otherwise rather than failing the step.
-          for f in ops/prices/daily_prices.csv ops/prices/refresh_cursor.txt \
+          for f in ops/prices/daily_prices.csv ops/prices/prices_av_backup.csv ops/prices/refresh_cursor.txt \
                    ops/prices/alphavantage_usage.json ops/prices/alphavantage_usage_2.json \
                    ops/prices/alphavantage_usage_3.json; do
             [ -f "$f" ] && git add "$f"
@@ -84,4 +104,36 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh daily prices ($(date -u +%Y-%m-%d))"
+          git push
+
+      # 2026-09-12: mirror the two price files (and ONLY those -- no scores, no
+      # theses, no target prices) into the PUBLIC repo multica-quant-prices, so
+      # the Cowork sheet (Apps Script), the Cowork scheduled routine and the
+      # pipeline session can all read them with no credentials. This repo stays
+      # private. Requires the PRICES_REPO_TOKEN secret: a fine-grained PAT whose
+      # only permission is Contents: read/write on multica-quant-prices. If the
+      # secret is absent the step says so and exits 0 -- the main commit above
+      # must never depend on the mirror.
+      - name: Publish price files to the public prices repo
+        env:
+          PRICES_REPO_TOKEN: ${{ secrets.PRICES_REPO_TOKEN }}
+          PRICES_REPO: shinbuheon-prog/multica-quant-prices
+        run: |
+          if [ -z "$PRICES_REPO_TOKEN" ]; then
+            echo "::warning::PRICES_REPO_TOKEN is not set -- price files were NOT published to $PRICES_REPO"
+            exit 0
+          fi
+          rm -rf prices-repo
+          git clone --depth 1 "https://x-access-token:${PRICES_REPO_TOKEN}@github.com/${PRICES_REPO}.git" prices-repo
+          cp ops/prices/daily_prices.csv prices-repo/daily_prices.csv
+          cp ops/prices/prices_av_backup.csv prices-repo/prices_av_backup.csv
+          cd prices-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily_prices.csv prices_av_backup.csv
+          if git diff --cached --quiet; then
+            echo "No price changes to publish."
+            exit 0
+          fi
+          git commit -m "Refresh prices ($(date -u +%Y-%m-%d))"
           git push

@@ -39,6 +39,7 @@ import os
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import Any
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -48,6 +49,7 @@ from multica_quant_ops.data.providers.alphavantage import (
 )
 from multica_quant_ops.data.providers.base import MarketDataProvider
 from multica_quant_ops.data.providers.stooq import StooqDataError, StooqMarketDataProvider
+from multica_quant_ops.data.providers.yahoo import YahooDataError, YahooMarketDataProvider
 
 CSV_FIELDS = [
     "ticker",
@@ -60,7 +62,24 @@ CSV_FIELDS = [
     "updated_at",
     "source",
     "stale",
+    # Added 2026-09-12 with the Yahoo/Tokyo step: readers index columns by header
+    # name (Apps Script fetchGithubDailyPrices_, the Cowork mirror), so appending
+    # a column is backward compatible; rows written before this column exist are
+    # read back with currency "" (unknown), never a guessed value.
+    "currency",
 ]
+
+# ── Price history (2026-09-12) ─────────────────────────────────────────────────
+# daily_prices.csv holds one row per ticker: the latest close. That is enough for
+# the sheet's "current price" tier but useless for anything that needs a series
+# (50-day averages, the Cowork pipeline's prices_av/ panel). The history file
+# accumulates every successfully fetched bar, append-only, in EXACTLY the schema
+# the Cowork session's s0_prices_av_sync.py --import already accepts
+# (ticker,timestamp,open,high,low,close,volume) so the daily Cowork routine can
+# mirror it into Drive without a converter. Stale (carried-forward) rows are never
+# written to history -- history is what actually happened, not what we assumed.
+HISTORY_FIELDS = ["ticker", "timestamp", "open", "high", "low", "close", "volume"]
+HISTORY_MAX_ROWS_PER_TICKER = 400
 
 
 @dataclass(frozen=True)
@@ -75,6 +94,7 @@ class PriceRow:
     updated_at: datetime
     source: str
     stale: bool
+    currency: str = ""
 
     def to_csv_row(self) -> dict[str, str]:
         return {
@@ -88,6 +108,7 @@ class PriceRow:
             "updated_at": self.updated_at.isoformat(),
             "source": self.source,
             "stale": "true" if self.stale else "false",
+            "currency": self.currency,
         }
 
     @classmethod
@@ -103,6 +124,7 @@ class PriceRow:
             updated_at=datetime.fromisoformat(row["updated_at"]),
             source=row["source"],
             stale=row["stale"].strip().lower() == "true",
+            currency=(row.get("currency") or "").strip(),
         )
 
 
@@ -204,6 +226,7 @@ def refresh_prices(
     existing: dict[str, PriceRow],
     now: datetime,
     source_name: str = "stooq",
+    currency: str = "",
 ) -> tuple[dict[str, PriceRow], list[tuple[str, str]]]:
     """Fetch a fresh quote per ticker; fall back to the previous row on failure.
 
@@ -213,12 +236,17 @@ def refresh_prices(
     """
     results: dict[str, PriceRow] = {}
     failures: list[tuple[str, str]] = []
+    # The row key is the ticker as the sheet knows it. Yahoo symbols carry an
+    # exchange suffix (2802.T) that must not leak into the CSV -- the provider
+    # says how to strip it; every other provider uses the symbol as-is.
+    key_of = getattr(provider, "row_key", None) or (lambda symbol: symbol)
 
     for ticker in tickers:
+        key = key_of(ticker)
         try:
             quote = provider.fetch_quote(ticker)
-            results[ticker] = PriceRow(
-                ticker=ticker,
+            results[key] = PriceRow(
+                ticker=key,
                 trading_day=quote.latest_trading_day,
                 open_price=quote.open_price,
                 high_price=quote.high_price,
@@ -228,14 +256,104 @@ def refresh_prices(
                 updated_at=now,
                 source=source_name,
                 stale=False,
+                currency=currency,
             )
-        except (StooqDataError, ValueError) as exc:
+        except (StooqDataError, YahooDataError, ValueError) as exc:
             failures.append((ticker, str(exc)))
-            previous = existing.get(ticker)
+            previous = existing.get(key)
             if previous is not None:
-                results[ticker] = replace(previous, stale=True)
+                results[key] = replace(previous, stale=True)
 
     return results, failures
+
+
+def load_history(path: Path) -> dict[tuple[str, str], list[str]]:
+    """{(ticker, date): row} from the append-only history file (missing file = empty)."""
+    if not path.exists():
+        return {}
+    out: dict[tuple[str, str], list[str]] = {}
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.reader(handle)
+        head = next(reader, None)
+        if head is None:
+            return {}
+        if [c.strip() for c in head] != HISTORY_FIELDS:
+            raise ValueError(
+                f"History file {path} has header {head}, expected {HISTORY_FIELDS} -- "
+                "refusing to append to a file whose shape we do not recognise."
+            )
+        for row in reader:
+            if len(row) != len(HISTORY_FIELDS) or not row[0].strip() or not row[1].strip():
+                continue
+            out[(row[0].strip(), row[1].strip())] = [c.strip() for c in row]
+    return out
+
+
+def append_history(
+    path: Path,
+    rows: dict[str, PriceRow],
+    provider: MarketDataProvider,
+    tickers: list[str],
+) -> int:
+    """Append today's fetched bars (and, for providers that can, the last
+    ~100 bars) to the history file. Dedupes on (ticker, date); never rewrites
+    a date that is already there -- a correction from the provider does not
+    silently overwrite history, it would show up as a mismatch when someone
+    compares. Returns the number of new rows.
+    """
+    history = load_history(path)
+    before = len(history)
+    key_of = getattr(provider, "row_key", None) or (lambda symbol: symbol)
+    fetch_history = getattr(provider, "fetch_history", None)
+
+    for ticker in tickers:
+        key = key_of(ticker)
+        row = rows.get(key)
+        if row is None or row.stale:
+            continue  # nothing real was fetched for this ticker today
+        bars: list[Any] = []
+        if fetch_history is not None:
+            try:
+                bars = list(fetch_history(ticker))
+            except Exception:  # history is a bonus; the quote row below is the guarantee
+                bars = []
+        for bar in bars:
+            k = (key, bar.trading_day.isoformat())
+            if k not in history:
+                history[k] = [
+                    key,
+                    bar.trading_day.isoformat(),
+                    f"{bar.open_price:.4f}",
+                    f"{bar.high_price:.4f}",
+                    f"{bar.low_price:.4f}",
+                    f"{bar.close_price:.4f}",
+                    str(int(bar.volume)),
+                ]
+        k = (key, row.trading_day.isoformat())
+        if k not in history:
+            history[k] = [
+                key,
+                row.trading_day.isoformat(),
+                f"{row.open_price:.4f}",
+                f"{row.high_price:.4f}",
+                f"{row.low_price:.4f}",
+                f"{row.close_price:.4f}",
+                str(int(row.volume)),
+            ]
+
+    # Cap per ticker (newest kept) so the file cannot grow without bound.
+    by_ticker: dict[str, list[list[str]]] = {}
+    for (ticker, _day), r in history.items():
+        by_ticker.setdefault(ticker, []).append(r)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(HISTORY_FIELDS)
+        for ticker in sorted(by_ticker):
+            kept = sorted(by_ticker[ticker], key=lambda r: r[1])[-HISTORY_MAX_ROWS_PER_TICKER:]
+            for r in kept:
+                writer.writerow(r)
+    return len(history) - before
 
 
 def write_prices_csv(path: Path, rows: dict[str, PriceRow]) -> None:
@@ -255,6 +373,8 @@ def run(
     cursor_file: Path | None = None,
     batch_size: int | None = None,
     source_name: str = "stooq",
+    currency: str = "",
+    history_file: Path | None = None,
 ) -> int:
     provider = provider or StooqMarketDataProvider(api_key=api_key)
     tickers = load_ticker_list(tickers_file)
@@ -269,11 +389,16 @@ def run(
     else:
         batch, next_cursor = tickers, None
 
-    batch_results, failures = refresh_prices(batch, provider, existing, now, source_name=source_name)
+    batch_results, failures = refresh_prices(
+        batch, provider, existing, now, source_name=source_name, currency=currency
+    )
     # Tickers outside this run's batch keep whatever row they already had --
     # they're not "failed", just not due for a refresh yet under rotation.
     merged = {**existing, **batch_results}
     write_prices_csv(output_file, merged)
+    if history_file is not None:
+        added = append_history(history_file, batch_results, provider, batch)
+        print(f"History: +{added} new bar(s) -> {history_file}")
 
     if rotating:
         assert cursor_file is not None and next_cursor is not None
@@ -290,7 +415,8 @@ def run(
         for ticker, reason in failures:
             print(f"  {ticker}: {reason}")
 
-    missing_overall = [t for t in tickers if t not in merged]
+    key_of = getattr(provider, "row_key", None) or (lambda symbol: symbol)
+    missing_overall = [t for t in tickers if key_of(t) not in merged]
     if missing_overall:
         print(
             f"{len(missing_overall)} ticker(s) have no price at all yet "
@@ -323,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--provider",
-        choices=["alphavantage", "stooq"],
+        choices=["alphavantage", "stooq", "yahoo"],
         default="alphavantage",
         help=(
             "Which market data provider to use. alphavantage (default) requires "
@@ -332,6 +458,24 @@ def main(argv: list[str] | None = None) -> int:
             "but as of 2026-09 fails a JavaScript bot-verification challenge from "
             "automated environments (docs/FUNDAMENTALS_INTEGRATION.md 9-9) -- kept "
             "available in case that changes."
+        ),
+    )
+    parser.add_argument(
+        "--currency",
+        default="",
+        help=(
+            "Currency label written to the new `currency` column for every row this "
+            "run fetches (e.g. JPY for the Tokyo list, USD for the US list). Empty "
+            "means unknown -- never guessed."
+        ),
+    )
+    parser.add_argument(
+        "--history-file",
+        type=Path,
+        default=None,
+        help=(
+            "Append-only bar history in the Cowork backup schema "
+            "(ticker,timestamp,open,high,low,close,volume). Omit to skip history."
         ),
     )
     parser.add_argument(
@@ -365,6 +509,20 @@ def main(argv: list[str] | None = None) -> int:
         help="Alpha Vantage only: the account's actual daily call cap.",
     )
     args = parser.parse_args(argv)
+
+    if args.provider == "yahoo":
+        # No key, no rotation: the Tokyo list is nine symbols and Yahoo's daily
+        # bars come in one call per symbol. Every symbol is attempted every run;
+        # a Yahoo outage degrades each symbol to stale=true, never fails the run.
+        yahoo_provider = YahooMarketDataProvider()
+        return run(
+            args.tickers_file,
+            args.output,
+            provider=yahoo_provider,
+            source_name="yahoo",
+            currency=args.currency,
+            history_file=args.history_file,
+        )
 
     if args.provider == "stooq":
         # Stooq's /q/d/l/ endpoint has required a key since 2026-03 (see
@@ -425,6 +583,8 @@ def main(argv: list[str] | None = None) -> int:
         cursor_file=args.cursor_file,
         batch_size=batch_size,
         source_name="alphavantage",
+        currency=args.currency,
+        history_file=args.history_file,
     )
 
 
