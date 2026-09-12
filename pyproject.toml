@@ -9,6 +9,11 @@ python_version = "3.11"
 warn_unused_configs = true
 check_untyped_defs = true
 
+# Optional Yahoo provider dependency does not ship type information.
+[[tool.mypy.overrides]]
+module = "yfinance"
+ignore_missing_imports = true
+
 [project]
 name = "multica-quant-ops"
 version = "0.1.0"
