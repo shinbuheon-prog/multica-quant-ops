@@ -1,0 +1,80 @@
+# 레포만으로 작업 공간을 세우고 파이프라인의 자체검사를 돌린다.
+#
+# ★ 왜 필요한가 (2026-09-18 신설)
+#   이 시스템의 품질은 전부 층 안의 chk()에 들어 있다. 그런데 2026-09-18까지 **그 검사를
+#   자동으로 돌리는 것이 아무것도 없었다.** 워크플로 5개는 전부 데이터를 받아 오는 일만 했고,
+#   코드가 되돌아갔는지는 사람이 컨테이너에서 돌려 봐야만 알 수 있었다.
+#   같은 날 컨테이너가 두 번 초기화됐다 — 사람이 돌려 봐야 아는 검사는 그때마다 멈춘다.
+#
+# ★ 무엇을 증명하는가
+#   ① 레포 하나로 작업 공간이 다시 세워진다 (사고 복구가 명령 몇 줄로 끝난다는 증거)
+#   ② 도구들의 자체검사가 통과한다
+#   ③ 층들의 검사 합계가 기준선 아래로 내려가지 않는다 (ops/verify_floor.json)
+#
+# ★ 왜 「NG 0」이 아니라 기준선인가
+#   지금 NG가 0이 아니고, 0이 될 때까지 기다리면 그 사이에 생기는 되돌아감을 못 잡는다.
+#   바닥을 박고 그 아래로 내려가면 실패시킨다. 좋아지면 사람이 바닥을 올린다.
+name: Verify pipeline
+
+on:
+  push:
+    paths:
+      - 'fundamentals_pipeline/**'
+      - 'tools/**'
+      - 'ops/ledgers/**'
+      - 'ops/verify_floor.json'
+      - '.github/workflows/verify-pipeline.yml'
+  pull_request:
+  schedule:
+    - cron: "0 20 * * 0"      # 일요일 — 데이터가 바뀌어도 검사가 견디는지 주 1회
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 층들이 BASE = '/home/claude'를 하드코딩하고 있다. 경로를 바꾸는 대신
+      # 러너에 그 자리를 만들어 준다 — 90여 개 파일의 경로를 건드리는 쪽이 훨씬 위험하다.
+      - name: /home/claude 자리 만들기
+        run: sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
+
+      - name: 도구 자체검사 (자료 없이 도는 것들)
+        run: |
+          python3 tools/ledger_backup.py --self-test
+          python3 tools/bootstrap_workspace.py --self-test
+          python3 tools/collect_facts.py --self-test
+          python3 tools/fill_panel_from_facts.py --help > /dev/null
+
+      - name: 되살릴 수 없는 파일이 레포에 있는가
+        run: python3 tools/ledger_backup.py --check || true   # 세어 보여만 준다
+
+      - name: 레포만으로 작업 공간 세우기
+        run: python3 tools/bootstrap_workspace.py --repo . --home /home/claude
+
+      # 층 지도는 run_pipeline.sh가 사실이다. 백업본은 사고 시점에 멈춰 있을 수 있으므로
+      # 여기서 다시 만든다 — 지도를 손으로 맞추지 않고 코드에서 다시 뽑는다.
+      - name: 층 지도 다시 만들기
+        run: |
+          cd /home/claude && python3 s9y_layer_graph.py | tail -3
+          cp /home/claude/pipeline/out/layer_graph.json /home/claude/layer_graph.json
+
+      - name: 층 검사 — 기준선 아래로 내려가면 실패
+        run: |
+          cp tools/run_restored.py /home/claude/
+          cd /home/claude && python3 run_restored.py \
+            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -40
+
+      - name: 실행 기록 남기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-out
+          path: /home/claude/pipeline/out/
+          retention-days: 14
