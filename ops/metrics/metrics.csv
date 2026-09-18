@@ -1,0 +1,70 @@
+ticker,fetched_on,currentRatioTTM,debtToEquityRatioTTM,interestCoverageRatioTTM,operatingProfitMarginTTM,netProfitMarginTTM,freeCashFlowPerShareTTM,altmanZScore,piotroskiScore,http_notes
+AAOI,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+AAPL,2026-09-18,1.0032948046555858,0.7841052827380952,,0.3317295848747812,0.27618604910212224,9.302900150178509,13.22213807275002,9,interestCoverageRatioTTM=0(결측으로 봄)
+ABT,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ALAB,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+AMZN,2026-09-18,1.0331158765552857,0.4046843841775135,28.13329330531372,0.12081270627062707,0.1744031043729373,-1.0807921160282632,4.611822570110386,6,
+ANET,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ATI,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+AVAV,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+AVGO,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+BE,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+BEAM,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+BKR,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+BWXT,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+CCJ,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+COHR,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+COIN,2026-09-18,1.5412789236718987,0.5098211613217922,-0.26410812502794795,-0.004269118740820332,-0.1784927128950322,10.100868601278606,2.6196697234503836,3,
+CRCL,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+CRSP,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+CRWD,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ENPH,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ETN,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+FORM,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+GLW,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+GOOGL,2026-09-18,2.723981254609035,0.17604921309018237,84.31032515687393,0.3314807587930006,0.5477094014793682,4.384248210023866,11.325403365759696,5,
+HOOD,2026-09-18,1.223348887293611,2.3951476793248947,41.27272727272727,0.4602595296025953,0.42011354420113545,0.19799777530589543,1.6505912875291204,4,
+INSM,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+IONQ,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+JNJ,2026-09-18,1.0888787685581565,0.5770910075202128,25.944664031620555,0.2681126121986337,0.21481889940671303,7.666898897586164,5.466989592462361,8,
+JPM,2026-09-18,0.8403662699432636,3.3045317914137287,0.8541496986479883,0.2818840652750199,0.21861487133483182,-58.28307096496575,0.21581283331326337,4,
+LEU,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+LHX,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+LLY,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+MDT,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+MP,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+MRK,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+MRVL,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+MSFT,2026-09-18,1.2303272619576484,0.29116655778763845,50.880694854146185,0.4678081840892722,0.4030538905915218,9.016960559967695,8.753461355480818,6,
+MUFG,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+NEE,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+NRIX,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+NTRA,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+NTSK,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+NVTS,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+OII,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+OKLO,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ON,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+ORCL,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+PANW,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+PATH,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+PFE,2026-09-18,1.2668627090608344,0.7418006808310834,5.921423276501112,0.250816377794524,0.06805764883195177,1.9277066151956483,2.079408053092715,7,
+PLTR,2026-09-18,7.228212495327504,0.021628381838952656,,0.4279852584682017,0.49004563234118065,1.4015297507865496,137.19940963241007,7,interestCoverageRatioTTM=0(결측으로 봄)
+PLUG,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+PSNL,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+PTC,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+QBTS,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+QCOM,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+QS,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+RGTI,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+RKLB,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+RMBS,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+RVMD,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+SOFI,2026-09-18,0.15972242378527005,0.307427520219656,0.5777481929314842,0.13215025574932177,0.11397239465734248,-3.8811643358304075,-0.3815993141938522,5,
+SPCX,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+TEM,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+TENB,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+TSLA,2026-09-18,1.9409456598447423,0.10755485965599024,13.089820359281438,0.04219303409606346,0.03684652428608653,1.780043249922768,15.370203296162916,4,
+TWST,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+VRT,2026-09-18,,,,,,,,,ratios_ttm:402/Payment Required score:402/Payment Required
+XOM,2026-09-18,1.1346729708431835,0.16334335723648702,59.57010785824345,0.10707638619620008,0.090724533318562,7.320098393545912,4.640151531400196,7,
