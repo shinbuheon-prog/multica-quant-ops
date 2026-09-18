@@ -112,11 +112,19 @@ for r in csv.DictReader(open(f'{OUT}/panel_pit.csv', encoding='utf-8-sig')):
         PIT[r['ticker']].append(r)
 FIN = {}
 for t, rows in PIT.items():
-    qs = [r for r in rows if r['period_type'] == 'Q']
-    last_end = max((r['period_end'] for r in qs), default=None)
+    # ★ 「가장 최근 재무」는 **유형을 가리지 않는다.** 분기 행만 보면 최신이 누계(9M·반기)인
+    #   종목에서 한 분기 낡은 날짜를 최신이라고 말하게 된다 — AAPL이 실제로 그랬다
+    #   (최신 행 2026-06-27이 9M이라 2026-03-28을 최신으로 집었고, 공시 지연이 34일 대신
+    #    125일로 나왔다). 지연은 그 행 자신의 lag_days를 쓴다. 다른 두 행에서 하나씩
+    #   가져와 빼면 「어느 공시가 얼마나 늦었나」가 아니라 아무 뜻도 없는 수가 된다.
+    last_row = max(rows, key=lambda r: (r['period_end'], r['known_date']))
+    last_end = last_row['period_end']
     FIN[t] = dict(
         last_known=max(r['known_date'] for r in rows),
         last_period_end=last_end,
+        last_period_type=last_row['period_type'],
+        last_period_known=last_row['known_date'],
+        last_lag_days=(int(last_row['lag_days']) if str(last_row.get('lag_days') or '').strip().lstrip('-').isdigit() else None),
         age_days=((D0 - dt.date.fromisoformat(last_end)).days if last_end else None),
         # ★ 「자동/비자동」만 센다. 대시보드의 「데이터품질 0.85 · 수기 판독 포함」이 어느
         #   출처까지 수기로 셌는지는 남아 있지 않다 — 그래서 원자료를 그대로 두고
@@ -163,6 +171,9 @@ for t in sorted(SECTOR):
         status={
             'last_known': (f['last_known'] if f else None),
             'last_period_end': (f['last_period_end'] if f else None),
+            'last_period_type': (f['last_period_type'] if f else None),
+            'last_period_known': (f['last_period_known'] if f else None),
+            'last_lag_days': (f['last_lag_days'] if f else None),
             'px_date': (p['date'] if p else None),
             'px_flags': COV.get('price_flags', {}).get(t, []),
             'px_source': COV.get('price_source', {}).get(t, ''),
