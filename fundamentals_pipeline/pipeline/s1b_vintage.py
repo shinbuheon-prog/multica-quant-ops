@@ -58,15 +58,31 @@ def delta_pct(new, old):
 
 
 def classify(form, d):
-    """종류. 값이 안 바뀌었으면 종류를 붙이지 않는다(빈칸)."""
+    """종류. 값이 안 바뀌었으면 종류를 붙이지 않는다(빈칸).
+
+    ★ 2026-09-18 실데이터에서 고쳤다 — **크기를 양식보다 먼저 본다.**
+      처음엔 답지대로 「재무제표 양식이 값을 바꿨으면 restatement」를 먼저 봤다.
+      그랬더니 SEC 원본 62,760행에서 restatement가 2,744건 나왔는데, 열어 보니
+      대부분이 이런 것이었다:
+          AAOI 자기자본 2022-03-31  $239,577,000 → $239,576,000  (-0.0004%)
+          AAOI 자산   2017-12-31  $452,984,000 → $452,948,000  (-0.0079%)
+      천 단위 반올림이 회차마다 달라진 것이지 수정이 아니다. 답지의 표본이 작아서
+      (2,181행) 이 경우가 없었을 뿐이고, 원본 전체를 보니 절반 가까이가 여기 걸렸다.
+      「이걸 수정으로 세면 매 분기 가짜 경보가 난다」는 게 원작자가 LEU 사례에 적어 둔
+      말인데, 그 원칙을 양식이 아니라 **크기**로 지키는 게 맞다.
+      답지 12행은 이 순서에서도 전부 그대로 재현된다(가장 작은 진짜 수정이 21.4%,
+      가장 큰 반올림이 0.26%라 사이가 넉넉하다).
+    """
     if d is None or abs(d) < 1e-9:
         return ''
+    if abs(d) < ROUNDING_PCT:          # ★ 크기가 먼저다
+        return 'rounding'
     f = (form or '').strip()
     if f.endswith('/A'):
         return 'amendment'
     if any(f.startswith(x) for x in FINANCIAL_FORMS):
         return 'restatement'
-    return 'rounding' if abs(d) < ROUNDING_PCT else 'presentation'
+    return 'presentation'
 
 
 def build(rows):
@@ -149,6 +165,8 @@ def main():
     chk('/A는 수정신고', classify('10-Q/A', -1.64), 'amendment')
     chk('10-K가 값을 바꾸면 진짜 수정', classify('10-K', 21.4), 'restatement')
     chk('위임장 + 작은 차이는 반올림', classify('DEF 14A', 0.0249), 'rounding')
+    chk('재무제표 양식이어도 반올림 크기면 반올림이다 (가짜 경보를 막는다)',
+        classify('10-Q', -0.0004), 'rounding')
     chk('위임장 + 큰 차이는 표시차이', classify('DEF 14A', 3.1478), 'presentation')
     chk('값이 안 바뀌면 종류 없음', classify('10-K', 0.0), '')
     chk('최초 공시가 0이면 변경폭을 내지 않는다 (0으로 나누지 않는다)', delta_pct(5, 0), None)
