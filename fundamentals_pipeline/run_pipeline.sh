@@ -11,6 +11,7 @@ cd /home/claude
 LOG=/home/claude/pipeline/out/run.log; : > "$LOG"
 exec > >(tee -a "$LOG") 2>&1
 echo "════ 0층 유니버스 (진입·퇴출) ════";       python3 pipeline/s0_universe.py  | tail -3
+echo "════ 0b층 가격 펼치기 (한 파일 → 종목별) ════"; python3 pipeline/s0b_prices.py | tail -3
 echo "════ 1층 정규화 (공시일·수정주가) ════";   python3 pipeline/s1_normalize.py | tail -3
 echo "════ 1b층 vintage (리스테이트먼트) ════";  python3 pipeline/s1b_vintage.py  | tail -3
 echo "════ 2층 팩터 ════";                      python3 pipeline/s2_factors.py   | tail -3
