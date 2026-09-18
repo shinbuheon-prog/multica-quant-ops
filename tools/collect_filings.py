@@ -19,8 +19,9 @@ SEC 제출 인덱스는 무료·공개라 다시 받을 수 있다. 이 스크�
 무엇을 받나
 -----------
 종목별 `https://data.sec.gov/submissions/CIK##########.json` 의 `filings.recent` 에서
-정기보고서만 고른다(10-K·10-Q·20-F·40-F·6-K 및 각 /A). 1층이 원제출본과 정정신고(/A)를
+정기보고서만 고른다(10-K·10-Q·20-F·40-F 및 각 /A). 1층이 원제출본과 정정신고(/A)를
 구분해 **처음 알려진 날**을 고르므로 /A도 같이 담되 양식을 그대로 적는다.
+6-K는 뺀다 — 이유는 아래 PERIODIC 주석에 있다.
 
 `recent` 는 최근 약 1,000건이다. 정기보고서는 연 4~8건이라 우리 관심 구간(2~4년)에는
 충분하지만, 종목당 건수가 비정상적으로 적으면 그 사실을 보고한다 — 조용히 넘기지 않는다.
@@ -54,7 +55,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 HEADER = "# ticker|form|reportDate|filingDate|accession   (SEC EDGAR submissions)"
-PERIODIC = {"10-K", "10-Q", "20-F", "40-F", "6-K"}
+# ★ 2026-09-18 실측 — 6-K는 넣지 않는다.
+#   처음엔 CCJ·MUFG의 분기 실적이 6-K로 furnish된다는 이유로 넣었는데, 6-K의 reportDate는
+#   회계기간말이 아니라 **사건 발생일**이다. 그래서 1층 검사가 무더기로 깨졌다:
+#   접수일이 기간말보다 앞선 행 4건, 접수일 == 기간말(지연 0일 = 룩어헤드) 978건.
+#   빼고 나니 2,064줄 · 69종목으로 **종목 수는 그대로**이고 두 검사 모두 0이 됐다
+#   (6-K만 있던 종목은 하나도 없었다). CCJ·MUFG의 연차 자료는 40-F·20-F로 들어온다.
+PERIODIC = {"10-K", "10-Q", "20-F", "40-F"}
 UA = "multica-quant-ops filing-date registry (shin.buheon@classmethod.jp)"
 
 # (cik10) -> submissions JSON. 시험은 가짜를 주입해 네트워크를 타지 않는다.
@@ -130,18 +137,22 @@ def self_test() -> int:
 
     check("10-K는 정기보고서", is_periodic("10-K"), True)
     check("10-Q/A도 정기보고서", is_periodic("10-Q/A"), True)
-    check("20-F·40-F·6-K도 포함", [is_periodic(f) for f in ("20-F", "40-F", "6-K")], [True] * 3)
+    check("20-F·40-F도 포함", [is_periodic(f) for f in ("20-F", "40-F")], [True] * 2)
     check("8-K는 아니다", is_periodic("8-K"), False)
     check("S-1은 아니다", is_periodic("S-1"), False)
+    # 2026-09-18 실패에서 나온 검사 — 6-K를 넣었더니 1층이 룩어헤드 978건으로 깨졌다.
+    check("6-K는 아니다 (reportDate가 기간말이 아니라 사건일)", is_periodic("6-K"), False)
+    check("6-K/A도 아니다", is_periodic("6-K/A"), False)
 
     doc = {"filings": {"recent": {
-        "form":            ["10-Q", "8-K", "10-Q/A", "6-K",       "10-K"],
-        "reportDate":      ["2026-06-30", "2026-07-02", "2026-03-31", "", "2025-12-31"],
+        "form":            ["10-Q", "8-K", "10-Q/A", "6-K",         "10-K"],
+        "reportDate":      ["2026-06-30", "2026-07-02", "2026-03-31", "2026-08-01", "2025-12-31"],
         "filingDate":      ["2026-07-24", "2026-07-02", "2026-05-02", "2026-08-01", "2026-02-14"],
         "accessionNumber": ["a-1", "a-2", "a-3", "a-4", "a-5"],
     }}}
     got = rows_from("TEST", doc)
-    check("정기보고서만 3건 남는다 (8-K 제외 · 기간말 없는 6-K 제외)", len(got), 3)
+    check("정기보고서만 3건 남는다 (8-K·6-K 제외)", len(got), 3)
+    check("6-K는 기간말이 있어도 빠진다", any("6-K" in r for r in got), False)
     check("형식이 파이프 5칸", got[0].count("|"), 4)
     check("정정신고도 담긴다(1층이 원제출본을 고르므로)",
           any("10-Q/A" in r for r in got), True)
