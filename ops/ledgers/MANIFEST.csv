@@ -34,6 +34,7 @@ hyundaiautoever_307950_detail.json,생산자유실,1,hyundaiautoever_307950_calc
 ipsen_IPSEY_detail.json,생산자유실,1,ipsen_IPSEY_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 judgment_scores.csv,생산자유실,22,score10_full.py score11_full.py score5_full.py score5b_full.py score6_full.py score7_full.py score8_full.py score9_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 judgment_scores_복원본_20260918.csv,그래프밖,0,,,,10101,90dae9ddfeb1f36855a428259d743b9dd52ea316b93458ada5a4b064c042771a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+layer_graph.json,재생성가능·반드시,1,s9y_layer_graph.py,s9y_layer_graph.py,,25064,ee89bd1042bdcad1384ebb8276394bbcb02a8cb4f4a79ef6eb6111c64837cab5,2026-09-18,복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다
 light_valuation.json,생산자유실,2,light_valuation_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 macro_series.csv,그래프밖,0,,,,28708,9ebc7ed7902915f72ba445d1e6496b929c66043df95d2931810c2e715d40cde7,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
 mitsubishielectric_6503_detail.json,생산자유실,1,mitsubishielectric_6503_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -64,6 +65,7 @@ review_report8.json,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 �
 review_v21.json,생산자유실,0,build_price_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 robostar_090360_detail.json,생산자유실,1,robostar_090360_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 routines.json,그래프밖,0,,,,12229,369f4f4c52751fde82e0fbe62a2f383dbd6651824af799f40d9d205c1397e5d5,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+run_baseline.json,재생성가능·반드시,0,s9u_run_delta.py,s9u_run_delta.py,,2435,e9b0a422204978b223896dc9aa84ff4084fa3f4a5a72f1f27f4559ab8862f9a3,2026-09-18,사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다
 run_pipeline.sh,고아입력,2,,,fundamentals_pipeline/run_pipeline.sh,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 s1_normalize.py,고아입력,1,,,fundamentals_pipeline/s1_normalize.py,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 sa_probe.csv,그래프밖,0,,,,13,d4cd0b0efae5d8efa1f43698762b9b3169afbc38826c588ef373fca0054dedbc,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다

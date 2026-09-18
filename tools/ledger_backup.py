@@ -53,6 +53,16 @@ COLS = ['file', 'class', 'reads', 'producers', 'producers_alive',
 # 그래프에 이름이 있지만 백업 대상이 아닌 것 — 돌 때마다 새로 생기는 기록물이다
 TRANSIENT = {'run.log'}
 
+# 「재생성가능」이라도 반드시 담는 것 — 규칙에는 예외가 둘 있고, 둘 다 이유가 있다
+ALWAYS = {
+    # 복구는 레포에서 시작한다. 그런데 무엇을 복구해야 하는지 판정하는 근거가 바로 이 지도다.
+    # 지도가 컨테이너에만 있으면, 컨테이너가 사라진 순간 「무엇을 잃었는지」조차 알 수 없다.
+    'layer_graph.json': '복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다',
+    # 다시 돌리면 「지금 값」으로 덮인다. 그러면 사고 이전과 비교할 기준선이 사라진다.
+    # 만들 수 있다는 것과 되찾을 수 있다는 것은 다르다.
+    'run_baseline.json': '사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다',
+}
+
 OK = NG = 0
 
 
@@ -106,8 +116,12 @@ IRREPLACEABLE = ('고아입력', '생산자유실', '그래프밖')
 
 
 def irreplaceable(table):
-    """되살릴 수 없는 것 — 이 셋만 백업 대상이다."""
-    return {f: v for f, v in table.items() if v['cls'] in IRREPLACEABLE}
+    """되살릴 수 없는 것 + 되찾을 수 없는 것 (ALWAYS 참고)."""
+    out = {f: v for f, v in table.items() if v['cls'] in IRREPLACEABLE}
+    for f, why in ALWAYS.items():
+        if f in table:
+            out[f] = dict(table[f], cls=table[f]['cls'] + '·반드시', always=why)
+    return out
 
 
 def add_ledger_dirs(table, dirs):
@@ -230,7 +244,7 @@ def run(repo, roots, pull, ledger_dirs=()):
             continue
         row['bytes'] = str(os.path.getsize(src))
         row['sha256'] = sha(src)
-        row['note'] = '사람·외부 소유. 지우면 되살릴 방법이 없다'
+        row['note'] = v.get('always') or '사람·외부 소유. 지우면 되살릴 방법이 없다'
         if pull:
             shutil.copy2(src, os.path.join(dest, base))
             copied.append(f)
@@ -307,6 +321,12 @@ def self_test():
         chk('그래프가 아는 파일은 그래프 판정을 그대로 쓴다', t3['mid.csv']['cls'], '재생성가능')
         chk('그래서 재생성가능한 것은 여전히 대상이 아니다', 'mid.csv' in irreplaceable(t3), False)
         chk('그래프밖은 대체불가로 센다', 'skill_index.csv' in irreplaceable(t3), True)
+
+    g2 = dict(graph, **{'s9y.py': {'reads': [], 'writes': ['layer_graph.json']}})
+    t4 = classify(g2, alive | {'s9y.py'})
+    chk('지도는 다시 만들 수 있어도 반드시 담는다', 'layer_graph.json' in irreplaceable(t4), True)
+    chk('그때 분류에 이유가 남는다',
+        irreplaceable(t4)['layer_graph.json']['cls'], '재생성가능·반드시')
 
     print("\n" + "=" * 58)
     print(f"  OK {OK} · NG {NG}")

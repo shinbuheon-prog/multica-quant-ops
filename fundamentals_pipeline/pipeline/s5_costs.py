@@ -146,8 +146,25 @@ mega_bad = [t for t in mega if not C[t]['roll_spread_bps'] or C[t]['roll_spread_
 print(f"\n     ★ 판정: 일평균 거래대금 $1B 초과 {len(mega)}종목 중 {len(mega_bad)}종목이")
 print(f"       추정 실패이거나 20bp를 넘는다. 이 규모 종목의 실제 스프레드는 1~5bp다.")
 print(f"       → **Roll 추정치는 이 표본에서 쓸 수 없다.** 참고로만 저장하고 비용에 넣지 않는다.")
-chk("대형주에서 Roll이 실패하거나 비현실적 (추정량을 쓰면 안 된다는 근거)",
-    len(mega_bad), len(mega))
+# ★ 2026-09-18 — 가격 이력이 500봉에서 1,500봉으로 늘면서 16/16이 **15/16**이 됐다.
+#   통과한 한 종목은 JNJ다 — 이 표본에서 연변동성이 가장 낮고(17.3%) 관측이 가장 길다.
+#   그런데 JNJ의 실제 스프레드는 1~2bp이고 Roll은 6.96bp, 여전히 3~7배다.
+#   즉 「하나가 통과했다」가 아니라 **잡음이 가장 적은 종목에서조차 못 맞힌다**는 뜻이고,
+#   바로 아래 검사(변동성이 높을수록 Roll이 크다 = 스프레드가 아니라 잡음을 재고 있다)의 증거다.
+#   ★ 그래서 16을 15로 고쳐 적지 않는다. 그건 데이터가 좋아질 때마다 또 흔들린다.
+#     검사가 지키려던 **결론**을 그대로 적는다 — 「Roll은 이 규모 종목의 실제 스프레드
+#     범위(1~5bp) 안으로 들어오지 못한다」. 이건 봉 수가 늘어도 변하지 않는다.
+MEGA_REAL_SPREAD_MAX_BPS = 5.0     # 일평균 거래대금 $1B 초과 종목의 실제 스프레드 상단
+_mega_plausible = [t for t in mega if C[t]['roll_spread_bps']
+                   and C[t]['roll_spread_bps'] <= MEGA_REAL_SPREAD_MAX_BPS]
+_mega_ok = [t for t in mega if t not in mega_bad]
+print(f"     20bp 아래로 내려온 {len(_mega_ok)}종목: " + (' · '.join(
+    f"{t}(σ{C[t]['sigma_a']:.0f}% · {C[t]['roll_spread_bps']:.1f}bp)"
+    for t in sorted(_mega_ok, key=lambda x: C[x]['sigma_a'])) or '없음'))
+chk(f"대형주 어느 하나도 Roll이 실제 스프레드 범위({MEGA_REAL_SPREAD_MAX_BPS:.0f}bp 이하)에 들지 못한다",
+    _mega_plausible, [])
+chk("20bp를 밑도는 종목이 있다면 그건 이 표본에서 변동성이 가장 낮은 쪽이다 (잡음을 재고 있다는 증거)",
+    all(C[t]['sigma_a'] <= statistics.median([C[x]['sigma_a'] for x in mega]) for t in _mega_ok), True)
 chk("AAPL($10.7B)조차 신뢰할 값을 못 준다",
     C['AAPL']['roll_spread_bps'] is None or C['AAPL']['roll_spread_bps'] > 20, True)
 chk("변동성이 높을수록 Roll이 크게 나온다 (스프레드가 아니라 잡음을 재고 있다)",

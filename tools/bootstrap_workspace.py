@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+"""레포 하나로 작업 공간을 다시 세운다 (2026-09-18 신설).
+
+★ 왜 생겼나
+  이 파이프라인은 클라우드 컨테이너의 `/home/claude` 안에서 돈다. 그 컨테이너는
+  **언제든 초기화된다** — 2026-09-18 하루에 두 번 초기화됐다. 첫 번째 때는 되살리는 데
+  하루가 걸렸다. 코드가 어디 있는지, 어느 파일이 어디로 가야 하는지를 그때그때 찾아냈기 때문이다.
+
+  이제 레포가 그 답을 갖고 있다. 이 도구는 레포 하나에서 작업 공간을 세운다.
+  **되살리는 일이 조사에서 명령 한 줄로 내려오는 것** — 그게 이 파일의 목적이다.
+
+★ 어디에 무엇이 가는가
+  파이프라인은 모든 파일이 `/home/claude` 바로 아래에 평평하게 있다고 가정한다
+  (`pipeline/`·`valuation_models/`만 하위 폴더다). 레포는 성격별로 나눠 두었으므로
+  여기서 그 둘을 이어 준다.
+
+    fundamentals_pipeline/**   →  HOME/**            (구조 그대로 — 코드)
+    ops/ledgers/*              →  HOME/*             (평평하게 — 되살릴 수 없는 파일)
+    ops/{fundamentals,prices,facts,filings,ark,quant}/*  →  HOME/*   (평평하게 — 수집물)
+
+★ 마지막에 반드시 말하는 것 — **무엇이 아직 없는가**
+  세우고 나서 `layer_graph.json`이 아는 입력을 하나씩 확인해, 없는 것을 그 이유와 함께
+  적어 놓는다. 「다 됐다」고 말하고 끝나면 다음 사람이 층이 깨진 뒤에야 알게 된다.
+
+★ 하지 않는 것
+  · 레포를 건드리지 않는다. 읽어서 복사만 한다.
+  · 이미 HOME에 있는 파일을 말없이 덮지 않는다 — `--force` 없이는 건너뛰고 세어 보여 준다.
+    사람이 컨테이너에서 손으로 고친 값이 있을 수 있다.
+
+★ 쓰는 법
+    python3 tools/bootstrap_workspace.py --repo . --home /home/claude
+    python3 tools/bootstrap_workspace.py --self-test
+"""
+import argparse
+import json
+import os
+import shutil
+import sys
+
+CODE_ROOT = 'fundamentals_pipeline'
+DATA_DIRS = ['ops/ledgers', 'ops/fundamentals', 'ops/prices',
+             'ops/facts', 'ops/filings', 'ops/ark', 'ops/quant']
+# 데이터 폴더 안의 설명 문서는 작업 공간으로 옮기지 않는다 — 파이프라인이 읽지 않는다
+SKIP = {'README.md', 'MANIFEST.csv'}
+
+OK = NG = 0
+
+
+def chk(name, a, b):
+    global OK, NG
+    good = a == b
+    print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({a!r} vs {b!r})"))
+    OK += good
+    NG += (not good)
+
+
+def plan(repo, home):
+    """→ [(src, dst)] — 무엇을 어디로 옮길지. 실제로 옮기지는 않는다(검사 가능하게)."""
+    jobs = []
+    code = os.path.join(repo, CODE_ROOT)
+    if os.path.isdir(code):
+        for dp, dn, fn in os.walk(code):
+            dn[:] = [d for d in dn if d != '__pycache__']
+            for n in fn:
+                src = os.path.join(dp, n)
+                rel = os.path.relpath(src, code)
+                jobs.append((src, os.path.join(home, rel)))
+    for d in DATA_DIRS:
+        full = os.path.join(repo, d)
+        if not os.path.isdir(full):
+            continue
+        for n in sorted(os.listdir(full)):
+            src = os.path.join(full, n)
+            if os.path.isdir(src) or n in SKIP or n.startswith('.'):
+                continue
+            jobs.append((src, os.path.join(home, n)))       # ★ 평평하게
+    return jobs
+
+
+def apply(jobs, force):
+    made, skipped = [], []
+    for src, dst in jobs:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.exists(dst) and not force:
+            skipped.append(dst)
+            continue
+        shutil.copy2(src, dst)
+        made.append(dst)
+    return made, skipped
+
+
+def missing_inputs(graph, home):
+    """그래프가 아는 입력 중 HOME에 없는 것 → [(파일, 이유, 읽는 층 수)]"""
+    reads, writes = {}, {}
+    for s, v in graph.items():
+        for f in (v.get('reads') or []):
+            reads[f] = reads.get(f, 0) + 1
+        for f in (v.get('writes') or []):
+            writes.setdefault(f, []).append(s)
+    out = []
+    for f, n in sorted(reads.items()):
+        if os.path.exists(os.path.join(home, f)) or os.path.exists(
+                os.path.join(home, 'pipeline', 'out', os.path.basename(f))):
+            continue
+        prod = writes.get(f)
+        why = ('돌면 생긴다: ' + ' '.join(prod)) if prod else '아무 층도 만들지 않는다 — 넣어 줘야 한다'
+        out.append((f, why, n))
+    return out
+
+
+def self_test():
+    import tempfile
+    print("자체검사 — 무엇이 어디로 가는가\n")
+    with tempfile.TemporaryDirectory() as t:
+        repo, home = os.path.join(t, 'repo'), os.path.join(t, 'home')
+        os.makedirs(os.path.join(repo, CODE_ROOT, 'pipeline'))
+        os.makedirs(os.path.join(repo, 'ops', 'ledgers'))
+        os.makedirs(os.path.join(repo, 'ops', 'prices'))
+        open(os.path.join(repo, CODE_ROOT, 'run_pipeline.sh'), 'w').write('#')
+        open(os.path.join(repo, CODE_ROOT, 'pipeline', 's0_universe.py'), 'w').write('#')
+        open(os.path.join(repo, 'ops', 'ledgers', 'panel_merged.csv'), 'w').write('t\n')
+        open(os.path.join(repo, 'ops', 'ledgers', 'README.md'), 'w').write('설명')
+        open(os.path.join(repo, 'ops', 'prices', 'daily_prices.csv'), 'w').write('p\n')
+
+        jobs = plan(repo, home)
+        dsts = sorted(os.path.relpath(d, home).replace('\\', '/') for _, d in jobs)
+        chk('코드는 구조를 지키고 데이터는 평평하게 온다', dsts,
+            ['daily_prices.csv', 'panel_merged.csv', 'pipeline/s0_universe.py', 'run_pipeline.sh'])
+        chk('데이터 폴더의 설명 문서는 옮기지 않는다',
+            any('README.md' in d for _, d in jobs), False)
+
+        made, skipped = apply(jobs, force=False)
+        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (4, 0))
+        chk('사람 파일이 HOME 바로 아래에 온다',
+            os.path.exists(os.path.join(home, 'panel_merged.csv')), True)
+
+        # 두 번째 — 이미 있는 것을 말없이 덮지 않는다
+        open(os.path.join(home, 'panel_merged.csv'), 'w').write('사람이 고친 값\n')
+        made2, skipped2 = apply(plan(repo, home), force=False)
+        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 4))
+        chk('사람이 고친 값이 그대로다',
+            open(os.path.join(home, 'panel_merged.csv')).read(), '사람이 고친 값\n')
+        apply(plan(repo, home), force=True)
+        chk('--force면 레포 값으로 돌아간다',
+            open(os.path.join(home, 'panel_merged.csv')).read(), 't\n')
+
+        graph = {'a.py': {'reads': ['panel_merged.csv', 'universe.csv', 'gone.csv'],
+                          'writes': ['universe.csv']}}
+        miss = missing_inputs(graph, home)
+        chk('있는 입력은 없는 것으로 세지 않는다',
+            [f for f, _, _ in miss], ['gone.csv', 'universe.csv'])
+        chk('만드는 층이 있으면 그렇게 말한다',
+            [w for f, w, _ in miss if f == 'universe.csv'][0].startswith('돌면 생긴다'), True)
+        chk('아무도 안 만들면 넣어 달라고 말한다',
+            [w for f, w, _ in miss if f == 'gone.csv'][0].endswith('넣어 줘야 한다'), True)
+
+    print("\n" + "=" * 58)
+    print(f"  OK {OK} · NG {NG}")
+    return 1 if NG else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--repo', default='.')
+    ap.add_argument('--home', default='/home/claude')
+    ap.add_argument('--force', action='store_true', help='이미 있는 파일도 레포 값으로 덮는다')
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--self-test', action='store_true')
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+
+    repo, home = os.path.abspath(a.repo), os.path.abspath(a.home)
+    jobs = plan(repo, home)
+    print(f"① 레포 {repo}\n   작업 공간 {home}\n   옮길 파일 {len(jobs)}개")
+    if a.dry_run:
+        for s, d in jobs[:20]:
+            print(f"     {os.path.relpath(d, home)}")
+        print(f"     … 총 {len(jobs)}개 (dry-run이라 아무것도 쓰지 않았습니다)")
+        return 0
+
+    made, skipped = apply(jobs, a.force)
+    os.makedirs(os.path.join(home, 'pipeline', 'out'), exist_ok=True)
+    print(f"\n② 놓음 {len(made)} · 이미 있어 건너뜀 {len(skipped)}"
+          + ("  (--force로 덮을 수 있습니다)" if skipped else ""))
+
+    gpath = os.path.join(home, 'layer_graph.json')
+    if not os.path.exists(gpath):
+        print("\n③ layer_graph.json이 없어 부족한 입력을 셀 수 없습니다.")
+        return 1
+    graph = json.load(open(gpath, encoding='utf-8'))['그래프']
+    miss = missing_inputs(graph, home)
+    hard = [m for m in miss if '아무 층도' in m[1]]
+    print(f"\n③ 그래프 {len(graph)}층이 아는 입력 중 아직 없는 것 {len(miss)}개"
+          f" (그중 {len(hard)}개는 돌려도 안 생깁니다)")
+    for f, why, n in hard:
+        print(f"     · {f:<42} {n}개 층이 읽는다 — {why}")
+
+    print("\n" + "=" * 58)
+    print("  ※ 이제 `bash run_pipeline.sh` 또는 `python3 tools/run_restored.py`를 돌리십시오.")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
