@@ -36,7 +36,10 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-UNIVERSE = os.path.join(REPO, 'fundamentals_pipeline', 'pipeline', 'out', 'universe.csv')
+# ★ 레포 안의 유니버스 사본을 읽는다. `fundamentals_pipeline/pipeline/out/`은 **컨테이너에서만**
+#   만들어지는 산출물 자리라 레포에 없다 — 형제 도구(collect_filings.py)와 같은 파일을 본다.
+#   2026-09-18 첫 Actions 실행이 여기서 바로 넘어졌다(FileNotFoundError, 8초 만에 종료).
+UNIVERSE = 'ops/fundamentals/universe.csv'
 OUT_DIR = os.path.join(REPO, 'ops', 'facts')
 OUT_CSV = os.path.join(OUT_DIR, 'facts.csv')
 UA = "multica-quant-ops xbrl fact vintages (shin.buheon@classmethod.jp)"
@@ -200,6 +203,10 @@ def main(argv=None):
     if a.self_test:
         return _self_test()
 
+    if not os.path.exists(a.universe):
+        print(f'유니버스 파일이 없습니다 — {a.universe}')
+        print('레포 기준 상대경로입니다. 레포 루트에서 돌리고 있는지 확인하십시오.')
+        return 1
     pairs = load_universe(a.universe)
     if a.limit:
         pairs = pairs[:a.limit]
