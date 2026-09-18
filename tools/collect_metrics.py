@@ -44,21 +44,33 @@ import urllib.error
 import urllib.request
 
 BASE = 'https://financialmodelingprep.com'
+# ★ 2026-09-18 실측 — /api/v3·/api/v4 는 **죽었다**
+#   첫 탐침에서 네 엔드포인트가 전부 HTTP 403이었다. 유료 기능이라서가 아니라,
+#   FMP가 2025-08-31 이후 발급된 키에 대해 legacy 계열을 닫았기 때문이다.
+#   지금 쓸 주소는 `/stable/` 하나다. 이 사실을 여기 적어 두지 않으면 다음 사람이
+#   같은 403을 보고 또 「유료라서 안 된다」고 읽는다.
 UNIVERSE = 'ops/fundamentals/universe.csv'
 OUT_DIR = 'ops/metrics'
 DAILY_CAP = 250          # 무료 키 하루 한도
 
+# ★ 카나리아 — 어느 요금제에서나 되는 엔드포인트.
+#   이게 실패하면 **판정을 하지 않는다.** 전부 403일 때 「유료 티어 밖」이라고 적는 것과
+#   「키나 주소가 잘못됐다」고 적는 것은 다른 말이고, 구분하지 않으면 도구가 거짓말을 한다.
+#   첫 탐침에서 실제로 그 거짓말을 했다 — legacy 주소를 찌르고 「유료라서 없다」고 결론냈다.
+CANARY = ('profile', '/stable/profile?symbol={t}', ['symbol', 'companyName'])
+
 # 찔러 볼 후보. (이름, 경로 틀, 우리가 찾는 열들)
 #   ★ 이 목록은 「있을 것이다」가 아니라 「있는지 확인할 것이다」의 목록이다.
 CANDIDATES = [
-    ('ratios_ttm',   '/api/v3/ratios-ttm/{t}',
-     ['currentRatioTTM', 'debtEquityRatioTTM', 'interestCoverageTTM',
+    CANARY,
+    ('ratios_ttm',   '/stable/ratios-ttm?symbol={t}',
+     ['currentRatioTTM', 'debtToEquityRatioTTM', 'interestCoverageRatioTTM',
       'operatingProfitMarginTTM', 'netProfitMarginTTM']),
-    ('score',        '/api/v4/score?symbol={t}',
+    ('score',        '/stable/financial-scores?symbol={t}',
      ['altmanZScore', 'piotroskiScore']),
-    ('key_metrics',  '/api/v3/key-metrics-ttm/{t}',
+    ('key_metrics',  '/stable/key-metrics-ttm?symbol={t}',
      ['freeCashFlowPerShareTTM', 'marketCapTTM']),
-    ('price_target', '/api/v4/price-target-consensus?symbol={t}',
+    ('price_target', '/stable/price-target-consensus?symbol={t}',
      ['targetConsensus', 'targetMedian']),
 ]
 
@@ -120,7 +132,19 @@ def probe(key, ticker):
 
 
 def probe_verdict(report):
-    """제안서 검증표의 미확인 두 줄에 답한다."""
+    """제안서 검증표의 미확인 두 줄에 답한다.
+
+    ★ 카나리아가 죽었으면 아무 판정도 하지 않는다. 전부 403인 상황에서 「유료 티어 밖」은
+      가장 그럴듯하면서 가장 틀리기 쉬운 답이다 — 키가 아직 안 살았거나, 주소 계열이
+      바뀌었거나, 요청이 잘못됐어도 똑같이 403이 온다.
+    """
+    can = next((e for e in report['endpoints'] if e['name'] == CANARY[0]), None)
+    if can is not None and not can['usable']:
+        why = (f"카나리아({CANARY[0]})도 HTTP {can['http']}입니다. "
+               "이건 요금제 문제가 아니라 **키가 아직 안 살았거나 주소 계열이 맞지 않는** 것입니다. "
+               "FMP는 2025-08-31 이후 발급된 키에 legacy(/api/v3·/api/v4)를 닫았습니다 — "
+               "이 도구는 /stable/ 을 씁니다.")
+        return {'판정불가': why}
     out = {}
     for e in report['endpoints']:
         if e['name'] == 'score':
@@ -203,6 +227,22 @@ def self_test():
     v2 = probe_verdict(rep2)
     chk('값이 있어도 「정의가 같은지는 사람이 본다」를 함께 적는다',
         '같은 공식이라는 것은 다르다' in v2['altman_piotroski'], True)
+
+    # ★ 카나리아가 죽으면 판정하지 않는다 — 첫 탐침에서 이 도구가 한 거짓말을 막는 검사
+    dead = dict(probed_on='x', ticker='T', endpoints=[
+        dict(name=CANARY[0], http=403, note='Forbidden', usable=False,
+             fields_present=[], fields_missing=list(CANARY[2]), sample={}),
+        dict(name='score', http=403, note='Forbidden', usable=False,
+             fields_present=[], fields_missing=['altmanZScore'], sample={}),
+    ])
+    vd = probe_verdict(dead)
+    chk('전부 403이면 「유료 티어 밖」이라고 단정하지 않는다',
+        'altman_piotroski' in vd, False)
+    chk('대신 키·주소 문제일 수 있다고 적는다', '판정불가' in vd, True)
+    chk('후보 목록이 legacy(/api/v3·/api/v4)를 쓰지 않는다',
+        [n for n, p, _ in CANDIDATES if '/api/v' in p], [])
+    chk('카나리아가 후보 맨 앞에 있다 (다른 것보다 먼저 답을 준다)',
+        CANDIDATES[0][0], CANARY[0])
 
     chk('호출 계획을 세운다 (69종목 × 2 = 138)', plan_calls(['x'] * 69, ['ratios_ttm', 'score']), 138)
     chk('한도를 넘는 계획을 알아본다',
