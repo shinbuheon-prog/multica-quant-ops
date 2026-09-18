@@ -2,10 +2,16 @@
 """복원된 층만 순서대로 돌리고 집계한다 — 사고 이후의 임시 지휘자.
 
 ★ 왜 따로 있나 (2026-09-18)
-  `run_pipeline.sh`는 94단계를 전부 부른다. 지금은 그중 39개가 없어서 그대로 돌리면
-  「없는 파일」 오류가 40번 쏟아지고 **살아 있는 층이 통과했는지가 그 안에 묻힌다.**
+  `run_pipeline.sh`는 전 층을 부른다. 지금은 그중 39개가 없어서 그대로 돌리면
+  「없는 파일」 오류가 쏟아지고 **살아 있는 층이 통과했는지가 그 안에 묻힌다.**
   이 도구는 layer_graph에 적힌 **순서를 그대로 지키되 없는 층은 건너뛰고**, 건너뛴 것을
   숨기지 않고 세어 화면에 남긴다. 복원이 끝나면 이 파일은 버리고 run_pipeline.sh로 돌아간다.
+
+★ 기준선(--floor) — CI가 이 도구로 되돌아감을 잡는다 (2026-09-18 추가)
+  「NG가 하나도 없어야 한다」는 지금 참이 아니고, 참이 될 때까지 기다리면 그 사이에 생기는
+  되돌아감을 아무도 못 잡는다. 그래서 **지금 측정한 값을 바닥으로 박고, 그보다 나빠지면
+  실패시킨다.** 좋아지면 바닥을 올리라고 말한다 — 올리는 일은 사람이 한다.
+  바닥 파일: `ops/verify_floor.json` {min_ok, max_ng, max_died, …}
 
 ★ 하지 않는 것
   · 순서를 바꾸지 않는다. 「읽는 것보다 먼저 돈다」가 이 시스템의 순서 원칙이고,
@@ -17,6 +23,7 @@
 import argparse, json, os, re, subprocess, sys, time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+
 
 def find(script, base):
     """layer_graph의 이름으로 실제 파일을 찾는다. pipeline/ · valuation_models/ 아래도 본다."""
@@ -33,6 +40,7 @@ def main():
     ap.add_argument('--base', default=BASE)
     ap.add_argument('--graph', default='')
     ap.add_argument('--stop-after', type=int, default=0, help='이 순번까지만 (0이면 전부)')
+    ap.add_argument('--floor', default='', help='ops/verify_floor.json — 이보다 나빠지면 실패')
     a = ap.parse_args()
     graph = a.graph or os.path.join(a.base, 'layer_graph.json')
     G = json.load(open(graph, encoding='utf-8'))['그래프']
@@ -78,8 +86,38 @@ def main():
     print(f"\n  건너뛴 층 {len(skipped)}개 — 아직 복원되지 않았습니다:")
     for order, script, label in skipped:
         print(f"     {order:>2} {script:<28} {label[:44]}")
+
+    if a.floor:
+        return _floor(a.floor, tot_ok, tot_ng, len(died))
     print("\n  ※ 이 도구는 복원 중에만 씁니다. 전부 돌아오면 run_pipeline.sh로 돌아가십시오.")
     return 1 if (tot_ng or died) else 0
+
+
+def _floor(path, ok, ng, died):
+    """측정값이 바닥보다 나빠지면 실패. 좋아지면 바닥을 올리라고 말한다."""
+    if not os.path.exists(path):
+        print(f"\n  ⚠ 기준선 파일이 없습니다: {path}")
+        return 2
+    F = json.load(open(path, encoding='utf-8'))
+    bad = []
+    if ok < F['min_ok']:
+        bad.append(f"통과 검사가 {F['min_ok']} → {ok}로 줄었다")
+    if ng > F['max_ng']:
+        bad.append(f"실패 검사가 {F['max_ng']} → {ng}로 늘었다")
+    if died > F['max_died']:
+        bad.append(f"집계선 없이 끝난 층이 {F['max_died']} → {died}로 늘었다")
+    print(f"\n  기준선({F.get('measured_on','?')} 실측) OK≥{F['min_ok']} · "
+          f"NG≤{F['max_ng']} · 터진 층≤{F['max_died']}")
+    print(f"  이번 실행     OK {ok} · NG {ng} · 터진 층 {died}")
+    if bad:
+        print("  ✗ 되돌아갔습니다:")
+        for b in bad:
+            print(f"     · {b}")
+        return 1
+    better = (ok > F['min_ok'], ng < F['max_ng'], died < F['max_died'])
+    print("  ✓ 기준선 유지" + (" — 좋아졌습니다. 기준선을 올리십시오 "
+                              f"({path})" if any(better) else ""))
+    return 0
 
 
 if __name__ == '__main__':
