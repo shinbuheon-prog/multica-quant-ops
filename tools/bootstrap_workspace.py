@@ -15,8 +15,8 @@
   여기서 그 둘을 이어 준다.
 
     fundamentals_pipeline/**   →  HOME/**            (구조 그대로 — 코드)
-    ops/ledgers/*              →  HOME/*             (평평하게 — 되살릴 수 없는 파일)
-    ops/{fundamentals,prices,facts,filings,ark,quant}/*  →  HOME/*   (평평하게 — 수집물)
+    ops/{ledgers,prices,fundamentals,ark,quant}/*  →  HOME/*        (평평하게)
+    ops/{facts,filings,fundamentals}/*             →  HOME/ops/…/*   (구조 그대로)
 
 ★ 마지막에 반드시 말하는 것 — **무엇이 아직 없는가**
   세우고 나서 `layer_graph.json`이 아는 입력을 하나씩 확인해, 없는 것을 그 이유와 함께
@@ -38,8 +38,12 @@ import shutil
 import sys
 
 CODE_ROOT = 'fundamentals_pipeline'
-DATA_DIRS = ['ops/ledgers', 'ops/fundamentals', 'ops/prices',
-             'ops/facts', 'ops/filings', 'ops/ark', 'ops/quant']
+# 평평하게 — 파이프라인이 `/home/claude/<이름>`으로 읽는 것들
+FLAT_DIRS = ['ops/ledgers', 'ops/prices', 'ops/fundamentals', 'ops/ark', 'ops/quant']
+# 구조 그대로 — 코드가 `ops/…/…`라고 적어 둔 것들
+#   `s0b_prices.py`는 ops/filings/filings.txt를, 수집기는 ops/facts/facts.csv를 그 경로로 읽는다.
+#   여기를 평평하게 펴면 「없다」고 조용히 건너뛴다 — 오류가 아니라 침묵이라 더 위험하다.
+TREE_DIRS = ['ops/facts', 'ops/filings', 'ops/fundamentals']
 # 데이터 폴더 안의 설명 문서는 작업 공간으로 옮기지 않는다 — 파이프라인이 읽지 않는다
 SKIP = {'README.md', 'MANIFEST.csv'}
 
@@ -65,7 +69,7 @@ def plan(repo, home):
                 src = os.path.join(dp, n)
                 rel = os.path.relpath(src, code)
                 jobs.append((src, os.path.join(home, rel)))
-    for d in DATA_DIRS:
+    for d, flat in [(x, True) for x in FLAT_DIRS] + [(x, False) for x in TREE_DIRS]:
         full = os.path.join(repo, d)
         if not os.path.isdir(full):
             continue
@@ -73,7 +77,9 @@ def plan(repo, home):
             src = os.path.join(full, n)
             if os.path.isdir(src) or n in SKIP or n.startswith('.'):
                 continue
-            jobs.append((src, os.path.join(home, n)))       # ★ 평평하게
+            dst = os.path.join(home, n) if flat else os.path.join(home, d, n)
+            if (src, dst) not in jobs:
+                jobs.append((src, dst))
     return jobs
 
 
@@ -116,6 +122,8 @@ def self_test():
         os.makedirs(os.path.join(repo, CODE_ROOT, 'pipeline'))
         os.makedirs(os.path.join(repo, 'ops', 'ledgers'))
         os.makedirs(os.path.join(repo, 'ops', 'prices'))
+        os.makedirs(os.path.join(repo, 'ops', 'filings'))
+        open(os.path.join(repo, 'ops', 'filings', 'filings.txt'), 'w').write('f\n')
         open(os.path.join(repo, CODE_ROOT, 'run_pipeline.sh'), 'w').write('#')
         open(os.path.join(repo, CODE_ROOT, 'pipeline', 's0_universe.py'), 'w').write('#')
         open(os.path.join(repo, 'ops', 'ledgers', 'panel_merged.csv'), 'w').write('t\n')
@@ -125,19 +133,22 @@ def self_test():
         jobs = plan(repo, home)
         dsts = sorted(os.path.relpath(d, home).replace('\\', '/') for _, d in jobs)
         chk('코드는 구조를 지키고 데이터는 평평하게 온다', dsts,
-            ['daily_prices.csv', 'panel_merged.csv', 'pipeline/s0_universe.py', 'run_pipeline.sh'])
+            ['daily_prices.csv', 'ops/filings/filings.txt', 'panel_merged.csv',
+             'pipeline/s0_universe.py', 'run_pipeline.sh'])
+        chk('ops 경로로 읽는 파일은 펴지 않는다 (펴면 조용히 건너뛴다)',
+            os.path.join(home, 'filings.txt') in [d for _, d in jobs], False)
         chk('데이터 폴더의 설명 문서는 옮기지 않는다',
             any('README.md' in d for _, d in jobs), False)
 
         made, skipped = apply(jobs, force=False)
-        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (4, 0))
+        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (5, 0))
         chk('사람 파일이 HOME 바로 아래에 온다',
             os.path.exists(os.path.join(home, 'panel_merged.csv')), True)
 
         # 두 번째 — 이미 있는 것을 말없이 덮지 않는다
         open(os.path.join(home, 'panel_merged.csv'), 'w').write('사람이 고친 값\n')
         made2, skipped2 = apply(plan(repo, home), force=False)
-        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 4))
+        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 5))
         chk('사람이 고친 값이 그대로다',
             open(os.path.join(home, 'panel_merged.csv')).read(), '사람이 고친 값\n')
         apply(plan(repo, home), force=True)
