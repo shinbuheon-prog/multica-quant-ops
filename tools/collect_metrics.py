@@ -97,6 +97,15 @@ def chk(name, a, b):
 
 
 # ═══════════════════════════════════════════════ 받아오기 (그물망 하나)
+# HTTP 상태를 사람 말로 — 같은 실패도 원인이 다르면 다르게 적어야 한다 (2026-09-18 실측)
+STATUS_MEANING = {
+    401: '키가 거부됨',
+    402: '**이 종목이 무료 티어 밖** (호출 수 문제가 아니다 — FMP 무료는 87종목 안팎으로 제한된다)',
+    403: '주소 계열이 맞지 않거나 권한 없음 (/api/v3·/api/v4는 2025-08-31 이후 키에 닫혔다)',
+    429: '호출 한도 초과 (하루 250회)',
+}
+
+
 def fetch(url, key, timeout=30):
     """→ (status, payload|None, note). 예외를 밖으로 던지지 않는다 — 한 종목 때문에 멈추지 않는다."""
     sep = '&' if '?' in url else '?'
@@ -266,6 +275,10 @@ def self_test():
     chk('호출 계획을 세운다 (69종목 × 2 = 138)', plan_calls(['x'] * 69, ['ratios_ttm', 'score']), 138)
     chk('기본 3개도 한도 안에 든다 (69 × 3 = 207 ≤ 250)',
         plan_calls(['x'] * 69, ['ratios_ttm', 'score', 'price_target']) <= DAILY_CAP, True)
+    chk('402와 429를 다르게 읽는다 (종목 제한 vs 호출 한도)',
+        ('무료 티어 밖' in STATUS_MEANING[402], '한도 초과' in STATUS_MEANING[429]), (True, True))
+    chk('402 설명이 「호출 수 문제가 아니다」라고 못박는다',
+        '호출 수 문제가 아니다' in STATUS_MEANING[402], True)
     chk('한도를 넘는 계획을 알아본다',
         plan_calls(['x'] * 69, [c[0] for c in CANDIDATES]) > DAILY_CAP, True)
     print("\n" + "=" * 58)
@@ -335,6 +348,14 @@ def main():
         bad = [r['ticker'] for r in rows if r['http_notes']]
         if bad:
             print(f"     사유가 붙은 종목 {len(bad)}: {' '.join(bad[:10])}{' …' if len(bad) > 10 else ''}")
+        # ★ 402가 나오면 「한도」가 아니라 「종목 제한」이다. 이 둘을 섞으면 다음 사람이
+        #   「내일 다시 돌리면 되겠지」라고 읽는다 — 내일도 안 된다.
+        _402 = [r['ticker'] for r in rows if '402' in (r['http_notes'] or '')]
+        if _402:
+            print(f"\n     ⚠ HTTP 402 {len(_402)}종목 — {STATUS_MEANING[402]}")
+            print(f"       덮이는 종목: {len(rows) - len(_402)}/{len(rows)}"
+                  f" ({(len(rows)-len(_402))/len(rows):.0%})")
+            print("       이건 내일 다시 돌려도 달라지지 않습니다.")
         print("\n③ 검사")
         chk('종목이 중복되지 않는다', len({r['ticker'] for r in rows}), len(rows))
         chk('유니버스 밖 종목이 없다', sorted(set(r['ticker'] for r in rows) - set(tickers)), [])
