@@ -19,14 +19,23 @@
 ★ 되찾는 열과 출처
   ticker · judgment_score · verdict · health_grade · health_points · key_multiple · scored_on
       → sheet_export.csv의 티커·투자점수·판정·건전성등급·건전성점수·핵심배수·채점일
-  analyst_upside_pct
-      → sheet_export.csv 「현재가여력」의 숫자 부분("-33.1% (09-04 $105.53 대비)" → -33.1)
+  (analyst_upside_pct는 **되찾지 않는다** — 아래 「되찾지 못하는 열」 참고)
   score_basis
       → sheet_export.csv 「건전성공란사유」를 **거꾸로 되돌린다.** 그 열은 core_gate.py의
         health_blank_why()가 score_basis를 사람 말로 바꾼 결과이고, 대응표가 3줄뿐이라
         1:1로 역변환된다. 사유가 빈 행은 score_basis도 빈칸이다(모르는 것을 채우지 않는다).
 
+★ analyst_upside_pct — 처음에 잘못 채웠다가 되돌렸다 (2026-09-18)
+  시트의 「현재가여력」을 이 열로 옮겼었다. 그런데 복원본으로 시트를 다시 만들어 살아남은
+  시트와 대조해 보니 **매력도가 45종목에서 한 등급씩 내려갔다.** 원인은 분명했다 —
+  `s9_sheet_export.py`는 매력도를 낼 때 judgment_scores.csv의 `analyst_upside_pct`를 쓰고,
+  시트의 「현재가여력」은 밸류에이션 워크북(9f층)이 소유하는 **다른 값**이다. 예: AAPL은
+  옛 시트에서 현재가여력 -42.5%인데 매력도가 A다 — 그 값이 매력도에 들어갔다면
+  「여력 ≤ -20% → 한 등급 강등」에 걸려 B였어야 한다. 즉 둘은 같은 열이 아니다.
+  이름이 비슷하다고 이어 붙이면 안 된다는 걸 대조가 잡아 줬다. 지금은 **빈칸**이다.
+
 ★ 되찾지 못하는 열 (그대로 빈칸)
+  analyst_upside_pct — 채점 시점의 애널리스트 컨센서스 여력. 시트로 나가지 않았다.
   채점 5항목 소계(매출성장·수익성·재무건전성·사업질·밸류에이션)는 시트로 안 나갔다.
   다만 **통합 대시보드 「채점 근거」 표에 41종목분이 남아 있다** — 이 도구는 그 표도 같이
   읽어 붙인다(--dashboard 인자). 나머지 종목은 빈칸이다.
@@ -51,12 +60,6 @@ def chk(name, a, b):
     good = a == b
     print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({a!r} vs {b!r})"))
     OK += good; NG += (not good)
-
-
-def upside_of(cell):
-    """「-33.1% (09-04 $105.53 대비)」 → -33.1. 숫자가 없으면 빈칸."""
-    m = re.match(r'\s*([+-]?\d+(?:\.\d+)?)\s*%', (cell or ''))
-    return m.group(1) if m else ''
 
 
 def parse_dashboard(path):
@@ -123,7 +126,8 @@ def main():
             'key_multiple': r['핵심배수'].strip(),
             'scored_on': r['채점일'].strip(),
             'score_basis': basis,
-            'analyst_upside_pct': upside_of(r.get('현재가여력')),
+            # ★ 시트의 「현재가여력」을 여기 넣지 않는다 — 위 머리말 참고. 빈칸이 맞다.
+            'analyst_upside_pct': '',
             **{f'rubric_{k}': e.get(k, '') for k in RUBRIC},
             'rubric_n': e.get('n', ''),
             'recovered_from': '+'.join(src),
@@ -146,6 +150,9 @@ def main():
     _bad = [r['ticker'] for r in out if r['rubric_n']
             and sum(1 for k in RUBRIC if r[f'rubric_{k}']) != int(r['rubric_n'])]
     chk('항목수와 실제로 채워진 소계 개수가 같다', _bad, [])
+    # ★ 위 사연 그대로 — 시트의 「현재가여력」이 이 열로 새어 들어오지 않았는지 매번 본다.
+    chk('analyst_upside_pct는 비어 있다 (현재가여력을 옮겨 붙이지 않았다)',
+        sorted({r['analyst_upside_pct'] for r in out}), [''])
 
     # ★ 되찾은 값이 서로 맞물리는지 — 채점 루브릭을 역산해 시트 점수를 다시 만든다.
     #   항목은 2점 만점이고 총점은 **있는 항목의 평균 × 5**(10점 만점)다. 대시보드 표
