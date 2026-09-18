@@ -126,6 +126,24 @@ chk("패널과 선행수익률이 1:1", len(fwd_rows), len(rows))
 chk("(기준일, 종목)이 중복되지 않는다",
     len({(r['asof'], r['ticker']) for r in rows}), len(rows))
 
+# ★ 2026-09-18 — 결함 대장 「panel-ragged-edge」(2026-09-06)가 **이 파일에 COVER_MIN이 있어야
+#   한다**고 지목해 두었는데 복원본에 없었다. 9l층이 「대장이 지목했으나 코드에 없다」로
+#   잡아 줬다 — 대장이 제 일을 한 것이고, 여기 다시 넣는 게 맞는 대응이다.
+#   원래 사고: 격자의 마지막을 달력 마지막 날로 잡았는데 그날은 소수 종목만 값이 있는
+#   들쭉날쭉한 끝단이었다. 가격 조회가 앞의 값을 채워 주는 바람에(forward fill) 커버리지를
+#   재면 늘 100%로 보였고, 채워진 값과 실제 관측을 구분하지 않아 안 잡혔다.
+#   지금은 `price_view`가 PRICE_STALE_DAYS(7일)보다 묵은 종가를 「그 시점에 없던 종목」으로
+#   빼므로 채워지지 않는다. 그래도 **채워지지 않는다는 사실 자체를 검사로 묶어 둔다** —
+#   그 규칙이 언젠가 느슨해지면 조용히 넘어가는 대신 여기서 깨진다.
+COVER_MIN = 0.5          # 최대 횡단면 대비 이 아래면 「들쭉날쭉한 끝단」으로 본다
+_cover_floor = max(_n) * COVER_MIN
+_ragged = [(a, n) for a, n in counts if 0 < n < _cover_floor]
+print(f"     COVER_MIN {COVER_MIN:.0%}(={_cover_floor:.0f}종목) 미만 기준일 {len(_ragged)}개"
+      + (f" — {' · '.join(f'{a}({n})' for a, n in _ragged[:5])}" if _ragged else ""))
+chk(f"횡단면이 최대의 {COVER_MIN:.0%}에 못 미치는 기준일이 없다 (들쭉날쭉한 끝단)", _ragged, [])
+chk("격자의 마지막 기준일도 들쭉날쭉하지 않다 (사고가 났던 바로 그 자리)",
+    counts[-1][1] >= _cover_floor, True)
+
 
 # ═════════════════════════════ 3. 얇은 구간 / 넓은 구간 경계
 have = [(a, n) for a, n in counts if n > 0]
