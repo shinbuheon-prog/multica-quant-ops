@@ -322,7 +322,11 @@ for t in sorted(U):
         'price': f'{PX[t]:.4f}' if t in PX else '', 'price_date': PXD.get(t, ''),
         'score': j['judgment_score'], 'verdict': j['verdict'],
         'health_grade': j['health_grade'], 'health_points': j['health_points'],
-        'confidence': f"{sg['conf']['overall']:.3f}",
+        # ★ 2026-09-18 — 3층의 「신뢰도」 환산 곡선이 컨테이너 초기화로 유실됐다.
+        #   지어내지 않고 비우기로 했으므로(사용자 결정) overall이 None일 수 있다.
+        #   공란은 미달이 아니다 — core_gate.json 원칙 ②와 같은 취급이다.
+        'confidence': ('' if sg['conf']['overall'] is None
+                       else f"{sg['conf']['overall']:.3f}"),
         'conf_px_obs': sg['conf']['n_px'],
         'conf_fin_age': (sg['conf']['fin_age_days'] if sg['conf']['fin_age_days'] is not None else ''),
         'adj_quality': ('수정주가' if sg['conf']['adj'] == 'adjusted' else '종가만'),
