@@ -1,0 +1,86 @@
+# 장기 가격 이력 백필 — 손으로만 돌린다 (2026-09-18 신설)
+#
+# 왜 있나
+# -------
+# Cowork 세션 컨테이너가 초기화되면서 파이프라인의 가격 저장소(59종목 × 500~1000거래일
+# 수정주가)가 사라졌다. 날마다 도는 `Refresh daily prices`는 그날 하루치를 쌓는 도구라
+# 과거를 되찾지 못한다(미국 종목은 Alpha Vantage 무료 티어에 이력 API가 없어 사실상
+# 한 줄씩 — 2026-09-18 실측으로 `prices_av_backup.csv`의 종목당 관측치 중앙값은 2일).
+#
+# 이 워크플로는 그 한 번을 메운다. 날마다 도는 워크플로는 **건드리지 않는다** — 출력
+# 파일이 다르고(`prices_long_history.csv`), 실행도 손으로만 한다.
+#
+# Yahoo는 공식 API가 아니다(레포의 providers/yahoo.py 머리말 참고). 종목 하나가 실패해도
+# 나머지는 저장되고, 스크립트가 실패 종목을 목록으로 보고한다.
+#
+# 쓰는 법: Actions 탭 → 이 워크플로 → Run workflow
+#   1) 먼저 mode=smoke 로 한 번 (3종목, 파일 안 씀) — 야후가 응답하는지만 본다
+#   2) 괜찮으면 mode=full 로 본 실행
+name: Backfill long price history
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke = 3종목 조회만(파일 안 씀) · full = 전 종목 수집 후 커밋"
+        required: true
+        default: smoke
+        type: choice
+        options: [smoke, full]
+      days:
+        description: "요청할 달력 일수 (1500 ≈ 1000거래일)"
+        required: false
+        default: "1500"
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 네트워크를 타지 않는 검증이다. 여기서 NG가 나면 아래를 돌릴 이유가 없다.
+      - name: Self-test (no network)
+        run: python3 tools/backfill_prices.py --self-test
+
+      - name: Install yfinance
+        run: pip install --quiet yfinance
+
+      - name: Smoke (3 tickers, no write)
+        if: inputs.mode == 'smoke'
+        run: |
+          python3 tools/backfill_prices.py \
+            --tickers-file ops/tickers.txt \
+            --tickers-file ops/tickers_jp.txt \
+            --days "${{ inputs.days }}" \
+            --limit 3 \
+            --dry-run
+
+      - name: Backfill (all tickers)
+        if: inputs.mode == 'full'
+        run: |
+          python3 tools/backfill_prices.py \
+            --tickers-file ops/tickers.txt \
+            --tickers-file ops/tickers_jp.txt \
+            --days "${{ inputs.days }}" \
+            --output ops/prices/prices_long_history.csv
+
+      - name: Commit history
+        if: inputs.mode == 'full'
+        run: |
+          if git diff --quiet -- ops/prices/prices_long_history.csv; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/prices/prices_long_history.csv
+          ROWS=$(( $(wc -l < ops/prices/prices_long_history.csv) - 1 ))
+          git commit -m "prices: backfill long history (${ROWS} rows)"
+          git push
