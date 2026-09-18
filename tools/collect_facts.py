@@ -89,12 +89,20 @@ def sec_fetcher(cik10):
 def rows_from_facts(ticker, doc):
     """companyfacts 문서 → 우리가 쓰는 항목만 (접수번호까지 그대로) 뽑는다.
 
-    한 항목(concept)에 여러 태그 후보가 있으면 **값이 실제로 들어 있는 첫 태그**만 쓴다.
-    둘을 섞으면 같은 분기가 두 계보로 갈려 가짜 리스테이트먼트가 된다.
+    한 항목(concept)에 여러 태그 후보가 있으면 **기간말이 가장 최근까지 오는 태그** 하나만
+    쓴다. 둘을 섞으면 같은 분기가 두 계보로 갈려 가짜 리스테이트먼트가 되므로 섞지는 않는다.
+
+    ★ 2026-09-18 실데이터에서 고쳤다 — 처음엔 「값이 들어 있는 **첫** 태그」를 썼다.
+      AVGO가 그 규칙에 걸렸다: `Revenues`에 2019년까지의 옛 값이 19행 남아 있어서 그걸
+      집어 들고, 2026년까지 살아 있는 `RevenueFromContractWithCustomerExcludingAssessedTax`를
+      보지 않았다. 결과로 AVGO는 최근 분기가 하나도 없어 재무 패널 보강에서 통째로 빠졌다.
+      대시보드가 「표준 매출 태그가 통하는 종목이 25개 중 15개로 오히려 소수」라고 적어 둔
+      그 함정이다. 태그 목록 순서에 기대지 않고 **데이터가 어디까지 살아 있는지**로 고른다.
     """
     gaap = ((doc.get('facts') or {}).get('us-gaap') or {})
     out = []
     for concept, tags in CONCEPTS.items():
+        best = None                # (가장 늦은 기간말, 행 수, 태그, 행들)
         for tag in tags:
             node = gaap.get(tag)
             if not node:
@@ -109,9 +117,13 @@ def rows_from_facts(ticker, doc):
                                     val=it['val'], accn=it['accn'], form=it.get('form', '') or '',
                                     filed=it.get('filed', '') or '', fy=it.get('fy', '') or '',
                                     fp=it.get('fp', '') or ''))
-            if got:
-                out.extend(got)
-                break              # 첫 태그에서 값이 나오면 나머지 후보는 보지 않는다
+            if not got:
+                continue
+            cand = (max(r['end'] for r in got), len(got), tag, got)
+            if best is None or cand[:2] > best[:2]:
+                best = cand
+        if best:
+            out.extend(best[3])    # 한 항목에 한 태그 — 계보를 섞지 않는다
     return out
 
 
@@ -160,9 +172,11 @@ def _self_test():
             dict(start=None, end='2026-01-31', val=None, accn='0001-26-999999',
                  form='10-Q', filed='2026-07-01', fy=2026, fp='Q3'),     # 값 없음
         ]}},
+        # ★ AVGO 함정 재현 — 목록의 첫 태그(Revenues)에 **옛 값만** 남아 있고,
+        #   두 번째 태그가 최근까지 살아 있다. 첫 태그를 집으면 최근 분기를 통째로 놓친다.
         'Revenues': {'units': {'USD': [
-            dict(start='2025-11-01', end='2026-01-31', val=100, accn='A', form='10-Q',
-                 filed='2026-03-11', fy=2026, fp='Q3')]}},
+            dict(start='2019-05-06', end='2019-08-04', val=100, accn='A', form='10-Q',
+                 filed='2019-09-12', fy=2019, fp='Q3')]}},
         'RevenueFromContractWithCustomerExcludingAssessedTax': {'units': {'USD': [
             dict(start='2025-11-01', end='2026-01-31', val=999, accn='B', form='10-Q',
                  filed='2026-03-11', fy=2026, fp='Q3')]}},
@@ -177,9 +191,12 @@ def _self_test():
         sorted(r['val'] for r in rows if r['concept'] == 'ASSETS'), [5364234000, 5453636000])
     chk('양식이 보존된다 (10-Q/A를 수정신고로 가릴 수 있다)',
         sorted(r['form'] for r in rows if r['concept'] == 'ASSETS'), ['10-Q', '10-Q/A'])
-    chk('매출은 첫 태그 하나만 쓴다 (두 계보를 섞지 않는다)',
-        sorted({r['tag'] for r in rows if r['concept'] == 'REV'}), ['Revenues'])
-    chk('그래서 매출 값이 하나다', [r['val'] for r in rows if r['concept'] == 'REV'], [100])
+    chk('매출은 태그 하나만 쓴다 (두 계보를 섞지 않는다)',
+        len({r['tag'] for r in rows if r['concept'] == 'REV'}), 1)
+    chk('옛 태그에 값이 남아 있어도 최근까지 오는 태그를 고른다 (AVGO 함정)',
+        sorted({r['tag'] for r in rows if r['concept'] == 'REV'}),
+        ['RevenueFromContractWithCustomerExcludingAssessedTax'])
+    chk('그래서 매출 값이 새 계보의 것이다', [r['val'] for r in rows if r['concept'] == 'REV'], [999])
     chk('없는 항목은 행을 만들지 않는다', [r for r in rows if r['concept'] == 'OCF'], [])
     chk('gzip 본문을 푼다', decode_body(gzip.compress('{"a":1}'.encode())), '{"a":1}')
     chk('안 눌린 본문도 그대로 읽는다', decode_body(b'{"a":1}'), '{"a":1}')
