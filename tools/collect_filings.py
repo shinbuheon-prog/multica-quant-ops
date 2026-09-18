@@ -46,8 +46,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
-import sys
 import time
 import urllib.request
 from collections.abc import Callable
@@ -61,13 +61,25 @@ UA = "multica-quant-ops filing-date registry (shin.buheon@classmethod.jp)"
 Fetcher = Callable[[str], dict]
 
 
+def decode_body(raw: bytes, content_encoding: str | None = None) -> str:
+    """응답 본문을 문자열로. 압축돼 와도 읽는다.
+
+    ★ 2026-09-18 실측 — 요청 헤더에 `Accept-Encoding: gzip`을 넣었더니 SEC가 압축해 보냈고,
+      urllib은 그것을 풀어 주지 않아 `UnicodeDecodeError: byte 0x8b in position 1`로 죽었다
+      (0x1f 0x8b가 gzip 매직이다). 헤더를 뺐고, 그래도 압축이 오면 여기서 푼다.
+    """
+    if (content_encoding or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return raw.decode("utf-8")
+
+
 def sec_fetcher(cik10: str) -> dict:
     req = urllib.request.Request(
         f"https://data.sec.gov/submissions/CIK{cik10}.json",
-        headers={"User-Agent": UA, "Accept-Encoding": "gzip, deflate"},
+        headers={"User-Agent": UA},
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+        return json.loads(decode_body(resp.read(), resp.headers.get("Content-Encoding")))
 
 
 def is_periodic(form: str) -> bool:
@@ -135,6 +147,14 @@ def self_test() -> int:
           any("10-Q/A" in r for r in got), True)
     check("빈 응답은 빈 목록", rows_from("X", {}), [])
     check("중복 줄은 하나로", len(rows_from("TEST", doc)), len(set(rows_from("TEST", doc))))
+
+    # 2026-09-18 실패에서 나온 검사 — 압축 응답을 못 읽어 전 종목이 죽었다.
+    plain = b'{"a": 1}'
+    check("압축 안 된 본문을 그대로 읽는다", decode_body(plain), '{"a": 1}')
+    check("gzip 본문을 푼다 (헤더 없이 매직만으로)", decode_body(gzip.compress(plain)), '{"a": 1}')
+    check("gzip 본문을 푼다 (Content-Encoding 헤더로)",
+          decode_body(gzip.compress(plain), "gzip"), '{"a": 1}')
+    check("푼 본문이 JSON으로 파싱된다", json.loads(decode_body(gzip.compress(plain))), {"a": 1})
     print(f"\n  OK {ok} · NG {ng}")
     return 1 if ng else 0
 
