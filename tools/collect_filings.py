@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""공시 접수일 레지스트리 수집 — SEC EDGAR 제출 인덱스에서.
+
+왜 있나 (2026-09-18)
+--------------------
+파이프라인 1층은 재무 숫자마다 **그 숫자가 언제 알려졌는지**(known_date)를 붙인다. 그게
+없으면 백테스트가 룩어헤드 편향에 그대로 오염된다. 그 근거가 `filings/*.txt`(정기보고서의
+접수일 레지스트리)인데, 컨테이너 초기화로 사라졌다. 없으면 1층이 known_date를 하나도 못
+붙이고(실측 0/688행), 그 상태로는 아래 층이 전부 의미가 없다.
+
+SEC 제출 인덱스는 무료·공개라 다시 받을 수 있다. 이 스크립트가 그 한 번을 한다.
+
+어디서 도는가
+-------------
+**GitHub Actions에서만 돈다.** Cowork 컨테이너와 데스크톱 작업공간은 둘 다 data.sec.gov가
+프록시에서 403으로 막힌다(2026-09-18 실측). 가격 백필과 같은 사정이다.
+
+무엇을 받나
+-----------
+종목별 `https://data.sec.gov/submissions/CIK##########.json` 의 `filings.recent` 에서
+정기보고서만 고른다(10-K·10-Q·20-F·40-F·6-K 및 각 /A). 1층이 원제출본과 정정신고(/A)를
+구분해 **처음 알려진 날**을 고르므로 /A도 같이 담되 양식을 그대로 적는다.
+
+`recent` 는 최근 약 1,000건이다. 정기보고서는 연 4~8건이라 우리 관심 구간(2~4년)에는
+충분하지만, 종목당 건수가 비정상적으로 적으면 그 사실을 보고한다 — 조용히 넘기지 않는다.
+
+출력
+----
+`ops/filings/filings.txt` 한 파일. 형식은 1층 파서가 읽는 그대로다:
+
+    ticker|form|reportDate|filingDate|accession
+
+1층은 파일 이름이 아니라 **줄 안의 티커**를 쓰므로 한 파일로 충분하다.
+reportDate가 빈 줄(6-K가 흔히 그렇다)은 애초에 적지 않는다 — 1층에서 파싱 실패로 잡히느니
+여기서 세지 않는 편이 정직하다.
+
+실행
+----
+    python3 tools/collect_filings.py --self-test     # 네트워크 없이 로직만
+    python3 tools/collect_filings.py --limit 3       # 3종목만
+    python3 tools/collect_filings.py                 # 본 실행
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+import time
+import urllib.request
+from collections.abc import Callable
+from pathlib import Path
+
+HEADER = "# ticker|form|reportDate|filingDate|accession   (SEC EDGAR submissions)"
+PERIODIC = {"10-K", "10-Q", "20-F", "40-F", "6-K"}
+UA = "multica-quant-ops filing-date registry (shin.buheon@classmethod.jp)"
+
+# (cik10) -> submissions JSON. 시험은 가짜를 주입해 네트워크를 타지 않는다.
+Fetcher = Callable[[str], dict]
+
+
+def sec_fetcher(cik10: str) -> dict:
+    req = urllib.request.Request(
+        f"https://data.sec.gov/submissions/CIK{cik10}.json",
+        headers={"User-Agent": UA, "Accept-Encoding": "gzip, deflate"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
+
+
+def is_periodic(form: str) -> bool:
+    """10-K, 10-Q/A 처럼 /A가 붙은 것도 정기보고서로 본다."""
+    return form.split("/")[0].strip().upper() in PERIODIC
+
+
+def rows_from(ticker: str, doc: dict) -> list[str]:
+    """submissions JSON → 파이프 구분 줄 목록. reportDate가 없는 건은 버린다."""
+    recent = (doc.get("filings") or {}).get("recent") or {}
+    forms = recent.get("form") or []
+    reports = recent.get("reportDate") or []
+    fileds = recent.get("filingDate") or []
+    accns = recent.get("accessionNumber") or []
+    out: list[str] = []
+    for i, form in enumerate(forms):
+        if not is_periodic(form):
+            continue
+        rd = (reports[i] if i < len(reports) else "") or ""
+        fd = (fileds[i] if i < len(fileds) else "") or ""
+        an = (accns[i] if i < len(accns) else "") or ""
+        if len(rd) != 10 or len(fd) != 10 or not an:
+            continue  # 기간말이 없는 6-K 등 — 세지 않는다
+        out.append(f"{ticker}|{form}|{rd}|{fd}|{an}")
+    return sorted(set(out))
+
+
+def read_universe(path: Path) -> list[tuple[str, str]]:
+    """(ticker, cik10). cik가 비었으면 건너뛰고 호출부가 보고한다."""
+    out: list[tuple[str, str]] = []
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        for r in csv.DictReader(fh):
+            cik = (r.get("cik") or "").strip()
+            if cik:
+                out.append((r["ticker"].strip(), cik.zfill(10)))
+    return out
+
+
+def self_test() -> int:
+    ok = ng = 0
+
+    def check(name: str, got: object, want: object) -> None:
+        nonlocal ok, ng
+        good = got == want
+        print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({got!r} vs {want!r})"))
+        ok += good
+        ng += not good
+
+    check("10-K는 정기보고서", is_periodic("10-K"), True)
+    check("10-Q/A도 정기보고서", is_periodic("10-Q/A"), True)
+    check("20-F·40-F·6-K도 포함", [is_periodic(f) for f in ("20-F", "40-F", "6-K")], [True] * 3)
+    check("8-K는 아니다", is_periodic("8-K"), False)
+    check("S-1은 아니다", is_periodic("S-1"), False)
+
+    doc = {"filings": {"recent": {
+        "form":            ["10-Q", "8-K", "10-Q/A", "6-K",       "10-K"],
+        "reportDate":      ["2026-06-30", "2026-07-02", "2026-03-31", "", "2025-12-31"],
+        "filingDate":      ["2026-07-24", "2026-07-02", "2026-05-02", "2026-08-01", "2026-02-14"],
+        "accessionNumber": ["a-1", "a-2", "a-3", "a-4", "a-5"],
+    }}}
+    got = rows_from("TEST", doc)
+    check("정기보고서만 3건 남는다 (8-K 제외 · 기간말 없는 6-K 제외)", len(got), 3)
+    check("형식이 파이프 5칸", got[0].count("|"), 4)
+    check("정정신고도 담긴다(1층이 원제출본을 고르므로)",
+          any("10-Q/A" in r for r in got), True)
+    check("빈 응답은 빈 목록", rows_from("X", {}), [])
+    check("중복 줄은 하나로", len(rows_from("TEST", doc)), len(set(rows_from("TEST", doc))))
+    print(f"\n  OK {ok} · NG {ng}")
+    return 1 if ng else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--universe", default="ops/fundamentals/universe.csv")
+    ap.add_argument("--output", default="ops/filings/filings.txt")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--sleep", type=float, default=0.15, help="SEC 권장 10req/s 이하")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
+
+    uni_path = Path(args.universe)
+    if not uni_path.exists():
+        print(f"유니버스 파일이 없습니다: {uni_path}")
+        return 1
+    pairs = read_universe(uni_path)
+    if args.limit:
+        pairs = pairs[: args.limit]
+    print(f"대상 {len(pairs)}종목 (universe.csv의 cik 기준)\n")
+
+    lines: list[str] = []
+    failed: list[tuple[str, str]] = []
+    thin: list[str] = []
+    for i, (ticker, cik10) in enumerate(pairs, 1):
+        try:
+            doc = sec_fetcher(cik10)
+        except Exception as exc:
+            failed.append((ticker, f"{type(exc).__name__}: {exc}"[:110]))
+            print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} 실패 — 건너뜀")
+            continue
+        got = rows_from(ticker, doc)
+        lines.extend(got)
+        if len(got) < 4:
+            thin.append(f"{ticker}({len(got)})")
+        span = f"{min(r.split('|')[2] for r in got)}~{max(r.split('|')[2] for r in got)}" if got else "—"
+        print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} {len(got):>4}건 {span}")
+        time.sleep(args.sleep)
+
+    print(f"\n합계 {len(lines)}건 · 종목 {len({l.split('|')[0] for l in lines})} · 실패 {len(failed)}종목")
+    if thin:
+        print(f"정기보고서가 4건 미만인 종목({len(thin)}): {' '.join(thin)}")
+    for t, why in failed:
+        print(f"  실패 {t}: {why}")
+
+    if args.dry_run:
+        print("\n--dry-run 이므로 파일을 쓰지 않았습니다.")
+        return 0
+    if not lines:
+        print("\n받은 것이 없어 파일을 쓰지 않습니다.")
+        return 1
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(HEADER + "\n" + "\n".join(sorted(lines)) + "\n", encoding="utf-8")
+    print(f"\n{out} 에 {len(lines)}줄을 썼습니다.")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

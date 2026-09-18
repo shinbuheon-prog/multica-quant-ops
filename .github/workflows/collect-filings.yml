@@ -1,0 +1,68 @@
+# 공시 접수일 레지스트리 수집 — 손으로만 돌린다 (2026-09-18 신설)
+#
+# 왜 있나
+# -------
+# 파이프라인 1층은 재무 숫자마다 "그 숫자가 언제 알려졌는지"를 붙인다. 그 근거인
+# filings 레지스트리가 컨테이너 초기화로 사라졌고, 없으면 1층이 known_date를 하나도
+# 못 붙인다(2026-09-18 실측: 0/688행, 정답지는 95.7%).
+#
+# SEC 제출 인덱스는 무료·공개라 다시 받을 수 있다. 다만 data.sec.gov가 Cowork 컨테이너와
+# 데스크톱 작업공간 양쪽에서 프록시 403으로 막혀 있어, 받아올 수 있는 곳은 여기뿐이다.
+#
+# 쓰는 법: Actions 탭 → 이 워크플로 → Run workflow
+#   1) mode=smoke (3종목, 파일 안 씀) — SEC가 응답하는지만 본다
+#   2) 괜찮으면 mode=full
+name: Collect filing dates
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke = 3종목 조회만(파일 안 씀) · full = 전 종목 수집 후 커밋"
+        required: true
+        default: smoke
+        type: choice
+        options: [smoke, full]
+
+permissions:
+  contents: write
+
+jobs:
+  filings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 네트워크를 타지 않는 검증. 여기서 NG면 아래를 돌릴 이유가 없다.
+      - name: Self-test (no network)
+        run: python3 tools/collect_filings.py --self-test
+
+      - name: Smoke (3 tickers, no write)
+        if: inputs.mode == 'smoke'
+        run: python3 tools/collect_filings.py --limit 3 --dry-run
+
+      - name: Collect (all tickers)
+        if: inputs.mode == 'full'
+        run: python3 tools/collect_filings.py
+
+      - name: Commit registry
+        if: inputs.mode == 'full'
+        run: |
+          if [ ! -f ops/filings/filings.txt ]; then
+            echo "::warning::레지스트리가 만들어지지 않았습니다 — 커밋할 것이 없습니다."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/filings/filings.txt
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          ROWS=$(( $(wc -l < ops/filings/filings.txt) - 1 ))
+          git commit -m "filings: collect filing-date registry (${ROWS} rows)"
+          git push
