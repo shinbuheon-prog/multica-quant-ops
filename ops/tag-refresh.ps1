@@ -1,6 +1,17 @@
 # 자산 라벨 원장을 다시 계산한다. 파일을 더하거나 지운 날, 또는 주 1회(목) 돌린다.
 # 커밋은 하지 않는다 — 무엇을 담을지는 사람이 보고 정한다.
 #
+# ★ 어디서 부르든 돈다 — 다만 **스크립트 경로는 맞아야 한다**
+#   이 스크립트는 $PSScriptRoot로 레포를 찾아 그리로 옮겨 가므로 현재 폴더는 상관없다.
+#   하지만 -File에 주는 경로가 상대 경로면 현재 폴더 기준으로 찾는다. 레포 밖에서 부르려면:
+#
+#     powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-refresh.ps1
+#
+#   레포 안에서라면 그냥  .\ops\tag-refresh.ps1
+#
+# ★ venv 없이도 돈다 — 태그 쪽은 stdlib만 쓴다 (2026-09-18 확인: 서드파티 import 0건).
+#   requirements-dev.txt의 pytest·ruff·mypy는 시험 도구라 이 스크립트에 필요 없다.
+#
 # ★ 기본값이 감싸는 CLI와 반대다 — 헷갈릴 자리라 적어 둔다
 #   이 래퍼는 「루틴」이라 기본이 **반영**이고, CLI는 「도구」라 기본이 **점검**이다.
 #   ops\backup-ledgers.ps1이 --pull을 기본으로 두는 것과 같은 자세다.
@@ -16,7 +27,8 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 Push-Location $repo
 try {
-  $env:PYTHONPATH = "src"
+  # bootstrap-session.ps1과 같은 방식 — 절대 경로라 cwd에 안 기댄다.
+  $env:PYTHONPATH = Join-Path $repo "src"
 
   $scanArgs = @('scan')
   if (-not $Check) { $scanArgs += '--write' }

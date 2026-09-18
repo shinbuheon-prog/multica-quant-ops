@@ -106,16 +106,24 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 
 이 실행은 티커별 JSON/한국어 리포트와 함께 `batch-summary-ko.txt` 운영 요약도 생성합니다.
 
-자산 라벨 원장 갱신:
+자산 라벨 원장 갱신 (레포 폴더에서 돌립니다):
 
 ```powershell
+cd $HOME\multica-quant-ops
 powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
 ```
 
 지금 답해야 할 것 보기:
 
 ```powershell
+cd $HOME\multica-quant-ops
 powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1
+```
+
+레포 밖에서 부르려면 전체 경로를 줍니다 — 스크립트가 알아서 레포로 옮겨 갑니다:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-refresh.ps1
 ```
 
 ## 문서

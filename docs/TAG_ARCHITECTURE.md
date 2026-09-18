@@ -198,42 +198,82 @@ v2에서 `tools/ledger_backup.py`가 이 함수를 import 하면 두 벌이 한 
 
 ## 6. 쓰는 법
 
+### 먼저 — 어느 폴더에서 돌리는가
+
+아래 예제는 전부 **레포 폴더 안**에서 돌린다는 전제다. 다른 곳에서 `.\ops\...`를 부르면
+PowerShell이 스크립트를 못 찾는다:
+
+```
+The argument '.\ops\tag-refresh.ps1' to the -File parameter does not exist.
+```
+
+레포 경로를 모르겠으면 찾는다:
+
+```powershell
+Get-ChildItem $HOME -Recurse -Depth 3 -Directory -Filter multica-quant-ops |
+  Select-Object -ExpandProperty FullName
+```
+
+새 탭이나 재부팅 뒤라면 `ops\bootstrap-session.ps1`을 먼저 돌리는 것이 이 레포의 관례다 —
+폴더 이동·`.venv` 활성화·`PYTHONPATH`를 한 번에 해 준다.
+
 ### 기기에서 (PowerShell)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
-powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
-powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 검토 대기
+cd $HOME\multica-quant-ops
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
+```
+
+```powershell
+cd $HOME\multica-quant-ops
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check
+```
+
+```powershell
+cd $HOME\multica-quant-ops
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1
 .\ops\tag-show.ps1 -Asset 'repo:ops/ledgers/*'
 .\ops\tag-show.ps1 -Term 자산라벨
+```
+
+**레포 밖에서 부르려면 전체 경로를 준다.** 스크립트 자체는 `$PSScriptRoot`로 레포를 찾아
+그리로 옮겨 가므로, 경로만 맞으면 현재 폴더는 상관없다:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-refresh.ps1
 ```
 
 `tag-refresh.ps1`은 **기본이 반영**이다. `ops\backup-ledgers.ps1`이 `--pull`을 기본으로
 두는 것과 같은 자세 — 래퍼는 「루틴」이고 CLI는 「도구」다. **커밋은 하지 않는다.**
 달라진 것을 보여 주고 커밋 명령을 알려 줄 뿐이다.
 
+`.venv`는 없어도 된다. 태그 쪽은 **stdlib만** 쓴다 (2026-09-18 확인: 서드파티 import 0건).
+`requirements-dev.txt`의 pytest·ruff·mypy는 시험 도구다.
+
 `ops/ledgers/routines.json`에 `tag-refresh`로 등록돼 있다 (주 1회 목요일, 허용 경과일 7).
 파일을 더하거나 지운 날에도 돌린다 — 새 파일에 라벨이 없으면 검사 ⑤가 잡는다.
 
 ### 세션·CI에서 (bash)
 
-래퍼 없이 직접 부른다. `.github/workflows/verify-tags.yml`이 쓰는 형태다.
+래퍼 없이 직접 부른다. `.github/workflows/verify-tags.yml`이 쓰는 형태이고,
+역시 **레포 뿌리에서** 돌린다는 전제다.
 
 ```bash
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan            # 점검만
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write    # 반영
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify          # 실패 시 exit 1
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli pending         # 검토 대기
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli pending
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli show 'repo:ops/ledgers/*'
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli explain 자산라벨
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli promote <자산id> [--all] [--yes]
-python tools/seed_asset_meanings.py [--write] [--force]
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli promote --all --yes
+python tools/seed_asset_meanings.py --write
 ```
 
 `ledger_backup.py`와 같은 자세다 — **CLI는 기본이 점검이고, 쓰는 것은 명시할 때만이다.**
 
 설치했다면 `multica-quant-ops-tag`로도 부를 수 있다.
 
-> **기기 미검증** (2026-09-18). 두 `.ps1`은 클라우드 컨테이너에 PowerShell이 없어
-> 실행해 보지 못했다. 감싸는 Python 명령은 전부 확인했다. 기기에서 한 번 돌려 보고
-> 이 줄을 지운다.
+> **기기 미검증** (2026-09-18). 한 번 시도했으나 레포 폴더가 아닌 곳에서 돌려 스크립트
+> 파일을 못 찾았다 — **스크립트 자체는 아직 돌아 본 적이 없다.** 이 컨테이너에는
+> PowerShell이 없어 여기서도 실행할 수 없다. 감싸는 Python 명령은 전부 확인했다.
+> 기기에서 한 번 성공하면 이 줄을 지운다.
