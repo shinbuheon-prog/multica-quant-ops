@@ -1,0 +1,50 @@
+{
+ "probed_on": "2026-09-18",
+ "ticker": "AAPL",
+ "endpoints": [
+  {
+   "name": "ratios_ttm",
+   "path": "/api/v3/ratios-ttm/{t}",
+   "http": 403,
+   "note": "Forbidden",
+   "usable": false,
+   "fields_present": [],
+   "fields_missing": [],
+   "sample": {}
+  },
+  {
+   "name": "score",
+   "path": "/api/v4/score?symbol={t}",
+   "http": 403,
+   "note": "Forbidden",
+   "usable": false,
+   "fields_present": [],
+   "fields_missing": [],
+   "sample": {}
+  },
+  {
+   "name": "key_metrics",
+   "path": "/api/v3/key-metrics-ttm/{t}",
+   "http": 403,
+   "note": "Forbidden",
+   "usable": false,
+   "fields_present": [],
+   "fields_missing": [],
+   "sample": {}
+  },
+  {
+   "name": "price_target",
+   "path": "/api/v4/price-target-consensus?symbol={t}",
+   "http": 403,
+   "note": "Forbidden",
+   "usable": false,
+   "fields_present": [],
+   "fields_missing": [],
+   "sample": {}
+  }
+ ],
+ "verdict": {
+  "altman_piotroski": "무료 티어 밖 (HTTP 403)",
+  "price_target": "무료 티어 밖"
+ }
+}
