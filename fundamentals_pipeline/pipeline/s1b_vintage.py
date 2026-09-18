@@ -91,6 +91,16 @@ def build(rows):
                             filed_date=r['filed'], form=r['form'], value=v, kind=kind,
                             is_restatement=1 if kind in ('amendment', 'restatement') else 0,
                             delta_pct=('' if d is None else round(d, 4))))
+    # ★ **값이 한 번도 안 바뀐 (종목·항목·기간)은 통째로 버린다.**
+    #   XBRL은 같은 분기 숫자를 그 뒤 모든 보고서의 비교 표시에 다시 싣는다. 그래서
+    #   「두 번 이상 공시된 조합」이 전체의 70%를 넘는데(2026-09-18 실측: 1,718조합 중 1,236),
+    #   그 대부분은 **같은 값을 다시 적은 것**이라 리스테이트먼트와 아무 상관이 없다.
+    #   남기면 vintage.csv가 10만 행 가까이 불어나고 진짜 수정 몇 건이 그 안에 묻힌다.
+    #   살아남은 증거 스냅샷도 정확히 이 모양이었다 — 값이 바뀐 조합만 들어 있었다.
+    changed = {(r['ticker'], r['concept'], r['start'], r['period_end'])
+               for r in out if r['kind']}
+    out = [r for r in out
+           if (r['ticker'], r['concept'], r['start'], r['period_end']) in changed]
     out.sort(key=lambda r: (r['ticker'], r['concept'], r['period_end'], r['start'], r['seq']))
     return out
 
