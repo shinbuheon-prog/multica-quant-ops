@@ -198,22 +198,42 @@ v2에서 `tools/ledger_backup.py`가 이 함수를 import 하면 두 벌이 한 
 
 ## 6. 쓰는 법
 
+### 기기에서 (PowerShell)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 검토 대기
+.\ops\tag-show.ps1 -Asset 'repo:ops/ledgers/*'
+.\ops\tag-show.ps1 -Term 자산라벨
+```
+
+`tag-refresh.ps1`은 **기본이 반영**이다. `ops\backup-ledgers.ps1`이 `--pull`을 기본으로
+두는 것과 같은 자세 — 래퍼는 「루틴」이고 CLI는 「도구」다. **커밋은 하지 않는다.**
+달라진 것을 보여 주고 커밋 명령을 알려 줄 뿐이다.
+
+`ops/ledgers/routines.json`에 `tag-refresh`로 등록돼 있다 (주 1회 목요일, 허용 경과일 7).
+파일을 더하거나 지운 날에도 돌린다 — 새 파일에 라벨이 없으면 검사 ⑤가 잡는다.
+
+### 세션·CI에서 (bash)
+
+래퍼 없이 직접 부른다. `.github/workflows/verify-tags.yml`이 쓰는 형태다.
+
 ```bash
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan            # 점검만
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write    # 반영
-PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify          # 검사, 실패 시 exit 1
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify          # 실패 시 exit 1
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli pending         # 검토 대기
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli show 'repo:ops/ledgers/*'
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli explain 자산라벨
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli promote <자산id> [--all] [--yes]
+python tools/seed_asset_meanings.py [--write] [--force]
 ```
 
-씨앗 표를 원장에 붓는 것은 별도 도구다:
-
-```bash
-python tools/seed_asset_meanings.py            # 점검만
-python tools/seed_asset_meanings.py --write    # 반영 (기존 H는 --force 없이 안 덮는다)
-```
-
-`ledger_backup.py`와 같은 자세다 — **기본은 점검이고, 쓰는 것은 명시할 때만이다.**
+`ledger_backup.py`와 같은 자세다 — **CLI는 기본이 점검이고, 쓰는 것은 명시할 때만이다.**
 
 설치했다면 `multica-quant-ops-tag`로도 부를 수 있다.
+
+> **기기 미검증** (2026-09-18). 두 `.ps1`은 클라우드 컨테이너에 PowerShell이 없어
+> 실행해 보지 못했다. 감싸는 Python 명령은 전부 확인했다. 기기에서 한 번 돌려 보고
+> 이 줄을 지운다.

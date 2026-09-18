@@ -149,6 +149,45 @@ def cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pending(args: argparse.Namespace) -> int:
+    """지금 사람이 답해야 할 것만 추린다.
+
+    기기에서 가장 자주 묻는 질문이 「내가 답해야 할 게 뭐냐」다. 두 부류를 가른다 —
+    올릴 수 있는 제안(G)과, 레포가 답하지 못해 사람만 아는 것(설명없음).
+    섞어 내면 「promote 하면 되는 것」과 「기억을 꺼내야 하는 것」이 한 덩어리로 보인다.
+    """
+    assets = load_registry(args.root / args.registry)
+    proposals = [a for a in assets if _is_proposal(a) and not a.human.meaning.strip()]
+    surveyed = [
+        a
+        for a in assets
+        if NO_DESCRIPTION in a.guide.topics and not a.human.meaning.strip()
+    ]
+
+    if not proposals and not surveyed:
+        print("검토 대기 없음.")
+        return 0
+
+    if proposals:
+        print(f"── 올릴 수 있는 제안 {len(proposals)}건 — 맞으면 promote 하십시오")
+        for asset in proposals:
+            print(f"   {asset.asset_id}")
+            print(f"     → {asset.guide.summary}")
+        print("\n   올리기:  multica-quant-ops-tag promote --all --yes")
+        if surveyed:
+            print()
+
+    if surveyed:
+        print(f"── 레포가 답하지 못하는 것 {len(surveyed)}건 — 원문을 아는 사람만 적을 수 있습니다")
+        for asset in surveyed:
+            print(f"   {asset.asset_id}")
+            if asset.guide.not_:
+                print(f"     조사한 것: {asset.guide.not_}")
+        print("\n   단서와 질문:  docs/TAG_QUESTIONS.md")
+
+    return 0
+
+
 def cmd_explain(args: argparse.Namespace) -> int:
     try:
         vocab = _load_vocab(args.root, args.vocab)
@@ -299,6 +338,9 @@ def build_parser() -> argparse.ArgumentParser:
     promote.add_argument("--sensitivity", default="", help="민감도")
     promote.add_argument("--on", default=None, help="검토일을 고정합니다 (시험용)")
     promote.set_defaults(func=cmd_promote)
+
+    pending = sub.add_parser("pending", help="지금 사람이 답해야 할 것만 봅니다")
+    pending.set_defaults(func=cmd_pending)
 
     explain = sub.add_parser("explain", help="어휘 하나의 정의와 헷갈리는 짝을 봅니다")
     explain.add_argument("term")

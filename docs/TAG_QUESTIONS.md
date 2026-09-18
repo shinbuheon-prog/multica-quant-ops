@@ -10,7 +10,8 @@
 
 1. `ops/ledgers/asset_meanings.seed.json`에서 그 행의 `블록`을 `H`로 바꾸고 `의미`·`아닌것`·`근거`를 채웁니다
    (근거는 「사람 기억 (2026-xx-xx 확인)」처럼 적으면 됩니다)
-2. `python tools/seed_asset_meanings.py --write`
+2. `powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1`
+   (세션·CI에서는 `python tools/seed_asset_meanings.py --write`)
 3. **이 문서의 해당 절을 지웁니다.** 셋이 다 끝나면 이 문서도 지웁니다 —
    답이 끝났는데 질문지가 남아 있으면 그것도 낡은 포인터입니다.
 

@@ -106,6 +106,18 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 
 이 실행은 티커별 JSON/한국어 리포트와 함께 `batch-summary-ko.txt` 운영 요약도 생성합니다.
 
+자산 라벨 원장 갱신:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
+```
+
+지금 답해야 할 것 보기:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1
+```
+
 ## 문서
 
 - [Ops Pack](ops/README.md)

@@ -18,6 +18,9 @@
 - `show-alpha-vantage-usage.ps1`
 - `start-http-api.ps1`
 - `start-scheduler.ps1`
+- `backup-ledgers.ps1`
+- `tag-refresh.ps1`
+- `tag-show.ps1`
 
 ## 운영 모드
 

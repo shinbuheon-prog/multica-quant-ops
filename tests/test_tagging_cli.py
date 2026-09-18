@@ -120,6 +120,25 @@ def test_show_of_an_unknown_asset_exits_one(capsys) -> None:  # type: ignore[no-
     assert "맞는 자산이 없습니다" in capsys.readouterr().err
 
 
+def test_pending_separates_what_can_be_promoted_from_what_cannot(capsys) -> None:  # type: ignore[no-untyped-def]
+    """「promote 하면 되는 것」과 「기억을 꺼내야 하는 것」을 섞어 내면 안 된다."""
+    code = _run("--root", str(REPO_ROOT), "pending")
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "레포가 답하지 못하는 것" in out
+    assert "docs/TAG_QUESTIONS.md" in out, "어디를 볼지 알려 준다"
+    assert "container:health5b.txt" in out
+
+
+def test_pending_says_so_plainly_when_there_is_nothing(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    root = _workspace(tmp_path)
+    (root / "ops/ledgers/assets.jsonl").write_text("", encoding="utf-8")
+
+    assert _run("--root", str(root), "pending") == 0
+    assert "검토 대기 없음" in capsys.readouterr().out
+
+
 def test_explain_prints_the_definition_its_negation_and_the_source(capsys) -> None:  # type: ignore[no-untyped-def]
     code = _run("--root", str(REPO_ROOT), "explain", "자산라벨")
 
