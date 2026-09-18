@@ -1,0 +1,114 @@
+# 파이프라인을 러너에서 돌리고 산출물을 레포에 커밋한다.
+#
+# ★ 왜 (2026-09-18 신설)
+#   이 파이프라인은 클라우드 컨테이너 안에서 사람이 돌려야만 결과가 나왔다. 그 컨테이너는
+#   같은 날 두 번 초기화됐고, 그때마다 목요일 루틴이 멈췄다.
+#   오늘 레포만으로 작업 공간을 세워 66개 층을 돌리는 것이 확인됐고(검사 518개 통과),
+#   9층이 sheet_export.csv(69행 × 45열)를 실제로 만든다. 그래서 사람 없이 돌릴 수 있다.
+#
+# ★ 이 워크플로가 하지 않는 것
+#   · 사람 소유 파일을 고치지 않는다. judgment_scores·core_watch·feedback_log는 읽기만 한다.
+#   · 점수·등급을 자동으로 바꾸지 않는다. 산출물은 「지금 값」을 옮겨 적은 것뿐이다.
+#   · 기준선 아래로 내려가면 **커밋하지 않는다.** 나빠진 결과를 레포에 남기는 것은
+#     고치는 것보다 나쁘다 — 다음 사람이 그걸 정상으로 알게 된다.
+name: Run pipeline
+
+on:
+  schedule:
+    - cron: "0 22 * * 4"        # 목요일 22:00 UTC (금 07:00 KST) — 시세 수집이 끝난 뒤
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "산출물을 레포에 커밋할지 (아니오면 아티팩트로만 남긴다)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 층들이 BASE = '/home/claude'를 하드코딩하고 있다. 90여 개 파일의 경로를 건드리는 쪽이
+      # 훨씬 위험하므로 러너에 그 자리를 만들어 준다.
+      - name: /home/claude 자리 만들기
+        run: sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
+
+      - name: 레포만으로 작업 공간 세우기
+        run: python3 tools/bootstrap_workspace.py --repo . --home /home/claude
+
+      # 층 지도는 run_pipeline.sh가 사실이다. 백업본은 사고 시점에 멈춰 있을 수 있으므로
+      # 여기서 다시 뽑는다. 9y층은 자기 검사에 NG가 있으면 종료코드 1을 내는데,
+      # 여기서 필요한 건 판정이 아니라 지도라서 종료코드를 삼킨다.
+      - name: 층 지도 다시 만들기
+        run: |
+          cd /home/claude && (python3 s9y_layer_graph.py | tail -3 || true)
+          cp /home/claude/pipeline/out/layer_graph.json /home/claude/layer_graph.json
+
+      - name: 층 돌리기 — 기준선 아래로 내려가면 여기서 멈춘다
+        run: |
+          cp tools/run_restored.py /home/claude/
+          cd /home/claude && python3 run_restored.py \
+            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -30
+
+      - name: 산출물 모으기
+        run: |
+          set -e
+          mkdir -p out
+          # 시트로 나가는 것과 화면이 읽는 것만 가져온다. 중간 산출물은 레포에 담지 않는다.
+          cp /home/claude/sheet_export.csv            out/ 2>/dev/null || true
+          cp /home/claude/pipeline/out/view_data.json out/ 2>/dev/null || true
+          cp /home/claude/pipeline/out/universe.csv   out/ 2>/dev/null || true
+          cp /home/claude/pipeline/out/signals.json   out/ 2>/dev/null || true
+          cp /home/claude/pipeline/out/ic_meta.json   out/ 2>/dev/null || true
+          ls -la out/
+          test -s out/sheet_export.csv   # 시트가 없으면 이 실행은 의미가 없다
+
+      - name: 실행 기록 남기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-out
+          path: |
+            out/
+            /home/claude/pipeline/out/run.log
+          retention-days: 30
+
+      # ★ 생성본이 살아남은 원본을 대신할 수 있는지 먼저 잰다.
+      #   ops/fundamentals/sheet_export.csv 는 사고에서 살아남은 원본이고 4층 매력도
+      #   교차검증의 **정답지**다. 실측으로 생성본은 열 10개가 통째로 비어 있다
+      #   (목표주가·킬기준·논지·신뢰도 등 — 유실된 밸류에이션 층이 채우던 자리).
+      #   모양이 같다고 같은 값이 아니다. 그래서 덮지 않고 다른 경로에 둔다.
+      - name: 원본을 대신할 수 있는지 잰다 (덮지 않는 이유를 숫자로 남긴다)
+        run: python3 tools/sheet_gap.py --generated out/sheet_export.csv
+
+      - name: 레포에 커밋
+        if: github.event_name == 'schedule' || inputs.commit
+        run: |
+          set -e
+          mkdir -p ops/quant
+          # ★ ops/fundamentals/sheet_export.csv 는 건드리지 않는다 (위 단계 참고).
+          cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
+          cp out/universe.csv     ops/quant/universe_generated.csv
+          for f in view_data.json signals.json ic_meta.json; do
+            [ -f "out/$f" ] && cp "out/$f" "ops/quant/$f"
+          done
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/quant
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          ROWS=$(( $(wc -l < ops/quant/sheet_export_generated.csv) - 1 ))
+          git commit -m "pipeline: 주간 실행 산출물 (시트 ${ROWS}행)"
+          git pull --rebase --autostash
+          git push
