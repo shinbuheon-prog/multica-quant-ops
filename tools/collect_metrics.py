@@ -65,14 +65,25 @@ CANDIDATES = [
     CANARY,
     ('ratios_ttm',   '/stable/ratios-ttm?symbol={t}',
      ['currentRatioTTM', 'debtToEquityRatioTTM', 'interestCoverageRatioTTM',
-      'operatingProfitMarginTTM', 'netProfitMarginTTM']),
+      'operatingProfitMarginTTM', 'netProfitMarginTTM', 'freeCashFlowPerShareTTM']),
     ('score',        '/stable/financial-scores?symbol={t}',
      ['altmanZScore', 'piotroskiScore']),
+    # ★ 2026-09-18 탐침으로 고침 — freeCashFlowPerShareTTM은 여기가 아니라 ratios-ttm에 있고,
+    #   시가총액 열 이름은 marketCapTTM이 아니라 marketCap이다. 이름을 추측하지 않고 응답에서 봤다.
     ('key_metrics',  '/stable/key-metrics-ttm?symbol={t}',
-     ['freeCashFlowPerShareTTM', 'marketCapTTM']),
+     ['marketCap', 'returnOnEquityTTM', 'freeCashFlowYieldTTM']),
     ('price_target', '/stable/price-target-consensus?symbol={t}',
      ['targetConsensus', 'targetMedian']),
 ]
+
+# ★ 0이 「모른다」의 탈을 쓰고 오는 열 (2026-09-18 탐침에서 잡았다)
+#   AAPL의 interestCoverageRatioTTM이 **0**으로 왔다. 애플의 이자보상배율은 수십~수백 배다.
+#   0은 계산이 안 됐다는 뜻인데, 그대로 받으면 「이자를 못 갚는 회사」가 되어 건전성에 들어간다.
+#   빈 값이 지어낸 값보다 낫다 — 이 열들의 0은 값이 아니라 결측으로 적는다.
+ZERO_IS_MISSING = {
+    'interestCoverageRatioTTM', 'currentRatioTTM', 'debtServiceCoverageRatioTTM',
+    'marketCap', 'freeCashFlowPerShareTTM',
+}
 
 OK = NG = 0
 
@@ -189,6 +200,9 @@ def collect(key, tickers, names):
                 continue
             for c in wanted:
                 if c in r and r[c] is not None:
+                    if c in ZERO_IS_MISSING and r[c] == 0:
+                        notes.append(f'{c}=0(결측으로 봄)')
+                        continue        # ★ 0을 값으로 적지 않는다 (위 설명 참고)
                     row[c] = r[c]
                     # 모양이 다르면 추측해서 맞추지 않는다 — 그대로 둔다
             miss = [c for c in wanted if c not in r]
@@ -244,7 +258,14 @@ def self_test():
     chk('카나리아가 후보 맨 앞에 있다 (다른 것보다 먼저 답을 준다)',
         CANDIDATES[0][0], CANARY[0])
 
+    chk('0이 결측인 열 목록에 이자보상배율이 있다 (탐침에서 AAPL이 0으로 왔다)',
+        'interestCoverageRatioTTM' in ZERO_IS_MISSING, True)
+    chk('마진처럼 0이 정상인 열은 그 목록에 없다',
+        [c for c in ('operatingProfitMarginTTM', 'netProfitMarginTTM', 'piotroskiScore')
+         if c in ZERO_IS_MISSING], [])
     chk('호출 계획을 세운다 (69종목 × 2 = 138)', plan_calls(['x'] * 69, ['ratios_ttm', 'score']), 138)
+    chk('기본 3개도 한도 안에 든다 (69 × 3 = 207 ≤ 250)',
+        plan_calls(['x'] * 69, ['ratios_ttm', 'score', 'price_target']) <= DAILY_CAP, True)
     chk('한도를 넘는 계획을 알아본다',
         plan_calls(['x'] * 69, [c[0] for c in CANDIDATES]) > DAILY_CAP, True)
     print("\n" + "=" * 58)
@@ -257,7 +278,8 @@ def main():
     ap.add_argument('--universe', default=UNIVERSE)
     ap.add_argument('--out-dir', default=OUT_DIR)
     ap.add_argument('--ticker', default='AAPL', help='--probe 에 쓸 종목')
-    ap.add_argument('--endpoints', default='ratios_ttm,score',
+    # ★ 탐침 실측(2026-09-18): 69종목 × 3 = 207회 ≤ 250회. price_target까지 무료 티어에 있었다.
+    ap.add_argument('--endpoints', default='ratios_ttm,score,price_target',
                     help='--collect 에 쓸 엔드포인트 (쉼표)')
     ap.add_argument('--probe', action='store_true')
     ap.add_argument('--collect', action='store_true')
