@@ -1,0 +1,39 @@
+{
+ "_설명": "NBIM(노르웨이 국부펀드 Norges Bank Investment Management) 공식 제외·관찰종목 목록을 이 시스템이 추적하는 85개 티커(지표 시트 69종목 + 관심종목 16종목) 전수와 대조한 스냅샷. ark_holdings_*.json과 같은 관례 — 사람이 아니라 이 시스템(Claude)이 웹 조회로 만든 파생 스냅샷이며, 원본은 수정하지 않고 날짜가 붙은 새 파일을 추가하는 방식으로 갱신한다.",
+ "_왜_만들었나": "사용자가 업로드한 'Who Cares Wins'(2004, UNGC — ESG라는 말을 처음 쓴 보고서) 검토 후 AskUserQuestion으로 확인한 결과 '관심종목에 ESG 관찰 열 1개 추가(권장)'를 선택. 새 점수·판정은 만들지 않고 표시만 한다는 원칙(공시신호·코어게이트와 같은 대우) 아래, NBIM의 공개 제외기준(무기·인권·환경파괴·중대부패 등)을 이 시스템 종목과 대조해 뜻(표시)만 옮긴다.",
+ "as_of": "2026-09-08",
+ "source_page": "https://www.nbim.no/en/responsible-investment/exclusion-of-companies/",
+ "method": "지표 시트 69종목(scored_tickers) + 관심종목 16종목(watchlist_tickers, 한국·일본 종목은 회사명으로 대조)을 WebFetch로 위 공식 페이지 전수 조회. BWXT·LHX 2건은 추가로 교차검증(BWXT: dontbankonthebomb.com/government-pension-fund-global/, LHX: NBIM 2024-05-15 공식 보도자료). 'Sumitomo Electric Industries'(관심종목 5802)와 관찰목록에 있는 'Sumitomo Corp'(종합상사, 이 시스템 미추적 종목)는 다른 회사임을 확인하고 오검출을 배제했다.",
+ "checked_tickers": {
+  "scored_69": "AAOI,AAPL,ABT,ALAB,AMZN,ANET,ATI,AVAV,AVGO,BE,BEAM,BKR,BWXT,CCJ,COHR,COIN,CRCL,CRSP,CRWD,ENPH,ETN,FORM,GLW,GOOGL,HOOD,INSM,IONQ,JNJ,JPM,LEU,LHX,LLY,MDT,MP,MRK,MRVL,MSFT,MUFG,NEE,NRIX,NTRA,NTSK,NVTS,OII,OKLO,ON,ORCL,PANW,PATH,PFE,PLTR,PLUG,PSNL,PTC,QBTS,QCOM,QS,RGTI,RKLB,RMBS,RVMD,SOFI,SPCX,TEM,TENB,TSLA,TWST,VRT,XOM",
+  "watchlist_16": "009540,010140,012450,022100,090360,2802,307950,4004,5801,5802,6268,6324,6503,6674,6762,ARQQ"
+ },
+ "excluded": {
+  "BWXT": {
+   "name": "BWX Technologies Inc",
+   "former_name": "Babcock & Wilcox Co",
+   "status": "제외(exclusion)",
+   "short_reason": "핵무기 생산",
+   "criterion": "핵무기 생산 (production of nuclear weapons) — 제품기반 기준",
+   "excluded_date": "2013-01-11",
+   "sources": [
+    "https://www.nbim.no/en/responsible-investment/exclusion-of-companies/",
+    "https://www.dontbankonthebomb.com/government-pension-fund-global/"
+   ]
+  },
+  "LHX": {
+   "name": "L3Harris Technologies Inc",
+   "status": "제외(exclusion)",
+   "short_reason": "핵무기 부품 생산",
+   "criterion": "핵무기 부품 개발·생산 (development and production of components to nuclear weapons) — 제품기반 기준",
+   "excluded_date": "2024-05-15",
+   "sources": [
+    "https://www.nbim.no/en/responsible-investment/exclusion-of-companies/",
+    "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2024/decisions-on-exclusion2/"
+   ]
+  }
+ },
+ "not_found_count": 83,
+ "not_found_note": "위 checked_tickers 85개 중 BWXT·LHX 2개를 뺀 83개는 조회일 기준 NBIM 제외·관찰목록에서 발견되지 않았다 (관심종목 5802 스미토모전기공업은 관찰목록에 있는 '스미토모상사'와 다른 회사임을 확인 — 오검출 아님).",
+ "refresh_note": "NBIM 제외·관찰목록은 부정기로 갱신된다(연 수 회, Council on Ethics 권고 기반). 자동 피드가 없어 이 스냅샷은 사람 손이 아니라 이 시스템이 주기적으로 nbim.no를 다시 조회해 새 날짜의 스냅샷 파일(nbim_exclusion_snapshot_YYYYMMDD.json)을 추가하는 방식으로 갱신한다 — 과거 파일은 지우지 않는다(ark_holdings와 동일 관례). NBIM_STALE_DAYS(sla.json)를 넘기면 시트 「ESG관찰」 값에 ⚠만료가 붙는다 — 값을 지우지 않고 재대조 필요를 표시할 뿐이다."
+}

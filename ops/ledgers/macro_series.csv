@@ -1,0 +1,209 @@
+﻿series,name,date,value,unit,av_function,lei_role,source,fetched_on
+durables,내구재 신규주문,2026-07-01,321511.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-06-01,361376.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-05-01,328727.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-04-01,347096.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-03-01,350807.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-02-01,297244.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2026-01-01,294246.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-12-01,330083.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-11-01,303876.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-10-01,314849.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-09-01,334949.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-08-01,311536.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-07-01,284519.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-06-01,330862.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-05-01,343734.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-04-01,291088.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-03-01,341353.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-02-01,276587.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2025-01-01,270025.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-12-01,292565.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-11-01,275007.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-10-01,301091.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-09-01,305227.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-08-01,296334.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-07-01,274553.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+durables,내구재 신규주문,2024-06-01,293814.0,백만달러,DURABLES,ISM 신규주문 대용(방향만),alpha_vantage,2026-09-08
+unemp,실업률,2026-08-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-07-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-06-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-05-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-04-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-03-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-02-01,4.4,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2026-01-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-12-01,4.4,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-11-01,4.5,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-10-01,,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-09-01,4.4,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-08-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-07-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-06-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-05-01,4.3,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-04-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-03-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-02-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2025-01-01,4.0,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-12-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-11-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-10-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-09-01,4.1,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-08-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+unemp,실업률,2024-07-01,4.2,%,UNEMPLOYMENT,주간 실업수당 청구 대용(월간·후행),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-08-01,4.68,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-07-01,4.6,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-06-01,4.47,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-05-01,4.48,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-04-01,4.32,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-03-01,4.25,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-02-01,4.13,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2026-01-01,4.21,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-12-01,4.14,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-11-01,4.09,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-10-01,4.06,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-09-01,4.12,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-08-01,4.26,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-07-01,4.39,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-06-01,4.38,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-05-01,4.42,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-04-01,4.28,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-03-01,4.28,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-02-01,4.45,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2025-01-01,4.63,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-12-01,4.39,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-11-01,4.36,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-10-01,4.1,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-09-01,3.72,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-08-01,3.87,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t10y,10년 국채수익률,2024-07-01,4.25,%,TREASURY_YIELD(10year),금리 스프레드(장기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-08-01,3.88,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-07-01,3.87,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-06-01,3.81,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-05-01,3.69,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-04-01,3.7,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-03-01,3.72,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-02-01,3.69,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2026-01-01,3.67,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-12-01,3.68,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-11-01,3.94,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-10-01,3.98,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-09-01,4.07,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-08-01,4.3,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-07-01,4.41,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-06-01,4.42,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-05-01,4.36,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-04-01,4.32,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-03-01,4.34,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-02-01,4.33,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2025-01-01,4.34,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-12-01,4.39,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-11-01,4.62,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-10-01,4.72,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-09-01,4.92,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-08-01,5.3,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+t3m,3개월 국채수익률,2024-07-01,5.43,%,TREASURY_YIELD(3month),금리 스프레드(단기 쪽),alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-08-01,3.63,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-07-01,3.63,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-06-01,3.63,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-05-01,3.63,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-04-01,3.64,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-03-01,3.64,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-02-01,3.64,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2026-01-01,3.64,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-12-01,3.72,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-11-01,3.88,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-10-01,4.09,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-09-01,4.22,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-08-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-07-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-06-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-05-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-04-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-03-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-02-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2025-01-01,4.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-12-01,4.48,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-11-01,4.64,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-10-01,4.83,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-09-01,5.13,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-08-01,5.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+fedfunds,연방기금금리,2024-07-01,5.33,%,FEDERAL_FUNDS_RATE,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-07-01,333.918,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-06-01,333.952,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-05-01,335.123,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-04-01,333.020,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-03-01,330.213,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-02-01,326.785,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2026-01-01,325.252,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-12-01,324.054,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-11-01,324.122,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-10-01,,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-09-01,324.800,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-08-01,323.976,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-07-01,323.048,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-06-01,322.561,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-05-01,321.465,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-04-01,320.795,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-03-01,319.799,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-02-01,319.082,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2025-01-01,317.671,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-12-01,315.605,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-11-01,315.493,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-10-01,315.664,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-09-01,315.301,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-08-01,314.796,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-07-01,314.540,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+cpi,CPI(전도시 소비자),2024-06-01,314.175,지수,CPI,실질금리 계산용,alpha_vantage,2026-09-08
+permit,신규 주택허가,2026-07-01,1433,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-06-01,1374,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-05-01,1410,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-04-01,1423,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-03-01,1363,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-02-01,1540,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2026-01-01,1393,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-12-01,1482,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-11-01,1414,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-10-01,1418,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-09-01,1444,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-08-01,1347,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-07-01,1400,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-06-01,1399,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-05-01,1416,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-04-01,1445,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-03-01,1492,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-02-01,1446,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2025-01-01,1463,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-12-01,1467,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-11-01,1512,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-10-01,1435,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-09-01,1421,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-08-01,1492,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-07-01,1448,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+permit,신규 주택허가,2024-06-01,1459,천호(연율·계절조정),fred.stlouisfed.org/data/PERMIT.txt,LEI 주택허가 (원 항목),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-07-01,55.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-06-01,49.5,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-05-01,44.8,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-04-01,49.8,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-03-01,53.3,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-02-01,56.6,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2026-01-01,56.4,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-12-01,52.9,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-11-01,51.0,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-10-01,53.6,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-09-01,55.1,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-08-01,58.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-07-01,61.7,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-06-01,60.7,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-05-01,52.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-04-01,52.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-03-01,57.0,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-02-01,64.7,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2025-01-01,71.7,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-12-01,74.0,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-11-01,71.8,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-10-01,70.5,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-09-01,70.1,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-08-01,67.9,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-07-01,66.4,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+umcsent,미시간 소비자심리,2024-06-01,68.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08

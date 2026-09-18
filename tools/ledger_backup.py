@@ -1,0 +1,338 @@
+# -*- coding: utf-8 -*-
+"""다시 만들 수 없는 파일을 레포에 고정한다 (2026-09-18 신설).
+
+★ 왜 생겼나 — 이번 사고에서 가장 아팠던 부분
+  2026-09-18 클라우드 컨테이너가 초기화되면서 세 가지가 한꺼번에 사라졌다.
+    ① 코드 48개   — 배포본·감사 번들에서 상당수 되찾았고, 못 되찾은 층은 다시 지어 레포에 넣었다.
+    ② 원천 데이터  — 가격·공시·팩트. GitHub Actions로 다시 받아 왔다. 오히려 전보다 많아졌다.
+    ③ **사람이 손으로 채운 파일** — 되찾을 방법이 없다. 사람이 원문을 읽고 판단해 적은 값이라
+       어떤 수집기도 다시 만들어 주지 않는다. 이게 진짜 손실이었다.
+  그리고 같은 날 컨테이너가 **한 번 더** 초기화됐다. 사고는 예외가 아니라 이 환경의 성질이다.
+
+★ 이 도구의 주장 — 「사람 소유」는 손으로 적을 목록이 아니라 **계산할 수 있는 성질**이다
+  `layer_graph.json`에는 94개 층이 무엇을 읽고 무엇을 쓰는지 다 적혀 있다. 거기에
+  「그 층이 지금 실제로 있는가」를 겹치면 파일이 셋으로 갈린다.
+
+    · 고아입력    어느 층도 만들지 않는다. 사람이 넣었거나 밖에서 받아 온 것이다.
+    · 생산자유실  만드는 층이 있는데 **그 층이 지금 없다.** 지우면 끝이다.
+    · 재생성가능  만드는 층이 살아 있다. 지워도 다시 돌리면 나온다 — 백업할 이유가 없다.
+
+  손으로 적은 목록은 반드시 낡는다. 층이 하나 복원되면 「생산자유실」이 저절로
+  「재생성가능」으로 내려가고, 층이 하나 사라지면 저절로 올라온다. 목록을 고치는 게 아니라
+  **그래프가 답을 바꾼다.**
+
+★ 이미 레포에 있는 것은 두 벌로 만들지 않는다
+  run_pipeline.sh·s1_normalize.py·Code.gs처럼 코드로 이미 추적되는 파일은 「레포보유」로
+  적기만 하고 복사하지 않는다. 같은 내용이 두 경로에 있으면 반드시 어긋난다.
+
+★ 하지 않는 것
+  · 원본을 건드리지 않는다. 읽어서 `ops/ledgers/` 아래로 **복사**만 한다.
+  · 사람 파일의 내용을 고치지 않는다. 인코딩도 바이트 그대로 옮긴다
+    (사람의 도구가 CP949로 저장했으면 CP949 그대로가 원본이다 — `human_csv.py` 참고).
+  · 스스로 커밋하지 않는다. 무엇을 담을지는 사람이 보고 정한다.
+
+★ 쓰는 법
+    python3 tools/ledger_backup.py --check                 # 레포에 없는 대체불가 파일을 센다
+    python3 tools/ledger_backup.py --pull --from <원본뿌리> # 복사해 온다
+    python3 tools/ledger_backup.py --self-test
+"""
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+import shutil
+import sys
+
+DEST = 'ops/ledgers'
+MANIFEST = f'{DEST}/MANIFEST.csv'
+COLS = ['file', 'class', 'reads', 'producers', 'producers_alive',
+        'in_repo_as', 'bytes', 'sha256', 'captured_at', 'note']
+
+# 그래프에 이름이 있지만 백업 대상이 아닌 것 — 돌 때마다 새로 생기는 기록물이다
+TRANSIENT = {'run.log'}
+
+OK = NG = 0
+
+
+def chk(name, a, b):
+    global OK, NG
+    good = a == b
+    print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({a!r} vs {b!r})"))
+    OK += good
+    NG += (not good)
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for blk in iter(lambda: f.read(1 << 16), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+# ═══════════════════════════════════════════════ 분류 — 그래프 + 「지금 있는가」
+def classify(graph, alive, transient=TRANSIENT):
+    """→ {파일: dict(class, reads, producers, producers_alive)}
+
+    alive: 지금 존재하는 스크립트 이름의 집합(basename).
+    """
+    reads, writes = {}, {}
+    for script, v in graph.items():
+        for f in (v.get('reads') or []):
+            reads.setdefault(f, []).append(script)
+        for f in (v.get('writes') or []):
+            writes.setdefault(f, []).append(script)
+
+    out = {}
+    for f in sorted(set(reads) | set(writes)):
+        if f in transient:
+            continue
+        prod = sorted(writes.get(f, []))
+        live = [p for p in prod if os.path.basename(p) in alive]
+        if not prod:
+            cls = '고아입력'
+        elif not live:
+            cls = '생산자유실'
+        else:
+            cls = '재생성가능'
+        out[f] = dict(cls=cls, reads=sorted(reads.get(f, [])),
+                      producers=prod, producers_alive=live)
+    return out
+
+
+IRREPLACEABLE = ('고아입력', '생산자유실', '그래프밖')
+
+
+def irreplaceable(table):
+    """되살릴 수 없는 것 — 이 셋만 백업 대상이다."""
+    return {f: v for f, v in table.items() if v['cls'] in IRREPLACEABLE}
+
+
+def add_ledger_dirs(table, dirs):
+    """사람 대장 폴더를 통째로 훑어 **그래프가 모르는 파일**을 끌어올린다.
+
+    ★ 왜 필요한가 — 그래프는 리터럴 open()만 본다
+      `layer_graph.json`은 각 층의 소스에서 문자열로 적힌 open()만 긁어 만든 것이다.
+      그래서 스킬이 직접 적는 파일(`deep_analysis_index.csv`)이나 변수로 경로를 만드는
+      층의 파일은 **그래프에 이름조차 없다.** 이름이 없으면 「아무도 안 만든다」로도
+      안 잡히고 그냥 사라진다 — 조용한 구멍이다.
+
+      그래서 규칙을 하나 더 둔다: **증명할 수 없으면 대체불가로 친다.**
+      사람 대장 폴더에 있는데 「살아 있는 층이 만든다」고 그래프가 말해 주지 못하면
+      백업 대상이다. 틀려도 손해는 사본 하나이고, 맞으면 되살릴 수 없는 파일을 구한다.
+    """
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for n in sorted(os.listdir(d)):
+            if os.path.isdir(os.path.join(d, n)) or n.startswith('.'):
+                continue
+            if n in table:
+                continue          # 그래프가 아는 파일 — 그래프의 판정을 따른다
+            table[n] = dict(cls='그래프밖', reads=[], producers=[], producers_alive=[])
+    return table
+
+
+# ═══════════════════════════════════════════════ 레포·원본 훑기
+def repo_index(root):
+    """레포 안의 basename → 상대경로 (첫 번째 것). 코드가 이미 추적되는지 보려고 쓴다."""
+    idx = {}
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if d not in ('.git', '__pycache__', 'node_modules')]
+        for n in fn:
+            idx.setdefault(n, os.path.relpath(os.path.join(dp, n), root).replace('\\', '/'))
+    return idx
+
+
+def source_index(roots):
+    """원본 뿌리들을 **한 번만** 훑어 basename → 경로. 같은 이름이 여럿이면 가장 최근 것."""
+    idx = {}
+    for root in roots:
+        for dp, dn, fn in os.walk(root):
+            dn[:] = [d for d in dn if d not in ('.git', '__pycache__', 'node_modules')]
+            for n in fn:
+                p = os.path.join(dp, n)
+                try:
+                    m = os.path.getmtime(p)
+                except OSError:
+                    continue
+                if n not in idx or m > idx[n][0]:
+                    idx[n] = (m, p)
+    return {n: p for n, (m, p) in idx.items()}
+
+
+def alive_scripts(repo):
+    """레포 안에 실제로 있는 스크립트 이름들 — 층이 살아 있는지 판정하는 근거."""
+    names = set()
+    for sub in ('fundamentals_pipeline', 'tools', 'src', 'gas'):
+        d = os.path.join(repo, sub)
+        if not os.path.isdir(d):
+            continue
+        for dp, dn, fn in os.walk(d):
+            dn[:] = [x for x in dn if x != '__pycache__']
+            names.update(fn)
+    return names
+
+
+# ═══════════════════════════════════════════════ 본 작업
+def run(repo, roots, pull, ledger_dirs=()):
+    srcidx = source_index(roots)
+    gpath = srcidx.get('layer_graph.json') or repo_index(repo).get('layer_graph.json')
+    if gpath and not os.path.isabs(gpath):
+        gpath = os.path.join(repo, gpath)
+    if not gpath:
+        print("  ⚠ layer_graph.json을 찾지 못했습니다 — 분류의 근거가 없어 멈춥니다.")
+        print("     --from 에 06_데이터·대장 폴더가 들어 있는 뿌리를 주십시오.")
+        return 2
+    graph = json.load(open(gpath, encoding='utf-8'))['그래프']
+    alive = alive_scripts(repo)
+    table = add_ledger_dirs(classify(graph, alive), ledger_dirs)
+    need = irreplaceable(table)
+    idx = repo_index(repo)
+
+    cnt = {}
+    for v in table.values():
+        cnt[v['cls']] = cnt.get(v['cls'], 0) + 1
+    print(f"① 그래프 {len(graph)}층 · 파일 {len(table)}개 · 레포 안 스크립트 {len(alive)}개")
+    print(f"     {' · '.join(f'{k} {v}' for k, v in sorted(cnt.items()))}")
+    print(f"     되살릴 수 없는 파일 {len(need)}개 — 이것만 백업 대상입니다.")
+
+    dest = os.path.join(repo, DEST)
+    if pull:
+        os.makedirs(dest, exist_ok=True)
+    now = dt.date.today().isoformat()
+
+    rows, missing, copied, already = [], [], [], []
+    for f, v in sorted(need.items()):
+        base = os.path.basename(f)
+        in_repo = idx.get(base, '')
+        # ops/ledgers 안에 있는 건 「레포가 이미 코드로 갖고 있다」가 아니다 — 이 도구가 넣은 사본이다
+        if in_repo.startswith(DEST + '/'):
+            in_repo = ''
+        row = dict.fromkeys(COLS, '')
+        row.update(file=f, **{'class': v['cls']},
+                   reads=str(len(v['reads'])),
+                   producers=' '.join(os.path.basename(p) for p in v['producers']),
+                   producers_alive=' '.join(os.path.basename(p) for p in v['producers_alive']),
+                   in_repo_as=in_repo, captured_at=now)
+        if in_repo:
+            row['note'] = '레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다'
+            already.append(f)
+            rows.append(row)
+            continue
+        src = srcidx.get(base)
+        if not src:
+            row['note'] = '원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다'
+            missing.append(f)
+            rows.append(row)
+            continue
+        row['bytes'] = str(os.path.getsize(src))
+        row['sha256'] = sha(src)
+        row['note'] = '사람·외부 소유. 지우면 되살릴 방법이 없다'
+        if pull:
+            shutil.copy2(src, os.path.join(dest, base))
+            copied.append(f)
+        rows.append(row)
+
+    print(f"\n② 대체불가 {len(need)} = 레포보유 {len(already)} · 원본확보 "
+          f"{len(need) - len(already) - len(missing)} · 원본없음 {len(missing)}")
+    for f in missing:
+        v = need[f]
+        why = ('만드는 층이 없다' if v['cls'] == '고아입력'
+               else '그래프에 이름이 없다' if v['cls'] == '그래프밖'
+               else '만들던 층이 사라졌다: ' + ' '.join(os.path.basename(p) for p in v['producers']))
+        print(f"     · {f:<40} {why}")
+    if pull:
+        print(f"\n③ 복사 {len(copied)}개 → {DEST}/")
+        with open(os.path.join(repo, MANIFEST), 'w', encoding='utf-8', newline='') as fo:
+            w = csv.DictWriter(fo, fieldnames=COLS)
+            w.writeheader()
+            w.writerows(rows)
+        print(f"     명세 {MANIFEST}")
+    else:
+        have = os.path.isdir(dest)
+        # 점검에서는 레포 어디에 있든 「있다」로 본다 — 코드로 있든 ops/ledgers 사본으로 있든
+        # 컨테이너가 다시 초기화됐을 때 되찾을 수 있으면 목적은 달성된 것이다.
+        gone = [f for f in need if not idx.get(os.path.basename(f))]
+        print(f"\n③ 점검 — 레포에 아직 없는 대체불가 파일 {len(gone)}개")
+        for f in sorted(gone):
+            print(f"     · {f}")
+        if not have:
+            print(f"     {DEST}/ 가 아직 없습니다 — --pull 로 처음 한 번 채우십시오.")
+        return 1 if gone else 0
+    return 0
+
+
+# ═══════════════════════════════════════════════ 자체검사
+def self_test():
+    print("자체검사 — 분류가 그래프에서 나오는가\n")
+    graph = {
+        's1.py': {'reads': ['raw.csv'], 'writes': ['mid.csv']},
+        's2.py': {'reads': ['mid.csv', 'hand.csv'], 'writes': ['out.csv']},
+        'gone.py': {'reads': ['out.csv'], 'writes': ['lost.csv']},
+        's3.py': {'reads': ['lost.csv', 'run.log'], 'writes': []},
+    }
+    alive = {'s1.py', 's2.py', 's3.py'}          # gone.py 는 없다
+    t = classify(graph, alive)
+
+    chk('아무도 만들지 않는 입력은 고아입력', t['raw.csv']['cls'], '고아입력')
+    chk('사람이 넣는 파일도 고아입력', t['hand.csv']['cls'], '고아입력')
+    chk('만드는 층이 살아 있으면 재생성가능', t['mid.csv']['cls'], '재생성가능')
+    chk('만드는 층이 사라졌으면 생산자유실', t['lost.csv']['cls'], '생산자유실')
+    chk('사라진 층 이름이 남는다', t['lost.csv']['producers'], ['gone.py'])
+    chk('run.log 같은 기록물은 대상이 아니다', 'run.log' in t, False)
+    chk('백업 대상은 고아입력·생산자유실뿐',
+        sorted(irreplaceable(t)), ['hand.csv', 'lost.csv', 'raw.csv'])
+
+    # ★ 층이 돌아오면 목록이 저절로 줄어든다 — 손으로 고치는 목록이었다면 안 줄어든다
+    t2 = classify(graph, alive | {'gone.py'})
+    chk('사라진 층을 되찾으면 그 파일은 백업 대상에서 빠진다',
+        sorted(irreplaceable(t2)), ['hand.csv', 'raw.csv'])
+    chk('그때 분류는 재생성가능으로 내려간다', t2['lost.csv']['cls'], '재생성가능')
+
+    # 중간 산출물은 아무리 많이 읽히든 대상이 아니다 — 다시 돌리면 나온다
+    chk('살아 있는 층이 만드는 것은 전부 재생성가능',
+        sorted(f for f, v in t.items() if v['cls'] == '재생성가능'), ['mid.csv', 'out.csv'])
+
+    # ★ 그래프가 모르는 파일 — 사람 대장 폴더를 훑어 끌어올리는가
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        for n in ('hand.csv', 'mid.csv', 'skill_index.csv'):
+            open(os.path.join(d, n), 'w').write('x')
+        os.mkdir(os.path.join(d, 'sub'))
+        t3 = add_ledger_dirs(classify(graph, alive), [d])
+        chk('그래프에 없는 대장 파일이 끌려 올라온다', t3['skill_index.csv']['cls'], '그래프밖')
+        chk('그래프가 아는 파일은 그래프 판정을 그대로 쓴다', t3['mid.csv']['cls'], '재생성가능')
+        chk('그래서 재생성가능한 것은 여전히 대상이 아니다', 'mid.csv' in irreplaceable(t3), False)
+        chk('그래프밖은 대체불가로 센다', 'skill_index.csv' in irreplaceable(t3), True)
+
+    print("\n" + "=" * 58)
+    print(f"  OK {OK} · NG {NG}")
+    return 1 if NG else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--repo', default='.')
+    ap.add_argument('--from', dest='roots', action='append', default=[],
+                    help='원본을 찾을 뿌리 (여러 번 줄 수 있다)')
+    ap.add_argument('--ledger-dir', dest='ledger_dirs', action='append', default=[],
+                    help='사람 대장 폴더 — 그래프가 모르는 파일까지 끌어올린다')
+    ap.add_argument('--pull', action='store_true', help='복사하고 명세를 쓴다')
+    ap.add_argument('--check', action='store_true', help='세기만 한다 (기본)')
+    ap.add_argument('--self-test', action='store_true')
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+    roots = [os.path.expanduser(r) for r in a.roots]
+    rc = run(os.path.abspath(a.repo), roots, a.pull,
+             [os.path.expanduser(d) for d in a.ledger_dirs])
+    print("\n" + "=" * 58)
+    print("  ※ 커밋은 사람이 합니다 — 무엇을 레포에 담을지는 보고 정하는 일입니다.")
+    return rc
+
+
+if __name__ == '__main__':
+    sys.exit(main())

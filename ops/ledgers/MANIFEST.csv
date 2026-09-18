@@ -1,0 +1,90 @@
+file,class,reads,producers,producers_alive,in_repo_as,bytes,sha256,captured_at,note
+Code.gs,고아입력,3,,,fundamentals_pipeline/gas/Code.gs,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
+abb_ABBN_detail.json,생산자유실,1,abb_ABBN_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+ajinomoto_2802_detail.json,생산자유실,1,ajinomoto_2802_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+ark_holdings_20260611.json,그래프밖,0,,,ops/ark/ark_holdings_20260611.json,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
+ark_holdings_20260904.json,그래프밖,0,,,,56632,910ea09aa38a9cccdf6ca8537eb875cbfc2581a36985ac40bd0fd305c56e6981,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+arqit_ARQQ_detail.json,생산자유실,1,arqit_ARQQ_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+av_dividend_coverage.csv,그래프밖,0,,,,2691,2d9c4eb8720a734f8ab8f4694b14fb61ce39ae67d976ee6e46c545af19af955c,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+av_dividends.csv,그래프밖,0,,,,1215,1c5f975a08c3235fca9d1ed8667f56faff0d619b4d20431c5ea0214e960cc78c,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+av_overview_stage2.json,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+budgets.json,고아입력,1,,,,6051,534e88ead6986ad1b504045945106b2ccee554d86fc9cb06bfc9de5537cb09c3,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+change_events.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+consensus_latest.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+constraints_ledger.json,고아입력,2,,,,29137,62323bfcbed4740ee8f9d7e3feb2b6abbc844fa0a0be90fba78bc30f9a3da05a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+core_gate.json,고아입력,1,,,,3261,89754fe8e30d1a8663ebcfcb5e971903bb198ae44d4336e7f842e54ca19ee645,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+core_watch.csv,고아입력,2,,,,3363,b87df81d841f605930640003b3d6eb9fc824bf0a0a5b4eebdceb6ea597b37b6c,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+decision_roles.json,고아입력,2,,,,6693,8ab97fddd94436d45aacc4c91bc796da45c2feab5a4183f49be6b677c81c7bdf,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+deep_analysis_index.csv,그래프밖,0,,,,773,c382a8cdcc5dcc24538feec0de18dbdc863c42b0ed170f0f6fff80a748975bfe,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+defect_ledger.json,고아입력,2,,,,65538,6f8b5f409276c4238d38a7ab7bd975d8a1fefd812856885baea51da58cfaceaf,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+drive_manifest.json,생산자유실,2,build_drive_manifest.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+drive_sync_state.json,고아입력,1,,,,3854,bd63ee033ab795a0145e0be6b9d3570e495f58eae3dd018e6b1fc0bc2490414a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+external_runs.json,고아입력,1,,,,4305,8197cf1d7ff2121627aa71b1b40352f470735f106db9282cd7727913db92669c,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+feedback_export.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+filing_alerts.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+furukawa_5801_detail.json,생산자유실,1,furukawa_5801_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+github_sheet_export_source.gs,고아입력,1,,,gas/cowork_sheet_bridge/github_sheet_export_source.gs,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
+gsyuasa_6674_detail.json,생산자유실,1,gsyuasa_6674_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+hanwha_012450_detail.json,생산자유실,1,hanwha_012450_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+hd_009540_detail.json,생산자유실,1,hd_009540_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+hds_6324_detail.json,생산자유실,1,hds_6324_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+health5b.txt,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+health6.txt,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+hyundaiautoever_307950_detail.json,생산자유실,1,hyundaiautoever_307950_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+ipsen_IPSEY_detail.json,생산자유실,1,ipsen_IPSEY_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+judgment_scores.csv,생산자유실,22,score10_full.py score11_full.py score5_full.py score5b_full.py score6_full.py score7_full.py score8_full.py score9_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+judgment_scores_복원본_20260918.csv,그래프밖,0,,,,10101,90dae9ddfeb1f36855a428259d743b9dd52ea316b93458ada5a4b064c042771a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+light_valuation.json,생산자유실,2,light_valuation_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+macro_series.csv,그래프밖,0,,,,28708,9ebc7ed7902915f72ba445d1e6496b929c66043df95d2931810c2e715d40cde7,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+mitsubishielectric_6503_detail.json,생산자유실,1,mitsubishielectric_6503_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+nabtesco_6268_detail.json,생산자유실,1,nabtesco_6268_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+nbim_exclusion_snapshot_20260908.json,그래프밖,0,,,,4006,37e9b9142799e0ad1088daa3a94ed59278f74eb4bbdfe84950d343eaa77c456d,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+oxford_OXIG_detail.json,생산자유실,1,oxford_OXIG_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+panel_crosssum.json,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+panel_merged.csv,고아입력,3,,,,218791,7bfde9ab24fb37197294ddd54cda8bc2568b5ceed84d35167b308050a102c3e2,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+panel_merged_보강본_20260918.csv,그래프밖,0,,,,12050,fada95dacaffdeb60c2e75673a45a60166dbaae2c5cca9a07bbf7027a01525b0,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+portfolio-dashboard_v1_backup.html,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+posco_022100_detail.json,생산자유실,1,posco_022100_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+prediction_accuracy.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+price_keys.json,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_backtest.html,생산자유실,1,build_backtest_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_extra.html,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_hardening.html,생산자유실,1,build_hardening_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_hero.html,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_ic.html,생산자유실,1,build_ic_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_leverage_ref.html,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_price.html,생산자유실,1,build_price_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_score5.html,생산자유실,1,build_score5_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_score5b.html,생산자유실,1,build_score5b_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_sheet.html,생산자유실,1,build_sheet_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+quant_tripod.html,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+rebuild_queue_state.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+resonac_4004_detail.json,생산자유실,1,resonac_4004_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+review_report8.json,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+review_v21.json,생산자유실,0,build_price_section.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+robostar_090360_detail.json,생산자유실,1,robostar_090360_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+routines.json,그래프밖,0,,,,12229,369f4f4c52751fde82e0fbe62a2f383dbd6651824af799f40d9d205c1397e5d5,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+run_pipeline.sh,고아입력,2,,,fundamentals_pipeline/run_pipeline.sh,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
+s1_normalize.py,고아입력,1,,,fundamentals_pipeline/s1_normalize.py,,,2026-09-18,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
+sa_probe.csv,그래프밖,0,,,,13,d4cd0b0efae5d8efa1f43698762b9b3169afbc38826c588ef373fca0054dedbc,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+samsungheavy_010140_detail.json,생산자유실,0,samsungheavy_010140_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+score5_full.json,생산자유실,1,score5_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+score5b_full.json,생산자유실,1,score5b_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+score6_full.json,생산자유실,0,score6_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+sla.json,고아입력,2,,,,10622,780e6abd7f57bc88a60a8c30289b639db892a0fdeb92ce0e8a3df6d440915d86,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+snapshot_history.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+strategy_allocation_applied.csv,고아입력,1,,,,9871,b0561763d80585ac83258aeb6860749b7746b7594bc63645fea7f0777a173f02,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+sumitomo_5802_detail.json,생산자유실,1,sumitomo_5802_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+tdk_6762_detail.json,생산자유실,1,tdk_6762_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+terms.json,고아입력,2,,,,20351,5bec346c2243b7b5ec78e068fa96946178f0d1956a27095b15ab74a7bdfc979c,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+ticker_status.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+unified45.html,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+unused_outputs.json,고아입력,1,,,,3109,1a5e97814143c43be12ab3550ba0af319b89d53444ffc450bec9d3461a3af96a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+valuation_freshness.json,고아입력,3,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+valuation_manifest.json,고아입력,3,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+vintage_복원본_20260918.csv,그래프밖,0,,,,2194,77ac311a38f4a334c48f9f4710c34f9e0ceafc0b6fb38a236217ae1a26dfdee5,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+watchlist_priceonly_export.csv,그래프밖,0,,,,11723,85e4ee9bf4402cdb2d730e5b6df1ae61c2b374859ef3ea43284e2f2e8608de29,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+watchlist_researched_manifest.json,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+workbook_exclusions.json,그래프밖,0,,,,1952,6dc3cf4997ca54451fd2a4d48fc7f6bf24887f3854bd95f3b5811c9d94ee18f9,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+온톨로지.md,고아입력,1,,,,194152,527fa4dfe8cbee7ce0af9da1fa225f3050aaa63e5977f318e7d1a51441f1a186,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+폴더안내.md,고아입력,1,,,,13170,c7395a21721e9df8c827fb23da4ea247dde29a5dc19dfd793049123346509fdb,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
