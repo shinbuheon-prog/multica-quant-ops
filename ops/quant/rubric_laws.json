@@ -1,0 +1,51 @@
+{
+ "recovered_on": "2026-09-18",
+ "items": {
+  "재무건전성": {
+   "source": "health_points",
+   "n": 38,
+   "transform": "÷ 50",
+   "exact_ratio": 0.02,
+   "kind": "정확한 법칙"
+  },
+  "사업질": {
+   "source": null,
+   "n": 41,
+   "grid": 0.1,
+   "on_grid": true,
+   "kind": "사람 입력",
+   "note": "0.1 단위 격자. 팩터 어느 것과도 맞지 않는다 — 사람이 매긴 값이다."
+  },
+  "매출성장": {
+   "source": "rev_yoy",
+   "rho": 1.0,
+   "n": 30,
+   "inverted": false,
+   "transform": "순위 백분위 × 2",
+   "implied_universe": 60,
+   "rank_fit_residual": 0.3577,
+   "kind": "순위 변환"
+  },
+  "수익성": {
+   "source": "op_margin",
+   "rho": 0.995,
+   "n": 29,
+   "inverted": false,
+   "transform": "순위 백분위 × 2",
+   "implied_universe": 65,
+   "rank_fit_residual": 2.256,
+   "kind": "순위 변환"
+  },
+  "밸류에이션": {
+   "source": "ps",
+   "rho": -0.965,
+   "n": 29,
+   "inverted": true,
+   "transform": "뒤집은 순위 백분위 × 2",
+   "implied_universe": 85,
+   "rank_fit_residual": 0.8944,
+   "kind": "순위 변환"
+  }
+ },
+ "note": "유실된 score*_full.py를 다시 지을 때의 명세. 사업질은 사람 입력이므로 judgment_scores.csv에서 읽어 와야 한다."
+}
