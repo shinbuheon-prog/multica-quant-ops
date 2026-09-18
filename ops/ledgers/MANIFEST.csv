@@ -32,7 +32,8 @@ health5b.txt,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이�
 health6.txt,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 hyundaiautoever_307950_detail.json,생산자유실,1,hyundaiautoever_307950_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 ipsen_IPSEY_detail.json,생산자유실,1,ipsen_IPSEY_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
-judgment_scores.csv,생산자유실,22,score10_full.py score11_full.py score5_full.py score5b_full.py score6_full.py score7_full.py score8_full.py score9_full.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+judgment_scores.csv,생산자유실,22,score10_full.py score11_full.py score5_full.py score5b_full.py score6_full.py score7_full.py score8_full.py score9_full.py,,,10101,90dae9ddfeb1f36855a428259d743b9dd52ea316b93458ada5a4b064c042771a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+judgment_scores_복원경위.md,그래프밖,0,,,,2401,964a4a6c934e79d28acf08e2e019a774224eb1d9acbff7ce52d545effa47a991,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
 judgment_scores_복원본_20260918.csv,그래프밖,0,,,,10101,90dae9ddfeb1f36855a428259d743b9dd52ea316b93458ada5a4b064c042771a,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
 layer_graph.json,재생성가능·반드시,1,s9y_layer_graph.py,s9y_layer_graph.py,,25064,ee89bd1042bdcad1384ebb8276394bbcb02a8cb4f4a79ef6eb6111c64837cab5,2026-09-18,복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다
 light_valuation.json,생산자유실,2,light_valuation_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -43,7 +44,7 @@ nbim_exclusion_snapshot_20260908.json,그래프밖,0,,,,4006,37e9b9142799e0ad108
 oxford_OXIG_detail.json,생산자유실,1,oxford_OXIG_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 panel_crosssum.json,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 panel_merged.csv,고아입력,3,,,,218791,7bfde9ab24fb37197294ddd54cda8bc2568b5ceed84d35167b308050a102c3e2,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
-panel_merged_보강본_20260918.csv,그래프밖,0,,,,12050,fada95dacaffdeb60c2e75673a45a60166dbaae2c5cca9a07bbf7027a01525b0,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
+panel_merged_보강본_20260918.csv,그래프밖,0,,,,12798,a9154b3ce5bfedf9fe97fc6e4cdd90d90415a3d0a501fca467933843ae295d80,2026-09-18,사람·외부 소유. 지우면 되살릴 방법이 없다
 portfolio-dashboard_v1_backup.html,고아입력,2,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 posco_022100_detail.json,생산자유실,1,posco_022100_calc.py,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 prediction_accuracy.csv,고아입력,1,,,,,,2026-09-18,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
