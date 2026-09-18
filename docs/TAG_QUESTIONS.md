@@ -13,7 +13,10 @@
 2. 레포 폴더에서 갱신합니다:
 
    ```powershell
-   cd $HOME\multica-quant-ops
+   # 레포를 찾아 그리로 이동한다 (.git이 있는 것만 고른다)
+   cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+       Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+       Select-Object -First 1 -ExpandProperty FullName)
    powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
    ```
 

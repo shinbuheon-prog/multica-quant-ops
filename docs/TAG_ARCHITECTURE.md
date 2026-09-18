@@ -200,38 +200,39 @@ v2에서 `tools/ledger_backup.py`가 이 함수를 import 하면 두 벌이 한 
 
 ### 먼저 — 어느 폴더에서 돌리는가
 
-아래 예제는 전부 **레포 폴더 안**에서 돌린다는 전제다. 다른 곳에서 `.\ops\...`를 부르면
+아래 예제는 **레포 폴더 안**에서 돌린다는 전제다. 다른 곳에서 `.\ops\...`를 부르면
 PowerShell이 스크립트를 못 찾는다:
 
 ```
 The argument '.\ops\tag-refresh.ps1' to the -File parameter does not exist.
 ```
 
-레포 경로를 모르겠으면 찾는다:
+경로를 모르면 찾아서 바로 들어간다 (`.git`이 있는 것만 고른다):
 
 ```powershell
-Get-ChildItem $HOME -Recurse -Depth 3 -Directory -Filter multica-quant-ops |
-  Select-Object -ExpandProperty FullName
+cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+    Select-Object -First 1 -ExpandProperty FullName)
 ```
+
+**여기에 고정된 경로를 적지 않는 이유**: 클론 위치는 기기마다 다르고, 한 기기에 여러 벌이
+있을 수도 있다. 실제로 2026-09-18 안내에서 `$HOME\multica-quant-ops`라는 **있지도 않은 경로를
+예로 들어** 세 번 연속 실패했다. 확인하지 않은 값을 적지 않는다.
+
+> 위 한 줄은 **먼저 찾은 것**을 고른다. 여러 벌을 두고 쓴다면 `pwd`로 어디에 들어왔는지
+> 확인한다. 경로에 공백이나 한글이 있으면 직접 칠 때 따옴표로 감싼다.
 
 새 탭이나 재부팅 뒤라면 `ops\bootstrap-session.ps1`을 먼저 돌리는 것이 이 레포의 관례다 —
 폴더 이동·`.venv` 활성화·`PYTHONPATH`를 한 번에 해 준다.
 
 ### 기기에서 (PowerShell)
 
-```powershell
-cd $HOME\multica-quant-ops
-powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
-```
+레포 폴더 안에서:
 
 ```powershell
-cd $HOME\multica-quant-ops
-powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check
-```
-
-```powershell
-cd $HOME\multica-quant-ops
-powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 검토 대기
 .\ops\tag-show.ps1 -Asset 'repo:ops/ledgers/*'
 .\ops\tag-show.ps1 -Term 자산라벨
 ```
@@ -273,7 +274,8 @@ python tools/seed_asset_meanings.py --write
 
 설치했다면 `multica-quant-ops-tag`로도 부를 수 있다.
 
-> **기기 미검증** (2026-09-18). 한 번 시도했으나 레포 폴더가 아닌 곳에서 돌려 스크립트
-> 파일을 못 찾았다 — **스크립트 자체는 아직 돌아 본 적이 없다.** 이 컨테이너에는
-> PowerShell이 없어 여기서도 실행할 수 없다. 감싸는 Python 명령은 전부 확인했다.
+> **기기 미검증** (2026-09-18). 두 번 시도했고 두 번 다 **스크립트에 닿지도 못했다** —
+> 처음엔 레포 폴더가 아닌 곳에서 돌려서, 두 번째는 안내에 적힌 `cd` 경로가 실재하지 않는
+> 것이어서. 스크립트 자체는 아직 돌아 본 적이 없다. 이 컨테이너에는 PowerShell이 없어
+> 여기서도 실행할 수 없다. 감싸는 Python 명령은 전부 확인했다.
 > 기기에서 한 번 성공하면 이 줄을 지운다.

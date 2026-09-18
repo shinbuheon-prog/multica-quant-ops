@@ -106,18 +106,26 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 
 이 실행은 티커별 JSON/한국어 리포트와 함께 `batch-summary-ko.txt` 운영 요약도 생성합니다.
 
-자산 라벨 원장 갱신 (레포 폴더에서 돌립니다):
+### 자산 라벨
+
+먼저 레포 폴더로 이동합니다. 경로를 모르면 찾아서 바로 들어갑니다 (`.git`이 있는 것만 고릅니다):
 
 ```powershell
-cd $HOME\multica-quant-ops
-powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
+cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+    Select-Object -First 1 -ExpandProperty FullName)
 ```
 
-지금 답해야 할 것 보기:
+> 사본이 둘 이상일 수 있습니다. 위 한 줄은 **먼저 찾은 것**을 고르므로, 여러 벌을 두고
+> 쓰신다면 `pwd`로 어디에 들어왔는지 확인하십시오. 경로에 공백이나 한글이 있으면
+> 직접 칠 때 따옴표로 감싸야 합니다 — `cd "C:\...\Codex 활용\projects\multica-quant-ops"`.
+
+그 폴더 안에서:
 
 ```powershell
-cd $HOME\multica-quant-ops
-powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 지금 답해야 할 것
 ```
 
 레포 밖에서 부르려면 전체 경로를 줍니다 — 스크립트가 알아서 레포로 옮겨 갑니다:
