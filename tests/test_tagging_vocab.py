@@ -1,0 +1,117 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from multica_quant_ops.tagging.vocab import VocabError, load_vocab
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+REAL_VOCAB = REPO_ROOT / "ops" / "ledgers" / "tag_vocab.json"
+
+
+def _term(**overrides: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "갈래": "class",
+        "정의": "무엇인가",
+        "무엇이_아닌가": "무엇이 아닌가",
+        "소유자": "사람",
+        "어디": ["assets.jsonl"],
+        "헷갈리는_짝": [],
+    }
+    base.update(overrides)
+    return base
+
+
+def _write(tmp_path: Path, terms: dict[str, object]) -> Path:
+    path = tmp_path / "tag_vocab.json"
+    path.write_text(json.dumps({"어휘": terms}, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_the_shipped_vocabulary_obeys_its_own_rules() -> None:
+    vocab = load_vocab(REAL_VOCAB)
+
+    assert vocab.one_sided_pairs() == [], "규칙 ② — 짝은 양쪽에 적는다"
+    assert vocab.missing_negative() == [], "규칙 ④ — 「무엇이 아닌가」를 비워 두지 않는다"
+    assert vocab.missing_categories() == []
+
+
+def test_the_shipped_vocabulary_declares_the_tag_name_collision() -> None:
+    """이 사전이 존재하는 이유 자체 — 「태그」가 이미 XBRL 뜻으로 쓰이고 있다."""
+    vocab = load_vocab(REAL_VOCAB)
+
+    asset_label = vocab.get("자산라벨")
+    xbrl = vocab.get("XBRL태그")
+    assert asset_label is not None and xbrl is not None
+    assert "XBRL태그" in asset_label.confusable
+    assert "자산라벨" in xbrl.confusable
+
+
+def test_a_one_sided_pair_is_reported_from_the_side_that_declared_it(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        {"가": _term(헷갈리는_짝=["나"]), "나": _term()},
+    )
+
+    assert load_vocab(path).one_sided_pairs() == [("가", "나")]
+
+
+def test_a_pair_pointing_at_a_name_that_does_not_exist_is_reported(tmp_path: Path) -> None:
+    path = _write(tmp_path, {"가": _term(헷갈리는_짝=["없는것"])})
+
+    assert load_vocab(path).one_sided_pairs() == [("가", "없는것")]
+
+
+def test_a_symmetric_pair_is_accepted(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        {"가": _term(헷갈리는_짝=["나"]), "나": _term(헷갈리는_짝=["가"])},
+    )
+
+    assert load_vocab(path).one_sided_pairs() == []
+
+
+def test_an_empty_negative_definition_is_reported(tmp_path: Path) -> None:
+    path = _write(tmp_path, {"가": _term(무엇이_아닌가="   "), "나": _term()})
+
+    assert load_vocab(path).missing_negative() == ["가"]
+
+
+def test_missing_categories_are_named(tmp_path: Path) -> None:
+    path = _write(tmp_path, {"가": _term(갈래="class")})
+
+    missing = load_vocab(path).missing_categories()
+
+    assert "scope" in missing and "class" not in missing
+
+
+def test_unknown_value_checks_within_a_category(tmp_path: Path) -> None:
+    path = _write(tmp_path, {"고아입력": _term(갈래="class")})
+    vocab = load_vocab(path)
+
+    assert vocab.unknown_value("class", "생산자유실") is True
+    assert vocab.unknown_value("class", "고아입력") is False
+    assert vocab.unknown_value("kind", "고아입력") is True, "갈래가 다르면 같은 이름도 남이다"
+
+
+def test_a_term_without_a_category_is_a_vocabulary_defect(tmp_path: Path) -> None:
+    path = tmp_path / "v.json"
+    path.write_text(json.dumps({"어휘": {"가": {"정의": "x"}}}, ensure_ascii=False), encoding="utf-8")
+
+    with pytest.raises(VocabError, match="갈래"):
+        load_vocab(path)
+
+
+def test_a_file_without_the_vocabulary_key_is_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "v.json"
+    path.write_text(json.dumps({"_설명": "x"}, ensure_ascii=False), encoding="utf-8")
+
+    with pytest.raises(VocabError, match="어휘"):
+        load_vocab(path)
+
+
+def test_a_list_field_given_as_a_string_is_rejected(tmp_path: Path) -> None:
+    path = _write(tmp_path, {"가": _term(어디="시트")})
+
+    with pytest.raises(VocabError, match="목록"):
+        load_vocab(path)

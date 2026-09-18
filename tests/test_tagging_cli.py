@@ -1,0 +1,123 @@
+import shutil
+from pathlib import Path
+
+from multica_quant_ops.tagging.cli import main
+from multica_quant_ops.tagging.registry import load_registry
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _workspace(tmp_path: Path) -> Path:
+    """레포의 원장만 옮겨 담은 작은 작업 공간. git을 부르지 않는 경로만 시험한다."""
+    for relative in (
+        "ops/ledgers/tag_vocab.json",
+        "ops/ledgers/assets.jsonl",
+        "ops/tag_floor.json",
+    ):
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO_ROOT / relative, target)
+    return tmp_path
+
+
+def _run(*argv: str) -> int:
+    return main(list(argv))
+
+
+def test_scan_without_write_leaves_the_registry_untouched(tmp_path: Path) -> None:
+    root = _workspace(tmp_path)
+    registry = root / "ops/ledgers/assets.jsonl"
+    before = registry.read_bytes()
+
+    assert _run("--root", str(REPO_ROOT), "scan", "--measured-on", "2026-09-18") == 0
+    assert registry.read_bytes() == before
+
+
+def test_scan_reports_what_would_change(capsys) -> None:  # type: ignore[no-untyped-def]
+    _run("--root", str(REPO_ROOT), "scan", "--measured-on", "2026-09-18")
+
+    out = capsys.readouterr().out
+    assert "자산" in out
+    assert "--write" in out, "쓰려면 무엇을 해야 하는지 말해 준다"
+
+
+def test_scan_of_an_unimplemented_locus_exits_two_and_says_where_to_look(capsys) -> None:  # type: ignore[no-untyped-def]
+    code = _run("--root", str(REPO_ROOT), "scan", "--locus", "desk")
+
+    assert code == 2
+    assert "scanners/desk.py" in capsys.readouterr().err
+
+
+def test_verify_passes_on_the_shipped_registry(capsys) -> None:  # type: ignore[no-untyped-def]
+    code = _run("--root", str(REPO_ROOT), "verify", "--measured-on", "2026-09-18")
+
+    assert code == 0
+    assert "NG 0" in capsys.readouterr().out
+
+
+def test_verify_fails_and_exits_one_when_the_floor_is_not_met(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    """무음 실패 가드 — 스캐너가 덜 찾았는데 NG 0으로 통과하면 안 된다."""
+    root = _workspace(tmp_path)
+    (root / "ops/tag_floor.json").write_text('{"min_assets": 99999}', encoding="utf-8")
+
+    code = _run("--root", str(root), "verify", "--locus", "none", "--measured-on", "2026-09-18")
+
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "min_assets" in out
+
+
+def test_verify_survives_a_workspace_without_git(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    """git이 없으면 검사 ④⑤만 건너뛰고 나머지는 돈다 — 여기서 죽으면 CI 전체가 멈춘다."""
+    root = _workspace(tmp_path)
+
+    code = _run("--root", str(root), "verify", "--measured-on", "2026-09-18")
+
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "건너뜁니다" in captured.err
+    assert "NG 0" in captured.out
+
+
+def test_show_prints_all_three_blocks(capsys) -> None:  # type: ignore[no-untyped-def]
+    code = _run("--root", str(REPO_ROOT), "show", "repo:ops/ledgers/terms.json")
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "[R]" in out and "[H]" in out
+    assert "이름 사전" in out
+
+
+def test_show_accepts_a_glob(capsys) -> None:  # type: ignore[no-untyped-def]
+    assert _run("--root", str(REPO_ROOT), "show", "repo:ops/ledgers/*", "--limit", "3") == 0
+    assert "──" in capsys.readouterr().out
+
+
+def test_show_of_an_unknown_asset_exits_one(capsys) -> None:  # type: ignore[no-untyped-def]
+    assert _run("--root", str(REPO_ROOT), "show", "repo:없는파일.md") == 1
+    assert "맞는 자산이 없습니다" in capsys.readouterr().err
+
+
+def test_explain_prints_the_definition_its_negation_and_the_source(capsys) -> None:  # type: ignore[no-untyped-def]
+    code = _run("--root", str(REPO_ROOT), "explain", "자산라벨")
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "무엇이 아닌가" in out
+    assert "XBRL" in out, "헷갈리는 짝을 같이 보여 준다"
+    assert "tag_vocab.json" in out, "출처를 같이 낸다"
+
+
+def test_explain_of_an_unknown_term_suggests_near_matches(capsys) -> None:  # type: ignore[no-untyped-def]
+    assert _run("--root", str(REPO_ROOT), "explain", "태그") == 1
+    assert "혹시 이것입니까" in capsys.readouterr().err
+
+
+def test_show_marks_an_asset_whose_basename_is_ambiguous(capsys) -> None:  # type: ignore[no-untyped-def]
+    assets = load_registry(REPO_ROOT / "ops/ledgers/assets.jsonl")
+    ambiguous = [a for a in assets if a.rule.basename_ambiguous]
+    assert ambiguous, "레포에 홑이름이 겹치는 파일이 실제로 있다"
+
+    _run("--root", str(REPO_ROOT), "show", ambiguous[0].asset_id)
+
+    assert "홑이름" in capsys.readouterr().out
