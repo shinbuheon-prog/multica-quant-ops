@@ -351,7 +351,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--facts', default=FACTS)
     ap.add_argument('--out', default=OUT)
-    ap.add_argument('--mcap', default='', help='시가총액 원천 (factors.csv — ticker,mcap 열)')
+    # ★ Altman X4(시가총액/총부채)에 필요하다. 2층이 매 실행 계산한 값을 파이프라인
+    #   워크플로가 ops/quant/mcap.csv로 남긴다 — 없으면 Z는 빈칸이고 사유가 붙는다.
+    ap.add_argument('--mcap', default='ops/quant/mcap.csv',
+                    help='시가총액 원천 (ticker,mcap 열 — ops/quant/mcap.csv 또는 factors.csv)')
     ap.add_argument('--compare', default='', help='벤더 값과 맞대 볼 CSV (ops/metrics/metrics.csv)')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
