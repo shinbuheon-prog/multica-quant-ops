@@ -80,13 +80,26 @@ def decode_body(raw: bytes, content_encoding: str | None = None) -> str:
     return raw.decode("utf-8")
 
 
-def sec_fetcher(cik10: str) -> dict:
-    req = urllib.request.Request(
-        f"https://data.sec.gov/submissions/CIK{cik10}.json",
-        headers={"User-Agent": UA},
-    )
+def _get_json(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(decode_body(resp.read(), resp.headers.get("Content-Encoding")))
+
+
+def sec_fetcher(cik10: str) -> dict:
+    return _get_json(f"https://data.sec.gov/submissions/CIK{cik10}.json")
+
+
+def older_pages(doc: dict) -> list[str]:
+    """`filings.files`에 실린 과거분 페이지 이름들 (오래된 것부터 나중에 받는다).
+
+    ★ 2026-09-18 실측 — `filings.recent`는 최근 약 1,000건만 담는다. JPM처럼 서류를 많이
+      내는 회사는 **10-Q가 그 창 밖으로 밀려난다.** 실제로 JPM은 4건(2025-09-30 이후)만
+      잡혀 2024-03~2025-06의 6개 분기가 공시일을 못 받았다. XOM·CCJ·MUFG도 같은 상태였다.
+      SEC가 그 과거분을 별도 JSON으로 쪼개 두므로 필요한 종목만 더 받는다.
+    """
+    files = (doc.get("filings") or {}).get("files") or []
+    return [f["name"] for f in files if f.get("name")]
 
 
 def is_periodic(form: str) -> bool:
@@ -157,6 +170,11 @@ def self_test() -> int:
     check("정정신고도 담긴다(1층이 원제출본을 고르므로)",
           any("10-Q/A" in r for r in got), True)
     check("빈 응답은 빈 목록", rows_from("X", {}), [])
+    # 2026-09-18 실패에서 나온 검사 — JPM이 recent 창 밖으로 밀려 6개 분기를 잃었다.
+    check("과거분 페이지 이름을 읽는다",
+          older_pages({"filings": {"files": [{"name": "CIK0000019617-submissions-001.json"}]}}),
+          ["CIK0000019617-submissions-001.json"])
+    check("과거분이 없으면 빈 목록", older_pages({"filings": {}}), [])
     check("중복 줄은 하나로", len(rows_from("TEST", doc)), len(set(rows_from("TEST", doc))))
 
     # 2026-09-18 실패에서 나온 검사 — 압축 응답을 못 읽어 전 종목이 죽었다.
@@ -176,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--output", default="ops/filings/filings.txt")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--sleep", type=float, default=0.15, help="SEC 권장 10req/s 이하")
+    ap.add_argument("--since", default="2023-01-01",
+                    help="이 기간말까지 덮이도록 과거분 페이지를 더 받는다 (서류 많은 회사 대비)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
@@ -203,11 +223,25 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} 실패 — 건너뜀")
             continue
         got = rows_from(ticker, doc)
+        # recent 창이 목표 구간을 못 덮으면 과거분 페이지를 더 받는다(서류 많은 회사 대비).
+        pages = 0
+        while got and min(r.split("|")[2] for r in got) > args.since:
+            names = older_pages(doc)
+            if pages >= len(names):
+                break
+            try:
+                extra = _get_json(f"https://data.sec.gov/submissions/{names[pages]}")
+            except Exception:
+                break
+            pages += 1
+            got = sorted(set(got) | set(rows_from(ticker, {"filings": {"recent": extra}})))
+            time.sleep(args.sleep)
         lines.extend(got)
         if len(got) < 4:
             thin.append(f"{ticker}({len(got)})")
         span = f"{min(r.split('|')[2] for r in got)}~{max(r.split('|')[2] for r in got)}" if got else "—"
-        print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} {len(got):>4}건 {span}")
+        print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} {len(got):>4}건 {span}"
+              + (f" (과거분 {pages}쪽 추가)" if pages else ""))
         time.sleep(args.sleep)
 
     print(f"\n합계 {len(lines)}건 · 종목 {len({l.split('|')[0] for l in lines})} · 실패 {len(failed)}종목")

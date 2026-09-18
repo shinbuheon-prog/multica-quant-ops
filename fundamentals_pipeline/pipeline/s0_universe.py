@@ -197,7 +197,10 @@ survivorship = (
 )
 
 json.dump({
-    'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+    # ★ 2026-09-18 실측 — 날짜만 적는다(시각을 붙이면 안 된다).
+    #   2층이 `ASOF = dt.date.fromisoformat(universe_meta['generated'])`로 읽어 **기준일**로 쓰고,
+    #   verify도 같은 식으로 읽는다. 타임스탬프를 넣었더니 ValueError로 2층이 죽었다.
+    'generated': dt.date.today().isoformat(),
     'survivorship': survivorship,
     'no_price': no_price,
     'first_watch': first_watch,
@@ -229,4 +232,8 @@ chk('fin_first <= fin_last (재무가 있는 종목 전부)',
 chk('px_first <= px_last (가격이 있는 종목 전부)',
     all(r['px_first'] <= r['px_last'] for r in rows if r['px_obs'] != '0'), True)
 chk('price_gap_days가 음수가 아니다', gap_days >= 0, True)
+# 2026-09-18 실패에서 나온 검사 — 2층이 이 값을 date로 파싱한다.
+_gen = json.load(open(f'{OUT}/universe_meta.json', encoding='utf-8'))['generated']
+chk('generated가 날짜만이다 (2층이 date.fromisoformat로 읽는다)',
+    bool(re.match(r'^\d{4}-\d{2}-\d{2}$', _gen)), True)
 print(f'OK {OK} · NG {NG}')
