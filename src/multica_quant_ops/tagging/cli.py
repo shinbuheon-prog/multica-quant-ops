@@ -8,9 +8,11 @@ import argparse
 import fnmatch
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
-from multica_quant_ops.tagging.models import Asset
+from multica_quant_ops.tagging.models import Asset, GuideLabels
 from multica_quant_ops.tagging.registry import (
     carry_forward,
     dumps_registry,
@@ -19,6 +21,7 @@ from multica_quant_ops.tagging.registry import (
     save_registry,
 )
 from multica_quant_ops.tagging.scanners.base import ScannerNotReady
+from multica_quant_ops.tagging.scanners.manifest import scan_manifest
 from multica_quant_ops.tagging.scanners.repo import git_tracked_files, scan_repo
 from multica_quant_ops.tagging.verify import Floor, verify
 from multica_quant_ops.tagging.vocab import Vocab, VocabError, load_vocab
@@ -39,9 +42,20 @@ def _load_vocab(root: Path, path: Path) -> Vocab:
 
 
 def _scan(root: Path, locus: str, measured_on: str | None) -> list[Asset]:
+    """레포 로커스는 입력원이 둘이다 — 추적 파일과, 이미 사라진 MANIFEST 이름.
+
+    둘을 한 스캔으로 묶는 이유: 따로 돌리면 한쪽만 쓴 원장이 나오고, 그러면 병합기가
+    반대쪽 자산을 「지금 없음」으로 표시해 버린다.
+    """
     if locus in _STUB_LOCI:
         raise ScannerNotReady(_STUB_LOCI[locus])
-    return scan_repo(root, measured_on=measured_on)
+    tracked = scan_repo(root, measured_on=measured_on)
+    lost = scan_manifest(
+        root,
+        known_basenames=[Path(asset.path).name for asset in tracked],
+        measured_on=measured_on,
+    )
+    return tracked + lost
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
@@ -90,7 +104,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if args.locus == "repo":
         try:
             tracked = git_tracked_files(root)
-            scanned = scan_repo(root, files=tracked, measured_on=args.measured_on)
+            scanned = _scan(root, args.locus, args.measured_on)
         except Exception as exc:  # noqa: BLE001 - git이 없는 환경에서도 검사는 돌아야 한다
             print(f"참고: 레포를 다시 훑지 못해 검사 ④⑤를 건너뜁니다 ({exc})", file=sys.stderr)
 
@@ -118,8 +132,18 @@ def cmd_show(args: argparse.Namespace) -> int:
         print(f"   [H] 의미 {human.meaning or '(아직 없음)'}")
         if human.not_:
             print(f"   [H] 아닌 것 {human.not_}")
-        if asset.guide.summary:
-            print(f"   [G] 제안 {asset.guide.summary} (판정 근거로 쓰지 마십시오)")
+        if human.evidence:
+            # 근거를 같이 내지 않으면 「이 의미가 맞나」를 확인할 길이 없다.
+            print(f"   [H] 근거 {human.evidence}")
+        guide = asset.guide
+        if NO_DESCRIPTION in guide.topics:
+            print(f"   [G] 설명없음 — {guide.summary}")
+            if guide.not_:
+                print(f"   [G] 조사한 것 {guide.not_}")
+        elif guide.summary:
+            print(f"   [G] 제안 {guide.summary} (판정 근거로 쓰지 마십시오)")
+            if guide.not_:
+                print(f"   [G] 제안한 아닌것 {guide.not_}")
     if len(matched) > args.limit:
         print(f"… 외 {len(matched) - args.limit}개")
     return 0
@@ -150,6 +174,94 @@ def cmd_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+# 「설명없음」은 제안이 아니라 조사 결과다 — 승격 대상에서 뺀다.
+NO_DESCRIPTION = "설명없음"
+
+
+def _is_proposal(asset: Asset) -> bool:
+    """올릴 만한 제안인가. 「설명없음」 표시는 제안이 아니다.
+
+    「레포 어디에도 설명이 없다」를 `human.meaning`으로 올리면, 의미를 적은 것처럼
+    보이면서 실제로는 아무것도 안 적은 자산이 118개 속에 섞인다. 진도 숫자가 거짓말을 한다.
+    """
+    return bool(asset.guide.summary.strip()) and NO_DESCRIPTION not in asset.guide.topics
+
+
+def cmd_promote(args: argparse.Namespace) -> int:
+    """G 제안을 사람이 확인해 H로 올린다.
+
+    기계는 제안까지만 만든다. 이 명령은 **사람이 부를 때만** 돌고, 그 호출이 곧 승인이다 —
+    그래서 승격된 H의 `evidence`에 「가이드에서 승격」과 날짜를 박아, 나중에 이 값이
+    어디서 왔는지 원장만 보고도 알 수 있게 한다.
+    """
+    root: Path = args.root
+    registry_path = root / args.registry
+    assets = load_registry(registry_path)
+
+    if args.all:
+        targets = [
+            a
+            for a in assets
+            if _is_proposal(a) and not a.human.meaning.strip()
+        ]
+    else:
+        targets = [a for a in assets if a.asset_id == args.asset_id]
+        if not targets:
+            print(f"그런 자산이 없습니다: {args.asset_id}", file=sys.stderr)
+            return 1
+        if NO_DESCRIPTION in targets[0].guide.topics:
+            print(
+                f"{args.asset_id}: 「{NO_DESCRIPTION}」 표시는 올릴 제안이 아닙니다.\n"
+                "  레포에 설명이 없다는 조사 결과일 뿐이라, 원문을 아는 사람이 의미를 직접 적어야 합니다.",
+                file=sys.stderr,
+            )
+            return 1
+        if not targets[0].guide.summary.strip():
+            print(f"{args.asset_id}: 올릴 제안이 없습니다", file=sys.stderr)
+            return 1
+        if targets[0].human.meaning.strip() and not args.force:
+            print(f"{args.asset_id}: 사람이 이미 의미를 적었습니다. 덮으려면 --force",
+                  file=sys.stderr)
+            return 1
+
+    if not targets:
+        print("올릴 제안이 없습니다.")
+        return 0
+
+    for asset in targets:
+        print(f"  {asset.asset_id}\n    → {asset.guide.summary}")
+    if not args.yes:
+        print(f"\n{len(targets)}건입니다. 올리려면 --yes를 붙이십시오.")
+        return 0
+
+    stamp = args.on or datetime.now(UTC).date().isoformat()
+    chosen = {a.asset_id for a in targets}
+    promoted: list[Asset] = []
+    for asset in assets:
+        if asset.asset_id not in chosen:
+            promoted.append(asset)
+            continue
+        promoted.append(
+            replace(
+                asset,
+                human=replace(
+                    asset.human,
+                    meaning=asset.guide.summary,
+                    not_=asset.guide.not_ or asset.human.not_,
+                    owner=args.owner or asset.human.owner,
+                    sensitivity=args.sensitivity or asset.human.sensitivity,
+                    evidence=f"가이드에서 승격 (검토 {stamp}, 제안자 {asset.guide.by or '불명'})",
+                    authored_on=stamp,
+                ),
+                # 승격한 제안은 비운다 — 남겨 두면 다음에도 검토 대상으로 보인다.
+                guide=GuideLabels(),
+            )
+        )
+    save_registry(registry_path, promoted)
+    print(f"\n{len(targets)}건을 H로 올렸습니다. ※ 커밋은 사람이 합니다")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="multica-quant-ops-tag",
@@ -177,6 +289,16 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("pattern", help="자산 id 또는 glob (예: 'repo:ops/fundamentals/*')")
     show.add_argument("--limit", type=int, default=20)
     show.set_defaults(func=cmd_show)
+
+    promote = sub.add_parser("promote", help="가이드 제안(G)을 사람 라벨(H)로 올립니다")
+    promote.add_argument("asset_id", nargs="?", default="", help="자산 id (--all이면 생략)")
+    promote.add_argument("--all", action="store_true", help="의미가 비어 있는 제안 전부")
+    promote.add_argument("--yes", action="store_true", help="목록을 확인했고 올리겠다")
+    promote.add_argument("--force", action="store_true", help="이미 적힌 H도 덮는다")
+    promote.add_argument("--owner", default="", help="사람 라벨의 소유자")
+    promote.add_argument("--sensitivity", default="", help="민감도")
+    promote.add_argument("--on", default=None, help="검토일을 고정합니다 (시험용)")
+    promote.set_defaults(func=cmd_promote)
 
     explain = sub.add_parser("explain", help="어휘 하나의 정의와 헷갈리는 짝을 봅니다")
     explain.add_argument("term")

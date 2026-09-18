@@ -112,6 +112,34 @@ v2에서 `tools/ledger_backup.py`가 이 함수를 import 하면 두 벌이 한 
 **자기참조 함정.** 레지스트리가 자기 지문을 적으면 쓰는 순간 그 지문이 틀려진다 — 다시
 돌려도 안 멎는다. `SELF_REFERENTIAL`에 선언한 파일은 자산으로 남기되 지문과 크기를 비운다.
 
+## 4.3 의미는 누가 적는가 — 근거 등급이 블록을 정한다
+
+「의미 적기는 사람만」이라는 처음 규칙은 반만 맞았다. **판단**은 사람만 하지만
+**옮겨 적기**는 판단이 아니다. 레포가 이미 「이 파일에 무엇이 들었는가」를 말하고 있으면
+근거 포인터와 함께 베끼는 것은 기계가 해도 된다.
+
+| 근거 | 블록 | 누가 올리나 | 91개 중 |
+|---|---|---|---:|
+| 레포가 **내용을 말한다** | H, `evidence`에 출처 | 씨앗 도구가 바로 | 83 |
+| **닿는 층만** 안다 | G, `by="추론"` | 사람이 `promote`로 | 3 |
+| 레포 어디에도 없다 | 「설명없음」 (`by="조사"`) | 사람이 직접 적어야 | 5 |
+
+셋째가 중요하다. 그냥 비우면 무명 자산 수백 개에 묻혀 다음 사람이 같은 조사를 다시 한다.
+그래서 `promote`는 「설명없음」을 **일부러 거부한다** — 그걸 `meaning`으로 올리면 의미를
+적은 것처럼 보이면서 실제로는 아무것도 안 적은 자산이 생기고 진도 숫자가 거짓말을 한다.
+
+## 4.4 사라진 것도 원장에 남긴다
+
+`scanners/manifest.py`가 `MANIFEST.csv`의 이름 중 **레포 스캐너가 못 만든 것**을
+`locus=container`·`tracked=false` 자산으로 만든다. 56개다.
+
+여기서는 분류를 **계산하지 않고 인용한다.** `derive.classify()`는 「만드는 층이 지금 살아
+있는가」로 판정하는데, 이 56개는 실물이 없어 판정할 대상 자체가 없다. 레포 스캐너와 규칙이
+다른 이유가 이것이고 두 스캐너 머리글에 각각 적어 두었다.
+
+**한계**: 56개를 전부 `container`로 두지만 `judgment_scores.csv`처럼 사람이 기기에서
+적었을 수도 있는 것이 섞여 있다. 어느 쪽이었는지 레포는 모른다.
+
 ## 5. 검사
 
 | 검사 | 무엇을 막나 |
@@ -136,6 +164,11 @@ v2에서 `tools/ledger_backup.py`가 이 함수를 import 하면 두 벌이 한 
 이 구분을 적어 두는 이유: 검사가 무엇을 잡고 무엇을 못 잡는지 적지 않으면, 통과했다는
 사실이 실제보다 많은 것을 뜻하게 된다.
 
+**④에는 구멍이 하나 더 있다.** ④-a는 *스캐너*만 본다. 씨앗 도구
+(`tools/seed_asset_meanings.py`)는 스캐너가 아니라서 걸리지 않는다. 그 구멍은 검사가 아니라
+시험으로 막았다 — `tests/test_seed_asset_meanings.py`가 「기존 H는 `--force` 없이 안 덮는다」를
+건다. 검사로 옮기는 것은 v2 항목이다.
+
 ### 기준선
 
 `ops/tag_floor.json`. `min_assets`는 **무음 실패 가드**다 — 스캐너가 아무것도 못 찾고
@@ -154,6 +187,14 @@ PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write    # 반영
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify          # 검사, 실패 시 exit 1
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli show 'repo:ops/ledgers/*'
 PYTHONPATH=src python -m multica_quant_ops.tagging.cli explain 자산라벨
+PYTHONPATH=src python -m multica_quant_ops.tagging.cli promote <자산id> [--all] [--yes]
+```
+
+씨앗 표를 원장에 붓는 것은 별도 도구다:
+
+```bash
+python tools/seed_asset_meanings.py            # 점검만
+python tools/seed_asset_meanings.py --write    # 반영 (기존 H는 --force 없이 안 덮는다)
 ```
 
 `ledger_backup.py`와 같은 자세다 — **기본은 점검이고, 쓰는 것은 명시할 때만이다.**

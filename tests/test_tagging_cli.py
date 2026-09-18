@@ -88,6 +88,24 @@ def test_show_prints_all_three_blocks(capsys) -> None:  # type: ignore[no-untype
     assert "이름 사전" in out
 
 
+def test_show_prints_the_evidence_behind_a_meaning(capsys) -> None:  # type: ignore[no-untyped-def]
+    """근거를 같이 내지 않으면 「이 의미가 맞나」를 확인할 길이 없다."""
+    _run("--root", str(REPO_ROOT), "show", "container:abb_ABBN_detail.json")
+
+    out = capsys.readouterr().out
+    assert "[H] 근거" in out
+    assert "layer_graph.json" in out
+
+
+def test_show_marks_an_asset_the_repo_never_explained(capsys) -> None:  # type: ignore[no-untyped-def]
+    """「안 봤다」와 「보았는데 없더라」는 다르게 보여야 한다."""
+    _run("--root", str(REPO_ROOT), "show", "repo:ops/ledgers/sa_probe.csv")
+
+    out = capsys.readouterr().out
+    assert "설명없음" in out
+    assert "조사한 것" in out
+
+
 def test_show_accepts_a_glob(capsys) -> None:  # type: ignore[no-untyped-def]
     assert _run("--root", str(REPO_ROOT), "show", "repo:ops/ledgers/*", "--limit", "3") == 0
     assert "──" in capsys.readouterr().out

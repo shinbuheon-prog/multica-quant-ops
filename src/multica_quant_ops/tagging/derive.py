@@ -31,10 +31,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from multica_quant_ops.tagging.models import UNCLASSIFIED
+
 ORPHAN = "고아입력"
 PRODUCER_LOST = "생산자유실"
 REGENERABLE = "재생성가능"
 OFF_GRAPH = "그래프밖"
+
+# 판정 자체를 안 한 것. 「그래프밖」(지도가 모른다는 판정)과 다르다.
+UNKNOWN_CLASS = UNCLASSIFIED
 
 # 돌 때마다 새로 생기는 기록물 — ledger_backup.TRANSIENT와 같은 목록이다.
 TRANSIENT: frozenset[str] = frozenset({"run.log"})

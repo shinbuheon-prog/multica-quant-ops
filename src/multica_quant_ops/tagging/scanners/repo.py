@@ -62,6 +62,8 @@ _KIND_BY_SUFFIX = {
     ".yml": Kind.RECORD,
     ".yaml": Kind.RECORD,
     ".md": Kind.DOC,
+    ".html": Kind.DOC,
+    ".htm": Kind.DOC,
     ".py": Kind.CODE,
     ".gs": Kind.CODE,
     ".js": Kind.CODE,

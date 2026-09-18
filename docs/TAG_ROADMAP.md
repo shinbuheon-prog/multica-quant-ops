@@ -20,6 +20,29 @@
 | 사람 라벨이 스캔에 살아남는가 | 15개 전부 남는다 |
 | 이식한 분류가 `MANIFEST.csv`와 맞는가 | 91행 전부 맞는다 |
 
+## v1.1 (2026-09-18) — 대체불가 91개에 의미 적기
+
+- `ops/ledgers/asset_meanings.seed.json` — 91행 씨앗 표. **행마다 근거를 박았다**
+- `tools/seed_asset_meanings.py` — 적용 도구. 기존 H는 `--force` 없이 안 덮는다
+- `scanners/manifest.py` — 사라진 56개를 `locus=container`·`tracked=false`로 들인다
+- `promote` 명령 — G 제안을 사람이 H로 올리는 길. 「설명없음」 표시는 거부한다
+- `GuideLabels.not_` · `.html`→`doc` · `doc` 어휘 확장
+
+근거 등급이 블록을 정한다: 내용을 말하면 H(83) · 닿는 층만 알면 G(3) · 없으면 설명없음(5).
+
+| | v1 | v1.1 |
+|---|---:|---:|
+| 자산 | 329 | **391** |
+| 의미 적힘 | 41 | **124** |
+| 아직 | 288 | 267 |
+
+실제로 돌려서 확인한 것: 두 번 돌려 바이트 동일 · 날짜만 바꿔도 0줄 diff ·
+씨앗 두 번 돌려도 기존 H 불변 · 스캔이 새 H를 안 지움 · NG 0.
+
+**사람이 할 일**: 검토 대기 8건 —
+가이드 제안 3(`snapshot_history.csv`·`av_dividends.csv`·`panel_merged_보강본`),
+설명없음 5(`sa_probe.csv`·`health5b.txt`·`health6.txt`·`review_report8.json`·`quant_extra.html`).
+
 ## v2
 
 - **`scanners/desk.py`** — 기기에서 도는 스크립트가 `desk_scan.json`을 내보내고 여기서 읽는다.

@@ -177,10 +177,16 @@ class HumanLabels:
 
 @dataclass(frozen=True)
 class GuideLabels:
-    """G — 제안일 뿐이다. 판정의 근거로 쓰면 안 된다."""
+    """G — 제안일 뿐이다. 판정의 근거로 쓰면 안 된다.
+
+    `summary`와 `not_`가 H의 `meaning`·`not_`와 짝을 이룬다. 승격(`promote`)이 온전한
+    복사가 되게 하려는 것이다 — 제안이 「무엇인가」만 싣고 「무엇이 아닌가」를 빼면,
+    승격된 H는 태어날 때부터 terms.json 규칙 ④를 어긴 채로 들어온다.
+    """
 
     topics: tuple[str, ...] = ()
     summary: str = ""
+    not_: str = ""
     by: str = ""
     suggested_on: str = ""
 
@@ -191,6 +197,7 @@ class GuideLabels:
         return {
             "topics": list(self.topics),
             "summary": self.summary,
+            "not": self.not_,
             "by": self.by,
             "suggested_on": self.suggested_on,
         }
@@ -200,6 +207,7 @@ class GuideLabels:
         return cls(
             topics=_as_tuple(payload.get("topics"), where="guide.topics"),
             summary=_as_str(payload.get("summary")),
+            not_=_as_str(payload.get("not")),
             by=_as_str(payload.get("by")),
             suggested_on=_as_str(payload.get("suggested_on")),
         )
