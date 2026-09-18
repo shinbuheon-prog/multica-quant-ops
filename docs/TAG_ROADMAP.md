@@ -43,6 +43,31 @@
 가이드 제안 3(`snapshot_history.csv`·`av_dividends.csv`·`panel_merged_보강본`),
 설명없음 5(`sa_probe.csv`·`health5b.txt`·`health6.txt`·`review_report8.json`·`quant_extra.html`).
 
+## v1.2 (2026-09-18 저녁) — 검토 대기 8건을 다시 열어 봤다
+
+「무엇을 보고 승인하느냐」에 답하려고 8건을 실제로 열어 보니 **5건은 레포가 이미 답을
+갖고 있었다.** 조사가 두 자리를 안 봤다 — ⑤ 데이터 파일 자체의 머리글 주석,
+⑥ 읽는 층의 코드가 살아 있는지. 근거 원천 목록에 두 줄을 박고 `_규칙` ⑥⑦로 남겼다.
+
+| 자산 | 전 | 후 | 무엇이 답했나 |
+|---|---|---|---|
+| `av_dividends.csv` | G | H | 파일 머리글 7줄 + `s9p_adj_verify.py` |
+| `panel_merged_보강본` | G | H | 파일의 `note`·`provenance` 열 |
+| `snapshot_history.csv` | G | H | `build_ops_dash.py#470-486` (열 11개) |
+| `quant_extra.html` | 설명없음 | H | `build_ops_dash.py#1135-1155` |
+| `sa_probe.csv` | 설명없음 | H | 실물 13바이트 + 읽는 곳 0건 → 「쓰이지 않는 잔재」 |
+
+곁다리로 잡은 것: H를 적을 때 **이 도구가 전에 남긴 G를 안 비워** 한 자산이
+「이건 이것이다」와 「레포 어디에도 설명이 없다」를 동시에 말하고 있었다. 5건 전부 그랬고,
+비우도록 고친 뒤 실물 대조 시험을 붙였다.
+
+`폴더안내.md`가 `sa_probe.csv`를 「검사가 읽는 내부 파일」로 묶어 둔 낡은 줄도 고쳤다.
+
+**남은 3건**(`health5b.txt`·`health6.txt`·`review_report8.json`)은 읽던 층이 전부 유실이라
+역산할 코드가 없다. `docs/TAG_QUESTIONS.md`에 단서·추정·질문을 정리해 두었다.
+
+자산 391 → 392 · 의미 124 → **129** · 검토 대기 8 → **3**.
+
 ## v2
 
 - **`scanners/desk.py`** — 기기에서 도는 스크립트가 `desk_scan.json`을 내보내고 여기서 읽는다.

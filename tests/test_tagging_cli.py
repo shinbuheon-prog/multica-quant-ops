@@ -98,8 +98,12 @@ def test_show_prints_the_evidence_behind_a_meaning(capsys) -> None:  # type: ign
 
 
 def test_show_marks_an_asset_the_repo_never_explained(capsys) -> None:  # type: ignore[no-untyped-def]
-    """「안 봤다」와 「보았는데 없더라」는 다르게 보여야 한다."""
-    _run("--root", str(REPO_ROOT), "show", "repo:ops/ledgers/sa_probe.csv")
+    """「안 봤다」와 「보았는데 없더라」는 다르게 보여야 한다.
+
+    읽던 층까지 유실돼 레포가 정말로 답하지 못하는 것을 고른다 — sa_probe.csv는
+    2026-09-18 재조사에서 「쓰이지 않는 잔재」로 확정돼 더는 설명없음이 아니다.
+    """
+    _run("--root", str(REPO_ROOT), "show", "container:health5b.txt")
 
     out = capsys.readouterr().out
     assert "설명없음" in out

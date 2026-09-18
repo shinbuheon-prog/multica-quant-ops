@@ -137,6 +137,50 @@ def test_an_unknown_block_is_reported() -> None:
     assert log["모르는 블록"] == ["a.md ('이상한블록')"]
 
 
+def test_writing_h_clears_this_tools_own_earlier_guide() -> None:
+    """한 자산이 「이건 이것이다」와 「설명이 없다」를 동시에 말하면 안 된다."""
+    surveyed = _asset("a.md")
+    surveyed = type(surveyed)(
+        **{**surveyed.__dict__, "guide": GuideLabels(
+            topics=("설명없음",), summary="레포 어디에도 설명이 없다", by="조사")}
+    )
+
+    merged, _ = _apply([surveyed], [_row("a.md")])
+
+    assert merged[0].human.meaning == "옮겨 적은 뜻"
+    assert merged[0].guide.is_empty(), "낡은 제안이 남으면 서로 모순된다"
+
+
+def test_writing_h_leaves_a_guide_from_another_author_alone() -> None:
+    """남이 붙인 가이드까지 지우면 그건 이 도구의 권한 밖이다."""
+    other = _asset("a.md")
+    other = type(other)(
+        **{**other.__dict__, "guide": GuideLabels(summary="남이 붙인 제안", by="llm")}
+    )
+
+    merged, _ = _apply([other], [_row("a.md")])
+
+    assert merged[0].human.meaning == "옮겨 적은 뜻"
+    assert merged[0].guide.summary == "남이 붙인 제안"
+
+
+def test_the_shipped_registry_never_holds_h_and_g_at_once() -> None:
+    """실물 대조 — 실제로 이 모순이 났었다(2026-09-18)."""
+    import json as _json
+
+    registry = REPO_ROOT / "ops" / "ledgers" / "assets.jsonl"
+    if not registry.exists():
+        return
+
+    both = []
+    for line in registry.read_text(encoding="utf-8").splitlines():
+        row = _json.loads(line)
+        if row["human"]["meaning"].strip() and row["guide"]["summary"].strip():
+            both.append(row["asset_id"])
+
+    assert both == [], f"의미와 제안이 동시에 적힌 자산: {both}"
+
+
 def test_applying_twice_changes_nothing_the_second_time() -> None:
     once, _ = _apply([_asset("a.md")], [_row("a.md")])
     twice, log = _apply(once, [_row("a.md")])

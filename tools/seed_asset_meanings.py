@@ -23,6 +23,9 @@
 | `G` | `guide.summary`·`not`·`by="추론"` | 닿는 층만 안다. 사람이 `promote`로 올린다 |
 | `설명없음` | `guide.topics=["설명없음"]`·`by="조사"` | 조사했으나 레포 어디에도 없다 |
 
+행이 `H`로 바뀌면 이 도구가 전에 남긴 가이드(`by`가 「추론」·「조사」)는 **비운다.**
+안 비우면 한 자산이 「이건 이것이다」와 「레포 어디에도 설명이 없다」를 동시에 말하게 된다.
+
 셋째가 중요하다. 그냥 비워 두면 무명 자산 수백 개 속에 묻혀 **다음 사람이 같은 조사를
 다시 한다.** 「안 봤다」와 「보았는데 없더라」는 다르다.
 
@@ -58,6 +61,15 @@ def load_seed(path: Path) -> list[dict[str, str]]:
     if not isinstance(items, list):
         raise SystemExit(f"{path}: 「항목」이 목록이 아닙니다")
     return [dict(item) for item in items]
+
+
+# 이 도구가 붙이는 가이드의 「제안자」. 이 값일 때만 우리 것으로 보고 비운다.
+OWN_GUIDE_AUTHORS = frozenset({"추론", "조사"})
+
+
+def _is_own_guide(asset: Asset) -> bool:
+    """이 도구가 전에 남긴 제안인가. 남이 붙인 가이드는 지우지 않는다."""
+    return asset.guide.by in OWN_GUIDE_AUTHORS
 
 
 def index_by_basename(assets: list[Asset]) -> dict[str, list[Asset]]:
@@ -117,6 +129,10 @@ def apply_seed(
                     evidence=row.get("근거", ""),
                     authored_on=stamp,
                 ),
+                # 이 도구가 전에 남긴 제안은 비운다. 안 비우면 한 자산이 「이건 이것이다」와
+                # 「레포 어디에도 설명이 없다」를 **동시에** 말하게 된다 — 실제로 그렇게 났다.
+                # 남이 붙인 가이드는 건드리지 않는다.
+                guide=GuideLabels() if _is_own_guide(asset) else asset.guide,
             )
             log["H로 적용"].append(name)
         elif block == "G":
