@@ -1,0 +1,69 @@
+# SEC 접수번호별 원시 팩트 수집 — 손으로만 돌린다 (2026-09-18 신설)
+#
+# 왜 있나
+# -------
+# 1b층(vintage)은 「같은 분기 값이 나중에 바뀌었는가」를 본다. 그러려면 한 (종목·항목·기간)에
+# 접수번호마다 다른 값이 있어야 하는데, 그 원시 저장소(약 2,181행)가 컨테이너 초기화로 사라졌다.
+# 남은 panel_merged.csv는 (종목·기간·유형)마다 한 행뿐이라 vintage가 들어 있지 않다.
+#
+# SEC companyfacts는 무료·공개라 다시 받을 수 있다. 다만 data.sec.gov가 Cowork 컨테이너와
+# 데스크톱 작업공간 양쪽에서 프록시 403으로 막혀 있어, 받아올 수 있는 곳은 여기뿐이다.
+#
+# 쓰는 법: Actions 탭 → 이 워크플로 → Run workflow
+#   1) mode=smoke (3종목, 파일 안 씀) — SEC가 응답하는지만 본다
+#   2) 괜찮으면 mode=full  (69종목 · companyfacts는 종목당 수 MB라 10분 안팎 걸린다)
+name: Collect XBRL facts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke = 3종목 조회만(파일 안 씀) · full = 전 종목 수집 후 커밋"
+        required: true
+        default: smoke
+        type: choice
+        options: [smoke, full]
+
+permissions:
+  contents: write
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 네트워크를 타지 않는 검증. 여기서 NG면 아래를 돌릴 이유가 없다.
+      - name: Self-test (no network)
+        run: python3 tools/collect_facts.py --self-test
+
+      - name: Smoke (3 tickers, no write)
+        if: inputs.mode == 'smoke'
+        run: python3 tools/collect_facts.py --limit 3 --dry-run
+
+      - name: Collect (all tickers)
+        if: inputs.mode == 'full'
+        run: python3 tools/collect_facts.py
+
+      - name: Commit facts
+        if: inputs.mode == 'full'
+        run: |
+          if [ ! -f ops/facts/facts.csv ]; then
+            echo "::warning::팩트 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/facts/facts.csv
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          ROWS=$(( $(wc -l < ops/facts/facts.csv) - 1 ))
+          git commit -m "facts: collect XBRL fact vintages (${ROWS} rows)"
+          git push
