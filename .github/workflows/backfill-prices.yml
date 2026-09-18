@@ -16,6 +16,9 @@
 # 쓰는 법: Actions 탭 → 이 워크플로 → Run workflow
 #   1) 먼저 mode=smoke 로 한 번 (3종목, 파일 안 씀) — 야후가 응답하는지만 본다
 #   2) 괜찮으면 mode=full 로 본 실행
+#
+# 2026-09-18 smoke 실측: days=1500 이면 종목당 1,500봉(2020-09-28~2026-09-17)이 왔다.
+# yfinance 의 period="1500d" 는 달력 일수가 아니라 **거래일 수**로 동작한다.
 name: Backfill long price history
 
 on:
@@ -28,7 +31,7 @@ on:
         type: choice
         options: [smoke, full]
       days:
-        description: "요청할 달력 일수 (1500 ≈ 1000거래일)"
+        description: "요청할 봉 수 (1500 = 약 6년치 거래일, 실측 확인됨)"
         required: false
         default: "1500"
 
@@ -71,16 +74,23 @@ jobs:
             --days "${{ inputs.days }}" \
             --output ops/prices/prices_long_history.csv
 
+      # 2026-09-18 수정: 먼저 `git add` 한 뒤 **스테이지된** 변경을 본다.
+      # `git diff`(작업트리↔인덱스)는 추적되지 않는 새 파일을 아예 보지 않으므로,
+      # 첫 실행에서 "바뀐 것이 없다"고 판단해 파일을 버리고 끝나 버린다.
       - name: Commit history
         if: inputs.mode == 'full'
         run: |
-          if git diff --quiet -- ops/prices/prices_long_history.csv; then
-            echo "바뀐 것이 없어 커밋하지 않습니다."
+          if [ ! -f ops/prices/prices_long_history.csv ]; then
+            echo "::warning::이력 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ops/prices/prices_long_history.csv
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
           ROWS=$(( $(wc -l < ops/prices/prices_long_history.csv) - 1 ))
           git commit -m "prices: backfill long history (${ROWS} rows)"
           git push
