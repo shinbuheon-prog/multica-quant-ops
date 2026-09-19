@@ -1,0 +1,11 @@
+{
+ "recovered_on": "2026-09-19",
+ "note": "Drive에 올라가는(또는 Drive에서 이어받는) 로컬 파일 목록. 사람이 실제로 Drive에서 확인한 것만 여기 적는다 — 「아마 올라갔을 것」은 적지 않는다. 확인 기록의 원천은 ops/ledgers/drive_sync_state.json 이고, 목록이 늘면 9t층의 대조 범위도 같이 늘어난다.",
+ "targets": {
+  "sheet_export.csv": "지표 시트의 원천 — 사람이 「새 버전 업로드」로 올린다 (파일 ID가 바뀌면 시트가 멈춘다)",
+  "watchlist_priceonly.csv": "가격전용 관심종목 — Drive 동기화 확인 기록이 있다",
+  "prices_av_backup.csv": "시세 누적치의 진짜 저장소 — 컨테이너가 초기화돼도 여기서 이어받는다. 2026-09-11에 이 파일이 헤더만 44바이트로 올라간 적이 있다",
+  "universe.csv": "유니버스 — 시트·대시보드가 같이 본다",
+  "quant_summary.json": "회차 요약 — 대시보드가 읽는다"
+ }
+}
