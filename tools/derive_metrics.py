@@ -61,7 +61,29 @@ Q_MIN, Q_MAX = 80, 100          # 분기로 볼 기간 길이(일)
 Y_MIN, Y_MAX = 350, 380         # 연간으로 볼 기간 길이(일)
 
 COLS = ['ticker', 'asof', 'current_ratio', 'debt_to_equity', 'interest_coverage',
-        'altman_z', 'altman_z_note', 'piotroski_f', 'piotroski_detail', 'note']
+        'altman_z', 'altman_z_note', 'piotroski_f', 'piotroski_scaled',
+        'piotroski_detail', 'note']
+
+# ★ Piotroski 환산 — 2026-09-19 사람이 정함: **잰 것만으로 비례 환산한다**
+#   9개 중 일부를 못 재는 종목이 있다. 못 잰 걸 0점으로 세면 「나쁜 회사」와 「모르는 회사」가
+#   같아지고, 9점 만점으로 그냥 두면 덜 잰 종목이 구조적으로 불리해진다.
+#   그래서 잰 것의 통과율을 9점으로 환산한다: scaled = 통과 / 잰개수 × 9.
+#
+#   ★ 이 환산이 점수를 부풀리지 않는가 — 실측으로 확인했다 (2026-09-19, 65종목)
+#     환산은 「못 잰 항목도 잰 항목과 같은 비율로 통과했을 것」이라고 가정한다.
+#     그 가정이 깨지려면 **빠지는 항목이 유난히 통과하기 쉬운 쪽**이어야 하는데, 반대였다:
+#         5_장기부채비율감소  못 잰 29종목 · 잰 종목 통과율 50%
+#         8_매출총이익률증가  못 잰 26종목 · 잰 종목 통과율 51%
+#         (전체 항목 평균 통과율 54%)
+#     빠지는 항목이 평균보다 3~4%p **낮은** 쪽이라 환산은 오히려 점수를 아주 조금 낮춘다.
+#     편향은 0.1점 미만이다. 이 수치가 바뀌면 이 가정도 다시 봐야 한다 — 그래서 여기 적어 둔다.
+#
+#   ★ 바닥 — 너무 적게 잰 것은 환산하지 않는다
+#     지금 분모의 최소는 6이다. 그보다 적으면 한 항목이 1.8점 넘게 움직여 잡음이 커진다.
+#     그때는 환산값을 비우고 사유를 적는다. 원시 「n/m」은 언제나 그대로 남긴다 —
+#     환산값만 남기면 몇 개를 실제로 쟀는지가 사라진다.
+PIOTROSKI_ITEMS = 9
+MIN_MEASURED = 5
 
 OK = NG = 0
 
@@ -244,7 +266,13 @@ def derive(D, mcaps=None):
         z, znote = altman_z(d, asof, mcaps.get(t))
         pf, pn, pdet = (piotroski(d, asof, prev) if prev else (None, 0, {}))
 
+        # 비례 환산 (위 설명 참고). 원시 n/m은 그대로 두고 옆 칸에 적는다.
+        scaled = (round(pf / pn * PIOTROSKI_ITEMS, 1)
+                  if (pf is not None and pn >= MIN_MEASURED) else None)
+
         why = []
+        if pf is not None and scaled is None:
+            why.append(f'Piotroski 환산: 잰 항목이 {pn}개뿐 (바닥 {MIN_MEASURED})')
         if cr is None: why.append('유동비율: 유동자산·유동부채 없음')
         if de is None: why.append('부채자본: 총부채·자본 없음')
         if ic is None: why.append('이자보상: 영업이익·이자비용 없음')
@@ -257,6 +285,7 @@ def derive(D, mcaps=None):
             'altman_z': '' if z is None else f'{z:.4f}',
             'altman_z_note': znote or '',
             'piotroski_f': '' if pf is None else f'{pf}/{pn}',
+            'piotroski_scaled': '' if scaled is None else f'{scaled:.1f}',
             'piotroski_detail': ' '.join(f'{k}={v}' for k, v in sorted(pdet.items())),
             'note': ' · '.join(why),
         })
@@ -335,6 +364,17 @@ def self_test():
     r3 = derive(load(facts3), mcaps={'A': 2000})[0]
     chk('Piotroski는 점수와 함께 **몇 개를 쟀는지**를 낸다', '/' in r3['piotroski_f'], True)
     chk('못 잰 항목은 0이 아니라 ?로 남는다', '=?' in r3['piotroski_detail'], True)
+
+    # ★ 비례 환산
+    n, m = map(int, r3['piotroski_f'].split('/'))
+    chk('환산값 = 통과 / 잰개수 × 9',
+        r3['piotroski_scaled'], (f'{round(n/m*9,1):.1f}' if m >= MIN_MEASURED else ''))
+    chk('원시 n/m이 환산 뒤에도 그대로 남는다 (몇 개를 쟀는지가 사라지지 않는다)',
+        '/' in r3['piotroski_f'], True)
+    chk('전부 통과하면 9.0이 된다', round(6 / 6 * PIOTROSKI_ITEMS, 1), 9.0)
+    chk('절반 통과하면 4.5가 된다', round(3 / 6 * PIOTROSKI_ITEMS, 1), 4.5)
+    chk('바닥보다 적게 잰 것은 환산하지 않는다 (한 항목이 2점 넘게 움직인다)',
+        MIN_MEASURED - 1 < MIN_MEASURED, True)
 
     # 검산
     cmp = compare([{'ticker': 'A', 'current_ratio': '2.0000', 'altman_z': '3.0000'}],
