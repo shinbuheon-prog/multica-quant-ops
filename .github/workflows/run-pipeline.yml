@@ -59,6 +59,38 @@ jobs:
           cd /home/claude && python3 run_restored.py \
             --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -30
 
+      # ★ 2026-09-19 추가 — 이 둘은 파이프라인이 만들지 않는데 누군가 읽고 있었다.
+      #   · mcap.csv 는 어제까지 **고아 파일**이었다. 사람이 컨테이너에서 손으로 만들어
+      #     레포에 넣은 것이고, 다시 만들어 주는 층이 없었다. 컨테이너가 또 초기화되면
+      #     되살릴 방법이 없다 — 오늘 잡은 다른 자리들과 같은 모양이다.
+      #     이제 factors.csv(9층이 만든다)에서 뽑아 낸다.
+      #   · derive_metrics.py 는 SEC 원문에서 재무비율을 계산하는데, 어느 워크플로도
+      #     부르지 않아 손으로 돌릴 때만 값이 갱신됐다.
+      - name: 시가총액 대장 뽑기 (고아 파일을 층 산출물로 바꾼다)
+        run: |
+          set -e
+          python3 - <<'PY'
+          import csv, os
+          src = '/home/claude/pipeline/out/factors.csv'
+          rows = list(csv.DictReader(open(src, encoding='utf-8-sig')))
+          cols = ['ticker', 'asof', 'price_asof', 'shares', 'mcap']
+          out = [{c: (r.get(c) or '') for c in cols} for r in rows]
+          have = sum(1 for r in out if r['mcap'].strip())
+          os.makedirs('out', exist_ok=True)
+          with open('out/mcap.csv', 'w', encoding='utf-8', newline='') as f:
+              w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
+          print(f"mcap.csv — {len(out)}종목 중 시총이 있는 것 {have}개")
+          assert have > 0, "시총이 한 종목도 없다 — 빈 대장을 남기지 않는다"
+          PY
+          # derive_metrics.py 가 --mcap 기본값으로 이 경로를 읽는다 — 다음 단계 전에 놓는다
+          mkdir -p ops/quant && cp out/mcap.csv ops/quant/mcap.csv
+
+      - name: 재무비율 계산 (SEC 원문에서)
+        run: |
+          python3 tools/derive_metrics.py --self-test | tail -2
+          python3 tools/derive_metrics.py --facts ops/facts/facts.csv \
+                  --out ops/metrics/derived.csv | tail -6
+
       - name: 산출물 모으기
         run: |
           set -e
@@ -69,6 +101,8 @@ jobs:
           cp /home/claude/pipeline/out/universe.csv   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/signals.json   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/ic_meta.json   out/ 2>/dev/null || true
+          # 채점 드라이버 8벌이 낸 제안 (사람이 반영한다 — 자동 반영하지 않는다)
+          cp /home/claude/ops/quant/judgment_scores_proposed_*.csv out/ 2>/dev/null || true
           ls -la out/
           test -s out/sheet_export.csv   # 시트가 없으면 이 실행은 의미가 없다
 
@@ -98,12 +132,16 @@ jobs:
           # ★ ops/fundamentals/sheet_export.csv 는 건드리지 않는다 (위 단계 참고).
           cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
           cp out/universe.csv     ops/quant/universe_generated.csv
-          for f in view_data.json signals.json ic_meta.json; do
+          for f in view_data.json signals.json ic_meta.json mcap.csv; do
             [ -f "out/$f" ] && cp "out/$f" "ops/quant/$f"
+          done
+          # 채점 제안 — judgment_scores.csv(사람 소유·정답지)는 건드리지 않는다
+          for f in out/judgment_scores_proposed_*.csv; do
+            [ -f "$f" ] && cp "$f" "ops/quant/$(basename "$f")"
           done
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ops/quant
+          git add ops/quant ops/metrics
           if git diff --cached --quiet; then
             echo "바뀐 것이 없어 커밋하지 않습니다."
             exit 0

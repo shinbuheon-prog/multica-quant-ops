@@ -78,6 +78,28 @@ def chk(name, a, b):
     NG += (not good)
 
 
+def find(*names):
+    """워크스페이스마다 파일이 다른 자리에 놓인다 — 찾아서 쓴다.
+
+    ★ 왜 필요한가 — 부트스트랩이 폴더를 펴 버린다
+      `tools/bootstrap_workspace.py`는 `ops/quant`를 **평평하게** 펴서
+      /home/claude/ 바로 아래에 둔다. 그래서 레포에서는
+      `ops/quant/score_batches.json`인 파일이 러너 작업 공간에서는
+      `/home/claude/score_batches.json`이 된다. 한쪽 경로만 박아 두면
+      다른 쪽에서 조용히 FileNotFoundError로 죽는다 — 2026-09-18에
+      `judgment_scores.csv` 하나 때문에 검사 348개가 갈렸던 자리와 같다.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    roots = ['', os.getcwd(), here, os.path.dirname(here)]
+    for n in names:
+        for r in roots:
+            cand = os.path.join(r, n) if r else n
+            if os.path.exists(cand):
+                return cand
+    return names[0]          # 없으면 첫 후보를 그대로 돌려준다(오류 메시지가 그걸 가리킨다)
+
+
+
 def num(v):
     try:
         return float(str(v).strip())
@@ -263,15 +285,17 @@ def self_test():
     return 1 if NG else 0
 
 
-def batches(path='ops/quant/score_batches.json'):
+def batches(path=None):
+    path = path or find('ops/quant/score_batches.json', 'score_batches.json',
+                        '../ops/quant/score_batches.json')
     return json.load(open(path, encoding='utf-8'))['batches']
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--factors', default='pipeline/out/factors.csv')
-    ap.add_argument('--judgment', default='judgment_scores.csv')
-    ap.add_argument('--batches', default='ops/quant/score_batches.json')
+    ap.add_argument('--factors', default=None)
+    ap.add_argument('--judgment', default=None)
+    ap.add_argument('--batches', default=None)
     ap.add_argument('--batch', help='score_batches.json 의 배치 이름 (예: 10)')
     ap.add_argument('--tickers', help='쉼표로 구분한 종목 목록')
     ap.add_argument('--all', action='store_true', help='factors.csv 전체')
@@ -282,7 +306,8 @@ def main():
     if a.self_test:
         return self_test()
 
-    F, J = load(a.factors, a.judgment)
+    F, J = load(a.factors or find('pipeline/out/factors.csv', 'out/factors.csv'),
+                a.judgment or find('judgment_scores.csv', 'ops/quant/judgment_scores.csv'))
     if a.batch:
         want = batches(a.batches)[a.batch]
     elif a.tickers:

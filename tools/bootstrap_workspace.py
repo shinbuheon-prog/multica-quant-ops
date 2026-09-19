@@ -46,6 +46,11 @@ FLAT_DIRS = ['ops/ledgers', 'ops/prices', 'ops/fundamentals', 'ops/ark', 'ops/qu
 TREE_DIRS = ['ops/facts', 'ops/filings', 'ops/fundamentals']
 # 데이터 폴더 안의 설명 문서는 작업 공간으로 옮기지 않는다 — 파이프라인이 읽지 않는다
 SKIP = {'README.md', 'MANIFEST.csv'}
+# 파이프라인 코드가 **import** 하는 tools/ 파일 — 작업 공간 안에 같이 있어야 한다.
+#   score*_full.py 8벌이 tools/rubric_score.py 를 불러 쓴다. 레포에서는 tools/ 에 있지만
+#   작업 공간에는 fundamentals_pipeline/ 만 펴지므로, 안 넣으면 러너에서 ImportError로
+#   죽는다 — 오류를 내니 조용하진 않지만, 층 8개가 통째로 안 도는 건 같다.
+TOOLS_INTO_HOME = ['rubric_score.py']
 
 OK = NG = 0
 
@@ -69,6 +74,10 @@ def plan(repo, home):
                 src = os.path.join(dp, n)
                 rel = os.path.relpath(src, code)
                 jobs.append((src, os.path.join(home, rel)))
+    for n in TOOLS_INTO_HOME:
+        src = os.path.join(repo, 'tools', n)
+        if os.path.isfile(src):
+            jobs.append((src, os.path.join(home, n)))
     for d, flat in [(x, True) for x in FLAT_DIRS] + [(x, False) for x in TREE_DIRS]:
         full = os.path.join(repo, d)
         if not os.path.isdir(full):
@@ -129,26 +138,35 @@ def self_test():
         open(os.path.join(repo, 'ops', 'ledgers', 'panel_merged.csv'), 'w').write('t\n')
         open(os.path.join(repo, 'ops', 'ledgers', 'README.md'), 'w').write('설명')
         open(os.path.join(repo, 'ops', 'prices', 'daily_prices.csv'), 'w').write('p\n')
+        # 파이프라인 코드가 import 하는 tools/ 파일 (score*_full.py 8벌이 쓴다)
+        os.makedirs(os.path.join(repo, 'tools'))
+        open(os.path.join(repo, 'tools', 'rubric_score.py'), 'w').write('# 엔진\n')
+        open(os.path.join(repo, 'tools', 'sheet_gap.py'), 'w').write('# 안 옮긴다\n')
 
         jobs = plan(repo, home)
         dsts = sorted(os.path.relpath(d, home).replace('\\', '/') for _, d in jobs)
         chk('코드는 구조를 지키고 데이터는 평평하게 온다', dsts,
             ['daily_prices.csv', 'ops/filings/filings.txt', 'panel_merged.csv',
-             'pipeline/s0_universe.py', 'run_pipeline.sh'])
+             'pipeline/s0_universe.py', 'rubric_score.py', 'run_pipeline.sh'])
+        chk('rubric_score.py 가 작업 공간에 같이 온다 (없으면 채점 층 8개가 통째로 안 돈다)',
+            os.path.exists(os.path.join(home, 'rubric_score.py')) or
+            any(d.endswith('rubric_score.py') for _, d in jobs), True)
+        chk('tools/ 의 나머지는 옮기지 않는다 (작업 공간은 파이프라인이 읽는 것만 담는다)',
+            any(d.endswith('sheet_gap.py') for _, d in jobs), False)
         chk('ops 경로로 읽는 파일은 펴지 않는다 (펴면 조용히 건너뛴다)',
             os.path.join(home, 'filings.txt') in [d for _, d in jobs], False)
         chk('데이터 폴더의 설명 문서는 옮기지 않는다',
             any('README.md' in d for _, d in jobs), False)
 
         made, skipped = apply(jobs, force=False)
-        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (5, 0))
+        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (6, 0))
         chk('사람 파일이 HOME 바로 아래에 온다',
             os.path.exists(os.path.join(home, 'panel_merged.csv')), True)
 
         # 두 번째 — 이미 있는 것을 말없이 덮지 않는다
         open(os.path.join(home, 'panel_merged.csv'), 'w').write('사람이 고친 값\n')
         made2, skipped2 = apply(plan(repo, home), force=False)
-        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 5))
+        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 6))
         chk('사람이 고친 값이 그대로다',
             open(os.path.join(home, 'panel_merged.csv')).read(), '사람이 고친 값\n')
         apply(plan(repo, home), force=True)
