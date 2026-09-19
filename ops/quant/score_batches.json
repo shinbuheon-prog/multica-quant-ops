@@ -1,0 +1,17 @@
+{
+ "recovered_on": "2026-09-19",
+ "note": "유실된 score5_full.py ~ score11_full.py 의 배치. 5b~11은 run_pipeline.sh의 층 이름에 종목이 그대로 적혀 있었고, 5는 정답지에서 나머지를 빼서 되찾았다(5종목 전부 2026-08-29 채점 — 「신규5 정식 채점 (5항목)」의 5는 종목 수였다). 산식은 tools/rubric_score.py 한 곳에만 있다.",
+ "batches": {
+  "5":  ["ATI", "AVAV", "MDT", "PTC", "QCOM"],
+  "5b": ["ETN", "LHX", "LLY", "OKLO", "TWST"],
+  "6":  ["NRIX", "PSNL"],
+  "7":  ["OII", "CRCL"],
+  "8":  ["INSM", "AMZN", "GOOGL", "TSLA", "RVMD"],
+  "9":  ["BEAM", "TEM", "CRWD", "RKLB", "QBTS", "RGTI", "JPM"],
+  "10": ["ANET", "PLTR", "PFE", "ALAB", "MSFT", "FORM", "AAOI", "ORCL"],
+  "11": ["XOM", "ENPH", "MP", "NTSK", "AVGO", "ABT", "PATH", "TENB"]
+ },
+ "held": {
+  "11": ["CCJ", "SOFI"]
+ }
+}

@@ -69,7 +69,37 @@ def _ticker_files(base):
     return out
 
 
-def cmd_export(outfile, base=AVC.BASE):
+def _count_backup_rows(path):
+    """기존 백업 파일의 데이터 행수. 없거나 못 읽으면 None(비교하지 않는다)."""
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding='utf-8-sig', errors='strict') as f:
+            rows = list(csv.reader(f))
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not rows or [c.strip() for c in rows[0]] != BACKUP_HEADER:
+        return None
+    return sum(1 for r in rows[1:] if len(r) == len(BACKUP_HEADER) and r[0].strip())
+
+
+def cmd_export(outfile, base=AVC.BASE, allow_shrink=False):
+    """★ 왜 여기서 막는가 — 2026-09-19에 실측으로 드러난 조용한 실패
+      Drive에 `prices_av_backup_2026-09-11.csv`가 **44바이트**로 올라가 있었다.
+      44바이트는 `ticker,timestamp,open,high,low,close,volume` 헤더 한 줄 그대로다 —
+      데이터 행이 **0개**인 백업이다. 그날 export는 오류를 내지 않았다.
+      「■ export — 티커 0개 · 총 0행」을 찍고 종료코드 0으로 끝냈고, 미러링은 그
+      빈 파일을 그대로 Drive에 올렸다. 다음 날 같은 이름의 24,287바이트 파일이
+      다시 올라와 있었지만, **이름이 같은 파일이 둘**이라 이름으로 복원하면
+      빈 쪽을 집을 수 있다.
+      백업이 사고에서 값을 하는 유일한 순간은 원본이 이미 없어진 뒤다. 그때 빈
+      파일이었다는 걸 알게 되면 늦는다. 그래서 세 가지를 바꾼다:
+        ① 데이터 행이 0개면 **쓰지 않고 죽는다**(빈 파일을 남기지 않는다).
+        ② 덮어쓸 자리에 이미 있던 백업보다 **행이 줄면 죽는다** — 백업은 줄 수 없다.
+           정말 줄어야 할 사정이 있으면 사람이 --allow-shrink로 명시한다.
+        ③ 임시 파일에 쓰고 **원자적으로 갈아 끼운다** — 쓰다 죽어도 반쪽 파일이
+           남지 않는다.
+    """
     rows = []
     tickers_with_data = 0
     for ticker, path in _ticker_files(base):
@@ -79,12 +109,41 @@ def cmd_export(outfile, base=AVC.BASE):
         tickers_with_data += 1
         for d in sorted(data):
             rows.append([ticker] + data[d])
-    with open(outfile, 'w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f)
-        w.writerow(BACKUP_HEADER)
-        for r in rows:
-            w.writerow(r)
-    print(f"■ export — 티커 {tickers_with_data}개 · 총 {len(rows)}행 → {outfile}")
+
+    # ① 빈 백업은 백업이 아니다
+    if not rows:
+        raise SystemExit(
+            "  ✗ 내보낼 시세가 한 행도 없다 — 헤더만 있는 백업은 쓰지 않는다.\n"
+            f"      본 곳: {_av_dir(base)}\n"
+            "      (2026-09-11에 이렇게 44바이트 백업이 Drive에 올라갔다.)")
+
+    # ② 백업은 줄 수 없다
+    old_n = _count_backup_rows(outfile)
+    if old_n is not None and len(rows) < old_n and not allow_shrink:
+        raise SystemExit(
+            f"  ✗ 백업이 줄어든다 — 기존 {old_n}행 → 새 {len(rows)}행. 덮어쓰지 않는다.\n"
+            "      수집이 반쪽만 됐을 때 이걸 덮으면 어제치까지 같이 사라진다.\n"
+            "      정말 줄여야 하면 --allow-shrink 를 사람이 붙인다.")
+
+    # ③ 임시 파일 → 원자적 교체
+    d = os.path.dirname(os.path.abspath(outfile))
+    fd, tmp_path = tempfile.mkstemp(dir=d, prefix='.av_backup_', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f)
+            w.writerow(BACKUP_HEADER)
+            for r in rows:
+                w.writerow(r)
+        os.replace(tmp_path, outfile)
+    except BaseException:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+    shrink_note = ''
+    if old_n is not None:
+        shrink_note = f" (기존 {old_n}행 → {len(rows)}행)"
+    print(f"■ export — 티커 {tickers_with_data}개 · 총 {len(rows)}행{shrink_note} → {outfile}")
     return tickers_with_data, len(rows)
 
 
@@ -111,6 +170,11 @@ def _read_backup(path):
         if not ticker or not rest[0]:
             continue
         out.setdefault(ticker, {})[rest[0]] = rest
+    if not out:
+        raise SystemExit(
+            f"  ✗ 헤더만 있고 데이터 행이 0개다: {path}\n"
+            "      「반영 0종목」으로 조용히 성공한 척하지 않는다 — Drive에서 받아온\n"
+            "      파일이 빈 백업(2026-09-11의 44바이트 파일 같은 것)일 수 있다.")
     return out
 
 
@@ -218,6 +282,56 @@ def self_test():
         except SystemExit:
             chk('헤더가 깨진 백업은 SystemExit로 죽는다', True)
 
+        # ── 2026-09-19 추가: Drive의 44바이트 백업을 잡는 검사들 ──────────────
+        # ① 시세가 한 행도 없으면 export가 빈 파일을 남기지 않고 죽어야 한다
+        empty_base = os.path.join(tmp, 'empty_ws')
+        os.makedirs(os.path.join(empty_base, 'prices_av'))
+        empty_out = os.path.join(tmp, 'would_be_44bytes.csv')
+        try:
+            cmd_export(empty_out, base=empty_base)
+            chk('시세가 0행이면 export가 죽는다(44바이트 파일 방지)', False, '그냥 써 버렸다')
+        except SystemExit:
+            chk('시세가 0행이면 export가 죽는다(44바이트 파일 방지)', True)
+        chk('죽었을 때 빈 파일을 남기지 않는다', not os.path.exists(empty_out),
+            '파일이 생겼다')
+
+        # ② 백업은 줄 수 없다 — 기존 백업보다 행이 적으면 덮지 않는다
+        shrink_target = os.path.join(tmp, 'shrink.csv')
+        cmd_export(shrink_target, base=tmp)            # 4행짜리 정상 백업
+        before = open(shrink_target, encoding='utf-8').read()
+        thin_base = os.path.join(tmp, 'thin_ws')
+        os.makedirs(os.path.join(thin_base, 'prices_av'))
+        with open(os.path.join(thin_base, 'prices_av', 'ZZZA.csv'), 'w',
+                  encoding='utf-8', newline='') as f:
+            f.write("# SOURCE=TEST\n")
+            w = csv.writer(f)
+            w.writerow(AVC.AV_HEADER)
+            w.writerow(['2026-09-01', '1', '2', '0.5', '1.5', '1000'])
+        try:
+            cmd_export(shrink_target, base=thin_base)  # 1행 — 줄어든다
+            chk('행이 줄어드는 export는 죽는다', False, '덮어써 버렸다')
+        except SystemExit:
+            chk('행이 줄어드는 export는 죽는다', True)
+        chk('막혔을 때 기존 백업이 그대로다',
+            open(shrink_target, encoding='utf-8').read() == before, '내용이 바뀌었다')
+        n_t, n_r = cmd_export(shrink_target, base=thin_base, allow_shrink=True)
+        chk('사람이 --allow-shrink를 붙이면 줄여서 쓸 수 있다', n_r == 1, f'{n_r}행')
+
+        # ③ 헤더만 있는 백업을 import하면 「반영 0종목」이 아니라 죽어야 한다
+        header_only = os.path.join(tmp, 'header_only.csv')
+        with open(header_only, 'w', encoding='utf-8', newline='') as f:
+            csv.writer(f).writerow(BACKUP_HEADER)
+        # Drive의 그 파일은 44바이트였다 = 헤더 43자 + 줄바꿈 1자(LF).
+        # csv.writer는 CRLF를 쓰므로 여기선 45바이트가 된다 — 둘 다 「헤더만」이다.
+        chk('헤더만 있는 파일은 44~45바이트다(Drive의 그 파일과 같은 모양)',
+            os.path.getsize(header_only) in (44, 45),
+            f'{os.path.getsize(header_only)}바이트')
+        try:
+            cmd_import(header_only, base=tmp)
+            chk('헤더만 있는 백업을 import하면 죽는다', False, '조용히 0종목으로 끝났다')
+        except SystemExit:
+            chk('헤더만 있는 백업을 import하면 죽는다', True)
+
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -232,11 +346,13 @@ def main():
     ap.add_argument('--export', metavar='OUTFILE')
     ap.add_argument('--import', dest='import_file', metavar='INFILE')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--allow-shrink', action='store_true',
+                    help='기존 백업보다 행이 줄어도 덮어쓴다 — 사람이 사정을 알 때만')
     a = ap.parse_args()
     if a.self_test:
         sys.exit(0 if self_test() else 1)
     elif a.export:
-        cmd_export(a.export)
+        cmd_export(a.export, allow_shrink=a.allow_shrink)
     elif a.import_file:
         cmd_import(a.import_file)
     else:
