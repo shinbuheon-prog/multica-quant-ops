@@ -135,6 +135,17 @@ def rank_score(values, invert=False):
 
 
 def load(factors_path, judgment_path):
+    """없으면 트레이스백 대신 **누가 만드는 파일인지**를 말하고 죽는다.
+
+    팩터는 2층(`pipeline/s2_factors.py`)이 만들고 채점 층들은 그 뒤에 돈다.
+    작업 공간을 막 세운 직후에는 아직 없는 게 정상이다 — 「파일이 없다」만
+    던지면 고장인지 순서인지 구분이 안 된다.
+    """
+    for path, who in [(factors_path, '2층 pipeline/s2_factors.py 가 만든다 — '
+                                     '파이프라인을 먼저 돌리십시오'),
+                      (judgment_path, '사람 소유 대장이다 — 작업 공간에 넣어 줘야 한다')]:
+        if not os.path.exists(path):
+            raise SystemExit(f"  \u2717 {path} 가 없다.\n      {who}")
     F = list(csv.DictReader(open(factors_path, encoding='utf-8-sig')))
     J = list(csv.DictReader(open(judgment_path, encoding='utf-8-sig')))
     return F, J
@@ -266,6 +277,12 @@ def self_test():
     chk('총점을 낸 종목 수를 센다', meta['scored'], 2)
 
     # ── 정답지 보호 ─────────────────────────────────────────────────────
+    try:
+        load('없는_팩터.csv', '없는_대장.csv')
+        chk('입력이 없으면 누가 만드는 파일인지 말하고 죽는다', False, True)
+    except SystemExit as e:
+        chk('입력이 없으면 누가 만드는 파일인지 말하고 죽는다', '2층' in str(e), True)
+
     try:
         write_proposal(rows, '/tmp/judgment_scores.csv', meta)
         chk('정답지 이름으로는 쓰지 못한다', False, True)
