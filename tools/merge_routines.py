@@ -32,6 +32,7 @@ from typing import Any
 
 ROUTINES = Path("ops/ledgers/routines.json")
 PROPOSAL = Path("ops/ledgers/routines.백오피스제안.json")
+AXES = Path("ops/ledgers/routines.축보강제안.json")
 VOCAB = Path("ops/ledgers/tag_vocab.json")
 
 # 9ae 176행이 `r[k]`로 뽑는 키. 하나라도 없으면 층이 KeyError로 터진다.
@@ -156,6 +157,47 @@ def defects(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
     ]
 
 
+AXIS_FIELDS = ("업무", "자리", "호출")
+
+
+def backfill_axes(
+    existing: list[dict[str, Any]], root: Path
+) -> tuple[list[tuple[str, dict[str, str]]], list[tuple[str, list[str]]]]:
+    """기존 루틴의 빈 업무·자리·호출을 제안 파일에서 채운다.
+
+    ★ 왜 이 도구에 붙였나 (2026-09-21)
+      어휘에 세 축을 만들고 새 루틴에만 붙였더니 원장 20행 중 16행이 빈칸이었다.
+      채우려고 버튼을 새로 만들면 사람이 눌러야 할 것이 하나 더 는다 — 기기에서
+      `add-routines.ps1`이 이미 이 도구를 부르므로 **같은 버튼에 태운다.**
+
+    두 가지는 하지 않는다: 이미 채워진 칸을 덮지 않고, 어휘에 없는 값은 쓰지 않는다.
+    """
+    path = root / AXES
+    if not path.exists():
+        return [], []
+    vocab = _vocab_names(root / VOCAB)
+    제안 = json.loads(path.read_text(encoding="utf-8"))["축"]
+    by_id = {r["id"]: r for r in existing}
+
+    채울것: list[tuple[str, dict[str, str]]] = []
+    거부: list[tuple[str, list[str]]] = []
+    for rid, 값 in 제안.items():
+        row = by_id.get(rid)
+        if row is None:
+            거부.append((rid, ["원장에 없는 id"]))
+            continue
+        이미 = [f for f in AXIS_FIELDS if str(row.get(f) or "").strip()]
+        if 이미:
+            continue  # 사람이 이미 적은 것은 건드리지 않는다
+        why = [
+            f"{f}={값.get(f)!r} — 어휘 {f}에 없습니다"
+            for f in AXIS_FIELDS
+            if 값.get(f) not in vocab.get(f, set())
+        ]
+        (거부.append((rid, why)) if why else 채울것.append((rid, 값)))
+    return 채울것, 거부
+
+
 def run(root: Path, *, write: bool) -> int:
     routines_path = root / ROUTINES
     doc = json.loads(routines_path.read_text(encoding="utf-8"))
@@ -171,16 +213,27 @@ def run(root: Path, *, write: bool) -> int:
 
     ok: list[dict[str, Any]] = []
     refused: list[tuple[str, list[str]]] = []
+    already: list[str] = []
     for r in proposed:
         rid = r.get("id", "(id 없음)")
         if rid in have:
-            refused.append((rid, ["이미 있는 id — 고치는 것은 이 도구가 하지 않는다"]))
+            # ★ 2026-09-21 — 이건 결함이 아니라 **이미 끝난 상태**다.
+            #   전에는 거부로 세어 종료코드 1을 냈고, 기기의 add-routines.ps1이 그걸
+            #   「거부됐다」로 읽어 노란 경고를 띄웠다. 합친 뒤 한 번 더 눌러 확인하는
+            #   것이 정상인데, 그때마다 실패처럼 보였다.
+            already.append(rid)
             continue
         why = problems(r, vocab)
         (ok.append(r) if not why else refused.append((rid, why)))
 
+    채울것, 축거부 = backfill_axes(existing, root)
+
     print(f"지금 루틴 {len(existing)}개  ·  제안 {len(proposed)}개")
     print(f"합칠 수 있는 것 {len(ok)}  ·  거부 {len(refused)}")
+    if already:
+        print(f"이미 합쳐져 있는 것 {len(already)} — {', '.join(sorted(already))}")
+    if 채울것 or 축거부:
+        print(f"기존 행에 채울 축 {len(채울것)}  ·  거부 {len(축거부)}")
     for rid, why in refused:
         print(f"\n  ✗ {rid}")
         for line in why:
@@ -193,13 +246,26 @@ def run(root: Path, *, write: bool) -> int:
             print(f"\n  ⚠ {rid} — 저절로 돈다고 적혀 있지만 아직 제구실을 못 합니다")
             print(f"      {why}")
 
-    if refused:
+    for rid, why in 축거부:
+        print(f"\n  ✗ (축) {rid}")
+        for line in why:
+            print(f"      {line}")
+
+    if refused or 축거부:
         print("\n거부된 것이 있어 아무것도 쓰지 않았습니다 — 반쯤 합치면 9ae가 터집니다.")
         return 1
+    if not ok and not 채울것:
+        print("\n더할 것도 채울 것도 없습니다.")
+        return 0
     if not write:
-        print("\n(--write 를 주면 실제로 합칩니다. 지금은 아무것도 쓰지 않았습니다)")
+        print("\n(--write 를 주면 실제로 씁니다. 지금은 아무것도 쓰지 않았습니다)")
         return 0
 
+    for rid, 값 in 채울것:
+        row = next(r for r in existing if r["id"] == rid)
+        for field in AXIS_FIELDS:
+            row[field] = 값[field]
+        row["축_근거"] = 값.get("근거", "")
     doc["루틴"] = existing + ok
     indent = len(routines_path.read_text(encoding="utf-8").split("\n")[1].rstrip()) - len(
         routines_path.read_text(encoding="utf-8").split("\n")[1].strip()
@@ -207,7 +273,8 @@ def run(root: Path, *, write: bool) -> int:
     routines_path.write_text(
         json.dumps(doc, ensure_ascii=False, indent=indent or 1) + "\n", encoding="utf-8"
     )
-    print(f"\n{ROUTINES} 에 {len(ok)}개를 더했습니다 — 루틴 {len(doc['루틴'])}개.")
+    print(f"\n{ROUTINES} — {len(ok)}개를 더하고 {len(채울것)}행의 축을 채웠습니다 "
+          f"(루틴 {len(doc['루틴'])}개).")
     print("※ 커밋은 사람이 합니다. 이 파일은 사본이라 기기가 원본입니다.")
     return 0
 

@@ -140,3 +140,157 @@ def test_routines_json은_사본이라_레포가_주인이_아니다() -> None:
     """이 사실이 바뀌면 병합을 기기에서 할 이유도 바뀐다 — 그때 다시 생각하라는 표시다."""
     manifest = Path("ops/ledgers/MANIFEST.csv").read_text(encoding="utf-8", errors="replace")
     assert "routines.json" in manifest
+
+
+# ── 축 보강 (2026-09-21 신설) ─────────────────────────────────────────
+# 어휘에 세 축을 만들고 새 루틴에만 붙였더니 원장 20행 중 16행이 빈칸이었다.
+# 채우는 일을 **같은 버튼**(기기의 add-routines.ps1 → 이 도구)에 태웠으므로,
+# 그 버튼이 원장을 망가뜨리지 않는지를 여기서 고정한다.
+
+
+def _axes_root(tmp_path, 루틴, 축):
+    """원장·어휘·축 제안을 갖춘 임시 뿌리."""
+    ledgers = tmp_path / "ops" / "ledgers"
+    ledgers.mkdir(parents=True)
+    (ledgers / "routines.json").write_text(
+        json.dumps({"루틴": 루틴}, ensure_ascii=False), encoding="utf-8"
+    )
+    (ledgers / "routines.축보강제안.json").write_text(
+        json.dumps({"축": 축}, ensure_ascii=False), encoding="utf-8"
+    )
+    (ledgers / "tag_vocab.json").write_text(
+        json.dumps(
+            {
+                "어휘": {
+                    "개인": {"갈래": "업무"},
+                    "영업": {"갈래": "업무"},
+                    "CLI": {"갈래": "자리"},
+                    "기기": {"갈래": "자리"},
+                    "수동": {"갈래": "호출"},
+                    "자동": {"갈래": "호출"},
+                }
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return tmp_path
+
+
+def test_빈_축을_채운다(tmp_path) -> None:
+    root = _axes_root(
+        tmp_path,
+        [{"id": "가"}],
+        {"가": {"업무": "개인", "자리": "CLI", "호출": "수동", "근거": "왜냐하면"}},
+    )
+    채울것, 거부 = _tool().backfill_axes(
+        json.loads((root / "ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"], root
+    )
+
+    assert 거부 == []
+    assert [rid for rid, _ in 채울것] == ["가"]
+
+
+def test_사람이_이미_적은_축은_덮지_않는다(tmp_path) -> None:
+    """★ 되살릴 수 없는 값을 기계가 덮는 것이 이 레포에서 가장 나쁜 실패다."""
+    root = _axes_root(
+        tmp_path,
+        [{"id": "가", "자리": "기기"}],
+        {"가": {"업무": "개인", "자리": "CLI", "호출": "수동"}},
+    )
+    채울것, 거부 = _tool().backfill_axes(
+        json.loads((root / "ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"], root
+    )
+
+    assert 채울것 == [] and 거부 == [], "한 칸이라도 차 있으면 그 행은 통째로 건너뛴다"
+
+
+def test_축_보강도_어휘에_없는_값은_거부한다(tmp_path) -> None:
+    root = _axes_root(
+        tmp_path,
+        [{"id": "가"}],
+        {"가": {"업무": "개인", "자리": "바탕화면", "호출": "수동"}},
+    )
+    _, 거부 = _tool().backfill_axes(
+        json.loads((root / "ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"], root
+    )
+
+    assert 거부 and "바탕화면" in 거부[0][1][0]
+
+
+def test_원장에_없는_id는_거부한다(tmp_path) -> None:
+    root = _axes_root(
+        tmp_path, [{"id": "가"}], {"나": {"업무": "개인", "자리": "CLI", "호출": "수동"}}
+    )
+    _, 거부 = _tool().backfill_axes(
+        json.loads((root / "ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"], root
+    )
+
+    assert 거부 == [("나", ["원장에 없는 id"])]
+
+
+def test_제안_파일이_없으면_조용히_건너뛴다(tmp_path) -> None:
+    root = _axes_root(tmp_path, [{"id": "가"}], {})
+    (root / "ops/ledgers/routines.축보강제안.json").unlink()
+
+    assert _tool().backfill_axes([{"id": "가"}], root) == ([], [])
+
+
+def test_실물_제안이_실물_원장의_id와_맞는다() -> None:
+    """손으로 적은 16개 id가 원장과 어긋나면 기기에서 조용히 아무것도 안 채워진다."""
+    repo = Path(__file__).resolve().parents[1]
+    원장 = {
+        r["id"]
+        for r in json.loads(
+            (repo / "ops/ledgers/routines.json").read_text(encoding="utf-8")
+        )["루틴"]
+    }
+    제안 = set(
+        json.loads(
+            (repo / "ops/ledgers/routines.축보강제안.json").read_text(encoding="utf-8")
+        )["축"]
+    )
+
+    assert 제안 == 원장, f"원장에만 {원장 - 제안} · 제안에만 {제안 - 원장}"
+
+
+def test_이미_합쳐진_것은_거부가_아니다(tmp_path) -> None:
+    """★ 2026-09-21 — 기기 버튼을 두 번 누르면 실패처럼 보이던 결함.
+
+    합친 뒤 한 번 더 눌러 확인하는 것이 정상인데, 「이미 있는 id」를 거부로 세어
+    종료코드 1을 냈고 `add-realtines.ps1`이 그걸 노란 경고로 띄웠다.
+    이미 끝난 상태는 결함이 아니다.
+    """
+    ledgers = tmp_path / "ops" / "ledgers"
+    ledgers.mkdir(parents=True)
+    루틴 = {
+        "id": "가",
+        "이름": "가",
+        "주기": "weekly",
+        "요일": 4,
+        "일자": None,
+        "월": None,
+        "시간_분": 10,
+        "허용_경과일": 9,
+        "마지막_실행_출처": None,
+        "업무": "개인",
+        "자리": "CLI",
+        "호출": "수동",
+    }
+    (ledgers / "routines.json").write_text(
+        json.dumps({"루틴": [루틴]}, ensure_ascii=False), encoding="utf-8"
+    )
+    (ledgers / "routines.백오피스제안.json").write_text(
+        json.dumps({"루틴": [루틴]}, ensure_ascii=False), encoding="utf-8"
+    )
+    (ledgers / "tag_vocab.json").write_text(
+        json.dumps(
+            {"어휘": {"개인": {"갈래": "업무"}, "CLI": {"갈래": "자리"}, "수동": {"갈래": "호출"}}},
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    before = (ledgers / "routines.json").read_bytes()
+
+    assert _tool().run(tmp_path, write=True) == 0, "이미 합쳐진 것은 실패가 아니다"
+    assert (ledgers / "routines.json").read_bytes() == before, "쓸 것이 없으면 건드리지 않는다"

@@ -943,6 +943,15 @@
    "소유자": "세션",
    "근거": "계정 스킬 writing-skills의 「SKILL.md Structure」·「SDO」 절 + docs/ClaudeCode_30분_핵심팁_적용.md",
    "경로": "tests/test_skill_frontmatter.py"
+  },
+  {
+   "파일": "routines.축보강제안.json",
+   "블록": "H",
+   "의미": "기존 루틴 16개에 업무·자리·호출 세 축을 뒤늦게 붙이는 제안. 행마다 그 값을 읽은 근거가 붙어 있다",
+   "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. 사람이 이미 적은 칸은 덮지 않는다",
+   "소유자": "세션",
+   "근거": "각 루틴의 무엇·근거·누가 칸 + .github/workflows의 cron 실측",
+   "경로": "ops/ledgers/routines.축보강제안.json"
   }
  ],
  "_고친날": "2026-09-21"
