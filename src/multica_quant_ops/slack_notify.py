@@ -77,6 +77,23 @@ def _today_ids(calendar: dict[str, Any]) -> list[str]:
     return list(table.get(calendar.get("요일", ""), []))
 
 
+def _overdue_mark(row: dict[str, Any], tail: str) -> str:
+    """「오늘」 칸에 든 것이 사실은 밀린 것이면 그 사실을 붙인다.
+
+    ★ 2026-09-21 — 밀린 것이 「오늘」로 숨었다
+      같은 루틴을 두 번 내지 않으려고 「오늘」에 든 id를 뒤 블록에서 뺐다. 옳은 처리인데,
+      그 바람에 14일 밀린 건이 「오늘 할 것」과 똑같이 보였다. 알림이 **덜 급한 것으로
+      보이게 만드는 것**은 안 오는 것 다음으로 나쁘다. 빼지 말고 표시한다.
+
+    상태 블록(「밀렸습니다」 등)에는 붙이지 않는다 — 제목이 이미 말하고 있어 군더더기다.
+    붙일 자리는 상태를 말하지 않는 「오늘」 칸뿐이다.
+    """
+    since = row.get("다음_예정")
+    if tail or row.get("상태") != "밀림" or not since:
+        return ""
+    return f"  ← 밀림 ({since} 예정)"
+
+
 def build_routine_digest(calendar: dict[str, Any]) -> str:
     """보낼 본문. 빈 날에도 한 줄은 낸다 — 침묵과 고장을 가를 수 있어야 한다."""
     rows: list[dict[str, Any]] = calendar["루틴"]
@@ -98,7 +115,7 @@ def build_routine_digest(calendar: dict[str, Any]) -> str:
         for r in items:
             minutes = r.get("시간_분") or 0
             note = f" · {r[tail]}" if tail and r.get(tail) else ""
-            lines.append(f"  · {r['이름']}  ({minutes}분){note}")
+            lines.append(f"  · {r['이름']}  ({minutes}분){note}{_overdue_mark(r, tail)}")
 
     # 오늘 것이 먼저다 — 아침에 보는 사람이 제일 먼저 알아야 할 것이기 때문이다.
     seen = {r["id"] for r in today + daily}

@@ -181,3 +181,83 @@ def test_조용히_옵션은_빈_날에_안_보낸다(
 
     monkeypatch.setattr("urllib.request.urlopen", boom)
     assert main(["--calendar", str(cal), "--quiet-when-empty"]) == 0
+
+
+def test_오늘_칸에_든_밀린_것은_밀렸다고_적는다() -> None:
+    """★ 2026-09-21 — 밀린 것이 「오늘」로 숨었다.
+
+    같은 루틴을 두 번 내지 않으려고 「오늘」에 든 id를 뒤 블록에서 뺀다. 옳은 처리인데,
+    그 바람에 14일 밀린 건이 「오늘 할 것」과 똑같이 보였다. 알림이 **덜 급한 것으로
+    보이게 만드는 것**은 안 오는 것 다음으로 나쁘다.
+    """
+    calendar = {
+        "생성일": "2026-09-21",
+        "요일": "월",
+        "이번주": {"월요일": "2026-09-21", "표": {"월": ["밀린것"], "화": []}},
+        "집계": {"밀림": 1},
+        "루틴": [
+            {
+                "id": "밀린것",
+                "이름": "예약 작업 결과 확인",
+                "주기": "weekly",
+                "누가": "사람",
+                "시간_분": 5,
+                "상태": "밀림",
+                "다음_예정": "2026-09-07",
+            }
+        ],
+    }
+
+    body = build_routine_digest(calendar)
+
+    assert "오늘 1" in body
+    assert "← 밀림 (2026-09-07 예정)" in body, "밀렸다는 사실이 사라지면 안 된다"
+    assert body.count("예약 작업 결과 확인") == 1, "같은 루틴을 두 번 내지 않는다"
+
+
+def test_밀렸습니다_블록에는_군더더기를_안_붙인다() -> None:
+    """제목이 이미 「밀렸습니다」라고 말한다 — 줄마다 또 적으면 읽기만 나빠진다."""
+    calendar = {
+        "생성일": "2026-09-21",
+        "요일": "월",
+        "이번주": {"월요일": "2026-09-21", "표": {"월": [], "화": []}},
+        "집계": {"밀림": 1},
+        "루틴": [
+            {
+                "id": "밀린것",
+                "이름": "시세 수집",
+                "주기": "weekly",
+                "누가": "GitHub",
+                "시간_분": 0,
+                "상태": "밀림",
+                "다음_예정": "2026-09-10",
+            }
+        ],
+    }
+
+    body = build_routine_digest(calendar)
+
+    assert "밀렸습니다 1" in body
+    assert "2026-09-10" in body
+    assert "← 밀림" not in body
+
+
+def test_리마인드_워크플로가_작업_공간을_먼저_세운다() -> None:
+    """★ 2026-09-21 — 이걸 빼면 「밀림」이 조용히 사라진다.
+
+    9ae는 각 루틴의 마지막 실행일을 **실물 파일**에서 읽는다. 그 파일이 없으면 전부
+    「기록 없음」이 되고, 알림은 밀린 것을 하나도 못 말한다. 실제로 20개 중 19개가
+    그랬다(밀림 4건이 전부 묻혔다). 조용히 쓸모없어지는 종류의 회귀라 여기서 고정한다.
+    """
+    repo = Path(__file__).resolve().parents[1]
+    raw = (repo / ".github/workflows/remind-routines.yml").read_text(encoding="utf-8")
+    # 주석은 걷어낸다 — 주석에 적힌 도구 이름을 실행 단계로 잘못 읽으면 순서가 뒤집혀 보인다.
+    text = "\n".join(ln for ln in raw.splitlines() if not ln.lstrip().startswith("#"))
+
+    자리 = text.index("mkdir -p /home/claude")
+    세움 = text.index("bootstrap_workspace.py")
+    계산 = text.index("s9ae_routine_calendar.py")
+
+    assert 자리 < 세움 < 계산, "자리 → 작업공간 → 9ae 순서여야 한다"
+    assert "/home/claude/pipeline/out/routine_calendar.json" in text, "계산한 자리에서 읽어야 한다"
+    assert "fundamentals_pipeline/routines.json" not in text, "옛 경로가 남아 있으면 둘로 갈린다"
