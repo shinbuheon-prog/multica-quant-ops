@@ -19,6 +19,27 @@
 - 테스트 `pytest -q` · 린트 `ruff check .` · 타입 `mypy src` · 빌드 `python -m compileall src`
 - 가장 작은 검사부터 돌린다. 종료코드는 `| tail`로 삼키지 말고 직접 확인한다
 
+## 스킬 — 이미 가진 것을 먼저 본다
+
+**계정 스킬 45종이 자동으로 붙어 있다.** 이 레포의 규칙과 짝인 것부터 쓴다 —
+같은 일을 여기서 다시 쓰면 두 벌이 되고, 두 벌은 반드시 어긋난다.
+
+| 계정 스킬 | 이 레포의 같은 규칙 |
+|---|---|
+| `mockup-iterate` | `/mockup`이 이걸 부른다. 절차 원본은 **스킬 쪽**이다 |
+| `verification-before-completion` | 「한 번도 안 돌아간 코드는 검증된 코드가 아니다」 |
+| `requesting-code-review` · `receiving-code-review` | `code_review.md` (AGENTS.md가 따르라고 지정) |
+| `finishing-a-development-branch` | 아래 git 절 |
+| `session-handoff` | 웹 세션이 문맥 압축으로 끊길 때 |
+| `skill-creator` · `writing-skills` | 스킬을 쓰거나 고칠 때의 **규격** |
+
+**레포 `skills/`는 자동으로 안 읽힌다.** Claude Code가 보는 자리는 `.claude/skills/`이고,
+`skills/`에 있는 것은 **보관·공유용**이다 (2026-09-21 `ListSkills`로 확인).
+`stock-deep-analysis`는 계정에도 동기화돼 있어 그쪽으로 돈다.
+
+루틴이 부르는 스킬이 실재하는지는 `python3 tools/check_project_skills.py`가 센다.
+「레포 뼈대」와 「계정 설치본」을 갈라 세므로, **뼈대만 있는 것은 아직 쓸 수 없다**는 뜻이다.
+
 ## 일하는 순서
 
 1. 탐색 — 관련 파일을 먼저 읽는다. 처음 보는 영역이면 코드베이스에 질문부터 한다(git log·blame 포함)

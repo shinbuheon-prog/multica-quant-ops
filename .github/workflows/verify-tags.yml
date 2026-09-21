@@ -42,6 +42,10 @@ on:
       - 'tests/test_merge_routines.py'
       - 'tests/test_drive_scan_export.py'
       - 'tests/test_slack_notify.py'
+      - 'tools/check_project_skills.py'
+      - 'tests/test_check_project_skills.py'
+      - 'tests/test_skill_frontmatter.py'
+      - 'skills/**'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -63,6 +67,10 @@ on:
       - 'tests/test_merge_routines.py'
       - 'tests/test_drive_scan_export.py'
       - 'tests/test_slack_notify.py'
+      - 'tools/check_project_skills.py'
+      - 'tests/test_check_project_skills.py'
+      - 'tests/test_skill_frontmatter.py'
+      - 'skills/**'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -93,6 +101,11 @@ jobs:
 
       - name: 업무 루틴 · 내보내기 · 알림 시험
         run: PYTHONPATH=src python -m pytest tests/test_merge_routines.py tests/test_drive_scan_export.py tests/test_slack_notify.py -q
+
+      # 스킬 뼈대와 그 대조 도구. 앞머리 규격(writing-skills의 SDO)은 사람이 기억할 수
+      # 없으므로 여기서 센다 — 설명이 절차를 요약하면 본문이 안 읽힌다.
+      - name: 스킬 앞머리 규격 · 루틴↔스킬 대조
+        run: PYTHONPATH=src python -m pytest tests/test_skill_frontmatter.py tests/test_check_project_skills.py -q
 
       - name: 병합 도구 자체검사
         run: python tools/merge_routines.py --self-test

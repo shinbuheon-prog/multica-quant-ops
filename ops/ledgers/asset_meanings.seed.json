@@ -934,6 +934,15 @@
    "소유자": "사람",
    "근거": "skills/cmkr-followup-radar/SKILL.md + ops/ledgers/routines.백오피스제안.json#followup-radar",
    "경로": "skills/cmkr-followup-radar/SKILL.md"
+  },
+  {
+   "파일": "test_skill_frontmatter.py",
+   "블록": "H",
+   "의미": "레포 스킬의 SKILL.md 앞머리가 규격을 지키는지 세는 시험 — 길이(1024·500자)와 「설명은 언제 쓰나만」",
+   "아닌것": "스킬 내용의 품질을 보는 것이 아니다. 고객사 이름을 적지 않고 **모양**(메일·전화·법인표기)으로만 잡는다",
+   "소유자": "세션",
+   "근거": "계정 스킬 writing-skills의 「SKILL.md Structure」·「SDO」 절 + docs/ClaudeCode_30분_핵심팁_적용.md",
+   "경로": "tests/test_skill_frontmatter.py"
   }
  ],
  "_고친날": "2026-09-21"
