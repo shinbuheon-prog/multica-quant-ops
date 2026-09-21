@@ -74,9 +74,22 @@ jobs:
           #   push마다 도는 이 검사도 한 번도 막은 적이 없다.
           set -o pipefail
           cp tools/run_restored.py /home/claude/
+          # ★ 2026-09-21 — --summary를 여기서도 쓴다.
+          #   937f898이 층별 OK(layer_ok)를 넣은 이유가 「다음 회차가 스스로 답한다」였는데,
+          #   정작 **push·PR마다 도는 이 워크플로가 그것을 안 썼다.** 쓰는 것은 주 1회 도는
+          #   run-pipeline.yml 뿐이었고, 그래서 「518이 513이 됐는데 어느 층인지」를
+          #   물어볼 자리가 계속 없었다. 오늘 그 답은 사람이 컨테이너에서 A/B로 냈다.
+          #   다음 사람은 아티팩트를 열면 된다.
+          #
+          #   파일명을 run-pipeline.yml의 run_summary.json과 **갈라 둔다.** 그쪽은 레포에
+          #   커밋되는 주간 산출물이라, 같은 이름에 쓰면 PR마다 그 산출물이 흔들린다.
+          #   여기서는 커밋하지 않고 아티팩트로만 남긴다.
           cd /home/claude && python3 run_restored.py \
-            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -40
+            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" \
+            --summary /home/claude/pipeline/out/run_summary.verify.json | tail -40
 
+      # 집계 파일을 산출물 폴더 안에 쓰므로 이 한 단계가 둘 다 올린다.
+      # if: always() — **나빠진 회차일수록 이 기록이 필요하다.**
       - name: 실행 기록 남기기
         if: always()
         uses: actions/upload-artifact@v4
