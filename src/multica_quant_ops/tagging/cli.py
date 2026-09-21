@@ -12,7 +12,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
-from multica_quant_ops.tagging.models import Asset, GuideLabels
+from multica_quant_ops.tagging.models import Asset, GuideLabels, Locus, Scope
 from multica_quant_ops.tagging.registry import (
     carry_forward,
     load_registry,
@@ -20,6 +20,7 @@ from multica_quant_ops.tagging.registry import (
     save_registry,
 )
 from multica_quant_ops.tagging.scanners.base import ScannerNotReady
+from multica_quant_ops.tagging.scanners.imported import assets_from_scan, group, load_scan
 from multica_quant_ops.tagging.scanners.manifest import scan_manifest
 from multica_quant_ops.tagging.scanners.repo import git_tracked_files, scan_repo
 from multica_quant_ops.tagging.verify import Floor, verify
@@ -29,10 +30,20 @@ REGISTRY = Path("ops/ledgers/assets.jsonl")
 VOCAB = Path("ops/ledgers/tag_vocab.json")
 FLOOR = Path("ops/tag_floor.json")
 
+# 바깥 로커스는 `scan`이 **통째로 쓰지 않는다.** 전수 등록은 함정이라서다 —
+# Gmail 스레드 3,047개를 그대로 넣으면 원장이 제2의 받은편지함이 되고, 매 실행 diff가 난다.
+# 대조는 전수로 하되 등록은 고른 것만 한다. 그 자리가 `outside`다.
 _STUB_LOCI = {
-    "desk": "기기 스캐너는 v2입니다 (scanners/desk.py의 머리글에 입력 형태가 적혀 있습니다).",
-    "stream": "유입 스트림 스캐너는 v3입니다 (scanners/stream.py 참고).",
-    "biz": "영업 데이터 스캐너는 v3입니다 (scanners/biz.py 참고).",
+    "desk": "기기 자산은 `outside --source desk`로 봅니다 (scan은 레포만 씁니다).",
+    "stream": "Drive 자산은 `outside --source drive`로 봅니다 (scan은 레포만 씁니다).",
+    "biz": "영업 자산은 `outside --source biz`로 봅니다 (scan은 레포만 씁니다).",
+}
+
+# 바깥 입력원 → (내보낸 파일, 자산 id 앞가지, 로커스, 스코프).
+_SOURCES = {
+    "drive": ("ops/ledgers/scans/drive.json", "drive", "EXTERNAL", "UNKNOWN"),
+    "desk": ("ops/ledgers/scans/desk.json", "desk", "DESK", "DESK"),
+    "biz": ("ops/ledgers/scans/biz.json", "biz", "EXTERNAL", "BIZ"),
 }
 
 
@@ -227,6 +238,93 @@ def cmd_pending(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_outside(args: argparse.Namespace) -> int:
+    """바깥에 쌓인 것과 원장 사이의 **차를 낸다.**
+
+    레포에는 커밋이라는 길목이 있어 「새 파일을 만들고 라벨을 안 붙이면 CI가 잡는」다.
+    Drive·기기·메일에는 그 길목이 없다 — 복사본은 누구의 승인도 받지 않는다. 그래서
+    길목 대신 **정기 대조**를 놓고, 그 차를 일감으로 삼는다.
+
+    기본은 세기만 한다. 등록은 `--admit`으로 고른 것만 — **선별 후 등록**이다.
+    """
+    scan_rel, prefix, locus_name, scope_name = _SOURCES[args.source]
+    path = args.root / scan_rel
+    try:
+        files = load_scan(path)
+    except ScannerNotReady as exc:
+        print(f"아직 없습니다: {exc}")
+        return 0
+
+    measured_on = args.measured_on or datetime.now(UTC).strftime("%Y-%m-%d")
+    candidates = assets_from_scan(
+        files,
+        prefix=prefix,
+        measured_on=measured_on,
+        locus=Locus[locus_name],
+        scope=Scope[scope_name],
+    )
+    buckets = group(files)
+    registry = load_registry(args.root / args.registry)
+    known = {asset.asset_id for asset in registry}
+
+    multi = [a for a in candidates if len(a.rule.members) > 1]
+    swallowed = sum(len(a.rule.members) for a in multi)
+    machine_made = sum(
+        1 for r in files if r.get("modified") and r.get("modified") == r.get("created")
+    )
+    at_root = sum(1 for r in files if str(r.get("parent", "")) == "root")
+    admitted = [a for a in candidates if a.asset_id in known]
+
+    print(f"── {args.source}  ·  잰날 {measured_on}")
+    print(f"   파일 {len(files)}  →  묶음 {len(candidates)}")
+    print(f"   여러 벌인 묶음 {len(multi)}  (파일 {swallowed}개를 삼켰습니다)")
+    print(f"   기계가 만든 사본 {machine_made}  ·  뿌리에 그대로 {at_root}")
+    print(f"   원장에 등록됨 {len(admitted)}  ·  아직 아님 {len(candidates) - len(admitted)}")
+
+    todo = [a for a in candidates if a.asset_id not in known]
+    todo.sort(key=lambda a: (-len(a.rule.members), a.asset_id))
+
+    if args.admit:
+        picked = [a for a in todo if fnmatch.fnmatch(a.asset_id, args.admit)]
+    elif args.admit_top:
+        picked = todo[: args.admit_top]
+    else:
+        picked = []
+
+    if not picked:
+        shown = todo[: args.limit]
+        if shown:
+            print(f"\n── 아직 이름 안 붙은 것 (많은 벌 순, {len(shown)}/{len(todo)})")
+            for asset in shown:
+                rows = buckets[asset.asset_id.split(":", 1)[1]]
+                newest = rows[0]
+                mark = " ★폴더가 갈림" if asset.rule.basename_ambiguous else ""
+                print(f"   {len(asset.rule.members):3d}벌  {asset.asset_id}{mark}")
+                print(f"         최신 {str(newest.get('modified'))[:16]} · {newest.get('bytes')}바이트")
+        print("\n   들이기:  multica-quant-ops-tag outside --source "
+              f"{args.source} --admit-top 5 --write")
+        return 0
+
+    merged = merge(registry, picked)
+    print(f"\n── 들일 것 {len(picked)}건")
+    for asset in picked:
+        print(f"   {asset.asset_id}  ({len(asset.rule.members)}벌)")
+    if not args.write:
+        print("\n   (--write 를 주면 실제로 씁니다. 지금은 아무것도 쓰지 않았습니다)")
+        return 0
+    save_registry(args.root / args.registry, merged)
+    print(f"\n   {args.registry} 에 썼습니다 — 자산 {len(merged)}개")
+    # 들인 자산은 의미가 비어 있으니 무명이 그만큼 는다. 기준선은 **사람이** 올린다 —
+    # ops/tag_floor.json이 「올린 이유를 분명히 남긴다」를 스스로 관례로 적어 두었다.
+    # 여기서 조용히 올리면 그 관례가 죽는다. 얼마나 드는지만 말하고 손은 대지 않는다.
+    print(
+        f"\n   ※ 무명이 {len(picked)} 늘었습니다. `verify`가 기준선에서 걸리면 "
+        "ops/tag_floor.json의 max_unmeaning을 사람이 올리고 이유를 적으십시오"
+    )
+    print(f"   의미를 먼저 적으면 올릴 필요가 없습니다:  …tag show '{prefix}:*'")
+    return 0
+
+
 def cmd_explain(args: argparse.Namespace) -> int:
     try:
         vocab = _load_vocab(args.root, args.vocab)
@@ -381,6 +479,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     pending = sub.add_parser("pending", help="지금 사람이 답해야 할 것만 봅니다")
     pending.set_defaults(func=cmd_pending)
+
+    outside = sub.add_parser("outside", help="바깥(Drive·기기·영업)과 원장의 차를 냅니다")
+    outside.add_argument("--source", default="drive", choices=sorted(_SOURCES))
+    outside.add_argument("--limit", type=int, default=12, help="이름 안 붙은 것을 몇 개까지 보일지")
+    outside.add_argument("--admit", default="", help="들일 자산 id 또는 glob")
+    outside.add_argument("--admit-top", type=int, default=0, help="많은 벌 순으로 n개를 들입니다")
+    outside.add_argument("--write", action="store_true", help="레지스트리에 실제로 씁니다")
+    outside.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
+    outside.set_defaults(func=cmd_outside)
 
     explain = sub.add_parser("explain", help="어휘 하나의 정의와 헷갈리는 짝을 봅니다")
     explain.add_argument("term")

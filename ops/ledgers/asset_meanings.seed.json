@@ -754,7 +754,70 @@
    "아닌것": "용어 사전이 아니다. 그건 온톨로지.md다",
    "소유자": "사람",
    "근거": "ops/ledgers/폴더안내.md 자체"
+  },
+  {
+   "파일": "grouping.py",
+   "블록": "H",
+   "의미": "제목에서 「벌을 가르는 꼬리」를 떼어 같은 것끼리 묶는 열쇠를 낸다. 복사본·버전·_OLD_·날짜·확장자 다섯 가지를 정해진 순서로 뗀다",
+   "아닌것": "같은 내용인지 보는 것이 아니다. 구글 Docs는 지문을 주지 않아 바이트로 못 비교하고, 이 모듈은 이름만 본다 — 그래서 결과는 「같은 것으로 보인다」이지 「같다」가 아니다",
+   "소유자": "파이프라인",
+   "근거": "2026-09-21 Drive 실측(파일 133 → 묶음 67) + tests/test_tagging_grouping.py의 실측 제목 21벌",
+   "경로": "src/multica_quant_ops/tagging/grouping.py"
+  },
+  {
+   "파일": "imported.py",
+   "블록": "H",
+   "의미": "바깥(Drive·기기·영업)이 내보낸 목록을 자산 후보로 바꾸는 공용 스캐너. 묶음 하나가 자산 하나가 되고 벌들은 최신순으로 rule.members에 들어간다",
+   "아닌것": "desk·stream·biz 세 벌이 아니다. 셋 다 「바깥이 내보내고 레포가 받는다」로 계약이 같아 한 벌로 합쳤다(2026-09-21)",
+   "소유자": "파이프라인",
+   "근거": "src/multica_quant_ops/tagging/scanners/imported.py 머리글 + docs/TAG_ARCHITECTURE.md",
+   "경로": "src/multica_quant_ops/tagging/scanners/imported.py"
+  },
+  {
+   "파일": "drive_scan_import.py",
+   "블록": "H",
+   "의미": "세션이 MCP로 읽은 Drive 목록을 scans/drive.json으로 만든다. 고객 자료를 폴더 id와 이름 두 겹으로 떨군다",
+   "아닌것": "Drive를 직접 읽는 도구가 아니다 — 파이썬은 MCP를 못 부른다. 세션이 읽어 넘긴 것을 받아 적는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "CLAUDE.md 고객정보 규칙 + tests/test_drive_scan_export.py",
+   "경로": "tools/drive_scan_import.py"
+  },
+  {
+   "파일": "drive.json",
+   "블록": "H",
+   "의미": "세션이 내보낸 Drive 파일 메타데이터 133건(2026-08-21 이후 수정분). 묶기와 대조의 입력이다",
+   "아닌것": "백업이 아니다. 내용은 한 글자도 담지 않고, 고객 자료는 담기 전에 떨궈져 있다. 손으로 고치지 않고 다시 내보내 통째로 간다",
+   "소유자": "세션",
+   "근거": "tools/drive_scan_import.py의 _질의·_제외 머리글",
+   "경로": "ops/ledgers/scans/drive.json"
+  },
+  {
+   "파일": "test_tagging_grouping.py",
+   "블록": "H",
+   "의미": "묶기 규칙 시험. 2026-09-21 Drive 실측 제목이 고정물이고, _partN이 버전이 아니라 조각이라는 반례를 따로 박아 두었다",
+   "아닌것": "scans/drive.json을 읽지 않는다 — 다시 내보내면 통째로 바뀌는 입력이라 거기 값을 박으면 재생성이 시험을 깬다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_tagging_grouping.py 머리글",
+   "경로": "tests/test_tagging_grouping.py"
+  },
+  {
+   "파일": "test_tagging_imported.py",
+   "블록": "H",
+   "의미": "바깥 스캐너 시험. 벌이 최신순인지, 스캐너가 R만 만드는지, members를 넣고도 기존 449행이 바이트 그대로인지를 본다",
+   "아닌것": "묶는 규칙 자체의 시험이 아니다 — 그건 test_tagging_grouping.py다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_tagging_imported.py 머리글",
+   "경로": "tests/test_tagging_imported.py"
+  },
+  {
+   "파일": "test_drive_scan_export.py",
+   "블록": "H",
+   "의미": "고객 자료 차단이 코드로 실제로 도는지 보는 시험. 합성 이름으로 두 겹을 확인하고, 이미 커밋된 내보내기가 차단 규칙을 스스로 통과하는지도 본다",
+   "아닌것": "고객사 이름을 적지 않는다. 적으면 막으려던 것을 레포에 넣는 꼴이다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_drive_scan_export.py 머리글 + CLAUDE.md 고객정보 규칙",
+   "경로": "tests/test_drive_scan_export.py"
   }
  ],
- "_고친날": "2026-09-21 — main을 들이면서 judgment_scores_복원경위.md 1행 추가"
+ "_고친날": "2026-09-21"
 }

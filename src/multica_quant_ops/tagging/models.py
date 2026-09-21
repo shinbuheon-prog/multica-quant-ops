@@ -38,12 +38,19 @@ UNCLASSIFIED = "미분류"
 
 
 class Scope(str, Enum):
-    """주제 구분. 「무엇에 대한 자산인가」를 묻는다."""
+    """주제 구분. 「무엇에 대한 자산인가」를 묻는다.
+
+    `UNKNOWN`은 **기계가 모른다는 사실 자체를 적는 자리**다 (2026-09-21 추가).
+    Drive를 열고 보니 파일 대부분이 My Drive 뿌리에 그냥 떨어져 있어, 폴더로 주제를
+    추론할 근거가 없었다. 그때 넷 중 하나를 골라 적으면 그건 **R이 H를 흉내 내는 것**이다.
+    `class`가 같은 이유로 이미 `미분류`를 갖고 있다 — 같은 원칙의 같은 모양이다.
+    """
 
     QUANT = "quant"
     DESK = "desk"
     STREAM = "stream"
     BIZ = "biz"
+    UNKNOWN = "미정"
 
 
 class Locus(str, Enum):
@@ -109,9 +116,20 @@ class RuleLabels:
     tracked: bool = False
     basename_ambiguous: bool = False
     measured_on: str = ""
+    members: tuple[str, ...] = ()
+    """한 자산이 여러 벌로 존재할 때 그 실물들. **최신순**이다 (2026-09-21 추가).
+
+    레포에는 없던 축이다 — git이 경로로 중복을 없애 주니 필요가 없었다. Drive는
+    `_watchlist.md` 13벌, `sheet_export` 9벌처럼 같은 것이 여러 벌 있고, 거기서 물어야 할
+    첫 질문은 「어느 것이 지금 것인가」다. 순서를 최신순으로 **고정**해 두면 그 답을
+    새 필드 없이 낼 수 있다.
+
+    비면 `to_json`이 키를 아예 안 쓴다. 기존 자산 449행을 바이트 그대로 두려는 것이다 —
+    성공 기준 ⑤(0줄 diff)·⑥(재현성)은 스키마를 넓힐 때도 지켜야 한다.
+    """
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "class": self.cls,
             "producers": list(self.producers),
             "consumers": list(self.consumers),
@@ -121,6 +139,9 @@ class RuleLabels:
             "basename_ambiguous": self.basename_ambiguous,
             "measured_on": self.measured_on,
         }
+        if self.members:  # 비면 안 쓴다 — 위 주석 참고
+            payload["members"] = list(self.members)
+        return payload
 
     @classmethod
     def from_json(cls, payload: dict[str, Any]) -> "RuleLabels":
@@ -133,6 +154,7 @@ class RuleLabels:
             tracked=bool(payload.get("tracked")),
             basename_ambiguous=bool(payload.get("basename_ambiguous")),
             measured_on=_as_str(payload.get("measured_on")),
+            members=_as_tuple(payload.get("members"), where="rule.members"),
         )
 
 

@@ -1,0 +1,1206 @@
+{
+  "_설명": "세션이 MCP로 읽어 내보낸 Drive 파일 메타데이터. 내용은 담지 않는다.",
+  "_만든법": "tools/drive_scan_import.py < (세션이 낸 TSV)",
+  "_질의": "owner = 'me' and not mimeType = folder and modifiedTime > '2026-08-21T00:00:00Z'",
+  "_제외": "고객자료 폴더 id 차단 + 이름 차단 두 겹 (CLAUDE.md 고객정보 규칙)",
+  "_주의": "이 파일은 손으로 고치지 않는다. 다시 내보내 통째로 갈아 끼운다.",
+  "files": [
+    {
+      "id": "1-h8capwFH4p6lmnKS5aSfdTzKf1cdgkPXwNRg_Cb2us",
+      "title": "baskets",
+      "kind": "spreadsheet",
+      "bytes": 1024,
+      "created": "2026-09-02T04:57:58Z",
+      "modified": "2026-09-02T04:57:58Z",
+      "parent": "root"
+    },
+    {
+      "id": "110viKjKwSOG0WGDhXuBTT3a-yLjg7ctZvh2lgYPiAg8",
+      "title": "모니터링_사용법.md",
+      "kind": "document",
+      "bytes": 5559,
+      "created": "2026-09-02T14:20:18Z",
+      "modified": "2026-09-02T14:20:19Z",
+      "parent": "root"
+    },
+    {
+      "id": "115jDk-nLBXt8O_areWgvVMcUN2MnMbYyprmrERLizmI",
+      "title": "HOOD_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 31998,
+      "created": "2026-08-26T07:39:38Z",
+      "modified": "2026-08-26T07:39:40Z",
+      "parent": "root"
+    },
+    {
+      "id": "11V-32Iwie2zcuAyUSixCNOSnWb2Iv6yW1bYc5OCuPVw",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 19491,
+      "created": "2026-08-26T08:13:55Z",
+      "modified": "2026-08-26T08:13:57Z",
+      "parent": "root"
+    },
+    {
+      "id": "11ZU8Af-gaijyiyIo3hx5pbnh0HNMNeq8XT2WOw9SD8s",
+      "title": "watchlist_priceonly",
+      "kind": "spreadsheet",
+      "bytes": 1563,
+      "created": "2026-09-02T04:28:49Z",
+      "modified": "2026-09-02T04:28:51Z",
+      "parent": "root"
+    },
+    {
+      "id": "12-c40b9ZK6Iy_0XUrxFDcGZ4CCm5jJjWktf0NXB3kGA",
+      "title": "온보딩 프로그램 [유상/옵션]",
+      "kind": "document",
+      "bytes": 1024,
+      "created": "2026-09-18T00:10:10Z",
+      "modified": "2026-09-18T00:13:22Z",
+      "parent": "root"
+    },
+    {
+      "id": "12XwxAc9qV52FsbUW8gnsC2pSJk6RVy7UGEIXGr2d-v4",
+      "title": "SPCX_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 15934,
+      "created": "2026-08-26T05:28:44Z",
+      "modified": "2026-08-26T05:28:46Z",
+      "parent": "root"
+    },
+    {
+      "id": "14LtDD6Z7PWieU-pXRk5KIBbw3aXgWPdYO370t_PtPv8",
+      "title": "자동감지_구조설계.md",
+      "kind": "document",
+      "bytes": 11889,
+      "created": "2026-08-28T04:09:33Z",
+      "modified": "2026-08-28T04:09:35Z",
+      "parent": "root"
+    },
+    {
+      "id": "14UhSwo-Eg8jaBGEOR41MJ1T8td_uGmdr",
+      "title": "sheet_export_OLD_2026-09-02d.csv",
+      "kind": "csv",
+      "bytes": 8832,
+      "created": "2026-09-02T13:48:21Z",
+      "modified": "2026-09-02T14:06:03Z",
+      "parent": "root"
+    },
+    {
+      "id": "15YEEhnUFXFVWJfNhsoQ8itXIgOP7NHp_xBcuHd-S3Jo",
+      "title": "IONQ_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 18107,
+      "created": "2026-08-26T06:02:31Z",
+      "modified": "2026-08-26T06:02:33Z",
+      "parent": "root"
+    },
+    {
+      "id": "15ap1_XscV7iwgeXMod0n8-tYpwJ8uErM",
+      "title": "refreshPrices_교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 4321,
+      "created": "2026-09-02T14:55:41Z",
+      "modified": "2026-09-02T14:55:41Z",
+      "parent": "root"
+    },
+    {
+      "id": "163i47Hb9QTQ3QnHkSGTzOQpzvd3VUUhE5K-jWiFHce8",
+      "title": "_OLD_20260912_포트폴리오 브리프 (주간·월간)",
+      "kind": "spreadsheet",
+      "bytes": 9157,
+      "created": "2026-09-02T23:38:19Z",
+      "modified": "2026-09-12T14:14:07Z",
+      "parent": "root"
+    },
+    {
+      "id": "16ChI5WDcXsMboACTJ2wEUsAMF-yjdknt",
+      "title": "s0_prices_av_sync.py",
+      "kind": "plain",
+      "bytes": 22778,
+      "created": "2026-09-15T05:18:11Z",
+      "modified": "2026-09-15T05:18:11Z",
+      "parent": "root"
+    },
+    {
+      "id": "16GoOIeRwpkRJO5MZG3-EY_CJV1leTlDVIRazSUaTzsk",
+      "title": "NTRA_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 33008,
+      "created": "2026-08-27T13:33:43Z",
+      "modified": "2026-08-27T13:33:45Z",
+      "parent": "root"
+    },
+    {
+      "id": "16MAJ9c6iH3bEXs-o05uyT9Vqw_paQ52_",
+      "title": "sheet_export_OLD_2026-09-02b.csv",
+      "kind": "csv",
+      "bytes": 8629,
+      "created": "2026-09-02T12:30:48Z",
+      "modified": "2026-09-02T13:09:51Z",
+      "parent": "root"
+    },
+    {
+      "id": "16WCQecwlbXri50fhG96CjeOLKmrs7-JT0sXoFgwD2h8",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 1989,
+      "created": "2026-08-26T05:27:42Z",
+      "modified": "2026-08-26T05:27:44Z",
+      "parent": "root"
+    },
+    {
+      "id": "17XZtWKnPPdu6iDZn8mQoG0U3-alcExcHgUjYwvIYiWY",
+      "title": "CMKR_Activity_Report_202608_20",
+      "kind": "presentation",
+      "bytes": 285877,
+      "created": "2026-08-21T05:55:12Z",
+      "modified": "2026-08-21T05:55:52Z",
+      "parent": "root"
+    },
+    {
+      "id": "18bPexb4OfLIbWldIUSWY4kAPxO9c-Nq-c61gH_OirrQ",
+      "title": "MRK_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 18095,
+      "created": "2026-08-26T04:57:33Z",
+      "modified": "2026-08-26T04:57:35Z",
+      "parent": "root"
+    },
+    {
+      "id": "19KkAu7SZLf4gIYExywiL5Fr46Qnt8Z7nONy32xPycNA",
+      "title": "FUNDAMENTALS_INTEGRATION.md",
+      "kind": "document",
+      "bytes": 12898,
+      "created": "2026-09-03T09:02:31Z",
+      "modified": "2026-09-03T09:02:33Z",
+      "parent": "root"
+    },
+    {
+      "id": "1A2dXWre3qSpfqGWXvl8w2bHEpb5RTUWQ1B-DdZpHwYg",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 5689,
+      "created": "2026-08-26T04:56:04Z",
+      "modified": "2026-08-26T04:56:06Z",
+      "parent": "root"
+    },
+    {
+      "id": "1A45OMo9BrLOLn8qz9w67okF_R5US0Ujt1MGAlI-84uQ",
+      "title": "sheet_export",
+      "kind": "spreadsheet",
+      "bytes": 4355,
+      "created": "2026-09-02T11:25:19Z",
+      "modified": "2026-09-02T11:25:21Z",
+      "parent": "root"
+    },
+    {
+      "id": "1BlTg_hj4BlzVksexAuKmTYLIX3WpVVo4MJn31XcOwc8",
+      "title": "PLUG_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 30321,
+      "created": "2026-08-26T08:44:02Z",
+      "modified": "2026-08-26T08:44:05Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Bw1ruZ3c73-y4HfFos2Fa_N5C4ZeV8dA",
+      "title": "watchlist_priceonly_export.csv",
+      "kind": "csv",
+      "bytes": 11723,
+      "created": "2026-09-08T08:33:07Z",
+      "modified": "2026-09-08T13:06:09Z",
+      "parent": "root"
+    },
+    {
+      "id": "1C2Fl0eBMaLYXY92CmpI8m4zj_g4G1W5d",
+      "title": "Code_v4_전체교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 113718,
+      "created": "2026-09-02T15:01:46Z",
+      "modified": "2026-09-02T15:01:46Z",
+      "parent": "root"
+    },
+    {
+      "id": "1C6AQ8_u10guaXrh_YoRlQ-3kvj2xiyvEOtUHQInqzOE",
+      "title": "baskets",
+      "kind": "spreadsheet",
+      "bytes": 1024,
+      "created": "2026-09-02T08:07:42Z",
+      "modified": "2026-09-02T08:07:43Z",
+      "parent": "root"
+    },
+    {
+      "id": "1CiXOzZ-orZgvqIiDJkVL5v9QlNi8wqjdOIIN6ql7WtQ",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 3979,
+      "created": "2026-08-26T07:38:40Z",
+      "modified": "2026-08-26T07:38:41Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Cj19YEXcLlvEYCk3a0-vNJrvGG-QLW1m",
+      "title": "sheet_export_OLD_2026-09-02.csv",
+      "kind": "csv",
+      "bytes": 8509,
+      "created": "2026-09-02T11:28:43Z",
+      "modified": "2026-09-02T12:28:02Z",
+      "parent": "root"
+    },
+    {
+      "id": "1D3nf3ATSCkNPd0JhKnz117-hgNd7d2zO",
+      "title": "prices_av_backup_2026-09-16_part3.csv",
+      "kind": "plain",
+      "bytes": 17479,
+      "created": "2026-09-16T02:49:14Z",
+      "modified": "2026-09-16T02:49:14Z",
+      "parent": "root"
+    },
+    {
+      "id": "1DI16ALeVtsoAcIXlGt8m_hNiScvy9QR0bZgjXuDBBKc",
+      "title": "Plaud_0827_외부세션_인사이트_통합보고서_v4",
+      "kind": "document",
+      "bytes": 3228657,
+      "created": "2026-08-28T09:59:47Z",
+      "modified": "2026-08-28T10:00:22Z",
+      "parent": "root"
+    },
+    {
+      "id": "1DemBVfJJiCRe9nZk0Jk7iplEN9aOp9yq",
+      "title": "drive_manifest.json",
+      "kind": "json",
+      "bytes": 340,
+      "created": "2026-09-02T12:50:04Z",
+      "modified": "2026-09-02T12:50:04Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Dkd_JDnF8xJwMm_n3cOagCsfF1DYTfo86qY5Zc1TXwk",
+      "title": "MUFG_2026Q1_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 18476,
+      "created": "2026-08-26T06:30:51Z",
+      "modified": "2026-08-26T06:30:53Z",
+      "parent": "root"
+    },
+    {
+      "id": "1EHYXX2NNEib0kMExTP1AcYMG49gidcDs",
+      "title": "apps_script_price_pipeline.gs",
+      "kind": "plain",
+      "bytes": 7557,
+      "created": "2026-09-12T01:57:15Z",
+      "modified": "2026-09-12T01:57:15Z",
+      "parent": "root"
+    },
+    {
+      "id": "1FIpKJfd0M8WS1hnL3W_IR3zk3B57Nm519TNvOyQMMCU",
+      "title": "職務経歴書_申扶憲_20260911",
+      "kind": "document",
+      "bytes": 196537,
+      "created": "2026-09-11T00:16:36Z",
+      "modified": "2026-09-11T00:16:39Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Fi-InzHQr3Se9-TvcCU92p0XC9ba1brc9K4fdIsUn0c",
+      "title": "NVTS_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 36469,
+      "created": "2026-08-27T22:36:26Z",
+      "modified": "2026-08-27T22:36:29Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Fm1uy5QapnGHh7i4pm5NVEauUt5tMD6T",
+      "title": "prices_av_backup_2026-09-16_part2.csv",
+      "kind": "plain",
+      "bytes": 54206,
+      "created": "2026-09-16T02:47:46Z",
+      "modified": "2026-09-16T02:47:46Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Frq3hZFPVHNafbEX2J0rg7bux6LnX8qCnKVouuYuJj8",
+      "title": "전략_목표비중_재배분_20260907",
+      "kind": "spreadsheet",
+      "bytes": 1516,
+      "created": "2026-09-07T13:57:28Z",
+      "modified": "2026-09-07T13:57:30Z",
+      "parent": "root"
+    },
+    {
+      "id": "1HdKHspvVUIYyuPPKBY53JnInc2dOm-C3K0n-W_p8P24",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 3223,
+      "created": "2026-08-26T06:58:08Z",
+      "modified": "2026-08-26T06:58:10Z",
+      "parent": "root"
+    },
+    {
+      "id": "1IKjANZtmr_Nrs4StN9AVwmND96k4P4-N64K9RumSTes",
+      "title": "전략_목표비중_재배분_20260907_v3",
+      "kind": "spreadsheet",
+      "bytes": 1715,
+      "created": "2026-09-07T14:34:49Z",
+      "modified": "2026-09-07T14:34:50Z",
+      "parent": "root"
+    },
+    {
+      "id": "1IVvwhX94g4DhdOYyNTFAR7ncjaUXwqV2fpBRSCwZ0ZE",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 2341,
+      "created": "2026-08-26T06:01:48Z",
+      "modified": "2026-08-26T06:01:50Z",
+      "parent": "root"
+    },
+    {
+      "id": "1JOr3wSeiEiXRrGahdQDer_oH5BYy8tPt",
+      "title": "職務経歴書_申扶憲_20260911.pdf",
+      "kind": "pdf",
+      "bytes": 366640,
+      "created": "2026-09-11T00:16:22Z",
+      "modified": "2026-09-11T00:16:22Z",
+      "parent": "root"
+    },
+    {
+      "id": "1J_tU5yhK4A-5vzbco3Iknz2ok3TOwvpLdgaO-5Wkt5E",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 45875,
+      "created": "2026-08-27T14:14:42Z",
+      "modified": "2026-08-27T14:14:45Z",
+      "parent": "root"
+    },
+    {
+      "id": "1LIxIq77SRrxZX1I2a5XAki7OVvQtAQQsyz3wUBclQNg",
+      "title": "FUNDAMENTALS_INTEGRATION.md",
+      "kind": "document",
+      "bytes": 14918,
+      "created": "2026-09-03T09:13:21Z",
+      "modified": "2026-09-03T09:13:23Z",
+      "parent": "root"
+    },
+    {
+      "id": "1LncyJA5jI6SeueSEZWbx93IX7R41mj9rqUr-Jv0ZHXU",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 7806,
+      "created": "2026-08-26T05:28:11Z",
+      "modified": "2026-08-26T05:28:13Z",
+      "parent": "root"
+    },
+    {
+      "id": "1M8B9n9qAnH56pCitYoPhI2uWmK_8b--tXzZR6W32ILU",
+      "title": "AAPL_2026Q3_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 29610,
+      "created": "2026-08-28T00:27:32Z",
+      "modified": "2026-08-28T00:27:34Z",
+      "parent": "root"
+    },
+    {
+      "id": "1N2TaQxglkWZ62oIEDAPUjlDwWfvq-Lp0",
+      "title": "prices_av_backup_2026-09-15_part2.csv",
+      "kind": "plain",
+      "bytes": 54173,
+      "created": "2026-09-15T06:02:10Z",
+      "modified": "2026-09-15T06:02:10Z",
+      "parent": "root"
+    },
+    {
+      "id": "1N7hwYYTsq3YjYWm6z0eTLu1m7A18HdOzZbpP2xOCQvw",
+      "title": "sheet_export",
+      "kind": "spreadsheet",
+      "bytes": 3481,
+      "created": "2026-09-01T04:47:29Z",
+      "modified": "2026-09-01T04:47:30Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Oem3qmHI6SZ40kLURV3mhPeBxZ52pY3R",
+      "title": "gas_patch_1_CFG_gs.txt",
+      "kind": "plain",
+      "bytes": 1101,
+      "created": "2026-09-02T23:59:11Z",
+      "modified": "2026-09-02T23:59:11Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Or6stN2b4bs9gjuw0uLm6stjS0jzCvAqr9DYNA53ssw",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 13682,
+      "created": "2026-08-26T06:58:44Z",
+      "modified": "2026-08-26T06:58:46Z",
+      "parent": "root"
+    },
+    {
+      "id": "1PhdSl7_pYcAmmVwirMEUo92wsnxWPPPogjSC0OANu00",
+      "title": "Plaud_0827_외부세션_인사이트_통합보고서_v3",
+      "kind": "document",
+      "bytes": 3229255,
+      "created": "2026-08-28T09:11:30Z",
+      "modified": "2026-08-28T09:12:19Z",
+      "parent": "root"
+    },
+    {
+      "id": "1RBomIN88L6VRZSGz7UbbHKN-nWSB81i4jui29kX1ky0",
+      "title": "집중모니터링_구현태스크_20260907.md",
+      "kind": "document",
+      "bytes": 11342,
+      "created": "2026-09-18T04:29:01Z",
+      "modified": "2026-09-18T04:29:02Z",
+      "parent": "root"
+    },
+    {
+      "id": "1RHx88jXoxR9L--ajFW_lCsSLIVwizSfVSosBab_-lqs",
+      "title": "panel_merged",
+      "kind": "spreadsheet",
+      "bytes": 29794,
+      "created": "2026-08-28T15:15:18Z",
+      "modified": "2026-08-28T15:15:20Z",
+      "parent": "root"
+    },
+    {
+      "id": "1RiBccLIypQa2vKtCyAolIwNIPk79Q-zx-WXlwYc8YV8",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 4800,
+      "created": "2026-08-26T08:13:29Z",
+      "modified": "2026-08-26T08:13:31Z",
+      "parent": "root"
+    },
+    {
+      "id": "1RimA4bPgdZ4clAC2MjxUvVM4MgHxS43EC6aSGrN4nGw",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 7638,
+      "created": "2026-09-01T12:20:53Z",
+      "modified": "2026-09-01T12:20:55Z",
+      "parent": "root"
+    },
+    {
+      "id": "1RqklBgxg9hwOkrBNrmfm1mlu3vgbr9zG_gmlyRSPuJY",
+      "title": "집중모니터링_기계스크린_20260907",
+      "kind": "spreadsheet",
+      "bytes": 2016,
+      "created": "2026-09-07T14:49:11Z",
+      "modified": "2026-09-07T23:18:15Z",
+      "parent": "root"
+    },
+    {
+      "id": "1SNy6tmMT1wZQwt4z96gz9CyoX_DslqgV3ON1yzXhCb4",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 11588,
+      "created": "2026-08-26T06:29:59Z",
+      "modified": "2026-08-26T06:30:01Z",
+      "parent": "root"
+    },
+    {
+      "id": "1SOD5p4u8xZ-NrCtrwrLEcynzN6qw_o8bfsy6h2XPio0",
+      "title": "watchlist_priceonly",
+      "kind": "spreadsheet",
+      "bytes": 1466,
+      "created": "2026-09-01T12:59:13Z",
+      "modified": "2026-09-01T12:59:14Z",
+      "parent": "root"
+    },
+    {
+      "id": "1SQyROSq75D64qoHhhRzdQ5Wy28DqWq5ugLA7u0S40zU",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 26815,
+      "created": "2026-08-26T12:34:27Z",
+      "modified": "2026-08-26T12:34:29Z",
+      "parent": "root"
+    },
+    {
+      "id": "1U6lN9uuhgR_GJpXPvGymsZgOg9IWDjJKpQ0KOzkYz8k",
+      "title": "고도화제안_ClaudeFS_20260918.md",
+      "kind": "document",
+      "bytes": 17522,
+      "created": "2026-09-18T04:35:17Z",
+      "modified": "2026-09-18T04:35:19Z",
+      "parent": "root"
+    },
+    {
+      "id": "1UWMM_uXEvj5njRa8-r_wVwyDvtcirWhZ4tMC8LeSCY4",
+      "title": "_ir_registry.md",
+      "kind": "document",
+      "bytes": 6699,
+      "created": "2026-08-28T04:10:45Z",
+      "modified": "2026-08-28T04:10:47Z",
+      "parent": "root"
+    },
+    {
+      "id": "1UrtyHJ8Aqc6f9Nkf7dP_41FOxuEnRhK2NDLfdU9_Umc",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 5534,
+      "created": "2026-09-04T05:38:25Z",
+      "modified": "2026-09-04T05:38:27Z",
+      "parent": "root"
+    },
+    {
+      "id": "1VlI4_XHfUk2RRWOvkZJmzRdyU6srjwstDcGNdv125Kc",
+      "title": "에너지4종목_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 21517,
+      "created": "2026-08-28T08:15:52Z",
+      "modified": "2026-08-28T08:15:55Z",
+      "parent": "root"
+    },
+    {
+      "id": "1W64dWDRONzchn5fPslLh77N8n3oKcYukwaegL3f7BcM",
+      "title": "사고확장_프롬프트_활용가이드_및_투자시스템_적용검토_20260909.md",
+      "kind": "document",
+      "bytes": 4865,
+      "created": "2026-09-09T13:08:02Z",
+      "modified": "2026-09-09T13:08:04Z",
+      "parent": "root"
+    },
+    {
+      "id": "1WcoScrlpwhIN4D9U-pXY9YI2ZoKSh_mqDoF38x5N8nM",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 23324,
+      "created": "2026-08-26T08:42:59Z",
+      "modified": "2026-08-26T08:43:01Z",
+      "parent": "root"
+    },
+    {
+      "id": "1X-LG1FkFloEHYCi4oUuDBwR8_dTUUcjqPAC6xCRfvgY",
+      "title": "Plaud_0827_외부세션_인사이트_통합보고서_v2",
+      "kind": "document",
+      "bytes": 3225214,
+      "created": "2026-08-28T08:50:04Z",
+      "modified": "2026-08-28T08:50:09Z",
+      "parent": "root"
+    },
+    {
+      "id": "1XHjF-ni13Tctdi2-lD1nU-7HWcZh85rbL9O3mwZHXXo",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 1758,
+      "created": "2026-08-26T04:55:06Z",
+      "modified": "2026-08-26T04:55:09Z",
+      "parent": "root"
+    },
+    {
+      "id": "1XNzepKp5M7lwnxyN0KRZLQ9iIYxsCjSuaGGLY7LhOAk",
+      "title": "온톨로지.md",
+      "kind": "document",
+      "bytes": 10092,
+      "created": "2026-09-02T11:30:02Z",
+      "modified": "2026-09-02T11:30:04Z",
+      "parent": "root"
+    },
+    {
+      "id": "1XbhuRMq-Xn6-5FT1jfWGnOdgAaoIHf3ro061dosqcX0",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 14822,
+      "created": "2026-09-02T05:22:57Z",
+      "modified": "2026-09-02T05:22:59Z",
+      "parent": "root"
+    },
+    {
+      "id": "1XgbawB4hAfSfthdnZkwFu584JXsWMH07HKvdc6DPwVk",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 6347,
+      "created": "2026-09-01T04:50:37Z",
+      "modified": "2026-09-01T04:50:39Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Y4mfNZo784oeGJuusvXvkHY-hQDkBBfm",
+      "title": "watchlist_priceonly.csv",
+      "kind": "csv",
+      "bytes": 11553,
+      "created": "2026-09-07T02:20:48Z",
+      "modified": "2026-09-07T02:20:48Z",
+      "parent": "root"
+    },
+    {
+      "id": "1YOed_zT5GI5lN8yJQrZOAAyENrFHTXhVPOI7Rx9_rsk",
+      "title": "PANW_2026Q3_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 24055,
+      "created": "2026-08-28T04:08:29Z",
+      "modified": "2026-08-28T04:08:31Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Yh5cOE8MAB77sOXfUKH3TsoY-pMq8T25ZB6vRRZvtoI",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 40799,
+      "created": "2026-08-27T13:32:33Z",
+      "modified": "2026-08-27T13:32:35Z",
+      "parent": "root"
+    },
+    {
+      "id": "1Z34tWMJO280OWNFihaXdK3L3cCpTf2xdBc3PU2l4KKA",
+      "title": "집중모니터링_구현태스크_20260907.md",
+      "kind": "document",
+      "bytes": 11358,
+      "created": "2026-09-18T04:27:34Z",
+      "modified": "2026-09-18T04:27:36Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ZPwscCzsT3cYLNOsxALkBwYzLr7JoKfTyyFeOuUWA7g",
+      "title": "자동감지_구조설계.md",
+      "kind": "document",
+      "bytes": 15045,
+      "created": "2026-08-28T04:25:46Z",
+      "modified": "2026-08-28T04:25:48Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ZSeAljrxK-UvRukWCoTrWduGnlK92OtJ",
+      "title": "sheet_export_OLD_2026-09-02c.csv",
+      "kind": "csv",
+      "bytes": 8679,
+      "created": "2026-09-02T13:12:41Z",
+      "modified": "2026-09-02T13:45:10Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ZXOOI2Ay0UC8Q7y8z9v67tH4_ckEBp9X",
+      "title": "Code_v5_전체버전_gs.txt",
+      "kind": "plain",
+      "bytes": 118230,
+      "created": "2026-09-03T00:02:18Z",
+      "modified": "2026-09-03T00:02:18Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ZsOWwSpf3-jkQDVKEtjmfVIoWcrOPA4Ax2VvnKncA88",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 4927,
+      "created": "2026-08-31T00:02:35Z",
+      "modified": "2026-08-31T00:02:37Z",
+      "parent": "root"
+    },
+    {
+      "id": "1_HmhX11WvKmFqdM68OlOgNuljIhEcXGbhQ1BXdAgdGA",
+      "title": "CMKR_Activity_Report_202608_20",
+      "kind": "presentation",
+      "bytes": 285872,
+      "created": "2026-08-21T05:31:50Z",
+      "modified": "2026-08-21T05:32:40Z",
+      "parent": "root"
+    },
+    {
+      "id": "1aj9Di_mO-pI3C34sB_pEZC82nH-V6Pym",
+      "title": "prices_av_backup_2026-09-11.csv",
+      "kind": "plain",
+      "bytes": 44,
+      "created": "2026-09-11T07:37:31Z",
+      "modified": "2026-09-11T07:37:31Z",
+      "parent": "root"
+    },
+    {
+      "id": "1cBpPjIKcOaVC8Kcxw3g2wZXOIahliWRG",
+      "title": "watchlist_priceonly_OLD_2026-09-02.csv",
+      "kind": "csv",
+      "bytes": 10335,
+      "created": "2026-09-02T11:45:58Z",
+      "modified": "2026-09-02T12:31:10Z",
+      "parent": "root"
+    },
+    {
+      "id": "1cMzav9XRGulT8OisWe66XEP0lTdutURVytub85XUZNo",
+      "title": "주간_파이프라인_정리_2026-08-07.md",
+      "kind": "document",
+      "bytes": 4572,
+      "created": "2026-09-18T04:48:21Z",
+      "modified": "2026-09-18T04:48:23Z",
+      "parent": "root"
+    },
+    {
+      "id": "1dD9arfecdyTrTGUytYTHUuQPvPTERuu1JwFnusvHzJE",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 19446,
+      "created": "2026-08-26T08:15:01Z",
+      "modified": "2026-08-26T08:15:01Z",
+      "parent": "root"
+    },
+    {
+      "id": "1dZFlKAz14fQIzl7jOIvRMTSYkO1JnOO0",
+      "title": "prices_av_backup_2026-09-16_part1.csv",
+      "kind": "plain",
+      "bytes": 54140,
+      "created": "2026-09-16T00:20:43Z",
+      "modified": "2026-09-16T00:20:43Z",
+      "parent": "root"
+    },
+    {
+      "id": "1drwBErrLYCR6M-aub-P28ldiTKHJuwLDRbQwbv5MQRY",
+      "title": "집중모니터링_구현태스크_20260907.md",
+      "kind": "document",
+      "bytes": 11341,
+      "created": "2026-09-18T04:58:37Z",
+      "modified": "2026-09-18T04:58:38Z",
+      "parent": "root"
+    },
+    {
+      "id": "1enroNXfh3h-OJ6OX4AEGca2t4U1-sh0Htv2dgFAXqvE",
+      "title": "ON_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 29571,
+      "created": "2026-08-26T08:15:14Z",
+      "modified": "2026-08-26T08:15:32Z",
+      "parent": "root"
+    },
+    {
+      "id": "1etfbUJPhw_cpZ7TRA8HuaAC9vEsUviKIGhFEZ9WaD08",
+      "title": "CRSP_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 32629,
+      "created": "2026-08-27T08:47:55Z",
+      "modified": "2026-08-27T08:47:57Z",
+      "parent": "root"
+    },
+    {
+      "id": "1f7ISHEC0FRfcVUo2GfoCYfB3A9-C8Jg9",
+      "title": "refreshPrices_교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 4321,
+      "created": "2026-09-02T14:49:33Z",
+      "modified": "2026-09-02T14:49:33Z",
+      "parent": "root"
+    },
+    {
+      "id": "1frM0ruO31VMXB6zPsp0euXyVlgyP6vheSnWQQtBdJTU",
+      "title": "전략_목표비중_재배분_20260907_v4",
+      "kind": "spreadsheet",
+      "bytes": 1883,
+      "created": "2026-09-07T23:17:22Z",
+      "modified": "2026-09-07T23:17:25Z",
+      "parent": "root"
+    },
+    {
+      "id": "1g25M_r25hvOcA5-ZroAFDdgWtUi3XlqR4ZMzunHufR8",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 12099,
+      "created": "2026-09-01T14:45:09Z",
+      "modified": "2026-09-01T14:45:12Z",
+      "parent": "root"
+    },
+    {
+      "id": "1gJjy-Rk8sYJgljJzySqOeAAeFiN9nIb8_qrmjtfMXKI",
+      "title": "Plaud_0827_외부세션_인사이트_통합보고서_v3",
+      "kind": "document",
+      "bytes": 3229124,
+      "created": "2026-08-28T09:05:07Z",
+      "modified": "2026-08-28T09:05:10Z",
+      "parent": "root"
+    },
+    {
+      "id": "1h0o0WH23n6hATpXwEXQjEB7VXAkQI884",
+      "title": "watchlist_priceonly_OLD_2026-09-01_5종목.csv",
+      "kind": "csv",
+      "bytes": 1738,
+      "created": "2026-09-01T12:58:32Z",
+      "modified": "2026-09-02T11:41:20Z",
+      "parent": "root"
+    },
+    {
+      "id": "1h55PgzfBXbwWb7DXitA-CHZ2E9pMoaZlHM7ZIf6F8tI",
+      "title": "QS_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 25665,
+      "created": "2026-08-26T12:35:09Z",
+      "modified": "2026-08-26T12:35:11Z",
+      "parent": "root"
+    },
+    {
+      "id": "1h98sfJCGuAWFp9zTO-YrElGBj25vXL0yk0jsYNMdHAg",
+      "title": "Plaud_0827_외부세션_인사이트_통합보고서_v2",
+      "kind": "document",
+      "bytes": 3225207,
+      "created": "2026-08-28T08:50:20Z",
+      "modified": "2026-08-28T08:50:24Z",
+      "parent": "root"
+    },
+    {
+      "id": "1hCOPjIucFqmqx8SJub8dxUNVF_S3MSVEciLk86YRyuQ",
+      "title": "sheet_export",
+      "kind": "spreadsheet",
+      "bytes": 43661,
+      "created": "2026-09-21T04:23:04Z",
+      "modified": "2026-09-21T04:23:05Z",
+      "parent": "root"
+    },
+    {
+      "id": "1iZ7mv1VrTvLzxhT0hQ4ImvSE0EECNBS5-QlBa9q79ss",
+      "title": "집중모니터링_구현태스크_20260907.md",
+      "kind": "document",
+      "bytes": 11365,
+      "created": "2026-09-18T04:28:21Z",
+      "modified": "2026-09-18T04:28:22Z",
+      "parent": "root"
+    },
+    {
+      "id": "1j3dHk76rVKN0u1iumMbUfBONiFS8tYsR6I-N5-PZD9U",
+      "title": "watchlist_priceonly",
+      "kind": "spreadsheet",
+      "bytes": 1566,
+      "created": "2026-09-02T04:29:06Z",
+      "modified": "2026-09-02T04:29:07Z",
+      "parent": "root"
+    },
+    {
+      "id": "1jXwAGqyicVkXF014LVuIV0q2J8-I4cRn",
+      "title": "Code_v5_2_전체교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 140114,
+      "created": "2026-09-04T13:58:42Z",
+      "modified": "2026-09-04T13:58:42Z",
+      "parent": "root"
+    },
+    {
+      "id": "1jaNAcLew1nYPort3ZMQ63hm15wfOzDYQg0dwRE2e0cU",
+      "title": "RMBS_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 33636,
+      "created": "2026-08-27T14:15:46Z",
+      "modified": "2026-08-27T14:15:48Z",
+      "parent": "root"
+    },
+    {
+      "id": "1kvGG-G9gAUc29Azsm5xukeCK1W66w0bh",
+      "title": "refreshPrices_교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 4321,
+      "created": "2026-09-02T14:52:42Z",
+      "modified": "2026-09-02T14:52:42Z",
+      "parent": "root"
+    },
+    {
+      "id": "1lNioRQN--bpo08d86SZT9-ARMXatKlDT3i9iqw2Vadk",
+      "title": "BWXT_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 20688,
+      "created": "2026-08-26T07:02:51Z",
+      "modified": "2026-08-26T07:02:54Z",
+      "parent": "root"
+    },
+    {
+      "id": "1lrEs_WYOwIKFaHRbLF1NCD790BlnU7a-",
+      "title": "prices_av_backup_2026-09-11.csv",
+      "kind": "plain",
+      "bytes": 24287,
+      "created": "2026-09-12T01:25:32Z",
+      "modified": "2026-09-12T01:25:32Z",
+      "parent": "root"
+    },
+    {
+      "id": "1mrwxR84ZKNjBB7er9W_tmxbi4xVnoQm48GvBuRfmhPM",
+      "title": "CMKR_영업활동_원장",
+      "kind": "spreadsheet",
+      "bytes": 54594,
+      "created": "2026-08-03T07:07:42Z",
+      "modified": "2026-09-21T07:01:12Z",
+      "parent": "root"
+    },
+    {
+      "id": "1n0uziuLFMU9Ftxym9L6z5NvPD5VOOTER",
+      "title": "CMKR_Activity_Report_202608_20.pdf",
+      "kind": "pdf",
+      "bytes": 371131,
+      "created": "2026-08-21T05:55:17Z",
+      "modified": "2026-08-21T05:55:17Z",
+      "parent": "root"
+    },
+    {
+      "id": "1nLUsr-V8CxLdWHsWpCR4l2CsT5ojrGp42qMcXkABRzc",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 16305,
+      "created": "2026-08-26T07:39:02Z",
+      "modified": "2026-08-26T07:39:04Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ogz5lzgviN-WePx3NyffVEyDI0CaY_rfgeL5DUTlwnQ",
+      "title": "에너지4종목_2026Q2_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 21494,
+      "created": "2026-08-28T08:15:26Z",
+      "modified": "2026-08-28T08:15:29Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ou1H42ILJ1ESnLa0ZviNU4_EFt8Ye6njNZGoHIX1laU",
+      "title": "baskets",
+      "kind": "spreadsheet",
+      "bytes": 1024,
+      "created": "2026-09-01T12:36:45Z",
+      "modified": "2026-09-01T12:36:46Z",
+      "parent": "root"
+    },
+    {
+      "id": "1pjjyRR1elorDg6mEpFjMv8XWgu_n7zXIRod8FrqQvLI",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 32619,
+      "created": "2026-08-27T08:57:09Z",
+      "modified": "2026-08-27T08:57:12Z",
+      "parent": "root"
+    },
+    {
+      "id": "1q1BRMJ_izu2Aipb6090dNItST7FNadUHZDoYS2tY4kM",
+      "title": "투자점수_건전성등급_확장_타당성검토_20260902.md",
+      "kind": "document",
+      "bytes": 9475,
+      "created": "2026-09-02T06:54:10Z",
+      "modified": "2026-09-02T06:54:12Z",
+      "parent": "root"
+    },
+    {
+      "id": "1qAOdo-nqr9QP_QGJPJ-70WpMraxXmUnP",
+      "title": "sheet_export.csv",
+      "kind": "csv",
+      "bytes": 106395,
+      "created": "2026-09-04T08:24:41Z",
+      "modified": "2026-09-21T04:35:55Z",
+      "parent": "root"
+    },
+    {
+      "id": "1qmJWYqgFVEv0IOLIRU-KvSpsNqY4Hn08",
+      "title": "price_keys.json",
+      "kind": "json",
+      "bytes": 14127,
+      "created": "2026-09-11T12:59:21Z",
+      "modified": "2026-09-11T12:59:21Z",
+      "parent": "root"
+    },
+    {
+      "id": "1rEHw4XWy7YcHXmmu_k96pw9ScY91Ipw_",
+      "title": "av_collect.py",
+      "kind": "python",
+      "bytes": 15999,
+      "created": "2026-09-11T14:13:40Z",
+      "modified": "2026-09-11T14:13:40Z",
+      "parent": "root"
+    },
+    {
+      "id": "1rdl8EDAy-SvPMQuuXPn3sm8pm01ACIsgW2eRDyuBAU4",
+      "title": "전략_목표비중_재배분_20260907_v2",
+      "kind": "spreadsheet",
+      "bytes": 1573,
+      "created": "2026-09-07T14:11:03Z",
+      "modified": "2026-09-07T14:11:05Z",
+      "parent": "root"
+    },
+    {
+      "id": "1rgoiHiePlyCNOq41S7Lkh20XKCETe_yo",
+      "title": "deep_analysis_index.csv",
+      "kind": "csv",
+      "bytes": 773,
+      "created": "2026-09-08T07:52:38Z",
+      "modified": "2026-09-08T07:43:53Z",
+      "parent": "root"
+    },
+    {
+      "id": "1sQZnqHAL30YqLyaBjsW2PLvtyRv6TVoo",
+      "title": "prices_av_backup_2026-09-15_part1.csv",
+      "kind": "plain",
+      "bytes": 54112,
+      "created": "2026-09-15T05:57:42Z",
+      "modified": "2026-09-15T05:57:42Z",
+      "parent": "root"
+    },
+    {
+      "id": "1t3SuSAQljy8OYCBFEnF_LG4jDT82WDDL55lRWyq9OE0",
+      "title": "README.md",
+      "kind": "document",
+      "bytes": 15820,
+      "created": "2026-09-02T06:38:47Z",
+      "modified": "2026-09-02T06:38:49Z",
+      "parent": "root"
+    },
+    {
+      "id": "1t42Hvhy-I_0hplq0cE_bf2m_n1eq7hp8FunBfFvlzGg",
+      "title": "일본계 IT기업 한국법인 아웃바운드 컨택 리스트",
+      "kind": "spreadsheet",
+      "bytes": 4880,
+      "created": "2026-09-15T01:25:10Z",
+      "modified": "2026-09-15T07:24:58Z",
+      "parent": "root"
+    },
+    {
+      "id": "1tOlW9zse15aOvzwtGu5kgMQXtFisqg3pAFNoHuv__D0",
+      "title": "_watchlist.md",
+      "kind": "document",
+      "bytes": 9539,
+      "created": "2026-08-26T06:02:02Z",
+      "modified": "2026-08-26T06:02:04Z",
+      "parent": "root"
+    },
+    {
+      "id": "1tWUb4BgtMmGZVRVor3o-40jqp-8uIjrS",
+      "title": "watchlist_priceonly_OLD_2026-09-07.csv",
+      "kind": "csv",
+      "bytes": 9394,
+      "created": "2026-09-04T07:38:12Z",
+      "modified": "2026-09-07T02:19:36Z",
+      "parent": "root"
+    },
+    {
+      "id": "1tkT5pPLD2wDwWY3baiHWA-X-JN5ct_1CNBGO5ggZqOg",
+      "title": "복원착수_중간보고_20260918.md",
+      "kind": "document",
+      "bytes": 5840,
+      "created": "2026-09-18T05:59:13Z",
+      "modified": "2026-09-18T05:59:14Z",
+      "parent": "root"
+    },
+    {
+      "id": "1tkbXqu7IQFS3TDlRpbdRQHaOzbgq3eBWkcp2aDVrM6w",
+      "title": "전략_목표비중_재배분_20260907_v3",
+      "kind": "spreadsheet",
+      "bytes": 1711,
+      "created": "2026-09-07T14:35:10Z",
+      "modified": "2026-09-07T14:35:11Z",
+      "parent": "root"
+    },
+    {
+      "id": "1tzVZBLZk0f6hQrmh1qiykoxTNxc-lAvsOFlzkiuYMUA",
+      "title": "gas_bridge_phase10_apply_guide.md",
+      "kind": "document",
+      "bytes": 13403,
+      "created": "2026-09-03T23:58:22Z",
+      "modified": "2026-09-03T23:58:24Z",
+      "parent": "root"
+    },
+    {
+      "id": "1uJU4KnSfrs3uuRQERLiEb025ZHPcel3bej3AUQQkSN0",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 2590,
+      "created": "2026-08-26T06:29:46Z",
+      "modified": "2026-08-26T06:29:48Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ufHw9_EFsTT4paVtEEQxBCuAIwibCsfAgVLb2icn18I",
+      "title": "전략_목표비중_재배분_20260907_v5",
+      "kind": "spreadsheet",
+      "bytes": 2068,
+      "created": "2026-09-08T00:19:37Z",
+      "modified": "2026-09-08T00:19:39Z",
+      "parent": "root"
+    },
+    {
+      "id": "1vVj2Ic2_FpnKr4WMxLaZavVeRBxJlWmkMRiKNOH5I5w",
+      "title": "MRK_DCF모델_파일럿",
+      "kind": "spreadsheet",
+      "bytes": 15685,
+      "created": "2026-09-04T11:00:20Z",
+      "modified": "2026-09-04T11:00:22Z",
+      "parent": "root"
+    },
+    {
+      "id": "1wlVxqhMzCqho-PBCJjZY8uad6Q4DxHdq5UW_LBxs-rk",
+      "title": "metrics",
+      "kind": "spreadsheet",
+      "bytes": 5694,
+      "created": "2026-08-26T08:42:47Z",
+      "modified": "2026-08-26T08:42:49Z",
+      "parent": "root"
+    },
+    {
+      "id": "1x5xmlE1d8i9dqMVjHf-6S7BS6196V21L",
+      "title": "refreshPrices_색상추가_gs.txt",
+      "kind": "plain",
+      "bytes": 5900,
+      "created": "2026-09-02T23:24:18Z",
+      "modified": "2026-09-02T23:24:18Z",
+      "parent": "root"
+    },
+    {
+      "id": "1xRx2y7Spea8ArQPDT-qyNDr_i_JvYI5o",
+      "title": "Code_v5_1_전체교체용_gs.txt",
+      "kind": "plain",
+      "bytes": 135964,
+      "created": "2026-09-04T13:14:13Z",
+      "modified": "2026-09-04T13:14:13Z",
+      "parent": "root"
+    },
+    {
+      "id": "1xkZdG-V_tb1Wkvg2uBcvOP8WLqI1WD-n",
+      "title": "s0_prices_av_sync.py",
+      "kind": "python",
+      "bytes": 16206,
+      "created": "2026-09-12T04:24:06Z",
+      "modified": "2026-09-12T04:24:06Z",
+      "parent": "root"
+    },
+    {
+      "id": "1y9yasS4sk8NZJrVXqWPINp_FfrVy0XFfgW2VKHoNQHg",
+      "title": "주식 포트폴리오",
+      "kind": "spreadsheet",
+      "bytes": 83386,
+      "created": "2026-08-30T23:59:17Z",
+      "modified": "2026-09-21T07:06:43Z",
+      "parent": "root"
+    },
+    {
+      "id": "1ybCQfO93Y0AfSTlKLWxzPiclfS9k61YOHbCzV6jy5ZM",
+      "title": "신규5종목_2026_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 55425,
+      "created": "2026-08-28T12:17:07Z",
+      "modified": "2026-08-28T12:17:12Z",
+      "parent": "root"
+    },
+    {
+      "id": "1yiuLZp4MNhSmBxV6Ivmr-izzOKf5Lxh5",
+      "title": "prices_av_backup_2026-09-15_part3.csv",
+      "kind": "plain",
+      "bytes": 15718,
+      "created": "2026-09-15T06:03:30Z",
+      "modified": "2026-09-15T06:03:30Z",
+      "parent": "root"
+    },
+    {
+      "id": "1z1qbYhNilKmQDqRtft2m8jxbotB-uybecEg_Mwf65as",
+      "title": "신규5종목_2026_펀더멘털분석.md",
+      "kind": "document",
+      "bytes": 55437,
+      "created": "2026-08-28T12:17:20Z",
+      "modified": "2026-08-28T12:17:24Z",
+      "parent": "root"
+    },
+    {
+      "id": "1zRW53VfVNGRXgyJIt7wbJYtr9kiZCQOqbMVAU-qzJzE",
+      "title": "코덱스_보완장치_프로토콜_설계_20260909.md",
+      "kind": "document",
+      "bytes": 7642,
+      "created": "2026-09-09T13:55:07Z",
+      "modified": "2026-09-09T13:55:09Z",
+      "parent": "root"
+    },
+    {
+      "id": "1z_wVARA0o41RieS8wfEElcYelBPq2z25Np6JsqRO31E",
+      "title": "sheet_export",
+      "kind": "spreadsheet",
+      "bytes": 43661,
+      "created": "2026-09-21T04:16:51Z",
+      "modified": "2026-09-21T04:16:53Z",
+      "parent": "root"
+    }
+  ]
+}

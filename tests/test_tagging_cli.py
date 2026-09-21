@@ -56,11 +56,16 @@ def test_scan_says_plainly_when_the_registry_is_already_current(  # type: ignore
     assert "--write" not in out
 
 
-def test_scan_of_an_unimplemented_locus_exits_two_and_says_where_to_look(capsys) -> None:  # type: ignore[no-untyped-def]
+def test_scan_of_an_outside_locus_exits_two_and_says_where_to_go(capsys) -> None:  # type: ignore[no-untyped-def]
+    """바깥 로커스는 `scan`이 통째로 쓰지 않는다 — 전수 등록이 함정이라서다.
+
+    2026-09-21까지는 「아직 없다」고만 말했고 가리키는 곳이 소스 파일이었다. 지금은 갈 곳이
+    생겼으니 **명령**을 가리킨다 — 점검이 끝나고 할 일이 있으면 그 일을 알려 주어야 한다.
+    """
     code = _run("--root", str(REPO_ROOT), "scan", "--locus", "desk")
 
     assert code == 2
-    assert "scanners/desk.py" in capsys.readouterr().err
+    assert "outside --source desk" in capsys.readouterr().err
 
 
 def test_verify_passes_on_the_shipped_registry(capsys) -> None:  # type: ignore[no-untyped-def]
