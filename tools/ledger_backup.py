@@ -190,9 +190,67 @@ def alive_scripts(repo):
     return names
 
 
+# ═══════════════════════════════════════════════ 덮어쓰기 판정
+#
+# ★ 왜 이게 생겼나 (2026-09-21)
+#   이 도구는 기기 원본을 ops/ledgers/ 위에 **조건 없이** 복사해 왔다. 그런데 그 폴더의
+#   파일 중에는 레포 쪽에서 고쳐 온 것이 섞여 있다. 그래서 2026-09-13 bad4b04 에서
+#   온톨로지.md 421줄(절 7개)이 지워진 채 커밋됐고, 커밋 메시지는 그 사실을 말하지 않았다.
+#   「사람이 원문을 읽고 판단해 적은 것은 되찾을 방법이 없다」는 이유로 만든 도구가
+#   바로 그것을 지우고 있었다.
+#
+# ★ 어떻게 가려내나 — 새 데이터가 필요 없다
+#   MANIFEST.csv 의 sha256 은 **마지막 백업이 넣은 바이트의 지문**이다. 그러니
+#   「그때 지문 · 지금 레포 사본 · 지금 기기 원본」 셋을 맞대면 네 경우가 갈린다.
+#
+#     레포 그대로 · 기기 바뀜  → 평범한 주간 백업. 지금까지처럼 조용히 복사한다
+#     레포 바뀜   · 기기 그대로 → 거부. 레포 쪽 수정을 덮을 뻔했다
+#     둘 다 바뀜              → 거부. 충돌이라 사람이 병합해야 한다
+#     둘 다 그대로            → 할 일이 없다
+#
+#   지문을 모르면(과거 「레포보유」·「원본없음」 행) **판정하지 않는다.** 모르는 것을
+#   아는 척하면 평범한 백업까지 막힌다.
+
+KEEP_SAME = 'same'          # 바뀐 게 없다
+KEEP_COPY = 'copy'          # 기기만 바뀌었다 — 담는다
+KEEP_REPO_EDITED = 'repo'   # 레포 쪽 수정이 있다 — 덮으면 잃는다
+KEEP_CONFLICT = 'both'      # 둘 다 바뀌었다 — 사람이 병합한다
+KEEP_UNKNOWN = 'unknown'    # 지문을 몰라 판정하지 않는다
+
+
+def overwrite_verdict(recorded_sha, dest_sha, src_sha):
+    """세 지문으로 「덮어도 되는가」를 가린다. 문자열만 받는 순수 함수라 시험하기 쉽다."""
+    if not recorded_sha or not dest_sha:
+        return KEEP_UNKNOWN            # 처음 담는 파일이거나 기록이 없다 — 막지 않는다
+    repo_edited = dest_sha != recorded_sha
+    desk_edited = src_sha != recorded_sha
+    if repo_edited and desk_edited:
+        return KEEP_CONFLICT
+    if repo_edited:
+        return KEEP_REPO_EDITED
+    if desk_edited:
+        return KEEP_COPY
+    return KEEP_SAME
+
+
+def load_recorded_shas(repo):
+    """직전 MANIFEST가 적어 둔 file → sha256. 없으면 빈 표 — 판정을 안 할 뿐이다."""
+    path = os.path.join(repo, MANIFEST)
+    if not os.path.isfile(path):
+        return {}
+    out = {}
+    with open(path, encoding='utf-8', newline='') as fi:
+        for row in csv.DictReader(fi):
+            s = (row.get('sha256') or '').strip()
+            if s:
+                out[row['file']] = s
+    return out
+
+
 # ═══════════════════════════════════════════════ 본 작업
-def run(repo, roots, pull, ledger_dirs=()):
+def run(repo, roots, pull, ledger_dirs=(), force=False):
     srcidx = source_index(roots)
+    recorded = load_recorded_shas(repo)
     gpath = srcidx.get('layer_graph.json') or repo_index(repo).get('layer_graph.json')
     if gpath and not os.path.isabs(gpath):
         gpath = os.path.join(repo, gpath)
@@ -219,6 +277,7 @@ def run(repo, roots, pull, ledger_dirs=()):
     now = dt.date.today().isoformat()
 
     rows, missing, copied, already = [], [], [], []
+    refused = []          # 덮으면 레포 쪽 수정을 잃는 것들
     for f, v in sorted(need.items()):
         base = os.path.basename(f)
         in_repo = idx.get(base, '')
@@ -242,11 +301,33 @@ def run(repo, roots, pull, ledger_dirs=()):
             missing.append(f)
             rows.append(row)
             continue
+        src_sha = sha(src)
         row['bytes'] = str(os.path.getsize(src))
-        row['sha256'] = sha(src)
+        row['sha256'] = src_sha
         row['note'] = v.get('always') or '사람·외부 소유. 지우면 되살릴 방법이 없다'
+
+        target = os.path.join(dest, base)
+        dest_sha = sha(target) if os.path.isfile(target) else ''
+        verdict = overwrite_verdict(recorded.get(f, ''), dest_sha, src_sha)
+
+        if verdict in (KEEP_REPO_EDITED, KEEP_CONFLICT):
+            # --force 로 덮을 때도 **적어 둔다.** 조용히 버리는 것이 바로 이번에 고치는
+            # 실패이고, force 라고 해서 사람이 무엇을 버렸는지 몰라도 되는 건 아니다.
+            refused.append((f, verdict))
+            if not force:
+                # 덮지 않는다. 그리고 **행을 지우지도 않는다** — 무엇을 안 담았는지가 기록이다.
+                # sha256·bytes 는 레포에 지금 있는 것으로 되돌린다. 담지도 않은 바이트의
+                # 지문을 적으면 다음 실행이 「레포 그대로」로 잘못 읽어 조용히 덮어 버린다.
+                row['sha256'] = dest_sha
+                row['bytes'] = str(os.path.getsize(target))
+                row['note'] = ('레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다'
+                               if verdict == KEEP_REPO_EDITED
+                               else '레포와 기기가 둘 다 바뀌었다 — 사람이 병합해야 한다')
+                rows.append(row)
+                continue
+
         if pull:
-            shutil.copy2(src, os.path.join(dest, base))
+            shutil.copy2(src, target)
             copied.append(f)
         rows.append(row)
 
@@ -265,6 +346,7 @@ def run(repo, roots, pull, ledger_dirs=()):
             w.writeheader()
             w.writerows(rows)
         print(f"     명세 {MANIFEST}")
+        report_refusals(refused, force)
     else:
         have = os.path.isdir(dest)
         # 점검에서는 레포 어디에 있든 「있다」로 본다 — 코드로 있든 ops/ledgers 사본으로 있든
@@ -275,8 +357,32 @@ def run(repo, roots, pull, ledger_dirs=()):
             print(f"     · {f}")
         if not have:
             print(f"     {DEST}/ 가 아직 없습니다 — --pull 로 처음 한 번 채우십시오.")
+        # 쓰기 전에 보이는 것이 제일 낫다 — --check 에서도 같은 판정을 내놓는다.
+        report_refusals(refused, force)
         return 1 if gone else 0
     return 0
+
+
+def report_refusals(refused, force):
+    """덮지 않은 것을 **이름과 고치는 법**으로 찍는다.
+
+    숫자만 찍으면 사람이 안 본다. 2026-09-13에 421줄이 사라진 커밋도 화면에는
+    아무 표시가 없었다. 그래서 여기서는 무엇을·왜·어떻게 보는지를 같이 적는다.
+    """
+    if not refused:
+        return
+    if force:
+        print(f"\n  ⚠ --force 라서 레포 쪽 수정 {len(refused)}개를 덮었습니다.")
+        for f, _ in sorted(refused):
+            print(f"     · {f}")
+        return
+    print(f"\n  ⚠ 덮지 않은 파일 {len(refused)}개 — 레포 쪽에 기기와 다른 내용이 있습니다.")
+    for f, verdict in sorted(refused):
+        why = ('레포 쪽에서 고쳤다 (기기는 그대로)' if verdict == KEEP_REPO_EDITED
+               else '레포와 기기가 둘 다 바뀌었다')
+        print(f"     · {f:<40} {why}")
+    print("     무엇이 다른지:  git diff -- ops/ledgers/<파일>")
+    print("     기기 것으로 덮으려면:  --force  (레포 쪽 수정은 버려집니다)")
 
 
 # ═══════════════════════════════════════════════ 자체검사
@@ -328,6 +434,17 @@ def self_test():
     chk('그때 분류에 이유가 남는다',
         irreplaceable(t4)['layer_graph.json']['cls'], '재생성가능·반드시')
 
+    # ── 덮어쓰기 판정 (2026-09-21 신설) ──────────────────────────
+    #   네 경우를 전부 못박는다. 「평범한 백업이 안 막힌다」가 특히 중요하다 —
+    #   그게 막히면 이 가드는 도구를 못 쓰게 만드는 것이지 지키는 게 아니다.
+    A, B, C = 'aaa', 'bbb', 'ccc'
+    chk('바뀐 게 없으면 할 일이 없다', overwrite_verdict(A, A, A), KEEP_SAME)
+    chk('기기만 바뀌면 담는다 (평범한 주간 백업)', overwrite_verdict(A, A, B), KEEP_COPY)
+    chk('레포만 바뀌면 거부한다', overwrite_verdict(A, B, A), KEEP_REPO_EDITED)
+    chk('둘 다 바뀌면 충돌이다', overwrite_verdict(A, B, C), KEEP_CONFLICT)
+    chk('기록이 없으면 판정하지 않는다', overwrite_verdict('', B, C), KEEP_UNKNOWN)
+    chk('레포에 아직 없으면 판정하지 않는다', overwrite_verdict(A, '', C), KEEP_UNKNOWN)
+
     print("\n" + "=" * 58)
     print(f"  OK {OK} · NG {NG}")
     return 1 if NG else 0
@@ -342,13 +459,15 @@ def main():
                     help='사람 대장 폴더 — 그래프가 모르는 파일까지 끌어올린다')
     ap.add_argument('--pull', action='store_true', help='복사하고 명세를 쓴다')
     ap.add_argument('--check', action='store_true', help='세기만 한다 (기본)')
+    ap.add_argument('--force', action='store_true',
+                    help='레포 쪽에서 고친 파일도 기기 것으로 덮는다 — 그 수정은 버려진다')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     roots = [os.path.expanduser(r) for r in a.roots]
     rc = run(os.path.abspath(a.repo), roots, a.pull,
-             [os.path.expanduser(d) for d in a.ledger_dirs])
+             [os.path.expanduser(d) for d in a.ledger_dirs], force=a.force)
     print("\n" + "=" * 58)
     print("  ※ 커밋은 사람이 합니다 — 무엇을 레포에 담을지는 보고 정하는 일입니다.")
     return rc
