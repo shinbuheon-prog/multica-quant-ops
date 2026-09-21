@@ -1,0 +1,48 @@
+# multica-quant-ops — Claude Code 작업 안내
+
+답변과 문서는 한국어로 쓴다. 공통 작업 규칙(미션·안전·검증 명령)은 AGENTS.md에 있다 — 작업 전에 먼저 읽는다.
+
+@AGENTS.md
+
+## 이 저장소 지도
+
+- `src/` · `tests/` — 퀀트 운영 플랫폼 본체(pytest 대상)
+- `fundamentals_pipeline/` — AI투자시스템 재무분석 파이프라인 **부분 복구본**(2026-09-18). 자세한 규칙은 그 폴더의 CLAUDE.md
+- `gas/` — Google Apps Script(시트 쪽 코드). 사용자가 Apps Script 편집기에 붙여 넣어 배포한다
+- `ops/` — 산출물(`fundamentals/sheet_export.csv`·`universe.csv`, `prices/`) — GitHub Actions와 세션이 쓴다
+- `tools/` — 수집·복원 스크립트(`backfill_prices.py`·`collect_filings.py` 등)
+- `.github/workflows/` — 시세·공시 수집 등 스케줄 작업(yfinance·SEC는 여기서만 된다)
+- 설계 문서: `docs/ARCHITECTURE.md` · `docs/OPERATIONS.md` · 최신 점검 `docs/고도화현황점검_*.md`
+
+## 자주 쓰는 명령
+
+- 테스트 `pytest -q` · 린트 `ruff check .` · 타입 `mypy src` · 빌드 `python -m compileall src`
+- 가장 작은 검사부터 돌린다. 종료코드는 `| tail`로 삼키지 말고 직접 확인한다
+
+## 일하는 순서
+
+1. 탐색 — 관련 파일을 먼저 읽는다. 처음 보는 영역이면 코드베이스에 질문부터 한다(git log·blame 포함)
+2. 계획 — 여러 파일을 바꾸거나 판단이 걸린 작업은 **코드를 쓰기 전에 계획을 보여 주고** 확인받는다
+3. 구현 — 작게 바꾼다
+4. 검증 — 테스트, 화면이면 스크린샷을 찍어 목업과 나란히 비교(`/mockup`). 「한 번도 안 돌아간 코드는 검증된 코드가 아니다」
+
+## 절대 규칙 (실제 사고에서 나온 것)
+
+- **비밀값**: API 키·토큰은 GitHub Secrets에만 둔다. 코드·프롬프트·시트·커밋에 쓰지 않고, 사용자에게 붙여 달라고 하지 않는다
+- **사람 소유 파일은 덮어쓰지 않는다**: `judgment_scores.csv` · `core_watch.csv` · `feedback_log.csv` · `panel_merged.csv` · `watchlist_priceonly.csv` · `deep_analysis_index.csv`(append-only, 사용자 승인 후에만). 제안은 다른 파일명으로 옆에 둔다
+- **CSV 줄바꿈**: `*.csv`는 `-text`(CRLF 원문 유지). LF로 정규화하지 않는다(.gitattributes 참고)
+- **날짜 리터럴 금지**: TODAY·NOW·AS_OF를 코드에 박지 않는다. 박아 둘 날짜는 무슨 날인지로 이름 짓는다(예: `SCORED_ON`)
+- **추측 말고 대조**: 복원·수정한 코드는 남아 있는 산출물(정답지)과 값 단위로 대조해 같을 때만 「됐다」고 한다
+- **GitHub 상태는 화면이 진실**: 로컬 클론에서 본 값으로 「Actions가 멈췄다」고 단정하지 않는다. 사용자가 GitHub 화면에서 확인해 준 것만 믿는다
+
+## git
+
+- **push는 사용자가 Windows PowerShell에서 한다.** 세션(데스크톱 앱·웹)은 커밋까지만 하거나 명령을 안내한다
+- 순서: (잠금이 남아 있으면 `.git/index.lock` 삭제) → add → commit → `git pull --rebase` → push
+- 원격 main은 Actions가 매일 시세를 커밋하므로 push 전에 항상 `pull --rebase`
+
+## 실행 환경별 차이
+
+- **데스크톱 앱(Windows)**: 로컬 클론 `C:\Users\shin.buheon\projects\multica-quant-ops`. `fundamentals_pipeline/`의 55개 파일은 `/home/claude` 절대경로를 박고 있어 그대로는 안 돈다
+- **웹/클라우드 세션**: GitHub에서 새로 클론한 리눅스 컨테이너다. 이 파일도 **push된 것만** 보인다. yfinance·SEC(data.sec.gov)는 프록시로 막혀 있어 수집은 Actions로 돌린다
+- **스크린샷**: Python Playwright가 있으면 그것, 없으면 Chromium 명령줄(`--headless=new --screenshot`)로 찍는다. 둘 다 없으면 멈추고 알린다
