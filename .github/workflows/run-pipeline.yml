@@ -57,7 +57,8 @@ jobs:
         run: |
           cp tools/run_restored.py /home/claude/
           cd /home/claude && python3 run_restored.py \
-            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -30
+            --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" \
+            --summary "$GITHUB_WORKSPACE/ops/quant/run_summary.json" | tail -30
 
       # ★ 2026-09-19 추가 — 이 둘은 파이프라인이 만들지 않는데 누군가 읽고 있었다.
       #   · mcap.csv 는 어제까지 **고아 파일**이었다. 사람이 컨테이너에서 손으로 만들어
@@ -132,7 +133,8 @@ jobs:
           # ★ ops/fundamentals/sheet_export.csv 는 건드리지 않는다 (위 단계 참고).
           cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
           cp out/universe.csv     ops/quant/universe_generated.csv
-          for f in view_data.json signals.json ic_meta.json mcap.csv; do
+          cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true
+          for f in view_data.json signals.json ic_meta.json mcap.csv run_summary.json; do
             [ -f "out/$f" ] && cp "out/$f" "ops/quant/$f"
           done
           # 채점 제안 — judgment_scores.csv(사람 소유·정답지)는 건드리지 않는다

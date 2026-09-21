@@ -20,7 +20,7 @@
     앞 층의 NG가 뒷 층의 입력을 망가뜨렸는지 보려면 끝까지 가 봐야 한다.
   · 사람 소유 파일을 만들지 않는다. 없으면 없는 대로 돌리고 그 층이 스스로 말하게 둔다.
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, datetime as dt, json, os, re, subprocess, sys, time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -40,6 +40,12 @@ def main():
     ap.add_argument('--base', default=BASE)
     ap.add_argument('--graph', default='')
     ap.add_argument('--stop-after', type=int, default=0, help='이 순번까지만 (0이면 전부)')
+    ap.add_argument('--summary', metavar='OUT',
+                    help='집계를 JSON으로 남긴다 (ok·ng·died·측정일). '
+                         '★ 왜: 이 숫자는 지금까지 Actions 로그를 사람이 펼쳐야만 '
+                         '볼 수 있었다. 기준선을 올리려면 매번 사람에게 물어야 했고, '
+                         '물어보지 않으면 아무도 모르는 채로 지나간다. 파일로 남기면 '
+                         '레포를 읽는 누구나(다음 세션 포함) 그 값을 본다.')
     ap.add_argument('--floor', default='', help='ops/verify_floor.json — 이보다 나빠지면 실패')
     a = ap.parse_args()
     graph = a.graph or os.path.join(a.base, 'layer_graph.json')
@@ -83,6 +89,23 @@ def main():
         print("  집계선 없이 끝난 층 (터졌을 수 있다 — 로그를 보십시오):")
         for x in died:
             print(f"     {x['order']:>2} {x['script']}")
+    if a.summary:
+        # ★ 이 숫자가 파일로 남지 않으면, 기준선을 올릴 때마다 사람이 Actions 로그를
+        #   펼쳐 읽어 주어야 한다. 그 한 걸음이 빠지면 좋아진 것도 나빠진 것도
+        #   아무도 모르는 채로 지나간다 — 오늘까지 잡은 조용한 실패들과 같은 모양이다.
+        os.makedirs(os.path.dirname(os.path.abspath(a.summary)) or '.', exist_ok=True)
+        json.dump({'measured_on': dt.date.today().isoformat(),
+                   'ok': tot_ok, 'ng': tot_ng, 'died': len(died),
+                   'ran': len(ran), 'skipped': len(skipped), 'steps': len(steps),
+                   'seconds': round(time.time() - t0),
+                   'died_layers': [x['script'] for x in died],
+                   'ng_layers': {x['script']: x['ng'] for x in ngs},
+                   'skipped_layers': [sc for _, sc, _ in skipped],
+                   '_뜻': '이 회차의 집계. 기준선(ops/verify_floor.json)을 올릴 때 이 값을 쓴다 — '
+                          'Actions 로그를 사람이 펼쳐 읽지 않아도 되게 하려고 남긴다.'},
+                  open(a.summary, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f"\n  집계 저장: {a.summary}  (OK {tot_ok} · NG {tot_ng} · 터진 층 {len(died)})")
+
     print(f"\n  건너뛴 층 {len(skipped)}개 — 아직 복원되지 않았습니다:")
     for order, script, label in skipped:
         print(f"     {order:>2} {script:<28} {label[:44]}")
