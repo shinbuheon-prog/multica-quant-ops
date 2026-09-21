@@ -853,6 +853,42 @@
    "소유자": "파이프라인",
    "근거": "tests/test_merge_routines.py 머리글",
    "경로": "tests/test_merge_routines.py"
+  },
+  {
+   "파일": "slack_notify.py",
+   "블록": "H",
+   "의미": "오늘 할 루틴과 밀린 루틴을 Slack Incoming Webhook으로 보낸다. 상태는 9ae가 낸 routine_calendar.json에서 읽고, 여기서는 사람 말로 옮겨 보내기만 한다",
+   "아닌것": "상태를 계산하지 않는다. 두 벌로 만들면 어긋나고, 어긋난 쪽이 알림이면 사람은 틀린 것을 믿는다. 또 받기 전용이 아니라 **보내기 전용**이다 — 받으려면 상시 엔드포인트가 필요하고 그건 「컨테이너는 보관하는 자리가 아니다」와 부딪힌다",
+   "소유자": "파이프라인",
+   "근거": "src/multica_quant_ops/slack_notify.py 머리글 + docs/SLACK_INTEGRATION.md. 커넥터를 안 쓰는 이유는 create_trigger가 「이 조직에서 connectors를 쓸 수 없다」고 거부한 실측(2026-09-21)",
+   "경로": "src/multica_quant_ops/slack_notify.py"
+  },
+  {
+   "파일": "remind-routines.yml",
+   "블록": "H",
+   "의미": "평일 08:00 KST에 9ae를 돌려 운영 캘린더를 만들고 그 요약을 Slack으로 보내는 워크플로",
+   "아닌것": "fundamentals_pipeline을 고치지 않는다. routines.json을 층 옆에 복사해 부르기만 한다. 그리고 Secret이 없어도 빨갛게 끝나지 않는다 — 알림이 없는 것과 파이프라인이 깨진 것은 다르다",
+   "소유자": "파이프라인",
+   "근거": ".github/workflows/remind-routines.yml 머리글 + docs/SLACK_INTEGRATION.md",
+   "경로": ".github/workflows/remind-routines.yml"
+  },
+  {
+   "파일": "SLACK_INTEGRATION.md",
+   "블록": "H",
+   "의미": "슬랙 루틴 리마인드 연동 안내 — Webhook 만드는 절차, 언제 오는지, 실패할 때 무엇을 보는지",
+   "아닌것": "투자 파이프라인 알림 안내가 아니다. 그건 TELEGRAM_INTEGRATION.md·DISCORD_INTEGRATION.md이고 이쪽은 업무 루틴이다",
+   "소유자": "사람",
+   "근거": "docs/SLACK_INTEGRATION.md",
+   "경로": "docs/SLACK_INTEGRATION.md"
+  },
+  {
+   "파일": "test_slack_notify.py",
+   "블록": "H",
+   "의미": "리마인드 본문이 사실을 말하는지, 보내기 실패가 사람에게 읽히는지 보는 시험. 네트워크를 타지 않고 urlopen을 갈아 끼운다",
+   "아닌것": "실제로 Slack에 보내 보는 시험이 아니다. Webhook URL은 비밀값이라 CI에 둘 수 없다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_slack_notify.py 머리글 — 「할 일 있음」을 「밀렸습니다」로 뭉쳐 냈던 거짓말을 고정물로 박았다",
+   "경로": "tests/test_slack_notify.py"
   }
  ],
  "_고친날": "2026-09-21"

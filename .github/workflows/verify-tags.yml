@@ -33,6 +33,15 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
+      # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
+      - 'tools/merge_routines.py'
+      - 'tools/drive_scan_import.py'
+      - 'src/multica_quant_ops/slack_notify.py'
+      - 'ops/ledgers/routines*.json'
+      - 'tests/test_merge_routines.py'
+      - 'tests/test_drive_scan_export.py'
+      - 'tests/test_slack_notify.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -45,6 +54,15 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
+      # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
+      - 'tools/merge_routines.py'
+      - 'tools/drive_scan_import.py'
+      - 'src/multica_quant_ops/slack_notify.py'
+      - 'ops/ledgers/routines*.json'
+      - 'tests/test_merge_routines.py'
+      - 'tests/test_drive_scan_export.py'
+      - 'tests/test_slack_notify.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -72,6 +90,12 @@ jobs:
       # 태그와 직접 관계는 없지만, 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
       - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수)
         run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py -q
+
+      - name: 업무 루틴 · 내보내기 · 알림 시험
+        run: PYTHONPATH=src python -m pytest tests/test_merge_routines.py tests/test_drive_scan_export.py tests/test_slack_notify.py -q
+
+      - name: 병합 도구 자체검사
+        run: python tools/merge_routines.py --self-test
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify

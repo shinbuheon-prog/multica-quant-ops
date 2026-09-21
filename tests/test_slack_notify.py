@@ -1,0 +1,183 @@
+"""루틴 리마인드 — 본문이 사실을 말하는지, 실패가 사람에게 읽히는지.
+
+## 왜 이 시험이 있나
+
+알림은 **틀린 말을 하면 안 된다.** 처음 만들었을 때 「할 일 있음」(대기열에 열린 건이 있다)을
+「밀렸습니다」로 묶어 냈는데, 다음 예정이 미래인 루틴을 밀렸다고 적는 꼴이었다.
+알림이 한 번 거짓말하면 사람은 그다음부터 알림을 안 믿는다. 그 값을 고정물로 박았다.
+
+네트워크는 타지 않는다 — `urlopen`을 갈아 끼워 HTTP 코드별 메시지만 본다.
+"""
+
+import io
+import json
+import urllib.error
+from pathlib import Path
+from typing import Any, Self
+
+import pytest
+
+from multica_quant_ops.slack_notify import (
+    SlackConfig,
+    SlackDeliveryError,
+    build_routine_digest,
+    load_calendar,
+    main,
+    send_slack_message,
+)
+
+
+def _r(rid: str, 이름: str, 상태: str, **kw: Any) -> dict[str, Any]:
+    row = {
+        "id": rid, "이름": 이름, "주기": "weekly", "누가": "사람", "시간_분": 5,
+        "상태": 상태, "다음_예정": "2026-11-15",
+    }
+    row.update(kw)
+    return row
+
+
+def _cal(rows: list[dict[str, Any]], 요일: str = "목", 표: dict[str, list[str]] | None = None) -> dict[str, Any]:
+    return {
+        "생성일": "2026-09-21",
+        "요일": 요일,
+        "루틴": rows,
+        "이번주": {"월요일": "2026-09-21", "표": 표 or {}},
+        "집계": {"정상": len(rows)},
+    }
+
+
+def test_할_일_있음을_밀렸다고_적지_않는다() -> None:
+    """실제로 냈던 거짓말. 대기열에 건이 열린 것과 기한을 넘긴 것은 다르다."""
+    text = build_routine_digest(_cal([_r("q", "대기열 처리", "할 일 있음")]))
+    assert "대기열에 열린 건이 있습니다" in text
+    assert "밀렸습니다" not in text
+
+
+def test_상태마다_제목이_다르다() -> None:
+    rows = [
+        _r("a", "밀린 것", "밀림"),
+        _r("b", "지금 할 것", "지금"),
+        _r("c", "열린 건", "할 일 있음"),
+        _r("d", "곧 할 것", "임박"),
+    ]
+    text = build_routine_digest(_cal(rows))
+    for title in ("밀렸습니다", "지금 할 때입니다", "대기열에 열린 건이 있습니다", "곧 합니다"):
+        assert title in text, f"{title} 가 없습니다"
+
+
+def test_정상과_기록없음은_안_보낸다() -> None:
+    """매일 「정상」이라고 알리면 사람이 알림을 끈다. 기록 없음은 지금 19개라 소음이 된다."""
+    text = build_routine_digest(_cal([_r("a", "정상인 것", "정상"), _r("b", "모르는 것", "기록 없음")]))
+    assert "정상인 것" not in text
+    assert "모르는 것" not in text
+    assert "오늘 잡힌 루틴이 없습니다." in text
+
+
+def test_오늘_요일에_잡힌_것이_먼저_나온다() -> None:
+    rows = [_r("x", "오늘 것", "정상"), _r("y", "밀린 것", "밀림")]
+    text = build_routine_digest(_cal(rows, 요일="목", 표={"목": ["x"]}))
+    assert text.index("오늘 것") < text.index("밀린 것")
+
+
+def test_오늘_것은_상태_블록에서_중복되지_않는다() -> None:
+    """같은 루틴이 두 번 나오면 사람이 두 건으로 센다."""
+    rows = [_r("x", "오늘이자 밀림", "밀림")]
+    text = build_routine_digest(_cal(rows, 요일="목", 표={"목": ["x"]}))
+    assert text.count("오늘이자 밀림") == 1
+
+
+def test_사람이_손대는_daily는_표에_없어도_넣는다() -> None:
+    """9ae의 「이번주 표」는 daily를 일부러 뺀다(표가 어지러워져서)."""
+    rows = [_r("d", "日報 초안", "기록 없음", 주기="daily", 누가="사람+세션")]
+    assert "日報 초안" in build_routine_digest(_cal(rows, 표={}))
+
+
+def test_기계만_도는_daily는_안_넣는다() -> None:
+    """GAS가 저 혼자 도는 것을 매일 알리면 소음이다."""
+    rows = [_r("g", "GAS 스냅샷", "기록 없음", 주기="daily", 누가="GAS")]
+    assert "GAS 스냅샷" not in build_routine_digest(_cal(rows, 표={}))
+
+
+def test_빈_날에도_한_줄은_낸다() -> None:
+    """침묵과 고장을 가를 수 있어야 한다."""
+    text = build_routine_digest(_cal([]))
+    assert "오늘 잡힌 루틴이 없습니다." in text
+    assert "전체 0개" in text
+
+
+@pytest.mark.parametrize(
+    ("code", "expect"),
+    [
+        (401, "거부했습니다"),
+        (403, "거부했습니다"),
+        (404, "찾지 못했습니다"),
+        (400, "본문을 거부했습니다"),
+        (500, "HTTP 500"),
+    ],
+)
+def test_HTTP_오류마다_사람이_읽을_말을_낸다(monkeypatch: pytest.MonkeyPatch, code: int, expect: str) -> None:
+    def boom(*_a: Any, **_k: Any) -> Any:
+        raise urllib.error.HTTPError("https://x", code, "err", {}, io.BytesIO(b"no_service"))  # type: ignore[arg-type]
+
+    monkeypatch.setattr("urllib.request.urlopen", boom)
+    with pytest.raises(SlackDeliveryError) as got:
+        send_slack_message(SlackConfig(webhook_url="https://hooks.slack.test/x"), "hi")
+    assert expect in str(got.value)
+
+
+def test_네트워크가_안_되면_그렇게_말한다(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_a: Any, **_k: Any) -> Any:
+        raise urllib.error.URLError("이름을 못 찾음")
+
+    monkeypatch.setattr("urllib.request.urlopen", boom)
+    with pytest.raises(SlackDeliveryError, match="닿지 못했습니다"):
+        send_slack_message(SlackConfig(webhook_url="https://hooks.slack.test/x"), "hi")
+
+
+def test_200이_아니면_실패로_본다(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Resp:
+        def read(self) -> bytes:
+            return b"not_ok"
+
+        def getcode(self) -> int:
+            return 200
+
+        def __enter__(self) -> "Self":
+            return self
+
+        def __exit__(self, *_a: object) -> None:
+            return None
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda *_a, **_k: Resp())
+    with pytest.raises(SlackDeliveryError, match="실패했습니다"):
+        send_slack_message(SlackConfig(webhook_url="https://hooks.slack.test/x"), "hi")
+
+
+def test_달력이_없으면_무엇을_해야_하는지_말한다(tmp_path: Path) -> None:
+    with pytest.raises(SlackDeliveryError, match="9ae층"):
+        load_calendar(tmp_path / "없음.json")
+
+
+def test_Secret이_없으면_터뜨리지_않고_본문만_찍는다(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """알림이 없는 것과 파이프라인이 깨진 것은 다르다 — CI를 빨갛게 만들지 않는다."""
+    cal = tmp_path / "cal.json"
+    cal.write_text(json.dumps(_cal([_r("a", "밀린 것", "밀림")]), ensure_ascii=False), encoding="utf-8")
+    monkeypatch.delenv("SLACK_WEBHOOK_URL", raising=False)
+    assert main(["--calendar", str(cal)]) == 0
+    assert "밀린 것" in capsys.readouterr().out
+
+
+def test_조용히_옵션은_빈_날에_안_보낸다(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cal = tmp_path / "cal.json"
+    cal.write_text(json.dumps(_cal([]), ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setenv("SLACK_WEBHOOK_URL", "https://hooks.slack.test/x")
+
+    def boom(*_a: Any, **_k: Any) -> Any:  # 불리면 시험 실패
+        raise AssertionError("빈 날인데 보냈습니다")
+
+    monkeypatch.setattr("urllib.request.urlopen", boom)
+    assert main(["--calendar", str(cal), "--quiet-when-empty"]) == 0

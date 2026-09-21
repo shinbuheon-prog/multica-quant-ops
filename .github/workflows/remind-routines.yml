@@ -1,0 +1,81 @@
+# 오늘 할 루틴과 밀린 루틴을 Slack으로 알린다.
+#
+# ★ 왜 커넥터가 아니라 Webhook인가 (2026-09-21 신설)
+#   예약이 깨운 Claude 세션에는 커넥터가 붙지 않는다 — create_trigger가 「이 조직에서
+#   connectors를 쓸 수 없다」고 거부한다. 그러니 mcp__Slack__* 에 기대면 리마인드가
+#   **조용히 안 온다.** 알림이 안 오는 것은 사람이 알아챌 방법이 없어 가장 나쁜 실패다.
+#   Incoming Webhook은 순수 HTTPS라 커넥터가 필요 없고 여기서 돈다.
+#
+# ★ 왜 하필 Actions인가
+#   이 레포가 찾아낸 구조가 「자동 호출은 길목이 있는 곳에만 있다」이고, Actions가 그 길목이다.
+#   루틴 16개 중 자동으로 도는 둘(GAS·GitHub)도 각자의 길목 위에 있다.
+#
+# ★ 상태는 여기서 계산하지 않는다
+#   밀림·임박·기록 없음은 9ae층(s9ae_routine_calendar.py)이 이미 계산한다. 이 워크플로는
+#   그 층을 돌리고 결과를 읽어 보내기만 한다. 두 벌로 만들면 어긋나고, 어긋난 쪽이
+#   알림이면 사람은 틀린 것을 믿는다.
+#
+# ★ Secret이 없어도 빨갛게 만들지 않는다
+#   알림이 없는 것과 파이프라인이 깨진 것은 다르다. SLACK_WEBHOOK_URL이 없으면
+#   본문만 로그에 찍고 초록으로 끝낸다 — refresh-daily-prices.yml의 미러 단계와 같은 자세다.
+name: Remind routines
+
+on:
+  schedule:
+    # 23:00 UTC 일~목 = 08:00 KST 월~금. 아침에 하루를 열면서 본다.
+    # 다른 워크플로(목 22:00 · 일 20:00)와도, 日報 예약(평일 00:00 UTC)과도 안 겹친다.
+    - cron: '0 23 * * 0-4'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '보내지 않고 본문만 본다'
+        type: boolean
+        default: false
+  # 알림 코드나 루틴 원장을 고쳤을 때, 보내지 않고 본문이 멀쩡한지만 본다.
+  pull_request:
+    paths:
+      - 'src/multica_quant_ops/slack_notify.py'
+      - 'ops/ledgers/routines.json'
+      - '.github/workflows/remind-routines.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 9ae층은 자기 폴더 옆에서 routines.json을 찾는다(BASE = 자기 경로).
+      # 레포의 원장을 그리로 복사해 주는 것이 워크플로의 일이다 — 층은 고치지 않는다.
+      - name: 운영 캘린더 계산 (9ae층)
+        run: |
+          set -euo pipefail
+          cp ops/ledgers/routines.json fundamentals_pipeline/routines.json
+          mkdir -p fundamentals_pipeline/pipeline/out
+          cd fundamentals_pipeline && python3 s9ae_routine_calendar.py
+
+      - name: 본문 확인 (보내지 않는다)
+        run: |
+          PYTHONPATH=src python3 -m multica_quant_ops.slack_notify \
+            --calendar fundamentals_pipeline/pipeline/out/routine_calendar.json \
+            --dry-run
+
+      # PR에서는 여기까지다 — 사람이 PR을 열 때마다 Slack이 울리면 안 된다.
+      - name: Slack으로 보낸다
+        if: github.event_name != 'pull_request' && inputs.dry_run != true
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
+            echo "::warning::SLACK_WEBHOOK_URL 이 없어 보내지 않았습니다. docs/SLACK_INTEGRATION.md 를 보십시오."
+            exit 0
+          fi
+          PYTHONPATH=src python3 -m multica_quant_ops.slack_notify \
+            --calendar fundamentals_pipeline/pipeline/out/routine_calendar.json \
+            --quiet-when-empty

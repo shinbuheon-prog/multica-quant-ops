@@ -137,7 +137,23 @@ def problems(r: dict[str, Any], vocab: dict[str, set[str]]) -> list[str]:
         elif value not in vocab.get(category, set()):
             out.append(f"{field}={value!r} 가 어휘에 없다 (tag_vocab.json 갈래 {category})")
 
+    # `호출_결함`은 **거부 사유가 아니다.** 결함이 있어도 등록은 돼야 한다 — 그게 사실이고,
+    # 적어 두지 않으면 아무도 세지 않는다(2026-09-21에 「커넥터가 안 붙었다」를 즉석 칸에
+    # 적어 뒀다가 그렇게 묻힐 뻔했다). 모양만 본다.
+    defect = r.get("호출_결함")
+    if defect is not None and (not isinstance(defect, str) or not defect.strip()):
+        out.append("호출_결함은 비어 있지 않은 문자열이어야 한다 (없으면 키를 아예 쓰지 않는다)")
+
     return out
+
+
+def defects(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """「저절로 돈다고 적어 놓고 실은 못 도는」 루틴들. 이 목록이 비는 것이 목표다."""
+    return [
+        (r["id"], str(r["호출_결함"]))
+        for r in rows
+        if r.get("호출_결함") and r.get("호출") in ("자동", "반자동")
+    ]
 
 
 def run(root: Path, *, write: bool) -> int:
@@ -173,6 +189,9 @@ def run(root: Path, *, write: bool) -> int:
         print()
         for r in ok:
             print(f"  + {r['id']:20s} {r['주기']:10s} {r['업무']}·{r['자리']}·호출 {r['호출']}")
+        for rid, why in defects(ok):
+            print(f"\n  ⚠ {rid} — 저절로 돈다고 적혀 있지만 아직 제구실을 못 합니다")
+            print(f"      {why}")
 
     if refused:
         print("\n거부된 것이 있어 아무것도 쓰지 않았습니다 — 반쯤 합치면 9ae가 터집니다.")
@@ -195,7 +214,7 @@ def run(root: Path, *, write: bool) -> int:
 
 def self_test() -> int:
     """이 도구는 자체검사가 관례다 (`ledger_backup.py`와 같다)."""
-    vocab = {"업무": {"백오피스"}, "자리": {"Gmail"}, "호출": {"수동"}}
+    vocab = {"업무": {"백오피스"}, "자리": {"Gmail"}, "호출": {"수동", "반자동", "자동"}}
     base = {
         "id": "x", "이름": "x", "주기": "weekly", "요일": 3, "언제": "x", "누가": "사람",
         "시간_분": 5, "무엇": "x", "허용_경과일": 7, "근거": "x",
@@ -226,6 +245,10 @@ def self_test() -> int:
          {**base, "주기": "quarterly", "요일": None, "월": 5}, "정수 목록"),
         ("quarterly 월 목록이 맞으면 통과",
          {**base, "주기": "quarterly", "요일": None, "월": [2, 5, 8, 11]}, ""),
+        ("호출_결함이 있어도 거부하지 않는다 (사실이니까)",
+         {**base, "호출": "반자동", "호출_결함": "커넥터가 안 붙었다"}, ""),
+        ("호출_결함이 빈 문자열이면 잡는다",
+         {**base, "호출_결함": "  "}, "비어 있지 않은 문자열"),
     ]
     bad = 0
     for label, row, expect in cases:
@@ -267,9 +290,13 @@ def gap(root: Path) -> int:
     auto = sum(1 for r in rows if r.get("호출") == "자동")
     half = sum(1 for r in rows if r.get("호출") == "반자동")
     unwritten = sum(1 for r in rows if not r.get("호출"))
+    broken = defects(rows)
     print(f"\n  ── 호출 갭 : 자동 {auto} · 반자동 {half} · 나머지 {len(rows) - auto - half}")
     if unwritten:
         print(f"     (그중 {unwritten}개는 호출 칸이 아직 비어 있습니다 — 세기 전에 적어야 합니다)")
+    print(f"  ── 그중 결함이 적힌 것 {len(broken)} — 저절로 돈다고 적혀 있지만 못 돕니다")
+    for rid, why in broken:
+        print(f"     {rid:18s} {why[:72]}")
 
     pointers = [(r["id"], a) for r in rows for a in (r.get("reads", []) + r.get("writes", []))]
     missing = [(rid, a) for rid, a in pointers if a not in known]
