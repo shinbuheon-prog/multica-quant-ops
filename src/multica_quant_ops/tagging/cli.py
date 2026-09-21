@@ -15,7 +15,6 @@ from pathlib import Path
 from multica_quant_ops.tagging.models import Asset, GuideLabels
 from multica_quant_ops.tagging.registry import (
     carry_forward,
-    dumps_registry,
     load_registry,
     merge,
     save_registry,
@@ -58,6 +57,38 @@ def _scan(root: Path, locus: str, measured_on: str | None) -> list[Asset]:
     return tracked + lost
 
 
+def _changed_assets(existing: Sequence[Asset], merged: Sequence[Asset]) -> list[tuple[str, str]]:
+    """무엇이 왜 달라지는지 한 줄로. 「달라집니다」만으로는 점검이 안 된다."""
+    old = {asset.asset_id: asset for asset in existing}
+    out: list[tuple[str, str]] = []
+    for asset in merged:
+        was = old.get(asset.asset_id)
+        if was is None:
+            out.append((asset.asset_id, "새 자산"))
+            continue
+        if was == asset:
+            continue
+        reasons: list[str] = []
+        if was.rule.sha256 != asset.rule.sha256:
+            reasons.append(f"지문 {was.rule.sha256[:8] or '(없음)'} → {asset.rule.sha256[:8] or '(없음)'}")
+        if was.rule.size != asset.rule.size:
+            reasons.append(f"크기 {was.rule.size} → {asset.rule.size}")
+        if was.rule.cls != asset.rule.cls:
+            reasons.append(f"분류 {was.rule.cls} → {asset.rule.cls}")
+        if was.rule.tracked != asset.rule.tracked:
+            reasons.append("추적됨 → 없음" if was.rule.tracked else "없음 → 추적됨")
+        if was.rule.producers != asset.rule.producers:
+            reasons.append("만드는 층이 바뀜")
+        if was.rule.consumers != asset.rule.consumers:
+            reasons.append("읽는 층이 바뀜")
+        if not reasons and was.rule.measured_on != asset.rule.measured_on:
+            reasons.append(f"잰날 {was.rule.measured_on} → {asset.rule.measured_on}")
+        out.append((asset.asset_id, " · ".join(reasons) or "내용이 달라짐"))
+    for asset_id in sorted(set(old) - {a.asset_id for a in merged}):
+        out.append((asset_id, "레지스트리에만 있음"))
+    return out
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
     root: Path = args.root
     registry_path = root / args.registry
@@ -71,15 +102,23 @@ def cmd_scan(args: argparse.Namespace) -> int:
     scanned = carry_forward(scanned, existing)
     merged = merge(existing, scanned, with_guide=args.with_guide)
 
-    before = dumps_registry(existing)
-    after = dumps_registry(merged)
     added = len({a.asset_id for a in merged} - {a.asset_id for a in existing})
     gone = sum(1 for a in merged if not a.rule.tracked)
     print(f"자산 {len(merged)}개 · 새로 {added} · 지금 없음 {gone}")
 
     if not args.write:
-        verb = "같습니다" if before == after else "달라집니다"
-        print(f"쓰지 않았습니다 — 레지스트리는 {verb}. 반영하려면 --write")
+        changed = _changed_assets(existing, merged)
+        if not changed:
+            print("쓰지 않았습니다 — 레지스트리는 같습니다.")
+            return 0
+        # 「달라집니다」만 말하고 끝내면 사람이 다음에 물을 것은 「무엇이?」다.
+        # 그걸 못 답하면 --write를 믿고 눌러야 하는데, 그건 점검이 아니다.
+        print(f"쓰지 않았습니다 — 레지스트리와 다른 자산 {len(changed)}개:")
+        for asset_id, why in changed[: args.limit]:
+            print(f"   {asset_id}\n     {why}")
+        if len(changed) > args.limit:
+            print(f"   … 외 {len(changed) - args.limit}개 (--limit 로 더 봅니다)")
+        print("반영하려면 --write")
         return 0
 
     save_registry(registry_path, merged)
@@ -316,6 +355,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--write", action="store_true", help="레지스트리에 실제로 씁니다")
     scan.add_argument("--with-guide", action="store_true", help="가이드 블록도 갱신합니다")
     scan.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
+    scan.add_argument("--limit", type=int, default=15, help="달라진 자산을 몇 개까지 보일지")
     scan.set_defaults(func=cmd_scan)
 
     check = sub.add_parser("verify", help="여섯 검사를 돌립니다")

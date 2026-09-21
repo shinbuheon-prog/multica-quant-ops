@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 
@@ -33,12 +34,26 @@ def test_scan_without_write_leaves_the_registry_untouched(tmp_path: Path) -> Non
     assert registry.read_bytes() == before
 
 
-def test_scan_reports_what_would_change(capsys) -> None:  # type: ignore[no-untyped-def]
-    _run("--root", str(REPO_ROOT), "scan", "--measured-on", "2026-09-18")
+def test_scan_says_plainly_when_the_registry_is_already_current(  # type: ignore[no-untyped-def]
+    tmp_path: Path, capsys
+) -> None:
+    """달라진 게 없으면 --write를 권하지 않는다 — 쓸 것이 없는데 권하면 소음이다.
+
+    레포에 커밋된 원장을 그대로 쓰지 않고 **먼저 써서 최신으로 만든 뒤** 다시 훑는다.
+    커밋된 원장에 기대면 레포 파일을 하나만 고쳐도 이 시험이 깨진다 — 실제로 그렇게 깨졌다.
+    """
+    registry = tmp_path / "assets.jsonl"
+    _run("--root", str(REPO_ROOT), "--registry", str(registry), "scan",
+         "--write", "--measured-on", "2026-09-21")
+    capsys.readouterr()
+
+    _run("--root", str(REPO_ROOT), "--registry", str(registry), "scan",
+         "--measured-on", "2026-09-21")
 
     out = capsys.readouterr().out
     assert "자산" in out
-    assert "--write" in out, "쓰려면 무엇을 해야 하는지 말해 준다"
+    assert "같습니다" in out
+    assert "--write" not in out
 
 
 def test_scan_of_an_unimplemented_locus_exits_two_and_says_where_to_look(capsys) -> None:  # type: ignore[no-untyped-def]
@@ -162,3 +177,23 @@ def test_show_marks_an_asset_whose_basename_is_ambiguous(capsys) -> None:  # typ
     _run("--root", str(REPO_ROOT), "show", ambiguous[0].asset_id)
 
     assert "홑이름" in capsys.readouterr().out
+
+
+def test_scan_names_what_differs_instead_of_just_saying_it_differs(  # type: ignore[no-untyped-def]
+    tmp_path: Path, capsys
+) -> None:
+    """「달라집니다」만 말하고 끝내면 사람은 --write를 믿고 누를 수밖에 없다."""
+    root = _workspace(tmp_path)
+    registry = root / "ops/ledgers/assets.jsonl"
+    rows = registry.read_text(encoding="utf-8").splitlines()
+    first = json.loads(rows[0])
+    first["rule"]["sha256"] = "0" * 64
+    rows[0] = json.dumps(first, ensure_ascii=False)
+    registry.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    _run("--root", str(REPO_ROOT), "--registry", str(registry), "scan", "--measured-on", "2026-09-21")
+
+    out = capsys.readouterr().out
+    assert "레지스트리와 다른 자산" in out
+    assert first["asset_id"] in out
+    assert "지문" in out, "왜 다른지까지 말해야 한다"
