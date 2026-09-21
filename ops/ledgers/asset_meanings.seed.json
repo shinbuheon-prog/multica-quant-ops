@@ -817,6 +817,42 @@
    "소유자": "파이프라인",
    "근거": "tests/test_drive_scan_export.py 머리글 + CLAUDE.md 고객정보 규칙",
    "경로": "tests/test_drive_scan_export.py"
+  },
+  {
+   "파일": "merge_routines.py",
+   "블록": "H",
+   "의미": "제안한 업무 루틴을 routines.json에 더하는 도구. 9ae층이 요구하는 필수 9키·마지막_실행_출처·기록_없는_이유를 쓰기 전에 강제하고, --gap으로 업무·자리·호출 분포를 센다",
+   "아닌것": "루틴을 고치는 도구가 아니다. 더하기만 하고 같은 id가 있으면 거부한다 — 고치는 것은 사람이 기기에서 한다",
+   "소유자": "파이프라인",
+   "근거": "tools/merge_routines.py 머리글 + tests/test_merge_routines.py가 9ae 소스에서 필수 키를 캐내 대조한다",
+   "경로": "tools/merge_routines.py"
+  },
+  {
+   "파일": "add-routines.ps1",
+   "블록": "H",
+   "의미": "병합을 기기에서 돌리는 래퍼. 기본은 실제 병합이고 -Check면 무엇이 더해지는지만 본다",
+   "아닌것": "레포에서 돌릴 것이 아니다. routines.json은 사본이라 기기가 원본이고, 레포 쪽에서 고치면 다음 백업과 방향이 부딪힌다",
+   "소유자": "사람",
+   "근거": "ops/README.md 12번 + ops/ledgers/README.md 「사본 파일은 레포 쪽에서 고치지 않는다」",
+   "경로": "ops/add-routines.ps1"
+  },
+  {
+   "파일": "routines.백오피스제안.json",
+   "블록": "H",
+   "의미": "routines.json에 더할 백오피스 루틴 넷의 제안 — 日報·月次활동보고·청구·행사 팔로우업. 업무·자리·호출·reads·writes 다섯 칸이 붙어 있다",
+   "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. MANIFEST에 행이 없어 백업이 건드리지 않는다",
+   "소유자": "사람",
+   "근거": "캘린더 실측(2026-09-01~21 26건) + Drive 실측(이용내역서 38건 9/10 일괄) + 스킬 cmkr-monthly-activity·cold-email-coffeechat",
+   "경로": "ops/ledgers/routines.백오피스제안.json"
+  },
+  {
+   "파일": "test_merge_routines.py",
+   "블록": "H",
+   "의미": "병합 도구가 9ae 계약을 지키는지 보는 시험. 필수 키 목록을 9ae 소스에서 정규식으로 캐내 대조하고, 층을 실제로 터뜨린 「일자=정수」를 고정물로 박았다",
+   "아닌것": "9ae층 자체의 시험이 아니다. 층은 자기 자체검사를 갖고 있고, 이 시험은 층에 들어가기 전에 막는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_merge_routines.py 머리글",
+   "경로": "tests/test_merge_routines.py"
   }
  ],
  "_고친날": "2026-09-21"

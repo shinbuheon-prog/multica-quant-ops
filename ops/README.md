@@ -21,6 +21,7 @@
 - `backup-ledgers.ps1`
 - `tag-refresh.ps1`
 - `tag-show.ps1`
+- `add-routines.ps1`
 
 ## 운영 모드
 
@@ -43,6 +44,9 @@
 9. 스프레드시트 현황판을 갱신하려면 `export-dashboard.ps1`를 실행합니다.
 10. 자산 라벨 원장을 갱신하려면 `tag-refresh.ps1`를 실행합니다 (쓰지 않고 보기만 하려면 `-Check`).
 11. 지금 답해야 할 라벨이 무엇인지 보려면 `tag-show.ps1`를 실행합니다.
+12. 제안한 업무 루틴을 `routines.json`에 합치려면 `add-routines.ps1`를 실행합니다
+    (무엇이 더해지는지 먼저 보려면 `-Check`). **이 병합은 기기에서만 합니다** —
+    `routines.json`은 사본이라 레포 쪽에서 고치면 다음 백업과 방향이 부딪힙니다.
 10. 텔레그램 알림을 보내려면 `notify-telegram.ps1`를 실행합니다.
 11. Discord 채널 알림을 쓰려면 `set-discord-webhook.ps1`로 웹훅을 저장한 뒤 `notify-discord.ps1`를 실행합니다.
 
