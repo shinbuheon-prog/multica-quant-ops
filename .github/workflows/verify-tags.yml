@@ -12,6 +12,8 @@
 #   ④ 자산 수와 의미 적힌 수가 기준선 아래로 내려가지 않았다 (ops/tag_floor.json)
 #   ⑤ 두 번 돌려 같은 바이트가 나오고, 그 결과가 커밋된 원장과 같다
 #     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
+#   ⑥ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
 #
 # ★ 왜 여기서 --write 하지 않는가
 #   쓰기는 사람이 한다. Actions가 원장을 자동으로 고치기 시작하면, 사람이 적은 의미가
@@ -26,6 +28,11 @@ on:
       - 'ops/ledgers/assets.jsonl'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
+      # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
+      # 이 두 줄이 없으면 .ps1만 고친 커밋에서 워크플로가 아예 뜨지 않아,
+      # 정확히 막으려던 경우를 놓친다.
+      - 'ops/**.ps1'
+      - 'tests/test_ops_script_encoding.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -33,6 +40,11 @@ on:
       - 'ops/ledgers/assets.jsonl'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
+      # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
+      # 이 두 줄이 없으면 .ps1만 고친 커밋에서 워크플로가 아예 뜨지 않아,
+      # 정확히 막으려던 경우를 놓친다.
+      - 'ops/**.ps1'
+      - 'tests/test_ops_script_encoding.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -56,6 +68,10 @@ jobs:
 
       - name: 라벨 시험
         run: PYTHONPATH=src python -m pytest tests/test_tagging_*.py -q
+
+      # 태그와 직접 관계는 없지만, 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
+      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수)
+        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify

@@ -264,8 +264,18 @@ powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-ref
 **`.ps1`은 UTF-8 BOM으로 저장한다.** Windows PowerShell 5.1은 BOM이 없으면 UTF-8을
 ANSI(한국어 환경은 CP949)로 읽어 한글이 깨지고, 깨진 바이트가 파서까지 망가뜨린다 —
 2026-09-21 기기에서 `tag-refresh.ps1`이 그렇게 났다. `ops/*.ps1` 중 한글이 든 것은
-`tag-refresh.ps1`·`tag-show.ps1`·`backup-ledgers.ps1` 셋이고, 앞 둘은 BOM을 넣었다.
-`backup-ledgers.ps1`은 아직 BOM이 없다 — 같은 위험이 남아 있다.
+`tag-refresh.ps1`·`tag-show.ps1`·`backup-ledgers.ps1` 셋이고, **셋 다 BOM을 넣었다**(2026-09-21).
+
+`backup-ledgers.ps1`은 미관 문제가 아니었다 — 그 파일의 한글은 주석만이 아니라
+**경로**다(`Desktop\AI투자시스템`, `06_데이터·대장`). 깨지면 되살릴 수 없는 파일을
+지키는 스크립트가 엉뚱한 폴더를 보고 아무것도 담지 못한 채 조용히 끝난다.
+
+고치고 끝내지 않는다. **한글이 든 `.ps1`은 BOM이 필수**라는 규칙을
+`tests/test_ops_script_encoding.py`가 강제한다 — `**/*.ps1`을 훑으므로 앞으로
+어디에 새 스크립트가 생겨도 걸린다. 한글이 없는 `.ps1` 13개에는 BOM을 요구하지 않는다
+(쓰지도 않을 변경을 강요하지 않는다). `verify-tags.yml`에서 돈다 —
+`paths`에 `ops/**.ps1`을 같이 넣었다. 넣지 않으면 `.ps1`만 고친 커밋에서
+워크플로가 아예 뜨지 않아, 정확히 막으려던 경우를 놓친다.
 
 `.venv`는 없어도 된다. 태그 쪽은 **stdlib만** 쓴다 (2026-09-18 확인: 서드파티 import 0건).
 `requirements-dev.txt`의 pytest·ruff·mypy는 시험 도구다.
