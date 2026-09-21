@@ -1,5 +1,5 @@
 {
- "_설명": "대체불가 91개에 의미를 붙이기 위한 씨앗 표. tools/seed_asset_meanings.py가 읽어 원장에 적용한다.",
+ "_설명": "대체불가 92개에 의미를 붙이기 위한 씨앗 표. tools/seed_asset_meanings.py가 읽어 원장에 적용한다.",
  "_왜": "사람이 원문을 읽고 판단해 적어 넣은 것은 어떤 수집기도 다시 만들지 못한다 — 2026-09-18 사고가 그것을 증명했다. 그 부류 91개가 지금 이름만 남아 있어서, 레포가 이미 말하고 있는 정의를 근거와 함께 옮겨 적는다.",
  "_규칙": [
   "① 이 표는 레포의 산문·docstring·층 label을 읽고 손으로 조립한 것이다. 정규식으로 뽑지 않았다 — 151KB 한국어 산문에서 기계 추출은 부서지기 쉽고, 부서지면 조용히 틀린 의미를 낸다.",
@@ -285,7 +285,17 @@
    "의미": "사람이 원문을 읽고 매긴 채점 원장 — 투자점수·판정·건전성등급·근거·채점일",
    "아닌것": "자동 계산물이 아니다. 어떤 수집기도 다시 만들지 못하고, 이것 하나가 층 검사 170↔452를 갈랐다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1121,1717 + tools/rebuild_judgment_scores.py#22-26"
+   "근거": "ops/ledgers/온톨로지.md#1121,1717 + tools/rebuild_judgment_scores.py#22-26 + ops/ledgers/judgment_scores_복원경위.md",
+   "경로": "ops/ledgers/judgment_scores.csv"
+  },
+  {
+   "파일": "judgment_scores_복원경위.md",
+   "블록": "H",
+   "의미": "judgment_scores.csv가 복원본이라는 사실과 그 경위 — 정답지(sheet_export.csv·portfolio-dashboard.html) 역산으로 되살린 방법, 원본과 다른 점 3가지, 다루는 규칙",
+   "아닌것": "채점 결과가 아니다. 점수는 judgment_scores.csv에 있고 이것은 그 파일을 인용하기 전에 읽어야 할 경위서다. analyst_upside_pct가 비어 있는 것은 실수가 아니라 결정이라는 사실이 여기에만 적혀 있다",
+   "소유자": "사람",
+   "근거": "파일 자체 머리글 — 「이 파일을 인용하기 전에 이 문서를 먼저 읽으십시오」",
+   "경로": "ops/ledgers/judgment_scores_복원경위.md"
   },
   {
    "파일": "judgment_scores_복원본_20260918.csv",
@@ -746,5 +756,5 @@
    "근거": "ops/ledgers/폴더안내.md 자체"
   }
  ],
- "_고친날": "2026-09-18 저녁"
+ "_고친날": "2026-09-21 — main을 들이면서 judgment_scores_복원경위.md 1행 추가"
 }
