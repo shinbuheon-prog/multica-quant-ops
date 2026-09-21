@@ -239,23 +239,187 @@ ROOTS.clear(); ROOTS.update(_ROOTS_SAVE)
 
 
 # ═════════════════════════════ 4. 화면 조각
+#
+# ★ 「—」를 둘로 가르는 이유 (2026-09-21)
+#   전에는 쓰는 것이 없으면 전부 「—」였다. 그런데 그 한 글자에 두 가지가 섞여 있었다 —
+#   **원래 쓰는 게 없는 층**과 **이번 실행에서 못 만든 층**이다. 뒤엣것은 사고인데
+#   앞엣것과 똑같이 보였다. 파일이 실제로 있는지 디스크에서 확인해 가른다.
+#
+#   모르면 모른다고 한다. 루트(BASE/OUT)를 못 정한 이름은 판정하지 않는다 —
+#   이 층의 머리말이 적어 둔 「0으로 세지 않는다」와 같은 자세다.
+
+def _paths_of(script, name):
+    """그 층이 쓴다고 적은 파일의 실제 경로 후보. 루트를 모르면 빈 목록."""
+    out = []
+    for r in ROOTS.get(script, {}).get(name, set()):
+        if r == 'OUT':
+            out.append(f'{OUT}/{name}')
+        elif r == 'BASE':
+            out.append(f'{BASE}/{name}')
+    return out
+
+
+def _missing_writes(script, names):
+    """쓴다고 적었는데 디스크에 없는 것들. 루트를 모르는 이름은 뺀다."""
+    gone = []
+    for n in names:
+        cands = _paths_of(script, n)
+        if cands and not any(os.path.exists(p) for p in cands):
+            gone.append(n)
+    return gone
+
+
+shown = [(sc, v) for sc, v in sorted(G.items(), key=lambda kv: kv[1]['order'])
+         if v['reads'] or v['writes']]
+MISSING = {sc: _missing_writes(sc, v['writes']) for sc, v in shown}
+N_UNGEN = sum(1 for g in MISSING.values() if g)
+
+# 순서 번호가 비는 자리 — 왜 비는지 한 줄로 적는다. 숫자 점프만 남기면 정렬이
+# 깨진 걸로 읽힌다.
+_shown_orders = {v['order'] for _, v in shown}
+_by_order = {v['order']: sc for sc, v in G.items()}
+_gaps = {}          # 앞 행의 order → (유실 수, 경로없음 수)
+_prev = 0
+for _, v in shown:
+    lost = nopath = 0
+    for o in range(_prev + 1, v['order']):
+        sc0 = _by_order.get(o)
+        if sc0 is None or not os.path.exists(sc0):
+            lost += 1
+        else:
+            nopath += 1
+    if lost or nopath:
+        _gaps[v['order']] = (lost, nopath)
+    _prev = v['order']
+N_LOST = sum(g[0] for g in _gaps.values())
+
+NONE_CELL = '<span class="lg-none">없음</span>'
+FOLD_AT = 4          # 이보다 많으면 나머지를 접는다
+
+def _chips(names, warn=()):
+    """파일명을 칩으로. 넘치면 줄바꿈 대신 접는다 — 행 높이가 들쭉날쭉하면 표가 안 읽힌다.
+
+    접기는 <details>로 한다. 자바스크립트를 쓰지 않는 이유는 이 조각이 대시보드 안에
+    끼워지기 때문이다 — 거기서 스크립트가 하나라도 죽으면 탭이 통째로 빈다(2026-09-21).
+    """
+    if not names:
+        return NONE_CELL
+    warn = set(warn)
+    def one(n):
+        cls = 'chip mid' if n in warn else 'chip'
+        return f'<span class="{cls}">{esc(n)}</span>'
+    head = ''.join(one(n) for n in names[:FOLD_AT])
+    if len(names) <= FOLD_AT:
+        return f'<span class="lg-chips">{head}</span>'
+    rest = ''.join(one(n) for n in names[FOLD_AT:])
+    return (f'<span class="lg-chips">{head}</span>'
+            f'<details class="lg-fold"><summary>+{len(names) - FOLD_AT}</summary>'
+            f'<span class="lg-chips">{rest}</span></details>')
+
+
 rows = []
-for sc, v in sorted(G.items(), key=lambda kv: kv[1]['order']):
-    if not (v['reads'] or v['writes']):
-        continue
+for sc, v in shown:
+    gap = _gaps.get(v['order'])
+    if gap:
+        lost, nopath = gap
+        # 유실은 사고고 「경로 없음」은 정상이다. 둘을 같은 회색으로 두면 「—」를
+        # 가른 의미가 없어지므로 유실 쪽만 경고색을 준다.
+        bits = []
+        if lost:
+            bits.append(f'<b class="lg-lost">유실 {lost}개 층</b>')
+        if nopath:
+            bits.append(f'읽고 쓰는 경로 없음 {nopath}개 층')
+        cls = 'lg-gap lg-gap-lost' if lost else 'lg-gap'
+        rows.append(f'<tr class="{cls}"><td colspan="4">{" · ".join(bits)}</td></tr>')
+
+    gone = MISSING[sc]
+    if not v['writes']:
+        wcell = NONE_CELL
+    else:
+        wcell = _chips(v['writes'], warn=gone)
+        if gone:
+            tag = '미생성' if len(gone) == len(v['writes']) else f'미생성 {len(gone)}'
+            wcell = f'<span class="lg-ungen">{tag}</span>' + wcell
+
+    rcell = _chips(v['reads'])
     rows.append(
         f'<tr><td class="num">{v["order"]}</td>'
-        f'<td style="text-align:left"><b>{esc(os.path.basename(sc))}</b><br>'
-        f'<span style="color:var(--text-muted);font-size:11px">{esc(v["label"])}</span></td>'
-        f'<td style="text-align:left" class="why">{esc(" · ".join(v["reads"]) or "—")}</td>'
-        f'<td style="text-align:left" class="why">{esc(" · ".join(v["writes"]) or "—")}</td></tr>')
+        f'<td style="text-align:left"><span class="lg-file">{esc(os.path.basename(sc))}</span>'
+        f'<span class="lg-label">{esc(v["label"])}</span></td>'
+        f'<td style="text-align:left" class="why">{rcell}</td>'
+        f'<td style="text-align:left" class="why">{wcell}</td></tr>')
 
 html = f'''
-<h2>층 의존 지도 — 어느 층이 무엇을 읽고 쓰는가 ({len(rows)}개 층)</h2>
+<style>
+/* 이 조각 전용. 전부 .lg 아래로 묶어 대시보드의 다른 표를 건드리지 않는다.
+   색은 값을 박지 않고 대시보드 토큰을 쓴다 — 끼워 넣으면 호스트 톤을 그대로
+   따르고, 따로 열면 뒤의 대체값으로 보인다. */
+.lg {{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Pretendard',
+  'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--text-primary,#111827); }}
+.lg h2 {{ font-size:17px; font-weight:700; margin:0 0 2px; }}
+.lg-sum {{ font-size:12px; color:var(--text-secondary,#4b5563); margin:0 0 12px; }}
+.lg-sum b {{ color:var(--text-primary,#111827); font-variant-numeric:tabular-nums; }}
+
+.lg .scroll {{ max-height:none; overflow:visible; }}
+.lg table {{ width:100%; border-collapse:collapse; font-size:12.5px; }}
+.lg thead th {{ position:sticky; top:0; z-index:2;
+  background:var(--surface-1,#fff); color:var(--text-secondary,#4b5563);
+  font-size:11px; font-weight:640; text-align:left; white-space:nowrap;
+  padding:7px 10px; border-bottom:1px solid var(--border,#d7dae0); }}
+.lg tbody td {{ padding:6px 10px; vertical-align:top;
+  border-bottom:1px solid var(--border,#eceef2); }}
+.lg tbody tr:hover td {{ background:var(--surface-2,#f8f9fb); }}
+
+.lg .num {{ width:44px; text-align:right; white-space:nowrap;
+  font-variant-numeric:tabular-nums; color:var(--text-muted,#9ca3af); }}
+.lg .lg-file {{ font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  font-size:12px; font-weight:600; }}
+.lg .lg-label {{ display:block; font-size:11px; color:var(--text-muted,#6b7280);
+  margin-top:2px; }}
+
+.lg-gap td {{ font-size:11px; color:var(--text-muted,#6b7280);
+  background:var(--surface-2,#f6f7f9); padding:3px 10px; border-bottom:none; }}
+.lg-gap-lost td {{ background:color-mix(in srgb, var(--warning,#d97706) 9%, transparent);
+  box-shadow:inset 2px 0 0 var(--warning,#d97706); }}
+.lg-lost {{ color:var(--warning,#b45309); font-weight:700; }}
+
+/* 열 너비 — 층 칸을 고정하고 남는 폭을 읽는 것·쓰는 것이 반씩 나눈다.
+   안 잡아 두면 회차마다 내용 길이에 따라 열이 춤춘다. */
+.lg table {{ table-layout:fixed; }}
+.lg col.c-num {{ width:44px; }}
+.lg col.c-layer {{ width:310px; }}
+.lg .why {{ word-break:break-word; }}
+/* .chip 은 build_ops_dash.py 가 이미 쓰는 집 관례다. 값을 그대로 옮겨
+   따로 열었을 때도 같게 보이도록 대체값만 덧붙였다. */
+.lg .chip {{ display:inline-block; font-size:10px; padding:1px 6px; border-radius:999px;
+  font-weight:640; border:1px solid var(--border,#d7dae0);
+  color:var(--text-secondary,#4b5563);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }}
+.lg .chip.mid {{ border-color:var(--warning,#d97706); color:var(--warning,#b45309); }}
+.lg-chips {{ display:inline-flex; flex-wrap:wrap; gap:4px; vertical-align:top; }}
+.lg-fold {{ display:inline; }}
+.lg-fold > summary {{ display:inline-block; cursor:pointer; margin-left:4px;
+  font-size:10px; padding:1px 6px; border-radius:999px; font-weight:640;
+  border:1px dashed var(--border,#d7dae0); color:var(--text-muted,#6b7280);
+  list-style:none; }}
+.lg-fold > summary::-webkit-details-marker {{ display:none; }}
+.lg-fold[open] > summary {{ color:var(--text-secondary,#4b5563); }}
+.lg-fold > .lg-chips {{ margin-top:4px; }}
+.lg-none {{ color:var(--text-muted,#9ca3af); }}
+.lg-dim {{ color:var(--text-muted,#9ca3af); }}
+.lg-ungen {{ display:inline-block; font-size:10px; padding:1px 6px; border-radius:999px;
+  font-weight:640; border:1px solid var(--warning,#d97706); color:var(--warning,#b45309); }}
+</style>
+<div class="lg">
+<h2>층 의존 지도 — 어느 층이 무엇을 읽고 쓰는가</h2>
+<div class="lg-sum"><b>{len(rows) - len(_gaps)}</b>개 층 ·
+  유실 <b>{N_LOST}</b> · 미생성 <b>{N_UNGEN}</b></div>
 <div class="card scroll">
   <table>
-    <thead><tr><th>순서</th><th style="text-align:left">층</th>
-      <th style="text-align:left">읽는 것</th><th style="text-align:left">쓰는 것</th></tr></thead>
+    <colgroup><col class="c-num"><col class="c-layer"><col><col></colgroup>
+    <thead><tr><th class="num">순서</th><th>층</th>
+      <th>읽는 것</th><th>쓰는 것</th></tr></thead>
     <tbody>{''.join(rows)}</tbody>
   </table>
   <div class="cap">
@@ -269,6 +433,7 @@ html = f'''
     <code>f'{{OUT}}/{{name}}.json'</code>처럼 변수로 조립한 경로는 못 잡습니다.
     이번 회차에 못 읽은 경로가 <b>{UNKNOWN}건</b>입니다. 0으로 세지 않습니다.
   </div>
+</div>
 </div>'''
 open(FRAG, 'w', encoding='utf-8').write(html)
 json.dump(dict(단계=len(steps), 읽기=_tot_r, 쓰기=_tot_w, 미상경로=UNKNOWN,
