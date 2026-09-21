@@ -1,0 +1,117 @@
+{
+ "generated": "2026-09-21",
+ "factors": [
+  "ps",
+  "pb",
+  "pe",
+  "op_margin",
+  "net_margin",
+  "ocf_margin",
+  "rev_yoy",
+  "mom_21d",
+  "mom_63d",
+  "mom_126d",
+  "mom_252d",
+  "vol"
+ ],
+ "horizons": [
+  5,
+  21,
+  63
+ ],
+ "step_trading_days": 5,
+ "thin_break": "2020-10-02",
+ "min_names": 8,
+ "min_indep": 5,
+ "quantiles_horizon": 21,
+ "n_rows": 36,
+ "n_wide": 36,
+ "n_tests": 36,
+ "t_bonferroni": 3.197,
+ "n_sig_nominal": 0,
+ "n_sig_bonferroni": 0,
+ "power": {
+  "5": {
+   "n": 295,
+   "n_indep": 295.0,
+   "ic_sd": 0.2483,
+   "mde": 0.0405
+  },
+  "21": {
+   "n": 291,
+   "n_indep": 69.3,
+   "ic_sd": 0.2448,
+   "mde": 0.0824
+  },
+  "63": {
+   "n": 283,
+   "n_indep": 22.5,
+   "ic_sd": 0.2349,
+   "mde": 0.1388
+  }
+ },
+ "power_sd_rule": "그 기간 넓은 구간 조합들의 IC 표준편차 **중앙값**. ★ 살아남은 표는 IR이 소수 둘째 자리까지만 실려 있어 중앙값인지 풀링인지 구분이 안 된다 — 역산이 아니라 고른 것이라 그대로 적어 둔다.",
+ "quantiles": {
+  "ps": {
+   "n_asof": 102,
+   "spread": -2.077,
+   "positive_ratio": 41.2
+  },
+  "pb": {
+   "n_asof": 152,
+   "spread": 0.752,
+   "positive_ratio": 53.3
+  },
+  "pe": {
+   "n_asof": 84,
+   "spread": 0.388,
+   "positive_ratio": 48.8
+  },
+  "op_margin": {
+   "n_asof": 107,
+   "spread": -3.595,
+   "positive_ratio": 35.5
+  },
+  "net_margin": {
+   "n_asof": 107,
+   "spread": -4.952,
+   "positive_ratio": 30.8
+  },
+  "ocf_margin": {
+   "n_asof": 76,
+   "spread": -1.968,
+   "positive_ratio": 46.1
+  },
+  "rev_yoy": {
+   "n_asof": 97,
+   "spread": 0.548,
+   "positive_ratio": 57.7
+  },
+  "mom_21d": {
+   "n_asof": 291,
+   "spread": 0.566,
+   "positive_ratio": 50.9
+  },
+  "mom_63d": {
+   "n_asof": 283,
+   "spread": -0.676,
+   "positive_ratio": 46.6
+  },
+  "mom_126d": {
+   "n_asof": 270,
+   "spread": 0.232,
+   "positive_ratio": 54.8
+  },
+  "mom_252d": {
+   "n_asof": 245,
+   "spread": 0.785,
+   "positive_ratio": 56.3
+  },
+  "vol": {
+   "n_asof": 283,
+   "spread": -2.593,
+   "positive_ratio": 53.0
+  }
+ },
+ "contamination": "생존편향에 오염돼 있다. 패널은 2020-10-02까지 거슬러 가는데 69종목의 최초 감시 시작일은 2026-08-26다 — 그 이전 구간은 「살아남을 것을 이미 알고 고른 목록」으로 계산한 것이라 수익률이 과대평가된다. 이 층은 그 사실을 제거하지 않고 기록만 한다. 감시 시작일로 잘라내면 패널이 사실상 비어 IC를 아예 못 내기 때문이고, 어느 쪽이 옳은지는 판정하지 않는다."
+}
