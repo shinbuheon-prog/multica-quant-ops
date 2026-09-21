@@ -1,0 +1,29 @@
+{
+ "_설명": "원장에 반드시 있어야 하는 루틴 id. 줄어들면 검사가 막는다.",
+ "_왜": "2026-09-21, 기기에서 돈 Cowork 세션이 routines.json을 통째로 다시 쓰면서 `tag-refresh` 한 줄을 흘렸다. 서식이 함께 바뀌어 diff가 「+45 −212」로 보였고, 사람이 루틴 수를 손으로 세기 전까지 아무도 몰랐다. 2026-09-13에 온톨로지.md에서 411줄이 사라진 것과 같은 모양이다 — **원장을 통째로 다시 쓰면 무엇이 빠졌는지 diff로는 안 보인다.**",
+ "_규칙": [
+  "더하는 것은 자유다. 이 목록은 **바닥**이지 정답이 아니다",
+  "루틴을 정말로 그만두면 사람이 이 목록에서 빼고 「지운_것」에 왜인지 적는다",
+  "도구가 스스로 빼지 않는다 — 빼면 이 검사가 죽는다"
+ ],
+ "_잰날": "2026-09-21",
+ "있어야_하는_id": [
+  "gas-daily-snapshot",
+  "price-collect",
+  "pipeline-run",
+  "sheet-upload",
+  "weekly-review",
+  "tag-refresh",
+  "deep-analysis",
+  "external-jobs",
+  "macro-refresh",
+  "ark-refresh",
+  "allocation-review",
+  "workbook-rebuild",
+  "score-review",
+  "kill-review",
+  "golden-questions",
+  "prediction-accuracy"
+ ],
+ "지운_것": []
+}

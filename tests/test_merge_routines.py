@@ -294,3 +294,73 @@ def test_이미_합쳐진_것은_거부가_아니다(tmp_path) -> None:
 
     assert _tool().run(tmp_path, write=True) == 0, "이미 합쳐진 것은 실패가 아니다"
     assert (ledgers / "routines.json").read_bytes() == before, "쓸 것이 없으면 건드리지 않는다"
+
+
+# ── 바닥 (2026-09-21 사고에서 나온 것) ────────────────────────────────
+# 기기에서 돈 Cowork 세션이 routines.json을 통째로 다시 쓰면서 `tag-refresh` 한 줄을
+# 흘렸다. 서식까지 함께 바뀌어 diff가 「+45 −212」로 보였고, 사람이 루틴 수를 손으로
+# 세기 전까지 아무도 몰랐다. 손으로 센 그 일을 검사로 옮긴다.
+
+
+def _floor_root(tmp_path, 루틴_ids, 바닥_ids):
+    ledgers = tmp_path / "ops" / "ledgers"
+    ledgers.mkdir(parents=True)
+    (ledgers / "routines.json").write_text(
+        json.dumps({"루틴": [{"id": i} for i in 루틴_ids]}, ensure_ascii=False), encoding="utf-8"
+    )
+    (tmp_path / "ops" / "routines_floor.json").write_text(
+        json.dumps({"있어야_하는_id": 바닥_ids}, ensure_ascii=False), encoding="utf-8"
+    )
+    return tmp_path
+
+
+def test_사라진_루틴을_이름까지_대며_잡는다(tmp_path) -> None:
+    root = _floor_root(tmp_path, ["가", "다"], ["가", "나", "다"])
+    존재 = json.loads(
+        (root / "ops/ledgers/routines.json").read_text(encoding="utf-8")
+    )["루틴"]
+
+    assert _tool().missing_floor(존재, root) == ["나"]
+
+
+def test_더하는_것은_막지_않는다(tmp_path) -> None:
+    """바닥은 정답이 아니다 — 오늘도 영업 루틴 4개를 더하는 중이다."""
+    root = _floor_root(tmp_path, ["가", "나", "새것"], ["가", "나"])
+    존재 = json.loads(
+        (root / "ops/ledgers/routines.json").read_text(encoding="utf-8")
+    )["루틴"]
+
+    assert _tool().missing_floor(존재, root) == []
+
+
+def test_바닥_파일이_없으면_건너뛴다(tmp_path) -> None:
+    root = _floor_root(tmp_path, ["가"], ["가"])
+    (root / "ops" / "routines_floor.json").unlink()
+
+    assert _tool().missing_floor([{"id": "가"}], root) == []
+
+
+def test_사라졌으면_아무것도_쓰지_않는다(tmp_path) -> None:
+    """★ 반쯤 합치면 9ae가 터진다. 사라진 것을 본 순간 멈춘다."""
+    root = _floor_root(tmp_path, ["가"], ["가", "나"])
+    before = (root / "ops/ledgers/routines.json").read_bytes()
+
+    assert _tool().run(root, write=True) == 1
+    assert (root / "ops/ledgers/routines.json").read_bytes() == before
+
+
+def test_실물_바닥이_실물_원장_안에_있다() -> None:
+    """바닥이 원장보다 크면 기기에서 버튼이 영영 안 눌린다."""
+    repo = Path(__file__).resolve().parents[1]
+    원장 = {
+        r["id"]
+        for r in json.loads(
+            (repo / "ops/ledgers/routines.json").read_text(encoding="utf-8")
+        )["루틴"]
+    }
+    바닥 = json.loads(
+        (repo / "ops/routines_floor.json").read_text(encoding="utf-8")
+    )["있어야_하는_id"]
+
+    assert set(바닥) <= 원장, f"원장에 없는 바닥 id: {set(바닥) - 원장}"
+    assert "tag-refresh" in 바닥, "오늘 사라졌던 바로 그 루틴이 바닥에 있어야 한다"

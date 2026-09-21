@@ -33,6 +33,7 @@ from typing import Any
 ROUTINES = Path("ops/ledgers/routines.json")
 PROPOSAL = Path("ops/ledgers/routines.백오피스제안.json")
 AXES = Path("ops/ledgers/routines.축보강제안.json")
+FLOOR = Path("ops/routines_floor.json")
 VOCAB = Path("ops/ledgers/tag_vocab.json")
 
 # 9ae 176행이 `r[k]`로 뽑는 키. 하나라도 없으면 층이 KeyError로 터진다.
@@ -157,6 +158,25 @@ def defects(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
     ]
 
 
+def missing_floor(existing: list[dict[str, Any]], root: Path) -> list[str]:
+    """원장에서 **사라진** 루틴 id. 바닥 아래로 내려가면 그 자체가 사고다.
+
+    ★ 2026-09-21 — `tag-refresh`가 조용히 사라졌다
+      기기에서 돈 Cowork 세션이 routines.json을 통째로 다시 쓰면서 한 줄을 흘렸다.
+      서식까지 함께 바뀌어 diff가 「+45 −212」로 보였고, **사람이 루틴 수를 손으로
+      세기 전까지 아무도 몰랐다.** 원장을 통째로 다시 쓰면 무엇이 빠졌는지 diff로는
+      안 보인다 — 2026-09-13 온톨로지 411줄과 같은 모양이다.
+
+    더하는 것은 자유다. 이건 바닥이지 정답이 아니다.
+    """
+    path = root / FLOOR
+    if not path.exists():
+        return []
+    floor = json.loads(path.read_text(encoding="utf-8"))["있어야_하는_id"]
+    have = {r.get("id") for r in existing}
+    return [rid for rid in floor if rid not in have]
+
+
 AXIS_FIELDS = ("업무", "자리", "호출")
 
 
@@ -203,6 +223,14 @@ def run(root: Path, *, write: bool) -> int:
     doc = json.loads(routines_path.read_text(encoding="utf-8"))
     existing = doc["루틴"]
     have = {r["id"] for r in existing}
+
+    사라진 = missing_floor(existing, root)
+    if 사라진:
+        print(f"★ 원장에서 루틴 {len(사라진)}개가 사라졌습니다 — {', '.join(사라진)}")
+        print("  바닥(ops/routines_floor.json) 아래로 내려갔습니다. 합치기 전에 이것부터 봅니다.")
+        print("  되살리려면: git checkout origin/<브랜치> -- ops/ledgers/routines.json")
+        print("  정말로 그만둔 루틴이면 바닥 목록에서 빼고 「지운_것」에 왜인지 적으십시오.")
+        return 1
 
     proposal_path = root / PROPOSAL
     if not proposal_path.exists():
