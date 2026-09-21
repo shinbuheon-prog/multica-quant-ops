@@ -13,3 +13,7 @@ ops/reports/
 ops/incidents/
 ops/runtime/
 ops/dashboard/
+
+# Claude Code 개인 설정(커밋하지 않음)
+CLAUDE.local.md
+.claude/settings.local.json
