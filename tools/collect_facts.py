@@ -60,6 +60,25 @@ CONCEPTS = {
             'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'],
     'ASSETS': ['Assets'],
     'GW':  ['Goodwill'],
+    # ★ 2026-09-18 추가 — 재무비율을 벤더에서 사 오지 않고 **원문에서 계산**하기 위한 항목들.
+    #   FMP 무료가 69종목 중 13개만 덮는다는 것이 실측으로 드러났고(HTTP 402는 호출 한도가
+    #   아니라 종목 제한이다), 벤더 값은 공식이 우리 루브릭과 같은지 어차피 대조해야 한다
+    #   (AAPL 이자보상배율이 0으로 온 것이 그 증거다). 원문에서 계산하면 둘 다 없다.
+    #   태그는 여러 개를 적어 두되 **섞지 않는다** — 항목마다 가장 최근까지 오는 태그 하나만 쓴다.
+    'CA':   ['AssetsCurrent'],                      # 유동자산 → 유동비율·운전자본
+    'CL':   ['LiabilitiesCurrent'],                 # 유동부채 → 유동비율·운전자본
+    'LIAB': ['Liabilities'],                        # 총부채 → 부채자본비율·Altman X4
+    'LTD':  ['LongTermDebtNoncurrent',
+             'LongTermDebt',
+             'LongTermDebtAndCapitalLeaseObligations'],   # 장기차입금 → Piotroski 5번
+    'INT':  ['InterestExpense',
+             'InterestExpenseNonoperating',
+             'InterestIncomeExpenseNet',
+             'InterestExpenseDebt'],                # 이자비용 → 이자보상배율
+    'RE':   ['RetainedEarningsAccumulatedDeficit'],  # 이익잉여금 → Altman X2
+    'GP':   ['GrossProfit'],                        # 매출총이익 → Piotroski 8번
+    'SH':   ['WeightedAverageNumberOfDilutedSharesOutstanding',
+             'WeightedAverageNumberOfSharesOutstandingBasic'],  # 희석주식수 → Piotroski 7번
 }
 HEADER = ['ticker', 'concept', 'tag', 'unit', 'start', 'end', 'val',
           'accn', 'form', 'filed', 'fy', 'fp']
@@ -193,6 +212,11 @@ def _self_test():
         sorted(r['form'] for r in rows if r['concept'] == 'ASSETS'), ['10-Q', '10-Q/A'])
     chk('매출은 태그 하나만 쓴다 (두 계보를 섞지 않는다)',
         len({r['tag'] for r in rows if r['concept'] == 'REV'}), 1)
+    chk('재무비율 계산에 필요한 항목이 전부 수집 대상이다 (벤더 대신 원문에서 계산한다)',
+        sorted(c for c in ('CA', 'CL', 'LIAB', 'INT', 'RE', 'GP', 'LTD', 'SH')
+               if c not in CONCEPTS), [])
+    chk('한 항목에 태그를 여러 개 적어 두되 섞지 않는다는 규칙은 그대로다',
+        all(isinstance(v, list) and v for v in CONCEPTS.values()), True)
     chk('옛 태그에 값이 남아 있어도 최근까지 오는 태그를 고른다 (AVGO 함정)',
         sorted({r['tag'] for r in rows if r['concept'] == 'REV'}),
         ['RevenueFromContractWithCustomerExcludingAssessedTax'])

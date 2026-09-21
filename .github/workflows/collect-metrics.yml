@@ -1,0 +1,87 @@
+# 지표 수집 — 웹 스크래핑 대신 API로 받아 온다.
+#
+# ★ 왜 커넥터가 아니라 여기인가 (2026-09-18 신설)
+#   ClaudeFS 제안서는 이 일을 Cowork 커넥터로 붙이자고 했고, 호스팅 MCP를 쓸 경우
+#   키가 제3자 서버로 전달되는 구조인지 확인하라는 단서를 달았다.
+#   여기서 하면 키는 GitHub Secrets에만 있고 제3자 서버를 거치지 않는다.
+#   그리고 대조가 이 시스템이 이미 쓰는 chk() 관용구로 들어가 검사가 된다.
+#
+# ★ 첫 실행은 수집이 아니라 탐침(probe)이다
+#   「FMP 무료 티어에 Altman Z·Piotroski F가 있는가」는 제안서 검증표에 **미확인**으로
+#   남아 있다. 사람이 문서를 읽어 답하는 대신 코드가 한 종목으로 찔러 보고 기록한다.
+#   답이 나온 뒤에 mode: collect 로 전 종목을 돌린다. 모르는 채로 69종목을 긁지 않는다.
+#
+# ★ 준비물
+#   Settings → Secrets and variables → Actions → New repository secret
+#     이름 FMP_API_KEY · 값은 financialmodelingprep.com 무료 키(하루 250회)
+#   키를 프롬프트·지시문·시트에 적지 않는다.
+name: Collect metrics
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = 한 종목으로 무료 티어 확인 · collect = 유니버스 전체"
+        type: choice
+        options: [probe, collect]
+        default: probe
+      ticker:
+        description: "probe 에 쓸 종목"
+        default: AAPL
+      endpoints:
+        description: "collect 에 쓸 엔드포인트 (쉼표). 69종목 × 개수 ≤ 250 이어야 한다"
+        default: ratios_ttm,score
+
+permissions:
+  contents: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 망을 타지 않는 검증. 여기서 NG면 아래를 돌릴 이유가 없다 — 키만 쓰고 만다.
+      - name: 자체검사
+        run: python3 tools/collect_metrics.py --self-test
+
+      - name: 키 확인 (값은 찍지 않는다)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: |
+          if [ -z "$FMP_API_KEY" ]; then
+            echo "FMP_API_KEY 시크릿이 없습니다. Settings → Secrets → Actions 에 넣으십시오."
+            exit 1
+          fi
+          echo "키 있음 (길이 ${#FMP_API_KEY})"
+
+      - name: 탐침
+        if: inputs.mode == 'probe'
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python3 tools/collect_metrics.py --probe --ticker "${{ inputs.ticker }}"
+
+      - name: 수집
+        if: inputs.mode == 'collect'
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python3 tools/collect_metrics.py --collect --endpoints "${{ inputs.endpoints }}"
+
+      - name: 레포에 커밋
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/metrics
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          git commit -m "metrics: ${{ inputs.mode }} (${{ inputs.ticker }}${{ inputs.endpoints }})"
+          git pull --rebase --autostash
+          git push
