@@ -203,7 +203,32 @@ def test_the_shipped_seed_covers_every_manifest_row() -> None:
         names = {row["file"] for row in csv.DictReader(handle)}
 
     assert names - seeded == set(), "씨앗이 덮지 않는 대체불가 파일이 있다"
-    assert seeded - names == set(), "MANIFEST에 없는 이름이 씨앗에 있다"
+
+    # 씨앗이 대장보다 넓은 것은 괜찮다 — **원장이 아는 이름**이기만 하면.
+    #
+    # ★ 왜 이 단서가 붙었나 (2026-09-21)
+    #   대장을 다시 찍으면 되살아난 층이 만드는 파일은 재생성가능이 되어 대장에서 빠진다.
+    #   그때 `seeded - names == set()`을 그대로 두면 시험을 초록으로 만들려고 **씨앗에서
+    #   그 행을 지워야 하는데, 거기엔 사람이 적은 의미가 들어 있다.** 되살릴 수 없는 값을
+    #   시험 하나 때문에 지우는 것은 이 레포에서 가장 나쁜 실패다.
+    #
+    #   「레포에 파일로 있는가」로는 안 된다. score5_full.json처럼 실물은 컨테이너에만
+    #   있었던 것이 섞여 있어서다. 물어야 할 것은 「이 시스템이 아는 이름인가」이고,
+    #   그 답을 가진 것은 원장이다 — 사라진 자산도 tracked=false로 남겨 두기 때문이다.
+    #
+    #   오타 방지라는 원래 목적은 그대로다. 대장에도 원장에도 없는 이름은 실패한다.
+    registry = REPO_ROOT / "ops" / "ledgers" / "assets.jsonl"
+    known = {
+        json.loads(line)["asset_id"].split(":", 1)[1].rsplit("/", 1)[-1]
+        for line in registry.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    }
+    ghosts = sorted(seeded - names - known)
+    assert not ghosts, (
+        "대장에도 원장에도 없는 이름이 씨앗에 있습니다: "
+        + ", ".join(ghosts)
+        + " — 오타이거나, 어디에도 없는 파일의 행이 남은 것입니다."
+    )
 
 
 def test_every_shipped_seed_row_carries_evidence() -> None:

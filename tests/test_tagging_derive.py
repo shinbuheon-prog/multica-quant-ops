@@ -167,11 +167,19 @@ def test_the_port_matches_the_real_manifest_on_every_row() -> None:
 
 
 def test_the_manifest_is_only_stale_in_the_one_direction_we_allow() -> None:
-    """낡음 예외가 지금 무엇을 덮고 있는지 이름으로 못박는다.
+    """낡음 예외가 덮는 행이 **늘지** 않는지 본다.
 
     예외를 둔 채 목록을 안 적으면, 다음에 다른 행이 조용히 그 예외로 들어가도 아무도
-    모른다. 여기 적힌 것이 전부여야 한다. 기기에서 `ops\backup-ledgers.ps1`을 돌려
-    대장을 다시 찍으면 이 목록은 빈다 — 그때 이 시험이 실패하며 알려 준다.
+    모른다. 그래서 이름을 적어 둔다.
+
+    ## 왜 `==`가 아니라 `⊆`인가 (2026-09-21 고침)
+
+    기기에서 `ops\backup-ledgers.ps1`을 돌려 대장을 다시 찍으면 이 5행은 대장에서
+    아예 빠진다(재생성가능이 되면 `irreplaceable()`이 뺀다). 그건 **좋아진 것**인데
+    `==`로 두면 그때 CI가 빨개진다 — 잘한 일에 벌을 주는 꼴이다.
+
+    `ops/verify_floor.json`이 「나빠지면 막고 좋아지면 통과」인 것과 자세를 맞춘다.
+    늘거나 모르는 이름이 들어오면 그대로 실패한다.
     """
     manifest_path = REPO_ROOT / "ops" / "ledgers" / "MANIFEST.csv"
     graph_path = REPO_ROOT / "ops" / "ledgers" / "layer_graph.json"
@@ -197,10 +205,10 @@ def test_the_manifest_is_only_stale_in_the_one_direction_we_allow() -> None:
         "score5b_full.json",
         "score6_full.json",
     }
-    assert stale == expected, (
-        "낡음 예외가 덮는 행이 달라졌습니다.\n"
-        f"  지금: {sorted(stale)}\n"
-        f"  적어 둔 것: {sorted(expected)}\n"
-        "줄었다면 기기에서 대장을 다시 찍은 것이니 이 목록을 줄이십시오. "
-        "늘었다면 왜 늘었는지 먼저 확인하십시오."
+    assert stale <= expected, (
+        "낡음 예외에 적어 두지 않은 행이 들어왔습니다: "
+        + ", ".join(sorted(stale - expected))
+        + "\n  적어 둔 것: "
+        + ", ".join(sorted(expected))
+        + "\n왜 늘었는지 먼저 확인하십시오 — 예외를 넓히는 것이 답인 경우는 드뭅니다."
     )

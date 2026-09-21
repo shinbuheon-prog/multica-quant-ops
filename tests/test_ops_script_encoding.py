@@ -88,3 +88,40 @@ def test_the_scripts_we_already_fixed_stay_fixed() -> None:
         path = REPO_ROOT / "ops" / name
         assert path.exists(), f"ops/{name}이 사라졌습니다"
         assert path.read_bytes().startswith(BOM), f"ops/{name}의 BOM이 없어졌습니다"
+
+
+def test_param_block_is_the_first_statement() -> None:
+    """`param()` 위에 실행문을 두면 PowerShell이 스크립트를 통째로 거부한다.
+
+    ★ 왜 이 시험이 있는가 (2026-09-21)
+      래퍼에 `function Write-RepoStamp`를 넣으면서 `param()` **위**에 뒀다.
+      PowerShell에서 `param`은 스크립트의 첫 실행문이어야 하고 함수 정의도 실행문이라,
+      그대로 나갔으면 기기에서 파싱 단계부터 죽었다. 이 컨테이너에는 PowerShell이 없어
+      돌려 볼 수가 없으므로, 적어도 이 한 가지는 값으로 막는다.
+
+      주석과 빈 줄은 `param()` 위에 있어도 된다 — 세 스크립트 다 머리글을 거기에 둔다.
+
+    잡지 못하는 것: 괄호 짝, 따옴표, cmdlet 이름 같은 진짜 문법. 그건 기기에서만 안다.
+    """
+    offenders: list[str] = []
+    for path in _scripts():
+        lines = path.read_bytes().decode("utf-8-sig").splitlines()
+        for number, line in enumerate(lines, start=1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if stripped.startswith("<#"):  # 블록 주석은 여기서 다루지 않는다
+                break
+            has_param_below = any(
+                later.strip().lower().startswith("param(") for later in lines[number:]
+            )
+            if not stripped.lower().startswith("param") and has_param_below:
+                offenders.append(f"{_rel(path)}:{number} — {stripped[:60]}")
+            break
+
+    assert not offenders, (
+        "param() 앞에 실행문이 있습니다: "
+        + ", ".join(offenders)
+        + " — PowerShell은 param을 스크립트의 첫 실행문으로만 받습니다. "
+        "그 줄을 param() 블록 아래로 옮기십시오."
+    )

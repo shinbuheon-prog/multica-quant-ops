@@ -129,12 +129,26 @@ Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -Erro
 cd "C:\Users\...\projects\multica-quant-ops"
 ```
 
-그 폴더 안에서:
+그 폴더 안에서 **먼저 최신으로 맞춥니다**. 2026-09-21에 뒤처진 체크아웃으로 재는 바람에
+「되살릴 수 없는 파일 77개」가 나왔는데 실제로는 72개였습니다 — 값은 체크아웃에 따라
+달라집니다:
+
+```powershell
+git pull
+```
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
 powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
 powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 지금 답해야 할 것
+powershell -ExecutionPolicy Bypass -File .\ops\backup-ledgers.ps1       # 대장 백업 (씁니다)
+```
+
+세 스크립트 모두 맨 앞에 **지금 서 있는 커밋**을 찍습니다. 숫자가 이상하면 거기부터
+보십시오. `backup-ledgers.ps1`은 **씁니다** — 점검만 하려면:
+
+```powershell
+python tools\ledger_backup.py --check --from "$HOME\Desktop\AI투자시스템"
 ```
 
 레포 밖에서 부르려면 전체 경로를 줍니다 — 스크립트가 알아서 레포로 옮겨 갑니다:
