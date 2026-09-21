@@ -295,6 +295,8 @@ N_LOST = sum(g[0] for g in _gaps.values())
 
 NONE_CELL = '<span class="lg-none">없음</span>'
 FOLD_AT = 4          # 이보다 많으면 나머지를 접는다
+#   3으로 낮춰 재 봤다: 세로가 3303 → 3279px, 24px(0.7%)만 줄고 접히는 칸은
+#   10개에서 20개로 배가 된다. 감추는 값이 두 배인데 얻는 게 그 정도면 손해다.
 
 def _chips(names, warn=()):
     """파일명을 칩으로. 넘치면 줄바꿈 대신 접는다 — 행 높이가 들쭉날쭉하면 표가 안 읽힌다.

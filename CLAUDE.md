@@ -37,8 +37,13 @@
 
 ## git
 
-- **push는 사용자가 Windows PowerShell에서 한다.** 세션(데스크톱 앱·웹)은 커밋까지만 하거나 명령을 안내한다
-- 순서: (잠금이 남아 있으면 `.git/index.lock` 삭제) → add → commit → `git pull --rebase` → push
+**어디서 도는 세션인지에 따라 다르다.** 전에는 「push는 사용자가」 한 줄뿐이라
+웹 세션이 자기 브랜치에도 못 미는 것으로 읽혔다(2026-09-21 정정).
+
+- **웹/클라우드 세션**: 자기 `claude/…` 브랜치에 **커밋·push 한다** → PR로 main에 합친다.
+  **main에 직접 push 금지.**
+- **데스크톱 앱(Windows 로컬 클론)**: push는 **사용자가 PowerShell에서** 한다.
+  순서는 (잠금이 남아 있으면 `.git/index.lock` 삭제) → add → commit → `git pull --rebase` → push
 - 원격 main은 Actions가 매일 시세를 커밋하므로 push 전에 항상 `pull --rebase`
 
 ## 실행 환경별 차이
