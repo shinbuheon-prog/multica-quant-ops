@@ -12,6 +12,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from multica_quant_ops.tagging import admission
 from multica_quant_ops.tagging.models import Asset, GuideLabels, Locus, Scope
 from multica_quant_ops.tagging.registry import (
     carry_forward,
@@ -284,7 +285,41 @@ def cmd_outside(args: argparse.Namespace) -> int:
     todo = [a for a in candidates if a.asset_id not in known]
     todo.sort(key=lambda a: (-len(a.rule.members), a.asset_id))
 
-    if args.admit:
+    if args.propose:
+        out = args.root / args.propose
+        carry: dict[str, dict[str, object]] = {}
+        if out.exists():
+            carry = {str(r["id"]): r for r in admission.load(out)}
+        payload = admission.bake(todo, buckets, carry=carry)
+        admission.save(out, payload)
+        answered = sum(1 for r in payload["묶음"] if r["들인다"] is not None)
+        print(f"\n── 제안을 구웠습니다: {args.propose}  ·  묶음 {len(payload['묶음'])}")
+        print(f"   이미 답한 줄 {answered}  ·  아직 {len(payload['묶음']) - answered}")
+        print("   `들인다`를 true/false로 바꾸고 `왜`를 적은 뒤:")
+        print(f"     multica-quant-ops-tag outside --source {args.source} "
+              f"--admit-from {args.propose} --write")
+        return 0
+
+    if args.admit_from:
+        try:
+            rows = admission.load(args.root / args.admit_from)
+            want = admission.chosen(rows)
+        except admission.ProposalFormatError as exc:
+            print(f"제안 파일 결함: {exc}", file=sys.stderr)
+            return 1
+        except admission.AdmissionPending as exc:
+            print(f"\n거부합니다 — {exc}", file=sys.stderr)
+            print("   반쯤 고른 채로 들이면 「안 고른 것」과 「안 들이기로 한 것」이"
+                  " 한 덩어리가 됩니다.", file=sys.stderr)
+            print(f"   남은 줄을 채우십시오:  {args.admit_from}", file=sys.stderr)
+            return 1
+        picked = [a for a in todo if a.asset_id in want]
+        stale = sorted(want - {a.asset_id for a in picked})
+        if stale:
+            print(f"\n   ※ 이미 원장에 있거나 스캔에 없어 건너뛴 것 {len(stale)}")
+            for asset_id in stale[:5]:
+                print(f"      {asset_id}")
+    elif args.admit:
         picked = [a for a in todo if fnmatch.fnmatch(a.asset_id, args.admit)]
     elif args.admit_top:
         picked = todo[: args.admit_top]
@@ -301,8 +336,10 @@ def cmd_outside(args: argparse.Namespace) -> int:
                 mark = " ★폴더가 갈림" if asset.rule.basename_ambiguous else ""
                 print(f"   {len(asset.rule.members):3d}벌  {asset.asset_id}{mark}")
                 print(f"         최신 {str(newest.get('modified'))[:16]} · {newest.get('bytes')}바이트")
-        print("\n   들이기:  multica-quant-ops-tag outside --source "
-              f"{args.source} --admit-top 5 --write")
+        print("\n   고르기:  multica-quant-ops-tag outside --source "
+              f"{args.source} --propose ops/ledgers/scans/{args.source}.등록제안.json")
+        print("   (기계의 기준으로 바로 들이려면 --admit-top 5 --write — "
+              "무엇을 들일지 아는 사람만 쓰십시오)")
         return 0
 
     merged = merge(registry, picked)
@@ -485,6 +522,12 @@ def build_parser() -> argparse.ArgumentParser:
     outside.add_argument("--limit", type=int, default=12, help="이름 안 붙은 것을 몇 개까지 보일지")
     outside.add_argument("--admit", default="", help="들일 자산 id 또는 glob")
     outside.add_argument("--admit-top", type=int, default=0, help="많은 벌 순으로 n개를 들입니다")
+    outside.add_argument(
+        "--propose", default="", help="등록 안 된 묶음으로 제안 파일을 굽습니다 (사람이 고릅니다)"
+    )
+    outside.add_argument(
+        "--admit-from", default="", help="제안 파일에서 `들인다: true`인 것만 들입니다"
+    )
     outside.add_argument("--write", action="store_true", help="레지스트리에 실제로 씁니다")
     outside.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
     outside.set_defaults(func=cmd_outside)
