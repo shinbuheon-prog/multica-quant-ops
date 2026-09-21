@@ -124,10 +124,32 @@ def test_제안_블록이_지금_그대로_통과한다() -> None:
         assert _tool().problems(row, _vocab()) == [], f"{row.get('id')}: {_tool().problems(row, _vocab())}"
 
 
-def test_제안의_id가_기존_루틴과_겹치지_않는다() -> None:
-    have = {r["id"] for r in json.loads(Path("ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"]}
+def test_원장에_같은_id가_두_번_있지_않다() -> None:
+    """★ 2026-09-21 — 「제안 id가 원장에 없다」를 불변으로 박았던 자리.
+
+    합치기 **전**의 상태를 시험이 불변으로 적어 두었다. 그런데 합치는 것이 이 도구의
+    목적이라, 기기에서 실제로 합치자마자 시험이 깨졌다 — **성공하면 실패하는 시험**이었다.
+
+    진짜 불변은 「제안이 아직 안 합쳐졌다」가 아니라 **「원장에 같은 id가 두 번 있지
+    않다」**이다. 그건 합치기 전에도 후에도 참이고, 9ae층이 실제로 기대는 것이기도 하다.
+    """
+    ids = [r["id"] for r in json.loads(
+        Path("ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"]]
+
+    겹침 = sorted({i for i in ids if ids.count(i) > 1})
+
+    assert not 겹침, f"원장에 같은 id가 두 번: {겹침}"
+
+
+def test_제안의_id는_전부_원장에_있거나_전부_없다() -> None:
+    """반쯤 합쳐진 상태는 사람이 중간에 멈췄다는 뜻이라, 그대로 두면 다음 실행이 헷갈린다."""
+    have = {r["id"] for r in json.loads(
+        Path("ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"]}
     new = {r["id"] for r in json.loads(PROPOSAL.read_text(encoding="utf-8"))["루틴"]}
-    assert not (have & new), f"겹치는 id: {have & new}"
+
+    겹친것 = have & new
+
+    assert 겹친것 in (set(), new), f"반쯤 합쳐져 있습니다 — 합친 것만: {sorted(겹친것)}"
 
 
 def test_제안_파일은_MANIFEST에_행이_없다() -> None:
@@ -251,7 +273,9 @@ def test_실물_제안이_실물_원장의_id와_맞는다() -> None:
         )["축"]
     )
 
-    assert 제안 == 원장, f"원장에만 {원장 - 제안} · 제안에만 {제안 - 원장}"
+    # 합친 뒤에는 원장이 더 크다(영업 루틴 4개). 축 제안이 원장에 **없는 id**를 가리키는
+    # 것만 결함이다 — 그러면 기기에서 조용히 아무것도 안 채워진다.
+    assert 제안 <= 원장, f"원장에 없는 제안 id: {sorted(제안 - 원장)}"
 
 
 def test_이미_합쳐진_것은_거부가_아니다(tmp_path) -> None:
