@@ -53,8 +53,16 @@ jobs:
           cd /home/claude && (python3 s9y_layer_graph.py | tail -3 || true)
           cp /home/claude/pipeline/out/layer_graph.json /home/claude/layer_graph.json
 
+      # ★ 2026-09-21 — 이 단계는 한 번도 멈춘 적이 없었다
+      #   `python3 run_restored.py … | tail -30` 에서 파이프의 종료코드는 **마지막**
+      #   명령(tail)의 것이다. 기준선 미달로 run_restored가 1을 내도 tail이 0을 내며
+      #   덮어써서, 「기준선 아래로 내려가면 여기서 멈춘다」는 이름의 단계가 아무것도
+      #   막지 않았다. 2026-09-21 실행이 OK 513(기준선 518)·터진 층 16(허용 15)인데도
+      #   성공으로 끝나고 산출물을 커밋한 것이 그 증거다.
+      #   set -o pipefail 로 파이프 안의 실패가 단계의 실패가 되게 한다.
       - name: 층 돌리기 — 기준선 아래로 내려가면 여기서 멈춘다
         run: |
+          set -o pipefail
           cp tools/run_restored.py /home/claude/
           cd /home/claude && python3 run_restored.py \
             --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" \
@@ -107,6 +115,24 @@ jobs:
           ls -la out/
           test -s out/sheet_export.csv   # 시트가 없으면 이 실행은 의미가 없다
 
+      # ★ 기준선 미달로 위 단계가 실패하면 아래 커밋 단계가 통째로 건너뛴다.
+      #   그러면 「왜 미달인지」를 말해 주는 집계까지 레포에 안 남는다 — 나빠진 회차일수록
+      #   기록이 필요한데 바로 그때 기록이 사라지는 셈이다. 그래서 실패했을 때는
+      #   **집계 파일 하나만** 따로 커밋한다(산출물은 커밋하지 않는다).
+      - name: 기준선 미달이어도 집계는 남긴다
+        if: failure()
+        run: |
+          set -e
+          test -f ops/quant/run_summary.json || exit 0
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/quant/run_summary.json
+          git diff --cached --quiet && exit 0
+          OK=$(python3 -c "import json;print(json.load(open('ops/quant/run_summary.json'))['ok'])")
+          git commit -m "pipeline: 기준선 미달 회차의 집계만 남긴다 (OK ${OK})"
+          git pull --rebase --autostash
+          git push
+
       - name: 실행 기록 남기기
         if: always()
         uses: actions/upload-artifact@v4
@@ -114,6 +140,7 @@ jobs:
           name: pipeline-out
           path: |
             out/
+            ops/quant/run_summary.json
             /home/claude/pipeline/out/run.log
           retention-days: 30
 

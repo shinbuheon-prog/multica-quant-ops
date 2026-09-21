@@ -69,6 +69,10 @@ jobs:
 
       - name: 층 검사 — 기준선 아래로 내려가면 실패
         run: |
+          # ★ 2026-09-21 — 여기도 같은 함정이었다. 파이프의 종료코드는 마지막
+          #   명령(tail)의 것이라, 기준선 미달로 run_restored가 1을 내도 삼켜졌다.
+          #   push마다 도는 이 검사도 한 번도 막은 적이 없다.
+          set -o pipefail
           cp tools/run_restored.py /home/claude/
           cd /home/claude && python3 run_restored.py \
             --floor "$GITHUB_WORKSPACE/ops/verify_floor.json" | tail -40

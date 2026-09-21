@@ -98,6 +98,10 @@ def main():
                    'ok': tot_ok, 'ng': tot_ng, 'died': len(died),
                    'ran': len(ran), 'skipped': len(skipped), 'steps': len(steps),
                    'seconds': round(time.time() - t0),
+                   # ★ 2026-09-21 — 합계만으로는 「어디서 줄었는지」를 알 수 없다.
+                   #   09-18에 518이던 것이 09-21에 513이 됐는데 어느 층인지 못 짚었다.
+                   #   층별 OK를 남기면 다음 회차가 스스로 답한다.
+                   'layer_ok': {x['script']: x['ok'] for x in results if x['ok']},
                    'died_layers': [x['script'] for x in died],
                    'ng_layers': {x['script']: x['ng'] for x in ngs},
                    'skipped_layers': [sc for _, sc, _ in skipped],
