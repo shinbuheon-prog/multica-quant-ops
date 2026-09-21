@@ -679,8 +679,27 @@ TAG_PRD가 「흉내 내지 않는다」고 적은 것이 맞았지만, 이제 �
 **남의 통합 표면에 기대지 말고, 가장 값싸고 오래 가는 계약(Webhook 한 줄)에 붙인다.**
 은퇴·요금제 변경·플랜 제한은 우리가 못 막지만, Webhook은 우리가 쥔다.
 
-**아직 못 읽은 것**: 위 두 기사의 원문. 필요하면 본문을 붙여 주시면 이 표를 그 근거로
-갈아 끼우겠습니다 — 2차 출처로 적어 둔 줄을 1차로 올리는 일입니다.
+#### 1차 출처로 올린 것 (2026-09-21, `code.claude.com` 공식 문서)
+
+`claude.com`은 막혔지만 **`code.claude.com`은 허용돼 있어** 공식 문서 두 쪽을 읽었다.
+거기서 Claude Tag를 이렇게 적는다 — 이건 **2차가 아니라 1차다**:
+
+> Claude Tag: **an organization-managed** @Claude in Slack that runs on the same
+> cloud infrastructure
+> — `code.claude.com/docs/en/claude-code-on-the-web`
+
+> **Claude Tag channel sessions use organization-level environments only**, either
+> shared environments or self-hosted environments.
+> — 같은 쪽
+
+즉 「Team·Enterprise 전용」은 요금제 표의 사정이 아니라 **구조**다. 채널 세션이
+**조직 환경에서만** 돈다 — 개인 환경으로는 자리가 아예 없다. 위 표의 그 줄은 1차로 올린다.
+
+나머지 줄(출시일·과금 분기·은퇴일)은 **아직 2차 출처**다. 그 값들이 적힌
+`claude.com/docs/claude-tag/overview`가 막혀 있다.
+
+**아직 못 읽은 것**: Claude Tag 공식 개요 쪽과 위 기사 둘. 본문을 붙여 주시면
+남은 2차 출처 줄도 1차로 갈아 끼우겠습니다.
 
 ## 기준선은 조용히 올리지 않는다 (2026-09-21 신설)
 
