@@ -115,3 +115,34 @@ def test_a_list_field_given_as_a_string_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(VocabError, match="목록"):
         load_vocab(path)
+
+
+def test_같은_이름이_두_번_나오면_막는다(tmp_path: Path) -> None:
+    """★ 2026-09-21 — 조용히 사라지는 구멍이었다.
+
+    `json.loads`는 키가 겹치면 뒤엣것만 남기고 앞엣것을 **말없이 버린다.** 그래서
+    「어휘가 늘었다」고 세면서 정작 한쪽이 없어질 수 있다. 영업 지침의 활동태그
+    「이벤트」와 유입 「이벤트」가 실제로 그럴 뻔했다.
+
+    `json.dumps`로는 겹친 키를 만들 수 없으므로 **원문을 직접 쓴다.**
+    """
+    path = tmp_path / "v.json"
+    body = json.dumps(_term(갈래="class"), ensure_ascii=False)
+    inflow = json.dumps(_term(갈래="유입"), ensure_ascii=False)
+    path.write_text(
+        '{"어휘": {"이벤트": ' + body + ', "이벤트": ' + inflow + "}}",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(VocabError, match="두 번"):
+        load_vocab(path)
+
+
+def test_겹친_이름을_막지_않으면_한쪽이_사라진다(tmp_path: Path) -> None:
+    """막는 이유를 값으로 보인다 — 기본 파서는 앞엣것을 버린다.
+
+    이 시험이 깨지면 `json`의 동작이 바뀐 것이고, 그때는 위 시험도 다시 봐야 한다.
+    """
+    raw = '{"이벤트": {"갈래": "활동태그"}, "이벤트": {"갈래": "유입"}}'
+
+    assert json.loads(raw) == {"이벤트": {"갈래": "유입"}}, "뒤엣것만 남는다"

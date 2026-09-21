@@ -89,9 +89,29 @@ def _term_from_json(name: str, payload: Any) -> VocabTerm:
     )
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """같은 이름이 두 번 나오면 막는다.
+
+    ★ 2026-09-21 — 조용히 사라지는 구멍이었다
+      `json.loads`는 키가 겹치면 **뒤엣것만 남기고 앞엣것을 버린다.** 사전이 이름으로
+      키를 잡으므로, 갈래가 달라도 값 이름이 같으면 한쪽이 말없이 없어진다.
+      영업 지침의 활동태그 「이벤트」와 유입 「이벤트」가 실제로 그럴 뻔했다.
+      이름이 겹치는 것 자체가 사전이 막으려는 사고이므로, 읽는 자리에서 잡는다.
+    """
+    seen: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in seen:
+            raise VocabError(
+                f"어휘 이름 {key!r}가 두 번 나옵니다. 갈래가 달라도 이름은 하나여야 합니다 "
+                "— 겹치면 뒤엣것만 남고 앞엣것이 조용히 사라집니다."
+            )
+        seen[key] = value
+    return seen
+
+
 def load_vocab(path: Path) -> Vocab:
     """어휘 사전을 읽는다. 사전 자체의 규칙 위반은 여기서 바로 막는다."""
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
     if not isinstance(raw, dict):
         raise VocabError(f"{path}: 최상위가 객체가 아닙니다")
     entries = raw.get("어휘")

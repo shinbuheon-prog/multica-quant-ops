@@ -889,6 +889,51 @@
    "소유자": "파이프라인",
    "근거": "tests/test_slack_notify.py 머리글 — 「할 일 있음」을 「밀렸습니다」로 뭉쳐 냈던 거짓말을 고정물로 박았다",
    "경로": "tests/test_slack_notify.py"
+  },
+  {
+   "파일": "check_project_skills.py",
+   "블록": "H",
+   "의미": "루틴이 부르는 스킬이 실재하는지 세는 대조 도구. 이름과 실재만 보고 스킬 내용은 열지 않는다",
+   "아닌것": "스킬을 설치하거나 고치지 않는다. 「레포 뼈대」와 「계정 설치본」을 갈라 세므로 뼈대만 있는 것을 설치됐다고 하지 않는다",
+   "소유자": "세션",
+   "근거": "tools/check_project_skills.py 머리글 + tests/test_check_project_skills.py",
+   "경로": "tools/check_project_skills.py"
+  },
+  {
+   "파일": "test_check_project_skills.py",
+   "블록": "H",
+   "의미": "스킬 대조 도구의 시험. 2026-09-21에 손으로 찾은 없는 스킬 2건을 도구가 같은 값으로 찾는지 고정한다",
+   "아닌것": "실제 계정 스킬을 읽지 않는다. 합성 이름만 쓰고 고객 데이터는 한 줄도 없다",
+   "소유자": "세션",
+   "근거": "tests/test_check_project_skills.py 머리글",
+   "경로": "tests/test_check_project_skills.py"
+  },
+  {
+   "파일": "영업원장_구조검수_20260921.md",
+   "블록": "H",
+   "의미": "「영업활동 운영」 지침과 실물을 대조한 결과와 원장 구조 개선안 — 원본 셋(캘린더·accounts.md·Gmail)과 나머지는 굽는다",
+   "아닌것": "지침 자체가 아니다. 반영은 사용자가 프로젝트에서 한다. 영업 원장의 사본도 아니다 — 가리키기만 한다",
+   "소유자": "세션",
+   "근거": "docs/영업원장_구조검수_20260921.md",
+   "경로": "docs/영업원장_구조검수_20260921.md"
+  },
+  {
+   "파일": "SKILL.md",
+   "블록": "H",
+   "의미": "데일리 활동 기록 스킬의 뼈대 — 언제 쓰나·읽는 원장·쓰는 곳·하지 않는 것. 日報(오전/오후)가 이것의 산출물이다",
+   "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 비로소 돈다. 고객 데이터는 한 줄도 없다",
+   "소유자": "사람",
+   "근거": "skills/cmkr-quick-log/SKILL.md + ops/ledgers/routines.백오피스제안.json#quick-log",
+   "경로": "skills/cmkr-quick-log/SKILL.md"
+  },
+  {
+   "파일": "SKILL.md",
+   "블록": "H",
+   "의미": "팔로우업 레이더 스킬의 뼈대 — 접촉이 끊긴 건을 주간으로 드러낸다",
+   "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 한다. 고객 데이터는 한 줄도 없다",
+   "소유자": "사람",
+   "근거": "skills/cmkr-followup-radar/SKILL.md + ops/ledgers/routines.백오피스제안.json#followup-radar",
+   "경로": "skills/cmkr-followup-radar/SKILL.md"
   }
  ],
  "_고친날": "2026-09-21"
