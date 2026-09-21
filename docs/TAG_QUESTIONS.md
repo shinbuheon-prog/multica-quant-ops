@@ -10,13 +10,11 @@
 
 1. `ops/ledgers/asset_meanings.seed.json`에서 그 행의 `블록`을 `H`로 바꾸고 `의미`·`아닌것`·`근거`를 채웁니다
    (근거는 「사람 기억 (2026-xx-xx 확인)」처럼 적으면 됩니다)
-2. 레포 폴더에서 갱신합니다:
+2. 레포 폴더에서 갱신합니다. 어느 사본인지 먼저 확인하십시오 —
+   `README.md`의 「자산 라벨」 절에 사본 목록을 내는 명령이 있습니다.
 
    ```powershell
-   # 레포를 찾아 그리로 이동한다 (.git이 있는 것만 고른다)
-   cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
-       Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
-       Select-Object -First 1 -ExpandProperty FullName)
+   cd "<고른 경로>"
    powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1
    ```
 

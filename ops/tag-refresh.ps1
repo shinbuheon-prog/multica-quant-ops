@@ -1,3 +1,8 @@
+﻿# 이 파일은 **UTF-8 BOM**으로 저장한다 (2026-09-21).
+#   Windows PowerShell 5.1은 BOM이 없으면 UTF-8을 ANSI(한국어 환경은 CP949)로 읽는다.
+#   그러면 한글 주석·출력이 깨지고, 깨진 바이트가 파서까지 망가뜨린다 —
+#   실제로 2026-09-21 기기에서 그렇게 났다. 한글을 넣는 .ps1은 BOM이 필수다.
+
 # 자산 라벨 원장을 다시 계산한다. 파일을 더하거나 지운 날, 또는 주 1회(목) 돌린다.
 # 커밋은 하지 않는다 — 무엇을 담을지는 사람이 보고 정한다.
 #
@@ -35,7 +40,7 @@ try {
 
   Write-Host "[1/3] 훑기 — 추적 파일과 사라진 MANIFEST 이름" -ForegroundColor Cyan
   python -m multica_quant_ops.tagging.cli @scanArgs
-  if ($LASTEXITCODE -ne 0) { throw "훑기 실패 (exit $LASTEXITCODE)" }
+  if ($LASTEXITCODE -ne 0) { throw "훑기 실패 - exit code $LASTEXITCODE" }
 
   $seedArgs = @()
   if (-not $Check) { $seedArgs += '--write' }
@@ -44,7 +49,7 @@ try {
   Write-Host ""
   Write-Host "[2/3] 씨앗 — 근거 있는 의미를 붙인다" -ForegroundColor Cyan
   python tools\seed_asset_meanings.py @seedArgs
-  if ($LASTEXITCODE -ne 0) { throw "씨앗 실패 (exit $LASTEXITCODE)" }
+  if ($LASTEXITCODE -ne 0) { throw "씨앗 실패 - exit code $LASTEXITCODE" }
 
   Write-Host ""
   Write-Host "[3/3] 검사 — 어휘·짝·정의·경계·누락·기준선" -ForegroundColor Cyan

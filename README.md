@@ -108,17 +108,26 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 
 ### 자산 라벨
 
-먼저 레포 폴더로 이동합니다. 경로를 모르면 찾아서 바로 들어갑니다 (`.git`이 있는 것만 고릅니다):
+먼저 레포 폴더로 이동합니다. **자동으로 골라 주지 않습니다** — 사본이 여럿일 수 있어서,
+어디에 무엇이 있는지 보여 주고 사람이 고릅니다:
 
 ```powershell
-cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
-    Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
-    Select-Object -First 1 -ExpandProperty FullName)
+Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+  Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+  ForEach-Object {
+    [pscustomobject]@{
+      경로   = $_.FullName
+      브랜치 = (git -C $_.FullName rev-parse --abbrev-ref HEAD)
+      변경   = (git -C $_.FullName status --porcelain | Measure-Object -Line).Lines
+    }
+  } | Format-Table -AutoSize
 ```
 
-> 사본이 둘 이상일 수 있습니다. 위 한 줄은 **먼저 찾은 것**을 고르므로, 여러 벌을 두고
-> 쓰신다면 `pwd`로 어디에 들어왔는지 확인하십시오. 경로에 공백이나 한글이 있으면
-> 직접 칠 때 따옴표로 감싸야 합니다 — `cd "C:\...\Codex 활용\projects\multica-quant-ops"`.
+나온 목록에서 골라 직접 들어갑니다 (경로에 공백·한글이 있으면 따옴표 필수):
+
+```powershell
+cd "C:\Users\...\projects\multica-quant-ops"
+```
 
 그 폴더 안에서:
 

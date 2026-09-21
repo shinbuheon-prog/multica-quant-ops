@@ -207,20 +207,33 @@ PowerShell이 스크립트를 못 찾는다:
 The argument '.\ops\tag-refresh.ps1' to the -File parameter does not exist.
 ```
 
-경로를 모르면 찾아서 바로 들어간다 (`.git`이 있는 것만 고른다):
+어느 사본에 무엇이 있는지 **보여 주고 사람이 고른다.** 자동으로 골라 주지 않는다:
 
 ```powershell
-cd (Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
-    Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
-    Select-Object -First 1 -ExpandProperty FullName)
+Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+  Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+  ForEach-Object {
+    [pscustomobject]@{
+      경로   = $_.FullName
+      브랜치 = (git -C $_.FullName rev-parse --abbrev-ref HEAD)
+      변경   = (git -C $_.FullName status --porcelain | Measure-Object -Line).Lines
+    }
+  } | Format-Table -AutoSize
 ```
 
-**여기에 고정된 경로를 적지 않는 이유**: 클론 위치는 기기마다 다르고, 한 기기에 여러 벌이
-있을 수도 있다. 실제로 2026-09-18 안내에서 `$HOME\multica-quant-ops`라는 **있지도 않은 경로를
-예로 들어** 세 번 연속 실패했다. 확인하지 않은 값을 적지 않는다.
+```powershell
+cd "C:\Users\...\projects\multica-quant-ops"
+```
 
-> 위 한 줄은 **먼저 찾은 것**을 고른다. 여러 벌을 두고 쓴다면 `pwd`로 어디에 들어왔는지
-> 확인한다. 경로에 공백이나 한글이 있으면 직접 칠 때 따옴표로 감싼다.
+**여기에 고정된 경로를 적지도, 첫 번째를 자동으로 고르지도 않는 이유**: 클론 위치는
+기기마다 다르고 한 기기에 여러 벌이 있을 수 있다. 2026-09-18 안내에서
+`$HOME\multica-quant-ops`라는 **있지도 않은 경로를** 예로 들어 실패했고,
+2026-09-21에는 「첫 번째를 고르는」 한 줄이 **쓰려던 것과 다른 사본을** 골랐다.
+확인하지 않은 값을 적지 않고, 추측해서 고르지도 않는다.
+
+위 목록이 브랜치와 변경 수까지 내는 이유도 같다 — 이번 실패 셋
+(폴더가 아님 · 경로가 없음 · 사본이 다름)과 그 다음 실패(`main`에는 파일이 없음)를
+**한 화면에서 전부 볼 수 있게** 하려는 것이다.
 
 새 탭이나 재부팅 뒤라면 `ops\bootstrap-session.ps1`을 먼저 돌리는 것이 이 레포의 관례다 —
 폴더 이동·`.venv` 활성화·`PYTHONPATH`를 한 번에 해 준다.
@@ -247,6 +260,12 @@ powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-ref
 `tag-refresh.ps1`은 **기본이 반영**이다. `ops\backup-ledgers.ps1`이 `--pull`을 기본으로
 두는 것과 같은 자세 — 래퍼는 「루틴」이고 CLI는 「도구」다. **커밋은 하지 않는다.**
 달라진 것을 보여 주고 커밋 명령을 알려 줄 뿐이다.
+
+**`.ps1`은 UTF-8 BOM으로 저장한다.** Windows PowerShell 5.1은 BOM이 없으면 UTF-8을
+ANSI(한국어 환경은 CP949)로 읽어 한글이 깨지고, 깨진 바이트가 파서까지 망가뜨린다 —
+2026-09-21 기기에서 `tag-refresh.ps1`이 그렇게 났다. `ops/*.ps1` 중 한글이 든 것은
+`tag-refresh.ps1`·`tag-show.ps1`·`backup-ledgers.ps1` 셋이고, 앞 둘은 BOM을 넣었다.
+`backup-ledgers.ps1`은 아직 BOM이 없다 — 같은 위험이 남아 있다.
 
 `.venv`는 없어도 된다. 태그 쪽은 **stdlib만** 쓴다 (2026-09-18 확인: 서드파티 import 0건).
 `requirements-dev.txt`의 pytest·ruff·mypy는 시험 도구다.
