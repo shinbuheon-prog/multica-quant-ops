@@ -23,6 +23,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import re
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -136,3 +137,82 @@ def test_check_warns_before_anything_is_written(tmp_path: Path) -> None:
         lb.run(str(repo), [str(desk)], False, [str(desk)])
     assert "덮지 않은 파일" in buffer.getvalue()
     assert dest.read_text(encoding="utf-8") == "내가 쓴 절", "--check 가 썼다"
+
+
+# ── 사람 소유 목록이 조용히 빠지지 않게 (2026-09-21 사고에서 나온 것) ──────────
+#
+# 분류(cls)는 「만드는 스크립트가 있는가」를 묻는데, 백업이 물어야 하는 것은
+# 「잃으면 되찾을 수 있는가」다. main이 채점 드라이버 8벌을 복구하자
+# judgment_scores.csv가 생산자유실 → 재생성가능으로 바뀌어 MANIFEST에서 **조용히
+# 빠졌다.** 예고돼 있던 일인데(3ed551f) 아무 검사도 그걸 막지 않았다.
+#
+# 그래서 CLAUDE.md의 「사람 소유 파일은 덮어쓰지 않는다」 줄과 ALWAYS를 맞댄다.
+# 한 줄에 모아 둔 목록을 읽는 자세는 ops/ledgers/README.md의 원본 목록과 같다 —
+# 문장 안에 흩어 두면 뽑는 쪽이 옆 문단까지 긁어 온다.
+
+HUMAN_OWNED_LINE = "사람 소유 파일은 덮어쓰지 않는다"
+
+
+def _claude_md_human_owned() -> set[str]:
+    """CLAUDE.md의 그 한 줄에서 백틱 이름을 긁는다."""
+    for line in (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").splitlines():
+        if HUMAN_OWNED_LINE in line:
+            return set(re.findall(r"`([^`]+)`", line))
+    raise AssertionError(f"CLAUDE.md에 「{HUMAN_OWNED_LINE}」 줄이 없습니다")
+
+
+def test_claude_md의_사람_소유_목록과_ALWAYS가_같다() -> None:
+    """★ 두 대장이 갈라지면 여기서 깨진다.
+
+    sla.json↔코드 상수(독립검증 ⑱)·terms.json↔decision_roles.json(검사 ⑳)과 같은 방식.
+    한쪽만 고치면 조용히 어긋나고, 어긋난 쪽이 백업이면 사람이 적은 글이 사라진다.
+    """
+    선언 = _claude_md_human_owned()
+    코드 = set(lb.ALWAYS)
+
+    assert 선언 <= 코드, (
+        f"CLAUDE.md가 보호하라는데 ALWAYS에 없습니다: {sorted(선언 - 코드)}\n"
+        "분류가 「재생성가능」이 되는 순간 MANIFEST에서 조용히 빠집니다."
+    )
+
+
+def test_judgment_scores가_재생성가능이어도_담긴다() -> None:
+    """★ 2026-09-21에 실제로 빠졌던 그 경우를 값으로 고정한다."""
+    table = {
+        "judgment_scores.csv": {
+            "cls": "재생성가능",
+            "reads": [],
+            "producers": ["score8_full.py"],
+            "producers_alive": ["score8_full.py"],
+        },
+        "그냥재생성본.csv": {
+            "cls": "재생성가능",
+            "reads": [],
+            "producers": ["s1.py"],
+            "producers_alive": ["s1.py"],
+        },
+    }
+
+    out = lb.irreplaceable(table)
+
+    assert "judgment_scores.csv" in out, "사람이 적은 점수는 재생성가능이어도 담는다"
+    assert out["judgment_scores.csv"]["cls"] == "재생성가능·반드시"
+    assert out["judgment_scores.csv"]["always"], "왜 담는지가 비어 있으면 다음 사람이 지운다"
+    assert "그냥재생성본.csv" not in out, "진짜 재생성가능은 담지 않는다 — 검사가 늘 참이면 안 된다"
+
+
+def test_ALWAYS의_모든_항목에_이유가_적혀_있다() -> None:
+    """이유 없는 예외는 다음 사람이 「왜 있지」 하고 지운다."""
+    빈것 = sorted(f for f, why in lb.ALWAYS.items() if not str(why).strip())
+
+    assert not 빈것, f"이유가 비어 있는 항목: {빈것}"
+
+
+def test_레포에_없는_보호_파일은_조용히_지나간다() -> None:
+    """feedback_log.csv·watchlist_priceonly.csv는 지금 레포에 없다.
+
+    없는 것을 만들어 내는 장치가 아니라, **있는데 빠지는 것**을 막는 장치다.
+    """
+    out = lb.irreplaceable({})
+
+    assert out == {}, "표에 없는 파일을 ALWAYS가 만들어 내면 안 된다"
