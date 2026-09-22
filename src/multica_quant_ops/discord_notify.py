@@ -121,12 +121,22 @@ def build_discord_network_error_message(error: urllib.error.URLError) -> str:
 def send_discord_message(config: DiscordConfig, message: str) -> None:
     webhook_url = normalize_discord_webhook_url(config.webhook_url)
     payload = json.dumps({"content": message}, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(
-        webhook_url,
-        data=payload,
-        method="POST",
-        headers={"Content-Type": "application/json"},
-    )
+    # A malformed URL (a truncated secret, a missing scheme) makes Request() raise a raw
+    # ValueError. Letting it escape breaks this function's contract -- every caller only
+    # catches DiscordDeliveryError, so one bad secret took down channels that were fine.
+    try:
+        request = urllib.request.Request(
+            webhook_url,
+            data=payload,
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+    except ValueError as error:
+        raise DiscordDeliveryError(
+            f"DISCORD_WEBHOOK_URL is not a usable URL ({error}). "
+            "It should start with https://discord.com/api/webhooks/ -- "
+            "check the secret was pasted whole."
+        ) from error
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             body = response.read().decode("utf-8", errors="replace")

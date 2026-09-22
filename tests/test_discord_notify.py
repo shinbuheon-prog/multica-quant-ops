@@ -135,3 +135,23 @@ def test_main_exits_with_operator_friendly_message_on_delivery_error(
 
     with pytest.raises(SystemExit, match="Discord webhook connection was refused."):
         main()
+
+
+def test_URL이_깨지면_ValueError가_아니라_자기_예외를_낸다() -> None:
+    """★ 2026-09-22 (PR #13) — 이 함수의 계약은 「DiscordDeliveryError를 낸다」다.
+
+    잘린 Secret처럼 URL이 깨지면 `Request()`가 날것의 ValueError를 냈고, 부르는 쪽은
+    전부 DiscordDeliveryError만 잡으므로 그게 그대로 새어 나갔다.
+    routine_notify는 다음 채널을 못 가게 됐고, fundamentals/notify.py도 같은 구멍이었다.
+    """
+    import pytest as _pytest
+
+    from multica_quant_ops.discord_notify import (
+        DiscordConfig,
+        DiscordDeliveryError,
+        send_discord_message,
+    )
+
+    with _pytest.raises(DiscordDeliveryError) as caught:
+        send_discord_message(DiscordConfig(webhook_url="discord.com/스킴이-없다"), "본문")
+    assert "DISCORD_WEBHOOK_URL" in str(caught.value)

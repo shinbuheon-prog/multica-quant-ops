@@ -135,6 +135,41 @@ def test_한_채널이_죽어도_다음_채널은_계속_보낸다(monkeypatch: 
     assert len(failed) == 1 and "웹후크가 폐기됐습니다" in failed[0]
 
 
+def test_URL이_깨져도_다음_채널은_계속_보낸다(monkeypatch: pytest.MonkeyPatch) -> None:
+    """★ 2026-09-22 — 시험이 있었는데도 뚫렸다 (PR #13, Codex 봇이 잡음)
+
+    「한 채널이 죽어도 다음 채널은 간다」를 세는 시험이 이미 있었지만,
+    **터지는 방식을 하나만** 세고 있었다(DiscordDeliveryError). 잘린 Secret처럼
+    URL이 깨지면 `urllib.request.Request()`가 **날것의 ValueError**를 내고,
+    그건 아무도 안 잡아 deliver()를 통째로 뚫고 나갔다 — 멀쩡한 Slack까지 죽었다.
+
+    Secret을 잘못 붙여 넣는 것은 **가장 흔한 사고**다. 실물로 재현해서 센다
+    (가짜 예외를 던지는 대신 진짜 깨진 URL을 넣는다 — 그래야 같은 구멍이 다시 안 뚫린다).
+    """
+    보낸것: list[str] = []
+    monkeypatch.setattr(
+        "multica_quant_ops.slack_notify.send_slack_message",
+        lambda c, t: 보낸것.append("slack"),
+    )
+    sent, failed = rn.deliver(
+        "본문",
+        {
+            "DISCORD_WEBHOOK_URL": "discord.com/api/webhooks/스킴이-없다",
+            "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/X",
+        },
+    )
+    assert 보낸것 == ["slack"], "Discord가 깨졌다고 Slack까지 죽으면 안 된다"
+    assert sent == ["Slack"]
+    assert len(failed) == 1
+    assert "DISCORD_WEBHOOK_URL" in failed[0], "무엇을 고쳐야 하는지 이름으로 말해야 한다"
+
+
+def test_Slack_URL이_깨진_것도_사람_말로_말한다() -> None:
+    sent, failed = rn.deliver("본문", {"SLACK_WEBHOOK_URL": "hooks.slack.com/스킴이-없다"})
+    assert sent == []
+    assert len(failed) == 1 and "SLACK_WEBHOOK_URL" in failed[0]
+
+
 def test_Discord로_갈_때만_변환한다(monkeypatch: pytest.MonkeyPatch) -> None:
     """Slack에 `**굵게**`를 보내면 별표가 그대로 보인다. 채널마다 다르게 가야 한다."""
     받은것: dict[str, str] = {}
