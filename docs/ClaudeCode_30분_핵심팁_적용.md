@@ -26,6 +26,9 @@ Anthropic의 「Claude Code를 30분 안에 마스터하기」 세션 내용을 
 | 권한 설정 | 없었다(매번 승인) | `.claude/settings.json` — 아래 참고 |
 | 슬래시 명령 | 없었다 | `/mockup`(목업 반복 구현), `/verify`(작은 검사부터 돌려 표로 보고), `/weekly-summary`(git log로 주간 요약) |
 | 개인용 설정 | — | `.gitignore`에 `CLAUDE.local.md` · `.claude/settings.local.json` 추가 |
+| 스킬을 지침이 가리키기 | **한 번도 안 가리켰다** (`CLAUDE.md`·`AGENTS.md`에 「스킬」 grep 0건) | `CLAUDE.md`에 「스킬 — 이미 가진 것을 먼저 본다」 절. 계정 스킬 6종과 이 레포 규칙의 짝을 표로 |
+| 슬래시 명령과 스킬의 중복 | `/mockup`(13줄)과 계정 `mockup-iterate`(96줄)가 **같은 절차** | 절차 원본은 스킬. `/mockup`은 이 레포에서만 더할 규칙 셋만 남겼다 |
+| 스킬 설명 규격 | 뼈대 둘이 「~하는 스킬」로 시작 (절차 요약형) | `writing-skills`의 SDO 규격대로 **「언제 쓰나」만**. 앞머리 346→277 · 303→267자 |
 
 `.claude/settings.json`의 권한 규칙:
 - **자동 허용:** 테스트·린트·타입검사, 읽기 전용 git 명령
@@ -35,24 +38,68 @@ Anthropic의 「Claude Code를 30분 안에 마스터하기」 세션 내용을 
 ## 일부러 안 한 것
 
 - **`.mcp.json`(Playwright MCP):** 데스크톱 앱(Windows)과 웹 세션(리눅스)은 실행 명령이 달라서, 공유 파일 하나로는 한쪽이 깨진다. 웹 세션에는 Playwright가 이미 있다. 데스크톱 앱에서 브라우저 스크린샷이 필요하면 그 PC에서만 `claude mcp add playwright -- cmd /c npx -y @playwright/mcp@latest`(사용자 범위)로 붙인다.
-- **`skills/stock-deep-analysis`를 `.claude/skills/`로 옮기기:** 이 스킬은 계정 스킬로 이미 동기화되고 있다. 저장소 사본까지 자동으로 읽히면 두 벌이 경쟁한다. 지금 위치는 보관용으로 둔다.
-- **`/install-github-app`:** GitHub 이슈·PR에서 @claude를 부르는 앱이다. 비공개 저장소에 쓰기 권한을 주는 일이라 필요할 때 직접 판단한다.
+- **`skills/`를 `.claude/skills/`로 옮기기:** 지금 `skills/`에는 3종이 있고 **자동으로 읽히지 않는다**(2026-09-21 `ListSkills`로 확인). `stock-deep-analysis`는 계정에 동기화돼 그쪽으로 돌고, `cmkr-*` 둘은 이 레포가 아니라 **Cowork 프로젝트**에 들어갈 뼈대다. 옮기면 두 벌이 경쟁하므로 지금 자리는 보관·공유용으로 둔다.
+- **`/install-github-app`:** 웹/클라우드 세션은 **이미 GitHub MCP로** PR·CI·리뷰를 읽고 쓴다(PR #11에서 확인). 터미널 CLI에서 @claude 멘션이 필요해지면 그때 판단한다.
+
+## 2026-09-21 검수 — 선언과 실물을 대조했다
+
+이 문서가 적어 둔 것이 실제로 그러한지 값으로 확인했다. **적용됐다고 적은 것은 전부 진짜 있다.**
+낡은 것은 둘이었고 위 표·목록에서 고쳤다.
+
+| 문서의 선언 | 실물 | |
+|---|---|---|
+| 루트·하위 `CLAUDE.md` | 둘 다 있음 (루트는 이후 세 번 갱신) | ✅ |
+| `.claude/settings.json` | 있음·**추적됨** (allow 10 · ask 3 · deny 6) | ✅ |
+| 슬래시 명령 3개 | 있음·**추적됨** | ✅ |
+| `.gitignore` 로컬 설정 | 18·19행 | ✅ |
+| 「사용자가 손으로 커밋·push」 | **이미 돼 있다** — 컨테이너는 GitHub 클론인데 파일이 다 있다 | 정정 |
+| 「`skills/`엔 stock-deep-analysis뿐」 | 이제 **3종**, 둘은 동기화 안 된 뼈대 | 정정 |
+
+### 스킬 규격 — 정답지는 계정에 이미 있었다
+
+계정 스킬 `writing-skills`가 SKILL.md 규격을 못 박아 두었다. 핵심은 하나다:
+
+> `description`에 **절차를 요약하지 마라.** 설명이 워크플로를 요약하면
+> **에이전트가 본문을 안 읽고 설명만 따른다.** 「작업 사이에 코드 리뷰」라고 적었더니
+> 순서도에 리뷰가 둘인데 하나만 했다.
+
+「무엇을 하는가」가 아니라 **「언제 쓰나」**만 적는 것이 규칙이다. 앞머리 전체 1024자·설명 500자 이내.
+
+| 스킬 | 앞머리 | 설명 | |
+|---|---:|---:|---|
+| `cmkr-quick-log` | 346 → **277** | 299 → **234** | 「~하는 스킬」 → 「~할 때 사용한다」 |
+| `cmkr-followup-radar` | 303 → **267** | 251 → **219** | 같음 |
+| `stock-deep-analysis` | 399 | 351 | **안 고쳤다** — 아래 참고 |
+
+`stock-deep-analysis`도 「3단계와 DCF/RIM/EVA…」로 절차를 요약해 같은 함정에 있다.
+다만 **계정에서 실제로 도는 스킬**이고 레포 사본만 고치면 두 벌이 어긋나므로 손대지 않았다.
+고치려면 계정 쪽에서 한 번에 해야 한다.
+
+### ★ 이번 검수에서 나온 가장 중요한 것 — 뼈대 둘이 기존 스킬과 겹친다
+
+`ListSkills`로 이 계정이 실제로 쥔 스킬을 조회하니, 이미 도는 **`cmkr-monthly-activity`가
+「日報 만들어줘」·「방치된 딜 뭐 있어」·「재접촉 대상」을 자기 방아쇠로 적어 두었다.**
+이름은 「monthly」인데 실제로는 **일·주·월 셋을 다 받고 있다.**
+
+즉 「영업활동 운영」 지침의 세 갈래는 선언상 셋이지만 **실물은 한 스킬**이다.
+앞서 「없는 스킬 2건」이라고 센 것은 **이름 기준으로는 맞고, 기능 기준으로는 틀렸다** —
+기능은 없는 것이 아니라 한 곳에 뭉쳐 있었다.
+
+그래서 뼈대 둘을 **그대로 설치하면 같은 말에 두 스킬이 달려든다.** 두 파일 머리에
+경고를 박아 두었고, 고를 세 갈래는 그 안에 적었다. **사람이 정할 일이다.**
 
 ## 사용자가 손으로 할 것
 
-1. **커밋·push (PowerShell):** 새 파일 7개와 .gitignore 수정을 커밋하고 push한다. 웹 세션은 push된 CLAUDE.md만 본다.
-   ```powershell
-   cd C:\Users\shin.buheon\projects\multica-quant-ops
-   git add CLAUDE.md fundamentals_pipeline/CLAUDE.md .claude/settings.json .claude/commands docs/ClaudeCode_30분_핵심팁_적용.md .gitignore
-   git commit -m "Claude Code 프로젝트 설정: CLAUDE.md·권한·슬래시 명령"
-   git pull --rebase
-   git push
-   ```
-2. **터미널 CLI를 쓸 때만:**
+1. ~~커밋·push~~ — **끝났습니다.** 이 컨테이너는 GitHub에서 새로 클론한 것인데
+   `CLAUDE.md`·`.claude/settings.json`·명령 3개가 전부 있습니다. 즉 push됐습니다.
+2. **뼈대 둘의 겹침을 어떻게 풀지 고르기** ← 지금 걸려 있는 것.
+   위 「★ 이번 검수에서 나온 가장 중요한 것」의 세 갈래 중 하나.
+   **고르기 전에는 설치하지 마십시오** — 같은 말에 두 스킬이 달려듭니다.
+3. **터미널 CLI를 쓸 때만:**
    - `/terminal-setup`: Shift+Enter로 줄바꿈
    - `/theme`: 테마
    - macOS 받아쓰기: 해당 없음(Windows 사용)
-3. **확인:** 새 세션에서 `/memory`를 치면 불러온 CLAUDE.md 목록이 보인다. `/`를 치면 `/mockup`·`/verify`·`/weekly-summary`가 보여야 한다.
+4. **확인:** 새 세션에서 `/memory`를 치면 불러온 CLAUDE.md 목록이 보인다. `/`를 치면 `/mockup`·`/verify`·`/weekly-summary`가 보여야 한다.
 
 ## 손에 익힐 단축키 (세션 내용)
 

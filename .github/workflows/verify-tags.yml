@@ -1,0 +1,129 @@
+# 자산 라벨 원장이 낡거나 섞이지 않았는지 검사한다.
+#
+# ★ 왜 필요한가 (2026-09-18 신설)
+#   자산의 「의미」는 사람만 적을 수 있고, 어떤 수집기도 다시 만들지 못한다.
+#   judgment_scores.csv가 사라져 층 검사가 452에서 170으로 떨어진 일이 그 증거다.
+#   그런 값을 담는 원장이라면 「조용히 낡는 것」을 사람이 알아채기를 기다리면 안 된다.
+#
+# ★ 무엇을 증명하는가
+#   ① 새로 만든 파일에 자산 라벨이 빠지지 않았다 (검사 ⑤)
+#   ② 어휘에 없는 이름이 라벨에 들어오지 않았다 (검사 ①②③)
+#   ③ 기계가 사람 라벨을 만들거나 바꾸지 않았다 (검사 ④)
+#   ④ 자산 수와 의미 적힌 수가 기준선 아래로 내려가지 않았다 (ops/tag_floor.json)
+#   ⑤ 두 번 돌려 같은 바이트가 나오고, 그 결과가 커밋된 원장과 같다
+#     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
+#   ⑥ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
+#
+# ★ 왜 여기서 --write 하지 않는가
+#   쓰기는 사람이 한다. Actions가 원장을 자동으로 고치기 시작하면, 사람이 적은 의미가
+#   언제 왜 바뀌었는지가 커밋 이력에서 흐려진다. 여기서는 「달라졌다」를 알려 주기만 한다.
+name: Verify tags
+
+on:
+  push:
+    paths:
+      - 'src/multica_quant_ops/tagging/**'
+      - 'tests/test_tagging_*.py'
+      - 'ops/ledgers/assets.jsonl'
+      - 'ops/ledgers/tag_vocab.json'
+      - 'ops/tag_floor.json'
+      # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
+      # 이 두 줄이 없으면 .ps1만 고친 커밋에서 워크플로가 아예 뜨지 않아,
+      # 정확히 막으려던 경우를 놓친다.
+      - 'ops/**.ps1'
+      - 'tests/test_ops_script_encoding.py'
+      # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
+      # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
+      - 'tools/merge_routines.py'
+      - 'tools/drive_scan_import.py'
+      - 'src/multica_quant_ops/slack_notify.py'
+      - 'ops/ledgers/routines*.json'
+      - 'tests/test_merge_routines.py'
+      - 'tests/test_drive_scan_export.py'
+      - 'tests/test_slack_notify.py'
+      - 'ops/routines_floor.json'
+      - 'tools/check_project_skills.py'
+      - 'tests/test_check_project_skills.py'
+      - 'tests/test_skill_frontmatter.py'
+      - 'skills/**'
+  pull_request:
+    paths:
+      - 'src/multica_quant_ops/tagging/**'
+      - 'tests/test_tagging_*.py'
+      - 'ops/ledgers/assets.jsonl'
+      - 'ops/ledgers/tag_vocab.json'
+      - 'ops/tag_floor.json'
+      # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
+      # 이 두 줄이 없으면 .ps1만 고친 커밋에서 워크플로가 아예 뜨지 않아,
+      # 정확히 막으려던 경우를 놓친다.
+      - 'ops/**.ps1'
+      - 'tests/test_ops_script_encoding.py'
+      # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
+      # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
+      - 'tools/merge_routines.py'
+      - 'tools/drive_scan_import.py'
+      - 'src/multica_quant_ops/slack_notify.py'
+      - 'ops/ledgers/routines*.json'
+      - 'tests/test_merge_routines.py'
+      - 'tests/test_drive_scan_export.py'
+      - 'tests/test_slack_notify.py'
+      - 'ops/routines_floor.json'
+      - 'tools/check_project_skills.py'
+      - 'tests/test_check_project_skills.py'
+      - 'tests/test_skill_frontmatter.py'
+      - 'skills/**'
+  schedule:
+    # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
+    - cron: '0 20 * * 0'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 개발 도구 설치
+        run: pip install -r requirements-dev.txt
+
+      - name: 라벨 시험
+        run: PYTHONPATH=src python -m pytest tests/test_tagging_*.py -q
+
+      # 태그와 직접 관계는 없지만, 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
+      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수)
+        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py -q
+
+      - name: 업무 루틴 · 내보내기 · 알림 시험
+        run: PYTHONPATH=src python -m pytest tests/test_merge_routines.py tests/test_drive_scan_export.py tests/test_slack_notify.py -q
+
+      # 스킬 뼈대와 그 대조 도구. 앞머리 규격(writing-skills의 SDO)은 사람이 기억할 수
+      # 없으므로 여기서 센다 — 설명이 절차를 요약하면 본문이 안 읽힌다.
+      - name: 스킬 앞머리 규격 · 루틴↔스킬 대조
+        run: PYTHONPATH=src python -m pytest tests/test_skill_frontmatter.py tests/test_check_project_skills.py -q
+
+      - name: 병합 도구 자체검사
+        run: python tools/merge_routines.py --self-test
+
+      - name: 검사 ①~⑥
+        run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
+
+      - name: 재현성 — 두 번 돌려 같은 바이트인가
+        run: |
+          set -euo pipefail
+          cp ops/ledgers/assets.jsonl /tmp/before.jsonl
+          PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
+          PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
+          if ! cmp -s /tmp/before.jsonl ops/ledgers/assets.jsonl; then
+            echo "::error::스캔 결과가 커밋된 원장과 다릅니다. 로컬에서 scan --write 후 커밋하십시오."
+            diff <(cut -c1-120 /tmp/before.jsonl) <(cut -c1-120 ops/ledgers/assets.jsonl) | head -40
+            exit 1
+          fi
+          echo "원장이 최신입니다."

@@ -19,12 +19,39 @@
 - 테스트 `pytest -q` · 린트 `ruff check .` · 타입 `mypy src` · 빌드 `python -m compileall src`
 - 가장 작은 검사부터 돌린다. 종료코드는 `| tail`로 삼키지 말고 직접 확인한다
 
+## 스킬 — 이미 가진 것을 먼저 본다
+
+**계정 스킬 45종이 자동으로 붙어 있다.** 이 레포의 규칙과 짝인 것부터 쓴다 —
+같은 일을 여기서 다시 쓰면 두 벌이 되고, 두 벌은 반드시 어긋난다.
+
+| 계정 스킬 | 이 레포의 같은 규칙 |
+|---|---|
+| `mockup-iterate` | `/mockup`이 이걸 부른다. 절차 원본은 **스킬 쪽**이다 |
+| `verification-before-completion` | 「한 번도 안 돌아간 코드는 검증된 코드가 아니다」 |
+| `requesting-code-review` · `receiving-code-review` | `code_review.md` (AGENTS.md가 따르라고 지정) |
+| `finishing-a-development-branch` | 아래 git 절 |
+| `session-handoff` | 웹 세션이 문맥 압축으로 끊길 때 |
+| `skill-creator` · `writing-skills` | 스킬을 쓰거나 고칠 때의 **규격** |
+
+**레포 `skills/`는 자동으로 안 읽힌다.** Claude Code가 보는 자리는 `.claude/skills/`이고,
+`skills/`에 있는 것은 **보관·공유용**이다 (2026-09-21 `ListSkills`로 확인).
+`stock-deep-analysis`는 계정에도 동기화돼 있어 그쪽으로 돈다.
+
+루틴이 부르는 스킬이 실재하는지는 `python3 tools/check_project_skills.py`가 센다.
+「레포 뼈대」와 「계정 설치본」을 갈라 세므로, **뼈대만 있는 것은 아직 쓸 수 없다**는 뜻이다.
+
 ## 일하는 순서
 
 1. 탐색 — 관련 파일을 먼저 읽는다. 처음 보는 영역이면 코드베이스에 질문부터 한다(git log·blame 포함)
 2. 계획 — 여러 파일을 바꾸거나 판단이 걸린 작업은 **코드를 쓰기 전에 계획을 보여 주고** 확인받는다
 3. 구현 — 작게 바꾼다
 4. 검증 — 테스트, 화면이면 스크린샷을 찍어 목업과 나란히 비교(`/mockup`). 「한 번도 안 돌아간 코드는 검증된 코드가 아니다」
+5. 커밋 직전 — **`git add -A` 먼저, 그다음 `tag scan --write`를 맨 마지막에** 돌린다
+   - 스캔은 `git ls-files`로 파일을 센다. **추적 안 된 새 파일은 안 보인다** —
+     add 전에 스캔하면 「새로 0」이라고 나오고, 커밋한 다음 돌리는 사람이 지문 차이를 맞는다
+   - 원장이 파일 지문을 담으므로, 스캔 뒤에 한 글자라도 고치면 지문이 낡고
+     CI 재현성 검사가 빨갛게 된다
+   - 2026-09-21에 세 번 걸렸다 — 문서 고친 뒤 · 린트 고친 뒤 · add를 안 하고 스캔한 뒤
 
 ## 절대 규칙 (실제 사고에서 나온 것)
 
@@ -37,8 +64,13 @@
 
 ## git
 
-- **push는 사용자가 Windows PowerShell에서 한다.** 세션(데스크톱 앱·웹)은 커밋까지만 하거나 명령을 안내한다
-- 순서: (잠금이 남아 있으면 `.git/index.lock` 삭제) → add → commit → `git pull --rebase` → push
+**어디서 도는 세션인지에 따라 다르다.** 전에는 「push는 사용자가」 한 줄뿐이라
+웹 세션이 자기 브랜치에도 못 미는 것으로 읽혔다(2026-09-21 정정).
+
+- **웹/클라우드 세션**: 자기 `claude/…` 브랜치에 **커밋·push 한다** → PR로 main에 합친다.
+  **main에 직접 push 금지.**
+- **데스크톱 앱(Windows 로컬 클론)**: push는 **사용자가 PowerShell에서** 한다.
+  순서는 (잠금이 남아 있으면 `.git/index.lock` 삭제) → add → commit → `git pull --rebase` → push
 - 원격 main은 Actions가 매일 시세를 커밋하므로 push 전에 항상 `pull --rebase`
 
 ## 실행 환경별 차이

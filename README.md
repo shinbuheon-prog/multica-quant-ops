@@ -106,6 +106,57 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 
 이 실행은 티커별 JSON/한국어 리포트와 함께 `batch-summary-ko.txt` 운영 요약도 생성합니다.
 
+### 자산 라벨
+
+먼저 레포 폴더로 이동합니다. **자동으로 골라 주지 않습니다** — 사본이 여럿일 수 있어서,
+어디에 무엇이 있는지 보여 주고 사람이 고릅니다:
+
+```powershell
+Get-ChildItem $HOME -Recurse -Depth 4 -Directory -Filter multica-quant-ops -ErrorAction SilentlyContinue |
+  Where-Object { Test-Path (Join-Path $_.FullName ".git") } |
+  ForEach-Object {
+    [pscustomobject]@{
+      경로   = $_.FullName
+      브랜치 = (git -C $_.FullName rev-parse --abbrev-ref HEAD)
+      변경   = (git -C $_.FullName status --porcelain | Measure-Object -Line).Lines
+    }
+  } | Format-Table -AutoSize
+```
+
+나온 목록에서 골라 직접 들어갑니다 (경로에 공백·한글이 있으면 따옴표 필수):
+
+```powershell
+cd "C:\Users\...\projects\multica-quant-ops"
+```
+
+그 폴더 안에서 **먼저 최신으로 맞춥니다**. 2026-09-21에 뒤처진 체크아웃으로 재는 바람에
+「되살릴 수 없는 파일 77개」가 나왔는데 실제로는 72개였습니다 — 값은 체크아웃에 따라
+달라집니다:
+
+```powershell
+git pull
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1          # 갱신 + 검사
+powershell -ExecutionPolicy Bypass -File .\ops\tag-refresh.ps1 -Check   # 쓰지 않고 점검만
+powershell -ExecutionPolicy Bypass -File .\ops\tag-show.ps1             # 지금 답해야 할 것
+powershell -ExecutionPolicy Bypass -File .\ops\backup-ledgers.ps1       # 대장 백업 (씁니다)
+```
+
+세 스크립트 모두 맨 앞에 **지금 서 있는 커밋**을 찍습니다. 숫자가 이상하면 거기부터
+보십시오. `backup-ledgers.ps1`은 **씁니다** — 점검만 하려면:
+
+```powershell
+python tools\ledger_backup.py --check --from "$HOME\Desktop\AI투자시스템"
+```
+
+레포 밖에서 부르려면 전체 경로를 줍니다 — 스크립트가 알아서 레포로 옮겨 갑니다:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\경로\multica-quant-ops\ops\tag-refresh.ps1
+```
+
 ## 문서
 
 - [Ops Pack](ops/README.md)
@@ -121,6 +172,9 @@ powershell -ExecutionPolicy Bypass -File .\ops\prepare-multi-ticker.ps1 -Tickers
 - [GAS Dashboard Guide](docs/GAS_DASHBOARD.md)
 - [Telegram Integration Guide](docs/TELEGRAM_INTEGRATION.md)
 - [Discord Integration Guide](docs/DISCORD_INTEGRATION.md)
+- [자산 라벨 — 제품 요구사항](docs/TAG_PRD.md)
+- [자산 라벨 — 구조](docs/TAG_ARCHITECTURE.md)
+- [자산 라벨 — 단계](docs/TAG_ROADMAP.md)
 - [Solution Overview](docs/SOLUTION_OVERVIEW.md)
 - [Use Cases](docs/USE_CASES.md)
 - [Workflow Guide](docs/WORKFLOWS.md)

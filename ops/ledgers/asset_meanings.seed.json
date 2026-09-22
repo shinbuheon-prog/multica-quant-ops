@@ -1,0 +1,977 @@
+{
+ "_설명": "대체불가 92개에 의미를 붙이기 위한 씨앗 표. tools/seed_asset_meanings.py가 읽어 원장에 적용한다.",
+ "_왜": "사람이 원문을 읽고 판단해 적어 넣은 것은 어떤 수집기도 다시 만들지 못한다 — 2026-09-18 사고가 그것을 증명했다. 그 부류 91개가 지금 이름만 남아 있어서, 레포가 이미 말하고 있는 정의를 근거와 함께 옮겨 적는다.",
+ "_규칙": [
+  "① 이 표는 레포의 산문·docstring·층 label을 읽고 손으로 조립한 것이다. 정규식으로 뽑지 않았다 — 151KB 한국어 산문에서 기계 추출은 부서지기 쉽고, 부서지면 조용히 틀린 의미를 낸다.",
+  "② 그래서 행마다 「근거」를 박는다. 사람이 몇 초 만에 대조할 수 있어야 한다.",
+  "③ 블록 H는 레포가 「무엇이 들었는가」를 말하는 것, G는 「닿는 층」만 아는 것, 설명없음은 조사했으나 레포 어디에도 없는 것이다.",
+  "④ 「설명없음」은 빈 칸과 다르다. 빈 칸은 「아직 안 봤다」이고 이건 「보았는데 없더라」다. 안 갈라 두면 다음 사람이 같은 조사를 다시 한다.",
+  "⑤ 이미 사람이 적은 H는 이 표가 덮지 않는다. 덮으려면 --force를 명시해야 한다.",
+  "⑥ 데이터 파일 **자체의 머리글 주석**을 먼저 본다. 파일이 스스로 출처·수집일·경계 조건을 적어 둔 경우가 있다 — av_dividends.csv가 그랬는데 첫 조사는 문서만 보고 파일을 안 열어 「추론」으로 떨어뜨렸다.",
+  "⑦ 「읽는 층만 안다」로 넘기기 전에 **그 층이 살아 있는지** 확인한다. 살아 있으면 코드가 답한다 — snapshot_history.csv의 열 11개와 quant_extra.html의 구조가 build_ops_dash.py에 그대로 있었다."
+ ],
+ "_잰날": "2026-09-18",
+ "항목": [
+  {
+   "파일": "Code.gs",
+   "블록": "H",
+   "의미": "구글 시트에 붙여 넣는 Apps Script 본체",
+   "아닌것": "레포가 돌리는 코드가 아니다. 사람이 시트에 붙여 넣어야 도는 배포본이다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/gas/Code.gs 머리글 + 온톨로지.md",
+   "경로": "fundamentals_pipeline/gas/Code.gs"
+  },
+  {
+   "파일": "abb_ABBN_detail.json",
+   "블록": "H",
+   "의미": "관심종목 ABBN ABB(스위스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#abb_ABBN_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "ajinomoto_2802_detail.json",
+   "블록": "H",
+   "의미": "관심종목 2802 아지노모토(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#ajinomoto_2802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "ark_holdings_20260611.json",
+   "블록": "H",
+   "의미": "ARK 편입 종목 06/11 기준 파싱 원본",
+   "아닌것": "최신본이 아니다. 최신은 ark_holdings_20260904.json이다",
+   "소유자": "외부",
+   "근거": "ops/ledgers/폴더안내.md",
+   "경로": "ops/ark/ark_holdings_20260611.json"
+  },
+  {
+   "파일": "ark_holdings_20260904.json",
+   "블록": "H",
+   "의미": "ARK 편입 종목 09/04 기준 파싱 원본. 시트 「ARK편입수」가 읽는 최신 파일",
+   "아닌것": "실시간 조회가 아니다. 날짜가 박힌 스냅샷이고 30일 SLA가 붙어 있다",
+   "소유자": "외부",
+   "근거": "ops/ledgers/폴더안내.md + sla.json#ark_holdings"
+  },
+  {
+   "파일": "arqit_ARQQ_detail.json",
+   "블록": "H",
+   "의미": "관심종목 ARQQ 아킷퀀텀의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#arqit_ARQQ_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "av_dividend_coverage.csv",
+   "블록": "H",
+   "의미": "배당 유무를 확인한 종목 목록 — 「배당 없음」과 「안 알아봄」을 가르는 파일",
+   "아닌것": "배당 금액이 아니다. 확인 여부 쪽이고, 그 구분이 이 파일의 존재 이유다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/폴더안내.md#06표 + constraints_ledger.json#9"
+  },
+  {
+   "파일": "av_dividends.csv",
+   "블록": "H",
+   "의미": "수정주가 검산용 Alpha Vantage 배당 기록. 배당락일 기준이고 2026-04-01 이후만 담는다 — 원종가를 가진 구간이 그만큼이라서다",
+   "아닌것": "배당이 없는 종목 목록이 아니다. 여기 이름이 없으면 「배당이 없다」가 아니라 「아직 안 받아 왔다」이고, 둘을 섞으면 대조군이 대조군이 아니게 된다(실제로 BWXT·GLW·VRT를 그렇게 잘못 셌다)",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/av_dividends.csv#머리글(SOURCE·NOTE 7줄) + fundamentals_pipeline/s9p_adj_verify.py#docstring"
+  },
+  {
+   "파일": "av_overview_stage2.json",
+   "블록": "H",
+   "의미": "Alpha Vantage 원천 스냅샷. Stage 2 공식형 적정가치가 이걸 읽는다",
+   "아닌것": "적정가치 결과가 아니다. 그 입력인 원천 스냅샷이다",
+   "소유자": "외부",
+   "근거": "fundamentals_pipeline/verify_pipeline.py#712 + layer_graph.json#light_valuation_calc.py.label"
+  },
+  {
+   "파일": "budgets.json",
+   "블록": "H",
+   "의미": "비용 한도 대장. 한도와 함께 「넘기면」과 「끊기면」 두 칸을 적는다",
+   "아닌것": "실제 사용량이 아니다. 정책 쪽이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#1517"
+  },
+  {
+   "파일": "change_events.csv",
+   "블록": "H",
+   "의미": "등급변경·50일선돌파·200일선돌파·급변을 append로 쌓는 표C",
+   "아닌것": "주간 스냅샷이 아니다 — 그건 ticker_status.csv이고 매주 통째로 덮어쓴다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#40"
+  },
+  {
+   "파일": "consensus_latest.csv",
+   "블록": "H",
+   "의미": "세션이 consensus_collect.py로 넣은 최신 애널리스트 컨센서스",
+   "아닌것": "자동 갱신물이 아니다. 세션이 넣을 때만 갱신된다",
+   "소유자": "외부",
+   "근거": "ops/ledgers/온톨로지.md#58"
+  },
+  {
+   "파일": "constraints_ledger.json",
+   "블록": "H",
+   "의미": "못 하는 일 / 아직 안 한 일 / 끝난 일 대장 (FIXED·GOAL·DONE)",
+   "아닌것": "틀렸던 것 대장이 아니다 — 그건 defect_ledger.json이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#655 + 폴더안내.md"
+  },
+  {
+   "파일": "core_gate.json",
+   "블록": "H",
+   "의미": "코어 게이트 정책 한 곳. core_gate.py가 이 선언으로 판정한다",
+   "아닌것": "후보를 고르지 않는다. 통과했는지만 적는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#46,1564"
+  },
+  {
+   "파일": "core_watch.csv",
+   "블록": "H",
+   "의미": "사람이 적은 코어(집중모니터링) 편입 상태",
+   "아닌것": "판정이 아니다. 파이프라인은 옮기기만 하고 게이트 밖 종목을 넣어도 막지 않는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#47"
+  },
+  {
+   "파일": "decision_roles.json",
+   "블록": "H",
+   "의미": "지표 시트 45열이 각각 H(사람 판단)·R(규칙)·G(가이드) 중 무엇인지의 선언",
+   "아닌것": "값이 아니다 — 값은 sheet_export.csv에 있고 이건 그 값의 성질이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/decision_roles.json#_원칙"
+  },
+  {
+   "파일": "deep_analysis_index.csv",
+   "블록": "H",
+   "의미": "심층분석 색인 (사람 소유·append 전용). ticker·analyzed_on·skill_score·skill_verdict·file·note",
+   "아닌것": "덮어쓰는 표가 아니다. 아래로만 쌓고 옛 행은 지우지 않는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/폴더안내.md + 온톨로지.md#49,1652"
+  },
+  {
+   "파일": "defect_ledger.json",
+   "블록": "H",
+   "의미": "틀렸던 것 대장. 무엇이 틀렸고 지금 그걸 막는 검사가 무엇인지",
+   "아닌것": "못 하는 일 목록이 아니다 — 그건 constraints_ledger.json이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/폴더안내.md"
+  },
+  {
+   "파일": "drive_manifest.json",
+   "블록": "H",
+   "의미": "Drive 무결성 매니페스트 — 해시 기준값만 남기고 업로드는 하지 않는다",
+   "아닌것": "업로드 기록이 아니다. 업로드했다는 사실은 drive_sync_state.json이 적는다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_drive_manifest.py.label + s9t_drive_sync.py#51"
+  },
+  {
+   "파일": "drive_sync_state.json",
+   "블록": "H",
+   "의미": "Drive 업로드 동기화 상태. 확인한 사실만 적는다",
+   "아닌것": "업로드 실행 기록이 아니다. 「일치」와 「확인 안 함」을 일부러 갈라 둔 파일이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#168,207"
+  },
+  {
+   "파일": "external_runs.json",
+   "블록": "H",
+   "의미": "외부 실행(Actions 등) 기록. 상태는 세션이 조회해 적고 도착은 검사가 파일에서 확인한다",
+   "아닌것": "자동 수집물이 아니다. 상태 칸은 사람이 적는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#1274"
+  },
+  {
+   "파일": "feedback_export.csv",
+   "블록": "H",
+   "의미": "GAS exportFeedback_()가 「피드백」 시트를 통째로 내보낸 CSV",
+   "아닌것": "증분이 아니다. 매번 시트 전체를 다시 내보낸 것이다",
+   "소유자": "외부",
+   "근거": "fundamentals_pipeline/s9b_feedback.py#4,16,20 + gas/Code.gs#266"
+  },
+  {
+   "파일": "filing_alerts.csv",
+   "블록": "H",
+   "의미": "관심종목 공시 자동 감지가 「정밀분석 필요」로 판단한 공시만 남긴 표",
+   "아닌것": "공시 전량이 아니다. 접수일 레지스트리는 filings.txt 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#37"
+  },
+  {
+   "파일": "furukawa_5801_detail.json",
+   "블록": "H",
+   "의미": "관심종목 5801 후루카와전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#furukawa_5801_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "github_sheet_export_source.gs",
+   "블록": "H",
+   "의미": "sheet_export.csv를 Drive가 아니라 raw.githubusercontent.com에서 직접 읽는 refreshMetrics 대체본",
+   "아닌것": "Code.gs 전체가 아니다. 시트가 읽는 경로만 바꾼 조각이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/constraints_ledger.json#11 + 온톨로지.md#846",
+   "경로": "gas/cowork_sheet_bridge/github_sheet_export_source.gs"
+  },
+  {
+   "파일": "gsyuasa_6674_detail.json",
+   "블록": "H",
+   "의미": "관심종목 6674 GS유아사(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#gsyuasa_6674_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "hanwha_012450_detail.json",
+   "블록": "H",
+   "의미": "관심종목 012450 한화에어로스페이스의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#hanwha_012450_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "hd_009540_detail.json",
+   "블록": "H",
+   "의미": "관심종목 009540 HD한국조선해양의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#hd_009540_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "hds_6324_detail.json",
+   "블록": "H",
+   "의미": "관심종목 6324 하모닉드라이브시스템즈(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#hds_6324_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "health5b.txt",
+   "블록": "설명없음",
+   "의미": "",
+   "아닌것": "",
+   "소유자": "사람",
+   "근거": "읽는 층(score5b_full.py)만 안다. 무엇이 들었는지 말하는 문장이 없고 산출물도 없어 역산 불가"
+  },
+  {
+   "파일": "health6.txt",
+   "블록": "설명없음",
+   "의미": "",
+   "아닌것": "",
+   "소유자": "사람",
+   "근거": "읽는 층(score6_full.py)만 안다. 위와 같다"
+  },
+  {
+   "파일": "hyundaiautoever_307950_detail.json",
+   "블록": "H",
+   "의미": "관심종목 307950 현대오토에버의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#hyundaiautoever_307950_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "ipsen_IPSEY_detail.json",
+   "블록": "H",
+   "의미": "관심종목 IPSEY 입센(프랑스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#ipsen_IPSEY_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "judgment_scores.csv",
+   "블록": "H",
+   "의미": "사람이 원문을 읽고 매긴 채점 원장 — 투자점수·판정·건전성등급·근거·채점일",
+   "아닌것": "자동 계산물이 아니다. 어떤 수집기도 다시 만들지 못하고, 이것 하나가 층 검사 170↔452를 갈랐다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#1121,1717 + tools/rebuild_judgment_scores.py#22-26 + ops/ledgers/judgment_scores_복원경위.md",
+   "경로": "ops/ledgers/judgment_scores.csv"
+  },
+  {
+   "파일": "judgment_scores_복원경위.md",
+   "블록": "H",
+   "의미": "judgment_scores.csv가 복원본이라는 사실과 그 경위 — 정답지(sheet_export.csv·portfolio-dashboard.html) 역산으로 되살린 방법, 원본과 다른 점 3가지, 다루는 규칙",
+   "아닌것": "채점 결과가 아니다. 점수는 judgment_scores.csv에 있고 이것은 그 파일을 인용하기 전에 읽어야 할 경위서다. analyst_upside_pct가 비어 있는 것은 실수가 아니라 결정이라는 사실이 여기에만 적혀 있다",
+   "소유자": "사람",
+   "근거": "파일 자체 머리글 — 「이 파일을 인용하기 전에 이 문서를 먼저 읽으십시오」",
+   "경로": "ops/ledgers/judgment_scores_복원경위.md"
+  },
+  {
+   "파일": "judgment_scores_복원본_20260918.csv",
+   "블록": "H",
+   "의미": "2026-09-18 사고 뒤 되살린 채점 원장 후보본. 제자리에 앉히는 일은 사람이 한다",
+   "아닌것": "원장 자체가 아니다. judgment_scores.csv로 이름을 바꿔 앉힐지는 사람이 정한다",
+   "소유자": "사람",
+   "근거": "tools/rebuild_judgment_scores.py#13-14 + docs/고도화현황점검_20260918.md#139"
+  },
+  {
+   "파일": "layer_graph.json",
+   "블록": "H",
+   "의미": "94개 층의 읽기·쓰기 지도. 무엇이 무엇에서 나오는지의 유일한 근거",
+   "아닌것": "실행 순서표가 아니다 — 순서는 run_pipeline.sh가 정한다",
+   "소유자": "파이프라인",
+   "근거": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다"
+  },
+  {
+   "파일": "light_valuation.json",
+   "블록": "H",
+   "의미": "detail_file이 없는 전 종목의 그레이엄 넘버 공식형 적정가치. 대상은 매번 동적으로 뽑는다",
+   "아닌것": "수작업 DCF가 아니다. 성장률·할인율 가정이 없는 공식형이고 고정 22종목도 아니다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#25-27"
+  },
+  {
+   "파일": "macro_series.csv",
+   "블록": "H",
+   "의미": "AV 6종 + FRED 2종(주택허가·미시간심리) 최근 26개월 사본. source·fetched_on 포함",
+   "아닌것": "국면 판정이 아니다. LEI 카드는 표시만 하고 판정하지 않는다",
+   "소유자": "외부",
+   "근거": "ops/ledgers/온톨로지.md#1622 + sla.json#macro_fetch"
+  },
+  {
+   "파일": "mitsubishielectric_6503_detail.json",
+   "블록": "H",
+   "의미": "관심종목 6503 미쓰비시전기(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#mitsubishielectric_6503_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "nabtesco_6268_detail.json",
+   "블록": "H",
+   "의미": "관심종목 6268 나브테스코(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#nabtesco_6268_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "nbim_exclusion_snapshot_20260908.json",
+   "블록": "H",
+   "의미": "NBIM 배제 목록을 이 시스템이 nbim.no에서 조회해 만든 날짜 스냅샷",
+   "아닌것": "사람이 적은 것이 아니다. 85개 티커 전수 대조로 BWXT·LHX 2건을 확인했다",
+   "소유자": "외부",
+   "근거": "ops/ledgers/온톨로지.md#38 + sla.json#nbim_exclusion"
+  },
+  {
+   "파일": "oxford_OXIG_detail.json",
+   "블록": "H",
+   "의미": "관심종목 OXIG 옥스포드인스트루먼츠(영국)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#oxford_OXIG_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "panel_crosssum.json",
+   "블록": "H",
+   "의미": "공시 원문이 스스로 밝힌 누계. 패널 셀에는 안 들어가고 분기 전기(轉記) 검산에만 쓴다",
+   "아닌것": "패널 값이 아니다. 분기를 잘못 옮겨 적으면 합이 안 맞는 것을 잡는 대조용이다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/verify_pipeline.py#1393"
+  },
+  {
+   "파일": "panel_merged.csv",
+   "블록": "H",
+   "의미": "분기 재무 원본 패널. 사람이 공시 원문을 읽고 넣은 값을 포함한다",
+   "아닌것": "정규화본이 아니다. 1층이 이걸 읽어 panel_pit.csv를 만든다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/폴더안내.md#06표"
+  },
+  {
+   "파일": "panel_merged_보강본_20260918.csv",
+   "블록": "H",
+   "의미": "SEC 팩트 재수집분으로 보강한 분기 재무 패널 — 8종목 70행, provenance 전부 「SEC XBRL 자동」",
+   "아닌것": "원본 패널이 아니다. 원본은 panel_merged.csv(688행)이고 이건 그 위에 덧댈 보강분이다",
+   "소유자": "파이프라인",
+   "근거": "파일의 note 열(70행 전부 「SEC companyfacts 최초 공시값 (tools/fill_panel_from_facts.py)」) + provenance 열"
+  },
+  {
+   "파일": "portfolio-dashboard_v1_backup.html",
+   "블록": "H",
+   "의미": "통합 대시보드의 진짜 원본 템플릿. s4_view가 「4층 화면 주입」마다 여기에 주입한다",
+   "아닌것": "백업본이 아니다. 이름은 backup이지만 이게 원본이고, 여기를 고쳐야 파이프라인 재실행 후에도 남는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#595"
+  },
+  {
+   "파일": "posco_022100_detail.json",
+   "블록": "H",
+   "의미": "관심종목 022100 포스코DX의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#posco_022100_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "prediction_accuracy.csv",
+   "블록": "H",
+   "의미": "90거래일 뒤 실현수익률과 대조한 예측 정확도",
+   "아닌것": "과정이 옳았는가가 아니다. 판정이 실제로 맞았는가라는 다른 축이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#36,993"
+  },
+  {
+   "파일": "price_keys.json",
+   "블록": "H",
+   "의미": "워크북 74종목의 가격키 — 어느 시세 피드를 어느 통화로 읽어야 하는가",
+   "아닌것": "시세가 아니다. 시세를 어디서 읽을지의 지정이고, 통화 불일치 판정의 근거다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py#3 + 온톨로지.md#296"
+  },
+  {
+   "파일": "quant_backtest.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션12 백테스트 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_backtest_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_extra.html",
+   "블록": "H",
+   "의미": "운영큐 섹션 꼬리에 붙는 블록. 「다음에 할 일」 상자를 정확히 하나 갖고, 섹션 7~12가 그 상자 앞에 끼워진다",
+   "아닌것": "번호가 붙은 섹션이 아니다. 섹션들을 받아 담는 그릇 쪽이고, 앵커가 하나가 아니면 빌드가 멈춘다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1135-1155 (_anchor='<div class=\"pend\">' · assert count==1)"
+  },
+  {
+   "파일": "quant_hardening.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션9 강화 3건 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_hardening_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_hero.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭 맨 앞의 히어로 카드",
+   "아닌것": "섹션이 아니다. 경고 상자 앞, 섹션 번호가 없는 도입부다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+  },
+  {
+   "파일": "quant_ic.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션7 IC 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_ic_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_leverage_ref.html",
+   "블록": "H",
+   "의미": "도입부에 붙는 레버리지 참고 블록",
+   "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+  },
+  {
+   "파일": "quant_price.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션11 시세 시계 분리 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_price_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_score5.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8 신규5 채점 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_score5_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_score5b.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8b 신규5b 채점 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_score5b_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_sheet.html",
+   "블록": "H",
+   "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션10 GAS 시트 조각",
+   "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#build_sheet_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+  },
+  {
+   "파일": "quant_tripod.html",
+   "블록": "H",
+   "의미": "히어로 카드 옆에 붙는 삼각대 도입 블록",
+   "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+  },
+  {
+   "파일": "rebuild_queue_state.csv",
+   "블록": "H",
+   "의미": "재빌드 대기 큐에서 사람이 처리했다고 적은 상태",
+   "아닌것": "대기 목록 자체가 아니다. 처리 표시 쪽이고, 적힌 건은 큐에서 빠진다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#42,1327"
+  },
+  {
+   "파일": "resonac_4004_detail.json",
+   "블록": "H",
+   "의미": "관심종목 4004 레조낙 홀딩스(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#resonac_4004_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "review_report8.json",
+   "블록": "설명없음",
+   "의미": "",
+   "아닌것": "",
+   "소유자": "사람",
+   "근거": "읽는 층(build_hardening_section.py·build_sheet_section.py)만 안다. 내용 설명 없음"
+  },
+  {
+   "파일": "review_v21.json",
+   "블록": "H",
+   "의미": "시세 시계 분리(v2.1) 당시의 검토 기록",
+   "아닌것": "미연결 산출물이 아니다. 그때의 판단 근거를 남긴 감사기록이라 하류 소비자가 없는 게 맞다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/unused_outputs.json#review_v21.json.사유"
+  },
+  {
+   "파일": "robostar_090360_detail.json",
+   "블록": "H",
+   "의미": "관심종목 090360 로보스타의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#robostar_090360_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "routines.json",
+   "블록": "H",
+   "의미": "운영 루틴 정책 — 무엇·언제·누가·허용 경과일",
+   "아닌것": "실행 이력이 아니다. 마지막으로 한 날은 일부러 안 적고 실물 파일에서 계산한다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#1634 + 폴더안내.md"
+  },
+  {
+   "파일": "run_baseline.json",
+   "블록": "H",
+   "의미": "직전 실행의 기준선. 9u층이 「지난 실행 대비 줄어든 것」을 이걸로 드러낸다",
+   "아닌것": "다시 만들 수 있는 값이 아니다. 재실행하면 오늘 값으로 덮여 사고 이전 기준선이 영영 사라진다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#s9u_run_delta.py.label + ops/ledgers/온톨로지.md#1261"
+  },
+  {
+   "파일": "run_pipeline.sh",
+   "블록": "H",
+   "의미": "층 105개를 순서대로 부르는 지휘자",
+   "아닌것": "층 지도가 아니다. 지도는 layer_graph.json이고 이건 실행 순서다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md (7회 언급)",
+   "경로": "fundamentals_pipeline/run_pipeline.sh"
+  },
+  {
+   "파일": "s1_normalize.py",
+   "블록": "H",
+   "의미": "1층 정규화 — 공시일과 수정주가를 맞춘다",
+   "아닌것": "원본 패널이 아니다. panel_merged.csv를 읽어 panel_pit.csv를 만드는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "layer_graph.json#s1_normalize.py.label",
+   "경로": "fundamentals_pipeline/pipeline/s1_normalize.py"
+  },
+  {
+   "파일": "sa_probe.csv",
+   "블록": "H",
+   "의미": "쓰이지 않는 잔재. 실물은 「probe,ok / 1,2」 두 줄이 전부이고 지금 이것을 읽는 층도 코드도 없다",
+   "아닌것": "검사가 읽는 내부 파일이 아니다 — 폴더안내.md가 그렇게 묶어 두었지만 2026-09-18 확인 시점에 읽는 곳이 0건이다",
+   "소유자": "사람",
+   "근거": "실물 13바이트 + layer_graph.json 읽는층 0 + 레포 전체 grep 0건 (2026-09-18 확인)"
+  },
+  {
+   "파일": "samsungheavy_010140_detail.json",
+   "블록": "H",
+   "의미": "관심종목 010140 삼성중공업의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#samsungheavy_010140_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "score5_full.json",
+   "블록": "H",
+   "의미": "신규5 정식 채점 (5항목) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
+   "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#score5_full.py.label(+reads/writes 구조)"
+  },
+  {
+   "파일": "score5b_full.json",
+   "블록": "H",
+   "의미": "신규5b 정식 채점 (ETN·LHX·LLY·OKLO·TWST) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
+   "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#score5b_full.py.label(+reads/writes 구조)"
+  },
+  {
+   "파일": "score6_full.json",
+   "블록": "H",
+   "의미": "신규6 정식 채점 (NRIX·PSNL) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
+   "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#score6_full.py.label(+reads/writes 구조)"
+  },
+  {
+   "파일": "sla.json",
+   "블록": "H",
+   "의미": "항목별 허용 경과일. 「며칠째」가 괜찮은 건지 판단하는 유일한 기준",
+   "아닌것": "신선도 값이 아니다 — 값은 매 실행 재고, 이건 넘으면 안 되는 선이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/폴더안내.md"
+  },
+  {
+   "파일": "snapshot_history.csv",
+   "블록": "H",
+   "의미": "관심종목 주간 스냅샷의 누적 이력(표A). 대시보드 「0. 주간관측 트렌드」가 최근 8주를 읽는다",
+   "아닌것": "주간 현황이 아니다. 매주 통째로 덮어쓰는 것은 ticker_status.csv이고 이건 아래로 쌓는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#470-486 (열 date·n_tickers·below_ma50·below_ma200·grade_a~f·avg_upside_pct·note를 그대로 읽는다)"
+  },
+  {
+   "파일": "strategy_allocation_applied.csv",
+   "블록": "H",
+   "의미": "실제로 적용된 전략 배분 (v4 = v3 숫자 + 시세 미확보 표시)",
+   "아닌것": "제안 배분이 아니다. 적용된 쪽이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/폴더안내.md + constraints_ledger.json#15"
+  },
+  {
+   "파일": "sumitomo_5802_detail.json",
+   "블록": "H",
+   "의미": "관심종목 5802 스미토모 전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#sumitomo_5802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "tdk_6762_detail.json",
+   "블록": "H",
+   "의미": "관심종목 6762 TDK(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
+   "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
+   "소유자": "사람",
+   "근거": "layer_graph.json#tdk_6762_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+  },
+  {
+   "파일": "terms.json",
+   "블록": "H",
+   "의미": "기계가 읽는 이름 사전. 지표 시트 45열의 정의·소유자·원천·헷갈리는 짝",
+   "아닌것": "산문 설명이 아니다 — 그건 온톨로지.md이고, 이건 검사가 읽는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/terms.json#_규칙"
+  },
+  {
+   "파일": "ticker_status.csv",
+   "블록": "H",
+   "의미": "관심종목 주간 스냅샷(표B). 매주 통째로 덮어쓴다",
+   "아닌것": "이력이 아니다. 누적은 snapshot_history.csv가 한다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#39"
+  },
+  {
+   "파일": "unified45.html",
+   "블록": "H",
+   "의미": "85종목 통합표 셸 — build_ops_dash가 __ALLROWS_JSON__을 치환해 채운다",
+   "아닌것": "45종목 표가 아니다. 변수명 unified45는 최초 도입 당시 이름을 그대로 쓰는 식별자일 뿐 화면에 안 나온다",
+   "소유자": "파이프라인",
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1377,1455"
+  },
+  {
+   "파일": "unused_outputs.json",
+   "블록": "H",
+   "의미": "만들어 놓고 아무도 안 읽는 산출물과 그 사유 (기준선·감사기록·미연결)",
+   "아닌것": "결함 목록이 아니다. 미연결이 곧 일감이라는 뜻이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/unused_outputs.json#_설명 + 폴더안내.md"
+  },
+  {
+   "파일": "valuation_freshness.json",
+   "블록": "H",
+   "의미": "워크북 Summary!A2의 「기준: YYYY-MM-DD 종가」 한 줄을 파싱한 신선도",
+   "아닌것": "값을 지우는 판정이 아니다. 낡았다는 사실을 표시만 한다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#55,251"
+  },
+  {
+   "파일": "valuation_manifest.json",
+   "블록": "H",
+   "의미": "밸류에이션 워크북 Summary 탭에서 뽑은 종목별 매니페스트 (rubric_version 포함)",
+   "아닌것": "워크북 자체가 아니다. extract_manifest.py가 xlsx에서 읽어 만든 색인이다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#230,243"
+  },
+  {
+   "파일": "vintage_복원본_20260918.csv",
+   "블록": "H",
+   "의미": "살아남은 화면에 박혀 있던 vintage 23행을 동결한 답지",
+   "아닌것": "재계산본이 아니다. 화면에 남아 있던 증거를 그대로 굳힌 것이라 대조 기준으로 쓴다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py#11,189"
+  },
+  {
+   "파일": "watchlist_priceonly_export.csv",
+   "블록": "H",
+   "의미": "가격만 보는 관심종목 내보내기(9ag층 산출물). 원본 15열 + 병합 2열",
+   "아닌것": "채점 대상이 아니다. GAS refreshWatchlist()가 별도 시트로 뿌린다",
+   "소유자": "파이프라인",
+   "근거": "ops/ledgers/온톨로지.md#50,1656,1669"
+  },
+  {
+   "파일": "watchlist_researched_manifest.json",
+   "블록": "H",
+   "의미": "심층분석이 끝난 관심종목 명부 — 티커별 detail_file·researched_on·method",
+   "아닌것": "분석 결과가 아니다. 어느 종목이 끝났고 파일이 어디 있는지를 가리키는 색인이다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#205-217"
+  },
+  {
+   "파일": "workbook_exclusions.json",
+   "블록": "H",
+   "의미": "밸류에이션 워크북을 만들지 않은 종목과 그 사유·다시 볼 조건",
+   "아닌것": "누락이 아니다. 의도된 축소이고 조건이 붙어 있다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#893,1018"
+  },
+  {
+   "파일": "온톨로지.md",
+   "블록": "H",
+   "의미": "이 시스템의 점수·라벨 필드 사전. 새 필드를 만들 때 코드보다 먼저 갱신한다",
+   "아닌것": "자산 라벨 사전이 아니다 — 그건 tag_vocab.json이다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/온톨로지.md#필드-사전"
+  },
+  {
+   "파일": "폴더안내.md",
+   "블록": "H",
+   "의미": "기기 대장 폴더 안내 — 어느 폴더에 무엇이 있고 언제 열어 보는가",
+   "아닌것": "용어 사전이 아니다. 그건 온톨로지.md다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/폴더안내.md 자체"
+  },
+  {
+   "파일": "grouping.py",
+   "블록": "H",
+   "의미": "제목에서 「벌을 가르는 꼬리」를 떼어 같은 것끼리 묶는 열쇠를 낸다. 복사본·버전·_OLD_·날짜·확장자 다섯 가지를 정해진 순서로 뗀다",
+   "아닌것": "같은 내용인지 보는 것이 아니다. 구글 Docs는 지문을 주지 않아 바이트로 못 비교하고, 이 모듈은 이름만 본다 — 그래서 결과는 「같은 것으로 보인다」이지 「같다」가 아니다",
+   "소유자": "파이프라인",
+   "근거": "2026-09-21 Drive 실측(파일 133 → 묶음 67) + tests/test_tagging_grouping.py의 실측 제목 21벌",
+   "경로": "src/multica_quant_ops/tagging/grouping.py"
+  },
+  {
+   "파일": "imported.py",
+   "블록": "H",
+   "의미": "바깥(Drive·기기·영업)이 내보낸 목록을 자산 후보로 바꾸는 공용 스캐너. 묶음 하나가 자산 하나가 되고 벌들은 최신순으로 rule.members에 들어간다",
+   "아닌것": "desk·stream·biz 세 벌이 아니다. 셋 다 「바깥이 내보내고 레포가 받는다」로 계약이 같아 한 벌로 합쳤다(2026-09-21)",
+   "소유자": "파이프라인",
+   "근거": "src/multica_quant_ops/tagging/scanners/imported.py 머리글 + docs/TAG_ARCHITECTURE.md",
+   "경로": "src/multica_quant_ops/tagging/scanners/imported.py"
+  },
+  {
+   "파일": "drive_scan_import.py",
+   "블록": "H",
+   "의미": "세션이 MCP로 읽은 Drive 목록을 scans/drive.json으로 만든다. 고객 자료를 폴더 id와 이름 두 겹으로 떨군다",
+   "아닌것": "Drive를 직접 읽는 도구가 아니다 — 파이썬은 MCP를 못 부른다. 세션이 읽어 넘긴 것을 받아 적는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "CLAUDE.md 고객정보 규칙 + tests/test_drive_scan_export.py",
+   "경로": "tools/drive_scan_import.py"
+  },
+  {
+   "파일": "drive.json",
+   "블록": "H",
+   "의미": "세션이 내보낸 Drive 파일 메타데이터 133건(2026-08-21 이후 수정분). 묶기와 대조의 입력이다",
+   "아닌것": "백업이 아니다. 내용은 한 글자도 담지 않고, 고객 자료는 담기 전에 떨궈져 있다. 손으로 고치지 않고 다시 내보내 통째로 간다",
+   "소유자": "세션",
+   "근거": "tools/drive_scan_import.py의 _질의·_제외 머리글",
+   "경로": "ops/ledgers/scans/drive.json"
+  },
+  {
+   "파일": "test_tagging_grouping.py",
+   "블록": "H",
+   "의미": "묶기 규칙 시험. 2026-09-21 Drive 실측 제목이 고정물이고, _partN이 버전이 아니라 조각이라는 반례를 따로 박아 두었다",
+   "아닌것": "scans/drive.json을 읽지 않는다 — 다시 내보내면 통째로 바뀌는 입력이라 거기 값을 박으면 재생성이 시험을 깬다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_tagging_grouping.py 머리글",
+   "경로": "tests/test_tagging_grouping.py"
+  },
+  {
+   "파일": "test_tagging_imported.py",
+   "블록": "H",
+   "의미": "바깥 스캐너 시험. 벌이 최신순인지, 스캐너가 R만 만드는지, members를 넣고도 기존 449행이 바이트 그대로인지를 본다",
+   "아닌것": "묶는 규칙 자체의 시험이 아니다 — 그건 test_tagging_grouping.py다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_tagging_imported.py 머리글",
+   "경로": "tests/test_tagging_imported.py"
+  },
+  {
+   "파일": "test_drive_scan_export.py",
+   "블록": "H",
+   "의미": "고객 자료 차단이 코드로 실제로 도는지 보는 시험. 합성 이름으로 두 겹을 확인하고, 이미 커밋된 내보내기가 차단 규칙을 스스로 통과하는지도 본다",
+   "아닌것": "고객사 이름을 적지 않는다. 적으면 막으려던 것을 레포에 넣는 꼴이다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_drive_scan_export.py 머리글 + CLAUDE.md 고객정보 규칙",
+   "경로": "tests/test_drive_scan_export.py"
+  },
+  {
+   "파일": "merge_routines.py",
+   "블록": "H",
+   "의미": "제안한 업무 루틴을 routines.json에 더하는 도구. 9ae층이 요구하는 필수 9키·마지막_실행_출처·기록_없는_이유를 쓰기 전에 강제하고, --gap으로 업무·자리·호출 분포를 센다",
+   "아닌것": "루틴을 고치는 도구가 아니다. 더하기만 하고 같은 id가 있으면 거부한다 — 고치는 것은 사람이 기기에서 한다",
+   "소유자": "파이프라인",
+   "근거": "tools/merge_routines.py 머리글 + tests/test_merge_routines.py가 9ae 소스에서 필수 키를 캐내 대조한다",
+   "경로": "tools/merge_routines.py"
+  },
+  {
+   "파일": "add-routines.ps1",
+   "블록": "H",
+   "의미": "병합을 기기에서 돌리는 래퍼. 기본은 실제 병합이고 -Check면 무엇이 더해지는지만 본다",
+   "아닌것": "레포에서 돌릴 것이 아니다. routines.json은 사본이라 기기가 원본이고, 레포 쪽에서 고치면 다음 백업과 방향이 부딪힌다",
+   "소유자": "사람",
+   "근거": "ops/README.md 12번 + ops/ledgers/README.md 「사본 파일은 레포 쪽에서 고치지 않는다」",
+   "경로": "ops/add-routines.ps1"
+  },
+  {
+   "파일": "routines.백오피스제안.json",
+   "블록": "H",
+   "의미": "routines.json에 더할 백오피스 루틴 넷의 제안 — 日報·月次활동보고·청구·행사 팔로우업. 업무·자리·호출·reads·writes 다섯 칸이 붙어 있다",
+   "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. MANIFEST에 행이 없어 백업이 건드리지 않는다",
+   "소유자": "사람",
+   "근거": "캘린더 실측(2026-09-01~21 26건) + Drive 실측(이용내역서 38건 9/10 일괄) + 스킬 cmkr-monthly-activity·cold-email-coffeechat",
+   "경로": "ops/ledgers/routines.백오피스제안.json"
+  },
+  {
+   "파일": "test_merge_routines.py",
+   "블록": "H",
+   "의미": "병합 도구가 9ae 계약을 지키는지 보는 시험. 필수 키 목록을 9ae 소스에서 정규식으로 캐내 대조하고, 층을 실제로 터뜨린 「일자=정수」를 고정물로 박았다",
+   "아닌것": "9ae층 자체의 시험이 아니다. 층은 자기 자체검사를 갖고 있고, 이 시험은 층에 들어가기 전에 막는 쪽이다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_merge_routines.py 머리글",
+   "경로": "tests/test_merge_routines.py"
+  },
+  {
+   "파일": "slack_notify.py",
+   "블록": "H",
+   "의미": "오늘 할 루틴과 밀린 루틴을 Slack Incoming Webhook으로 보낸다. 상태는 9ae가 낸 routine_calendar.json에서 읽고, 여기서는 사람 말로 옮겨 보내기만 한다",
+   "아닌것": "상태를 계산하지 않는다. 두 벌로 만들면 어긋나고, 어긋난 쪽이 알림이면 사람은 틀린 것을 믿는다. 또 받기 전용이 아니라 **보내기 전용**이다 — 받으려면 상시 엔드포인트가 필요하고 그건 「컨테이너는 보관하는 자리가 아니다」와 부딪힌다",
+   "소유자": "파이프라인",
+   "근거": "src/multica_quant_ops/slack_notify.py 머리글 + docs/SLACK_INTEGRATION.md. 커넥터를 안 쓰는 이유는 create_trigger가 「이 조직에서 connectors를 쓸 수 없다」고 거부한 실측(2026-09-21)",
+   "경로": "src/multica_quant_ops/slack_notify.py"
+  },
+  {
+   "파일": "remind-routines.yml",
+   "블록": "H",
+   "의미": "평일 08:00 KST에 9ae를 돌려 운영 캘린더를 만들고 그 요약을 Slack으로 보내는 워크플로",
+   "아닌것": "fundamentals_pipeline을 고치지 않는다. routines.json을 층 옆에 복사해 부르기만 한다. 그리고 Secret이 없어도 빨갛게 끝나지 않는다 — 알림이 없는 것과 파이프라인이 깨진 것은 다르다",
+   "소유자": "파이프라인",
+   "근거": ".github/workflows/remind-routines.yml 머리글 + docs/SLACK_INTEGRATION.md",
+   "경로": ".github/workflows/remind-routines.yml"
+  },
+  {
+   "파일": "SLACK_INTEGRATION.md",
+   "블록": "H",
+   "의미": "슬랙 루틴 리마인드 연동 안내 — Webhook 만드는 절차, 언제 오는지, 실패할 때 무엇을 보는지",
+   "아닌것": "투자 파이프라인 알림 안내가 아니다. 그건 TELEGRAM_INTEGRATION.md·DISCORD_INTEGRATION.md이고 이쪽은 업무 루틴이다",
+   "소유자": "사람",
+   "근거": "docs/SLACK_INTEGRATION.md",
+   "경로": "docs/SLACK_INTEGRATION.md"
+  },
+  {
+   "파일": "test_slack_notify.py",
+   "블록": "H",
+   "의미": "리마인드 본문이 사실을 말하는지, 보내기 실패가 사람에게 읽히는지 보는 시험. 네트워크를 타지 않고 urlopen을 갈아 끼운다",
+   "아닌것": "실제로 Slack에 보내 보는 시험이 아니다. Webhook URL은 비밀값이라 CI에 둘 수 없다",
+   "소유자": "파이프라인",
+   "근거": "tests/test_slack_notify.py 머리글 — 「할 일 있음」을 「밀렸습니다」로 뭉쳐 냈던 거짓말을 고정물로 박았다",
+   "경로": "tests/test_slack_notify.py"
+  },
+  {
+   "파일": "check_project_skills.py",
+   "블록": "H",
+   "의미": "루틴이 부르는 스킬이 실재하는지 세는 대조 도구. 이름과 실재만 보고 스킬 내용은 열지 않는다",
+   "아닌것": "스킬을 설치하거나 고치지 않는다. 「레포 뼈대」와 「계정 설치본」을 갈라 세므로 뼈대만 있는 것을 설치됐다고 하지 않는다",
+   "소유자": "세션",
+   "근거": "tools/check_project_skills.py 머리글 + tests/test_check_project_skills.py",
+   "경로": "tools/check_project_skills.py"
+  },
+  {
+   "파일": "test_check_project_skills.py",
+   "블록": "H",
+   "의미": "스킬 대조 도구의 시험. 2026-09-21에 손으로 찾은 없는 스킬 2건을 도구가 같은 값으로 찾는지 고정한다",
+   "아닌것": "실제 계정 스킬을 읽지 않는다. 합성 이름만 쓰고 고객 데이터는 한 줄도 없다",
+   "소유자": "세션",
+   "근거": "tests/test_check_project_skills.py 머리글",
+   "경로": "tests/test_check_project_skills.py"
+  },
+  {
+   "파일": "영업원장_구조검수_20260921.md",
+   "블록": "H",
+   "의미": "「영업활동 운영」 지침과 실물을 대조한 결과와 원장 구조 개선안 — 원본 셋(캘린더·accounts.md·Gmail)과 나머지는 굽는다",
+   "아닌것": "지침 자체가 아니다. 반영은 사용자가 프로젝트에서 한다. 영업 원장의 사본도 아니다 — 가리키기만 한다",
+   "소유자": "세션",
+   "근거": "docs/영업원장_구조검수_20260921.md",
+   "경로": "docs/영업원장_구조검수_20260921.md"
+  },
+  {
+   "파일": "SKILL.md",
+   "블록": "H",
+   "의미": "데일리 활동 기록 스킬의 뼈대 — 언제 쓰나·읽는 원장·쓰는 곳·하지 않는 것. 日報(오전/오후)가 이것의 산출물이다",
+   "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 비로소 돈다. 고객 데이터는 한 줄도 없다",
+   "소유자": "사람",
+   "근거": "skills/cmkr-quick-log/SKILL.md + ops/ledgers/routines.백오피스제안.json#quick-log",
+   "경로": "skills/cmkr-quick-log/SKILL.md"
+  },
+  {
+   "파일": "SKILL.md",
+   "블록": "H",
+   "의미": "팔로우업 레이더 스킬의 뼈대 — 접촉이 끊긴 건을 주간으로 드러낸다",
+   "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 한다. 고객 데이터는 한 줄도 없다",
+   "소유자": "사람",
+   "근거": "skills/cmkr-followup-radar/SKILL.md + ops/ledgers/routines.백오피스제안.json#followup-radar",
+   "경로": "skills/cmkr-followup-radar/SKILL.md"
+  },
+  {
+   "파일": "test_skill_frontmatter.py",
+   "블록": "H",
+   "의미": "레포 스킬의 SKILL.md 앞머리가 규격을 지키는지 세는 시험 — 길이(1024·500자)와 「설명은 언제 쓰나만」",
+   "아닌것": "스킬 내용의 품질을 보는 것이 아니다. 고객사 이름을 적지 않고 **모양**(메일·전화·법인표기)으로만 잡는다",
+   "소유자": "세션",
+   "근거": "계정 스킬 writing-skills의 「SKILL.md Structure」·「SDO」 절 + docs/ClaudeCode_30분_핵심팁_적용.md",
+   "경로": "tests/test_skill_frontmatter.py"
+  },
+  {
+   "파일": "routines.축보강제안.json",
+   "블록": "H",
+   "의미": "기존 루틴 16개에 업무·자리·호출 세 축을 뒤늦게 붙이는 제안. 행마다 그 값을 읽은 근거가 붙어 있다",
+   "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. 사람이 이미 적은 칸은 덮지 않는다",
+   "소유자": "세션",
+   "근거": "각 루틴의 무엇·근거·누가 칸 + .github/workflows의 cron 실측",
+   "경로": "ops/ledgers/routines.축보강제안.json"
+  },
+  {
+   "파일": "routines_floor.json",
+   "블록": "H",
+   "의미": "원장에 반드시 있어야 하는 루틴 id의 바닥. 줄어들면 병합 도구가 이름을 대며 막는다",
+   "아닌것": "정답 목록이 아니다 — 더하는 것은 자유다. 정말 그만둔 루틴은 사람이 빼고 왜인지 적는다",
+   "소유자": "사람",
+   "근거": "2026-09-21 기기 사고 — Cowork 세션이 원장을 다시 쓰며 tag-refresh를 흘렸다",
+   "경로": "ops/routines_floor.json"
+  },
+  {
+   "파일": "panel_merged_교체전_20260919.csv",
+   "블록": "설명없음",
+   "근거": "기기에만 있는 사람 소유 파일 — 레포는 내용을 못 본다. 이름이 「교체 전」이라 말하지만 무엇을 무엇으로 교체했는지는 원문을 아는 사람만 안다"
+  },
+  {
+   "파일": "panel_merged_합본_제안_20260919.csv",
+   "블록": "설명없음",
+   "근거": "같음 — 「합본 제안」이 어느 두 판을 합친 제안인지 레포에 적힌 곳이 없다"
+  }
+ ],
+ "_고친날": "2026-09-21"
+}
