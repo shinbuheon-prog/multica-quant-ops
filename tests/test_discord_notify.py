@@ -1,6 +1,7 @@
 import json
 import urllib.error
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -155,3 +156,86 @@ def test_URL이_깨지면_ValueError가_아니라_자기_예외를_낸다() -> N
     with _pytest.raises(DiscordDeliveryError) as caught:
         send_discord_message(DiscordConfig(webhook_url="discord.com/스킴이-없다"), "본문")
     assert "DISCORD_WEBHOOK_URL" in str(caught.value)
+
+
+def test_Discord가_요구하는_User_Agent를_붙인다(monkeypatch: "pytest.MonkeyPatch") -> None:
+    """★ 2026-09-22 (PR #13) — 시험은 다 통과했는데 **실제로는 한 번도 안 갔다.**
+
+    Discord는 Cloudflare 뒤에 있고, urllib 기본 서명(`Python-urllib/3.11`)을
+    「error code: 1010」으로 막는다. 로컬 시험은 전부 send를 가짜로 바꿔 놓아서
+    이걸 못 잡았고, 이 레포의 다른 호출자(fundamentals/notify.py)는 아직 없는 파일을
+    보고 돌아서 **한 번도 discord.com에 닿은 적이 없었다.**
+
+    그래서 여기서는 **보내는 요청 자체**를 붙들어 헤더를 센다.
+    """
+    import urllib.request as _ur
+
+    from multica_quant_ops.discord_notify import (
+        USER_AGENT,
+        DiscordConfig,
+        send_discord_message,
+    )
+
+    잡은것: dict[str, object] = {}
+
+    class _응답:
+        def read(self) -> bytes:
+            return b""
+
+        def getcode(self) -> int:
+            return 204
+
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *a: object) -> None:
+            return None
+
+    def _가짜열기(request: object, timeout: int = 0) -> "_응답":
+        잡은것["headers"] = dict(request.headers)  # type: ignore[attr-defined]
+        return _응답()
+
+    monkeypatch.setattr(_ur, "urlopen", _가짜열기)
+    send_discord_message(
+        DiscordConfig(webhook_url="https://discord.com/api/webhooks/1/x"), "본문"
+    )
+
+    headers = 잡은것["headers"]
+    assert isinstance(headers, dict)
+    # urllib이 헤더 이름을 Title-Case로 바꾼다
+    assert headers.get("User-agent") == USER_AGENT, (
+        "User-Agent가 없으면 Cloudflare가 1010으로 막는다 — 시험은 통과해도 실물은 안 간다"
+    )
+
+
+def test_1010은_URL_탓으로_돌리지_않는다(monkeypatch: "pytest.MonkeyPatch") -> None:
+    """엉뚱한 곳을 보게 만드는 메시지는 없는 것보다 나쁘다.
+
+    1010은 Secret이 틀린 것이 아니라 **클라이언트 서명**이 막힌 것이다.
+    「DISCORD_WEBHOOK_URL을 확인하라」고 하면 사람은 멀쩡한 Secret을 한참 들여다본다.
+    """
+    import urllib.error as _ue
+    import urllib.request as _ur
+
+    import pytest as _pytest
+
+    from multica_quant_ops.discord_notify import (
+        DiscordConfig,
+        DiscordDeliveryError,
+        send_discord_message,
+    )
+
+    def _막힌다(request: object, timeout: int = 0) -> None:
+        raise _ue.HTTPError(
+            "https://discord.com/api/webhooks/1/x", 403, "Forbidden", {},  # type: ignore[arg-type]
+            __import__("io").BytesIO(b"error code: 1010"),
+        )
+
+    monkeypatch.setattr(_ur, "urlopen", _막힌다)
+    with _pytest.raises(DiscordDeliveryError) as caught:
+        send_discord_message(
+            DiscordConfig(webhook_url="https://discord.com/api/webhooks/1/x"), "본문"
+        )
+    말 = str(caught.value)
+    assert "User-Agent" in 말
+    assert "not the problem" in 말, "URL을 보라고 하면 안 된다"
