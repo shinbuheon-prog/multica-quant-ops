@@ -31,6 +31,17 @@ class DiscordDeliveryError(RuntimeError):
     """Raised when Discord delivery fails with an operator-facing message."""
 
 
+# Discord sits behind Cloudflare, which rejects urllib's default `Python-urllib/3.11`
+# signature with "error code: 1010" -- a 403 that says nothing about what to fix.
+# Discord's API docs require this exact shape: DiscordBot ($url, $version).
+#
+# ★ 2026-09-22 -- found by actually sending. Every local test passed and CI was green,
+#   because nothing here had ever reached discord.com: this repo's only other caller
+#   (fundamentals/notify.py) runs on a file that does not exist yet, so its Discord
+#   path had never once been exercised against the real service.
+USER_AGENT = "DiscordBot (https://github.com/shinbuheon-prog/multica-quant-ops, 1.0)"
+
+
 def normalize_discord_webhook_url(webhook_url: str) -> str:
     parts = urlsplit(webhook_url.strip())
     if parts.netloc == "discordapp.com":
@@ -121,12 +132,22 @@ def build_discord_network_error_message(error: urllib.error.URLError) -> str:
 def send_discord_message(config: DiscordConfig, message: str) -> None:
     webhook_url = normalize_discord_webhook_url(config.webhook_url)
     payload = json.dumps({"content": message}, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(
-        webhook_url,
-        data=payload,
-        method="POST",
-        headers={"Content-Type": "application/json"},
-    )
+    # A malformed URL (a truncated secret, a missing scheme) makes Request() raise a raw
+    # ValueError. Letting it escape breaks this function's contract -- every caller only
+    # catches DiscordDeliveryError, so one bad secret took down channels that were fine.
+    try:
+        request = urllib.request.Request(
+            webhook_url,
+            data=payload,
+            method="POST",
+            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT},
+        )
+    except ValueError as error:
+        raise DiscordDeliveryError(
+            f"DISCORD_WEBHOOK_URL is not a usable URL ({error}). "
+            "It should start with https://discord.com/api/webhooks/ -- "
+            "check the secret was pasted whole."
+        ) from error
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             body = response.read().decode("utf-8", errors="replace")
@@ -134,6 +155,14 @@ def send_discord_message(config: DiscordConfig, message: str) -> None:
     except urllib.error.HTTPError as error:
         body = error.read().decode("utf-8", errors="replace")
         detail = parse_discord_error_body(body) or "Unknown Discord API error."
+        if "1010" in body:
+            # Cloudflare blocked the client signature, not the URL. Saying "check the
+            # webhook URL" here sends the operator to look at a secret that is fine.
+            raise DiscordDeliveryError(
+                "Cloudflare blocked the request by client signature (error 1010). "
+                "The webhook URL is not the problem -- the User-Agent is. "
+                f"Expected header: {USER_AGENT!r}. Detail: {detail}"
+            ) from error
         if error.code in {401, 403, 404}:
             raise DiscordDeliveryError(
                 f"Discord webhook URL was rejected. Check DISCORD_WEBHOOK_URL. Detail: {detail}"

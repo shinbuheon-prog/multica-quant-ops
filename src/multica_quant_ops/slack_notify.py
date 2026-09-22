@@ -134,12 +134,22 @@ def build_routine_digest(calendar: dict[str, Any]) -> str:
 
 def send_slack_message(config: SlackConfig, text: str) -> None:
     payload = json.dumps({"text": text}, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(
-        config.webhook_url.strip(),
-        data=payload,
-        method="POST",
-        headers={"Content-Type": "application/json"},
-    )
+    # URL이 깨져 있으면(잘린 Secret · 스킴 누락) Request()가 **날것의 ValueError**를 낸다.
+    # 그대로 새어 나가면 이 함수의 계약이 깨진다 — 부르는 쪽은 SlackDeliveryError만
+    # 잡으므로, 잘못 넣은 Secret 하나가 멀쩡한 다른 채널까지 같이 죽인다.
+    try:
+        request = urllib.request.Request(
+            config.webhook_url.strip(),
+            data=payload,
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+    except ValueError as error:
+        raise SlackDeliveryError(
+            f"{ENV_WEBHOOK} 이 쓸 수 있는 URL이 아닙니다({error}). "
+            "https://hooks.slack.com/services/ 로 시작해야 합니다 — "
+            "Secret이 통째로 붙여졌는지 보십시오."
+        ) from error
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             body = response.read().decode("utf-8", errors="replace")
