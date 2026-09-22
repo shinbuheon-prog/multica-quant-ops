@@ -16,8 +16,16 @@
 #   알림이면 사람은 틀린 것을 믿는다.
 #
 # ★ Secret이 없어도 빨갛게 만들지 않는다
-#   알림이 없는 것과 파이프라인이 깨진 것은 다르다. SLACK_WEBHOOK_URL이 없으면
+#   알림이 없는 것과 파이프라인이 깨진 것은 다르다. 보낼 채널이 하나도 없으면
 #   본문만 로그에 찍고 초록으로 끝낸다 — refresh-daily-prices.yml의 미러 단계와 같은 자세다.
+#
+# ★ 왜 채널이 둘인가 (2026-09-22)
+#   회사 Slack 워크스페이스에 **앱 설치 권한이 없어** Webhook URL을 못 받았다
+#   (「클래스 메서드 그룹에 앱을 설치할 권한이 없습니다」). 앱은 만들어지는데 설치가
+#   안 되고, 설치가 안 되면 URL이 안 나온다. Discord 개인 서버는 승인도 앱 설치도 없이
+#   채널 설정에서 웹후크가 바로 나오고, 이 레포에는 discord_notify.py가 시험과 함께
+#   이미 있었다. 그래서 **설정된 채널마다 보내고 없는 채널은 건너뛴다** —
+#   notify-filing-alerts.yml이 이미 쓰는 자세다. 자세한 것은 docs/SLACK_INTEGRATION.md.
 name: Remind routines
 
 on:
@@ -34,6 +42,7 @@ on:
   # 알림 코드나 루틴 원장을 고쳤을 때, 보내지 않고 본문이 멀쩡한지만 본다.
   pull_request:
     paths:
+      - 'src/multica_quant_ops/routine_notify.py'
       - 'src/multica_quant_ops/slack_notify.py'
       - 'ops/ledgers/routines.json'
       - '.github/workflows/remind-routines.yml'
@@ -72,22 +81,25 @@ jobs:
           mkdir -p /home/claude/pipeline/out
           cd /home/claude && python3 s9ae_routine_calendar.py
 
+      # 채널마다 표기가 달라(Slack `*x*` vs Discord `**x**`) 드라이런이 두 모양을 다 낸다.
+      # 설치하고 나서야 「별표가 그대로 보이네」를 아는 일이 없게 하려는 것이다.
       - name: 본문 확인 (보내지 않는다)
         run: |
-          PYTHONPATH=src python3 -m multica_quant_ops.slack_notify \
+          PYTHONPATH=src python3 -m multica_quant_ops.routine_notify \
             --calendar /home/claude/pipeline/out/routine_calendar.json \
             --dry-run
 
       # PR에서는 여기까지다 — 사람이 PR을 열 때마다 Slack이 울리면 안 된다.
-      - name: Slack으로 보낸다
+      - name: 설정된 채널로 보낸다
         if: github.event_name != 'pull_request' && inputs.dry_run != true
         env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
-            echo "::warning::SLACK_WEBHOOK_URL 이 없어 보내지 않았습니다. docs/SLACK_INTEGRATION.md 를 보십시오."
+          if [ -z "${DISCORD_WEBHOOK_URL:-}" ] && [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL·SLACK_WEBHOOK_URL 이 둘 다 없어 보내지 않았습니다. docs/SLACK_INTEGRATION.md 를 보십시오."
             exit 0
           fi
-          PYTHONPATH=src python3 -m multica_quant_ops.slack_notify \
+          PYTHONPATH=src python3 -m multica_quant_ops.routine_notify \
             --calendar /home/claude/pipeline/out/routine_calendar.json \
             --quiet-when-empty
