@@ -33,7 +33,7 @@
    "마지막_실행_출처": {
     "파일": "daily_prices.csv",
     "방식": "max_col",
-    "열": "date"
+    "열": "updated_at"
    },
    "허용_경과일": 7,
    "근거": "sla.json price_stale 7일 · 제약 대장 av-daily-budget",
