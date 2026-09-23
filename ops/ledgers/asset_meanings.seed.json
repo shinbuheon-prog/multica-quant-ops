@@ -1142,6 +1142,15 @@
    "소유자": "사람",
    "근거": "tests/test_share_prompts.py 머리글",
    "경로": "tests/test_share_prompts.py"
+  },
+  {
+   "파일": "core_universe.csv",
+   "블록": "H",
+   "의미": "코어 명단 — 종목마다 gate(통과/대기와 그 사유) · score · attractiveness · health · core_state(편입/대기) · picked_on을 담은 22행. source·source_sha 열이 스스로 출처를 적어 둔다 — sheet_export.csv의 특정 지문에서 뽑은 것이다",
+   "아닌것": "사람이 손으로 관리하는 core_watch.csv가 아니다. 이쪽은 sheet_export.csv에서 뽑아 만든 것이고 source_sha로 어느 판에서 나왔는지 말한다. 만드는 코드가 레포에 아직 없어 누가 굽는지는 이 원장이 모른다",
+   "소유자": "사람",
+   "근거": "ops/quarterly/core_universe.csv 머리행 12열 + 커밋 3413544 「sheet_export 최신화 (09-04→09-17) · 코어 명단 20→22」",
+   "경로": "ops/quarterly/core_universe.csv"
   }
  ],
  "_고친날": "2026-09-23"
