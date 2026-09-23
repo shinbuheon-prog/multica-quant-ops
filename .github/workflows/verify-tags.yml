@@ -12,7 +12,8 @@
 #   ④ 자산 수와 의미 적힌 수가 기준선 아래로 내려가지 않았다 (ops/tag_floor.json)
 #   ⑤ 두 번 돌려 같은 바이트가 나오고, 그 결과가 커밋된 원장과 같다
 #     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
-#   ⑥ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#   ⑥ 결함 대장이 「이 검사가 막는다」고 적은 것이 실제로 그 자리에 있다 (ops/defect_floor.json)
+#   ⑦ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
 #     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
 #
 # ★ 왜 여기서 --write 하지 않는가
@@ -47,6 +48,13 @@ on:
       - 'tests/test_check_project_skills.py'
       - 'tests/test_skill_frontmatter.py'
       - 'skills/**'
+      # 결함 대장 — 「지금 무엇이 그것을 막는가」가 사실인지 대조한다 (2026-09-23).
+      # 검사 파일이 이사하거나 지워지면 대장의 주장이 조용히 거짓이 되므로,
+      # tests/·tools/ 어느 쪽이 바뀌어도 이 워크플로가 떠야 한다.
+      - 'ops/ledgers/defect_ledger.json'
+      - 'ops/defect_floor.json'
+      - 'tools/check_defect_ledger.py'
+      - 'tests/test_defect_ledger.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -73,6 +81,13 @@ on:
       - 'tests/test_check_project_skills.py'
       - 'tests/test_skill_frontmatter.py'
       - 'skills/**'
+      # 결함 대장 — 「지금 무엇이 그것을 막는가」가 사실인지 대조한다 (2026-09-23).
+      # 검사 파일이 이사하거나 지워지면 대장의 주장이 조용히 거짓이 되므로,
+      # tests/·tools/ 어느 쪽이 바뀌어도 이 워크플로가 떠야 한다.
+      - 'ops/ledgers/defect_ledger.json'
+      - 'ops/defect_floor.json'
+      - 'tools/check_defect_ledger.py'
+      - 'tests/test_defect_ledger.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -111,6 +126,16 @@ jobs:
 
       - name: 병합 도구 자체검사
         run: python tools/merge_routines.py --self-test
+
+      # ★ 결함 대장이 하는 주장을 실물과 대조한다 (2026-09-23 신설)
+      #   대장 75건이 「이 검사가 막는다」를 파일·문구로 적어 두는데, 그게 사실인지는
+      #   아무도 안 봤다. 처음 대조하니 둘이 어긋나 있었다 — 하나는 검사가 이사하면서
+      #   포인터가 낡았고, 하나는 검사가 정말로 사라졌다. 대장은 15일 동안 둘 다
+      #   「막힘」이라고 말하고 있었다. 도구가 자체 판정을 내므로 시험과 둘 다 돌린다.
+      - name: 결함 대장 ↔ 실물 대조
+        run: |
+          python tools/check_defect_ledger.py
+          PYTHONPATH=src python -m pytest tests/test_defect_ledger.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
