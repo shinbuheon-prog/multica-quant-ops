@@ -93,10 +93,13 @@ def test_영업_개수_요약은_정수만_옮긴다(tmp_path: Path) -> None:
     scans = tmp_path / "ops" / "ledgers" / "scans"
     scans.mkdir(parents=True)
     (scans / "biz_counts.json").write_text(json.dumps(
-        {"잰날": "2026-09-23", "개수": {"Drive": 10, "메일": 3, "나쁜값": "문자열"}},
+        {"잰날": "2026-09-23", "개수": {"Drive_차단폴더": 10, "메일_보낸스레드_30일": 3,
+                                      "일정_팔로우업_30일": "문자열", "고객사": 5}},
         ensure_ascii=False), encoding="utf-8")
     b = stats.biz_stats(tmp_path)
-    assert b == {"measured_on": "2026-09-23", "counts": {"Drive": 10, "메일": 3}, "total": 13}
+    # 정해진 갈래 밖의 이름(「고객사」)과 정수가 아닌 값은 옮기지 않는다
+    assert b == {"measured_on": "2026-09-23",
+                 "counts": {"Drive_차단폴더": 10, "메일_보낸스레드_30일": 3}, "total": 13}
 
 
 def test_영업_개수_요약이_없으면_비워_둔다(tmp_path: Path) -> None:

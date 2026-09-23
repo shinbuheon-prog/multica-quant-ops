@@ -29,6 +29,8 @@ on:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
+      - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
       # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
@@ -98,6 +100,8 @@ on:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
+      - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
       # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).

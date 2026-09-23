@@ -34,6 +34,12 @@ ROUTINES = Path("ops/ledgers/routines.json")
 ROUTINE_GLOB = "ops/ledgers/routines*.json"
 FLOOR = Path("ops/tag_floor.json")
 BIZ_COUNTS = Path("ops/ledgers/scans/biz_counts.json")
+# 영업 개수 요약에 올 수 있는 이름은 **이것뿐이다** — 이름 칸이 열려 있으면 「고객사X: 3」이
+# 들어올 자리가 생긴다. 새 갈래가 필요하면 여기와 시험(test_tagging_biz_counts.py)을 같이 고친다.
+#   Drive_차단폴더       drive_scan_import.BLOCKED_PARENTS 바로 아래 파일 수(폴더 제외, id로 중복 제거)
+#   메일_보낸스레드_30일  Gmail `in:sent newer_than:30d` 스레드 수(id로 중복 제거)
+#   일정_팔로우업_30일    캘린더 「CMKR 팔로우업」의 최근 30일 일정 수
+BIZ_KEYS = ("Drive_차단폴더", "메일_보낸스레드_30일", "일정_팔로우업_30일")
 VOCAB = Path("ops/ledgers/tag_vocab.json")
 CONSTRAINTS = Path("ops/ledgers/constraints_ledger.json")
 DEFECTS = Path("ops/ledgers/defect_ledger.json")
@@ -157,16 +163,25 @@ def ledger_stats(root: Path) -> dict[str, Any]:
 
 
 def biz_stats(root: Path) -> dict[str, Any]:
-    """영업 자료는 레포에 들이지 않고 **개수만** 둔다 — 그 개수 요약을 옮긴다."""
+    """영업 자료는 레포에 들이지 않고 **개수만** 둔다 — 그 개수 요약을 옮긴다.
+
+    ★ 왜 해시도 아니고 개수만인가 (2026-09-23)
+      항목별 해시를 두면 대조는 되지만, 소금 없는 해시는 고객사 이름을 추측해 넣어 보면
+      되돌려진다(이름 → 해시 사전). 소금을 레포에 두면 같은 문제고, Secrets에 두면 CI가
+      대조를 못 한다. 그래서 레포에는 정해진 갈래(`BIZ_KEYS`)의 **정수만** 둔다.
+      이 파일은 사람이 커넥터로 세어 적는다 — 예약 세션에는 커넥터가 안 붙는다.
+    """
     path = root / BIZ_COUNTS
     if not path.exists():
         return {}
     payload = json.loads(path.read_text(encoding="utf-8"))
-    counts = payload.get("개수") or {}
+    raw = payload.get("개수") or {}
+    counts = {k: raw[k] for k in BIZ_KEYS
+              if isinstance(raw.get(k), int) and not isinstance(raw.get(k), bool)}
     return {
         "measured_on": payload.get("잰날"),
-        "counts": {k: v for k, v in counts.items() if isinstance(v, int)},
-        "total": sum(v for v in counts.values() if isinstance(v, int)),
+        "counts": counts,
+        "total": sum(counts.values()),
     }
 
 
