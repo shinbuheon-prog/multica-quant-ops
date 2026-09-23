@@ -34,6 +34,12 @@ ROUTINES = Path("ops/ledgers/routines.json")
 ROUTINE_GLOB = "ops/ledgers/routines*.json"
 FLOOR = Path("ops/tag_floor.json")
 BIZ_COUNTS = Path("ops/ledgers/scans/biz_counts.json")
+VOCAB = Path("ops/ledgers/tag_vocab.json")
+CONSTRAINTS = Path("ops/ledgers/constraints_ledger.json")
+DEFECTS = Path("ops/ledgers/defect_ledger.json")
+TERMS = Path("ops/ledgers/terms.json")
+GRAPH = Path("ops/ledgers/layer_graph.json")
+FLOOR_GLOB = "ops/*_floor.json"
 
 # 주당 분으로 바꿀 때의 곱. daily는 **영업일 5일**이다 — 日報는 평일에 쓴다.
 # 달력 7일로 곱한 값은 `weekly_hours_calendar`로 따로 낸다(페이지 캡션이 둘 다 말한다).
@@ -107,6 +113,47 @@ def floor_stats(root: Path) -> dict[str, Any]:
     return {"max_unmeaning": payload.get("max_unmeaning"), "min_assets": payload.get("min_assets")}
 
 
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _size(value: Any) -> int:
+    return len(value) if isinstance(value, (list, dict)) else int(value or 0)
+
+
+def ledger_stats(root: Path) -> dict[str, Any]:
+    """나머지 원장의 크기 — 어휘·제약·결함·용어·파이프라인 그래프·바닥 파일 수.
+
+    결함의 「막힘」은 **대장이 주장한 수**다(`막는 검사`가 null이 아닌 것). 그 주장이 실물과
+    맞는지는 `tools/check_defect_ledger.py`가 CI에서 보고, 틀리면 거기서 빨개진다.
+    """
+    out: dict[str, Any] = {}
+    vocab = _load(root / VOCAB)
+    if vocab:
+        entries = {k: v for k, v in vocab.get("어휘", {}).items() if isinstance(v, dict)}
+        by = Counter(str(v.get("갈래")) for v in entries.values())
+        out["vocab"] = {"total": len(entries), "categories": len(by), "routine_fields": by.get("루틴필드", 0)}
+    cons = _load(root / CONSTRAINTS)
+    if cons:
+        items = [i for i in cons.get("항목", []) if isinstance(i, dict)]
+        out["constraints"] = {"total": len(items),
+                              **dict(sorted(Counter(str(i.get("종류")) for i in items).items()))}
+    defects = _load(root / DEFECTS)
+    if defects:
+        items = [i for i in defects.get("항목", []) if isinstance(i, dict)]
+        claimed = sum(1 for i in items if i.get("막는 검사"))
+        out["defects"] = {"total": len(items), "blocked": claimed, "unblocked": len(items) - claimed}
+    terms = _load(root / TERMS)
+    if terms:
+        out["terms"] = {"total": _size(terms.get("용어"))}
+    graph = _load(root / GRAPH)
+    if graph:
+        out["graph"] = {"stages": _size(graph.get("단계")), "reads": _size(graph.get("읽기")),
+                        "writes": _size(graph.get("쓰기")), "mismatch": _size(graph.get("어긋남"))}
+    out["floors"] = {"files": len(list(root.glob(FLOOR_GLOB)))}
+    return out
+
+
 def biz_stats(root: Path) -> dict[str, Any]:
     """영업 자료는 레포에 들이지 않고 **개수만** 둔다 — 그 개수 요약을 옮긴다."""
     path = root / BIZ_COUNTS
@@ -128,6 +175,7 @@ def compute(root: Path, assets: Sequence[Asset], *, measured_on: str | None = No
         "routines": routine_stats(root),
         "pointers": pointer_stats(root, assets),
         "floor": floor_stats(root),
+        "ledgers": ledger_stats(root),
     }
     biz = biz_stats(root)
     if biz:
@@ -168,6 +216,13 @@ def render(stats: dict[str, Any]) -> str:
     if stats.get("floor"):
         f = stats["floor"]
         lines.append(f"바닥 — 의미 빈칸 ≤ {f['max_unmeaning']} · 자산 ≥ {f['min_assets']}")
+    led = stats.get("ledgers") or {}
+    if led:
+        v, c, d = led.get("vocab", {}), led.get("constraints", {}), led.get("defects", {})
+        g, t = led.get("graph", {}), led.get("terms", {})
+        lines.append(f"어휘 {v.get('total')}개 · {v.get('categories')}갈래 · 제약 {c.get('total')}건 · "
+                     f"결함 {d.get('total')}건(막힘 {d.get('blocked')} · 안막힘 {d.get('unblocked')}) · "
+                     f"용어 {t.get('total')} · 그래프 {g.get('stages')}단계 · 바닥 파일 {led['floors']['files']}")
     if stats.get("biz"):
         b = stats["biz"]
         lines.append(f"영업 (개수만, 잰 날 {b['measured_on']}) — {dist(b['counts'])}")
