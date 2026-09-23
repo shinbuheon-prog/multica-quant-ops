@@ -13,7 +13,8 @@
 #   ⑤ 두 번 돌려 같은 바이트가 나오고, 그 결과가 커밋된 원장과 같다
 #     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
 #   ⑥ 결함 대장이 「이 검사가 막는다」고 적은 것이 실제로 그 자리에 있다 (ops/defect_floor.json)
-#   ⑦ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#   ⑦ 검사가 「유도한 날짜」를 「박은 날짜」와 대조하지 않는다 (ops/pinned_date_floor.json)
+#   ⑧ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
 #     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
 #
 # ★ 왜 여기서 --write 하지 않는가
@@ -55,6 +56,12 @@ on:
       - 'ops/defect_floor.json'
       - 'tools/check_defect_ledger.py'
       - 'tests/test_defect_ledger.py'
+      # 박아 둔 날짜 — 「데이터가 좋아졌는데 검사가 실패했다」를 막는다 (2026-09-23).
+      # .py가 바뀌면 떠야 한다. 새 chk()가 어디서 생길지 모르기 때문이다.
+      - 'ops/pinned_date_floor.json'
+      - 'tools/check_pinned_dates.py'
+      - 'tests/test_pinned_dates.py'
+      - 'fundamentals_pipeline/**.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -88,6 +95,12 @@ on:
       - 'ops/defect_floor.json'
       - 'tools/check_defect_ledger.py'
       - 'tests/test_defect_ledger.py'
+      # 박아 둔 날짜 — 「데이터가 좋아졌는데 검사가 실패했다」를 막는다 (2026-09-23).
+      # .py가 바뀌면 떠야 한다. 새 chk()가 어디서 생길지 모르기 때문이다.
+      - 'ops/pinned_date_floor.json'
+      - 'tools/check_pinned_dates.py'
+      - 'tests/test_pinned_dates.py'
+      - 'fundamentals_pipeline/**.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -136,6 +149,15 @@ jobs:
         run: |
           python tools/check_defect_ledger.py
           PYTHONPATH=src python -m pytest tests/test_defect_ledger.py -q
+
+      # ★ 박아 둔 날짜 (2026-09-23 신설)
+      #   결함 대장 check-pinned-a-date-the-data-outgrew를 다시 막는 자리다. 그 결함을
+      #   막던 검사가 2026-09-19 리팩터에서 사라졌고, 대장은 그 뒤로도 「막힘」이라 말했다.
+      #   지금 박힌 7건을 고치는 것이 아니라 **새로 박는 것**을 막는다.
+      - name: 기대값에 박아 둔 날짜
+        run: |
+          python tools/check_pinned_dates.py
+          PYTHONPATH=src python -m pytest tests/test_pinned_dates.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
