@@ -20,7 +20,10 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SHARE = REPO_ROOT / "share" / "팀공유_도메인날리지"
+SHARE = REPO_ROOT / "share"
+# 실제로 공개되는 것은 정본 페이지다 — 그 파일이 검사 밖에 있으면 이 시험은 반쪽이다.
+검사할_확장자 = (".md", ".html")
+날리지 = SHARE / "팀공유_도메인날리지"
 
 SHAPES = {
     "메일 주소": r"[\w.+-]+@[\w-]+\.[\w.]+",
@@ -31,13 +34,17 @@ SHAPES = {
 
 
 def _docs() -> list[Path]:
-    return sorted(p for p in SHARE.rglob("*.md") if p.is_file())
+    return sorted(
+        p for p in SHARE.rglob("*")
+        if p.is_file() and p.suffix.lower() in 검사할_확장자
+    )
 
 
 def test_공유_폴더가_비어_있지_않다() -> None:
     """0건을 세고 통과하는 것이 가장 나쁜 실패 모양이다 — 먼저 입력을 센다."""
     found = _docs()
-    assert len(found) >= 6, f"문서가 {len(found)}개뿐입니다 — 폴더가 비었거나 경로가 틀렸습니다"
+    assert len(found) >= 7, f"문서가 {len(found)}개뿐입니다 — 폴더가 비었거나 경로가 틀렸습니다"
+    assert any(p.suffix == ".html" for p in found), "정본 페이지가 검사 범위에 없습니다"
 
 
 @pytest.mark.parametrize("label,pattern", sorted(SHAPES.items()))
@@ -53,7 +60,7 @@ def test_공유_폴더에_원장_실물이_섞여_있지_않다() -> None:
     """값은 안 옮긴다. 구조와 이유만 옮긴다 — README가 그렇게 선언했다."""
     strays = sorted(
         p.relative_to(REPO_ROOT).as_posix()
-        for p in SHARE.rglob("*")
+        for p in 날리지.rglob("*")
         if p.is_file() and p.suffix.lower() in {".csv", ".jsonl", ".xlsx", ".pdf"}
     )
     assert not strays, f"공유 폴더에 데이터 파일이 있습니다: {strays}"
@@ -61,6 +68,6 @@ def test_공유_폴더에_원장_실물이_섞여_있지_않다() -> None:
 
 def test_README가_무엇이_없는지를_적어_두었다() -> None:
     """「없다」는 선언이 사라지면 다음 사람이 여기에 실물을 넣는다."""
-    text = (SHARE / "README.md").read_text(encoding="utf-8")
+    text = (날리지 / "README.md").read_text(encoding="utf-8")
     assert "무엇이 여기 **없는가**" in text
     assert "모양으로" in text, "이름이 아니라 모양으로 막는다는 근거가 문서에 없습니다"
