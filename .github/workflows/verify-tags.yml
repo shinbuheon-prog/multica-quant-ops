@@ -12,7 +12,10 @@
 #   ④ 자산 수와 의미 적힌 수가 기준선 아래로 내려가지 않았다 (ops/tag_floor.json)
 #   ⑤ 두 번 돌려 같은 바이트가 나오고, 그 결과가 커밋된 원장과 같다
 #     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
-#   ⑥ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#   ⑥ 결함 대장이 「이 검사가 막는다」고 적은 것이 실제로 그 자리에 있다 (ops/defect_floor.json)
+#   ⑦ 검사가 「유도한 날짜」를 「박은 날짜」와 대조하지 않는다 (ops/pinned_date_floor.json)
+#   ⑧ 원장이 쓰는 **필드 이름**이 어휘에 선언돼 있다 (tag_vocab.json 갈래 「루틴필드」)
+#   ⑨ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
 #     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
 #
 # ★ 왜 여기서 --write 하지 않는가
@@ -47,6 +50,23 @@ on:
       - 'tests/test_check_project_skills.py'
       - 'tests/test_skill_frontmatter.py'
       - 'skills/**'
+      # 결함 대장 — 「지금 무엇이 그것을 막는가」가 사실인지 대조한다 (2026-09-23).
+      # 검사 파일이 이사하거나 지워지면 대장의 주장이 조용히 거짓이 되므로,
+      # tests/·tools/ 어느 쪽이 바뀌어도 이 워크플로가 떠야 한다.
+      - 'ops/ledgers/defect_ledger.json'
+      - 'ops/defect_floor.json'
+      - 'tools/check_defect_ledger.py'
+      - 'tests/test_defect_ledger.py'
+      # 박아 둔 날짜 — 「데이터가 좋아졌는데 검사가 실패했다」를 막는다 (2026-09-23).
+      # .py가 바뀌면 떠야 한다. 새 chk()가 어디서 생길지 모르기 때문이다.
+      - 'ops/pinned_date_floor.json'
+      - 'tools/check_pinned_dates.py'
+      - 'tests/test_pinned_dates.py'
+      - 'fundamentals_pipeline/**.py'
+      # 원장 필드 이름 — 「이 문서 없이 만들어진 필드」를 막는다 (2026-09-23).
+      # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
+      - 'tools/check_ledger_fields.py'
+      - 'tests/test_ledger_fields.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -73,6 +93,23 @@ on:
       - 'tests/test_check_project_skills.py'
       - 'tests/test_skill_frontmatter.py'
       - 'skills/**'
+      # 결함 대장 — 「지금 무엇이 그것을 막는가」가 사실인지 대조한다 (2026-09-23).
+      # 검사 파일이 이사하거나 지워지면 대장의 주장이 조용히 거짓이 되므로,
+      # tests/·tools/ 어느 쪽이 바뀌어도 이 워크플로가 떠야 한다.
+      - 'ops/ledgers/defect_ledger.json'
+      - 'ops/defect_floor.json'
+      - 'tools/check_defect_ledger.py'
+      - 'tests/test_defect_ledger.py'
+      # 박아 둔 날짜 — 「데이터가 좋아졌는데 검사가 실패했다」를 막는다 (2026-09-23).
+      # .py가 바뀌면 떠야 한다. 새 chk()가 어디서 생길지 모르기 때문이다.
+      - 'ops/pinned_date_floor.json'
+      - 'tools/check_pinned_dates.py'
+      - 'tests/test_pinned_dates.py'
+      - 'fundamentals_pipeline/**.py'
+      # 원장 필드 이름 — 「이 문서 없이 만들어진 필드」를 막는다 (2026-09-23).
+      # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
+      - 'tools/check_ledger_fields.py'
+      - 'tests/test_ledger_fields.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -111,6 +148,35 @@ jobs:
 
       - name: 병합 도구 자체검사
         run: python tools/merge_routines.py --self-test
+
+      # ★ 결함 대장이 하는 주장을 실물과 대조한다 (2026-09-23 신설)
+      #   대장 75건이 「이 검사가 막는다」를 파일·문구로 적어 두는데, 그게 사실인지는
+      #   아무도 안 봤다. 처음 대조하니 둘이 어긋나 있었다 — 하나는 검사가 이사하면서
+      #   포인터가 낡았고, 하나는 검사가 정말로 사라졌다. 대장은 15일 동안 둘 다
+      #   「막힘」이라고 말하고 있었다. 도구가 자체 판정을 내므로 시험과 둘 다 돌린다.
+      - name: 결함 대장 ↔ 실물 대조
+        run: |
+          python tools/check_defect_ledger.py
+          PYTHONPATH=src python -m pytest tests/test_defect_ledger.py -q
+
+      # ★ 박아 둔 날짜 (2026-09-23 신설)
+      #   결함 대장 check-pinned-a-date-the-data-outgrew를 다시 막는 자리다. 그 결함을
+      #   막던 검사가 2026-09-19 리팩터에서 사라졌고, 대장은 그 뒤로도 「막힘」이라 말했다.
+      #   지금 박힌 7건을 고치는 것이 아니라 **새로 박는 것**을 막는다.
+      - name: 기대값에 박아 둔 날짜
+        run: |
+          python tools/check_pinned_dates.py
+          PYTHONPATH=src python -m pytest tests/test_pinned_dates.py -q
+
+      # ★ 원장 필드 이름 (2026-09-23 신설)
+      #   온톨로지.md 803행이 상시 에이전트를 두지 않기로 하며 적은 부활 신호가
+      #   「이 문서 없이 만들어진 필드가 발견되면」인데, routines.json의 필드 21개가
+      #   전부 미선언이었다. 검사 ①은 라벨의 **값**만 보고 이름은 아무도 안 봤다.
+      #   상시 에이전트 대신 검사로 답한다 — 그 문서가 든 대안 1번의 모양이다.
+      - name: 원장 필드 ↔ 어휘 대조
+        run: |
+          python tools/check_ledger_fields.py
+          PYTHONPATH=src python -m pytest tests/test_ledger_fields.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
