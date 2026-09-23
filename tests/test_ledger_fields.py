@@ -88,3 +88,58 @@ def test_제안_원장도_같은_어휘를_쓴다() -> None:
         "제안 파일(routines.*제안.json)이 대조에서 빠졌습니다 — "
         f"본 원장만 보면 제안에서 새 필드가 흘러들어 옵니다: {sorted(files)}"
     )
+
+
+def test_포인터_접두가_전부_선언돼_있다() -> None:
+    """★ 접두는 scope·locus와 낱말을 나눠 쓰는데 뜻이 다르다.
+
+    `repo`·`desk`·`biz`는 라벨로도 쓰이는데, 접두는 **id를 짓는 규칙**이고 라벨은
+    **그 자산이 어떤 것인가**다. 선언하지 않으면 같은 이름이 세 가지를 가리킨다.
+    `locus_desk`가 이미 그 충돌을 키 접두로 푼 선례다.
+    """
+    mod = _tool()
+    선언 = mod.declared_prefixes()
+    쓰는것 = {p["포인터"].split(":")[0] for p in mod.pointers()}
+    미선언 = sorted(쓰는것 - 선언)
+    assert 미선언 == [], (
+        "포인터가 선언 없는 접두를 씁니다 — tag_vocab.json에 갈래 「자산접두」로 "
+        f"「접두_<이름>」을 적으십시오: {미선언}"
+    )
+
+
+def test_안_풀리는_포인터에는_왜_못_읽는지가_적혀_있다() -> None:
+    """**안 풀리는 것 자체는 실패가 아니다.**
+
+    지금 24회 참조가 전부 안 풀리는데, 그건 레포가 Cowork·캘린더·메일을 못 읽기
+    때문이다. 그건 사실이고 고칠 일감이지 숨길 것이 아니다. 여기서 막는 것은
+    **왜 못 읽는지 안 적고 포인터만 늘리는 것**이다 — 그러면 다음 사람이
+    「이게 왜 비어 있지」에서 다시 시작한다.
+    """
+    mod = _tool()
+    ids = mod.asset_ids()
+    설명없음 = [
+        f"{p['루틴']}.{p['칸']} → {p['포인터']}"
+        for p in mod.pointers() if p["포인터"] not in ids and not p["사유"]
+    ]
+    assert 설명없음 == [], (
+        "포인터가 자산 원장에서 안 풀리는데 「기록_없는_이유」가 없습니다: " + str(설명없음)
+    )
+
+
+def test_접두_선언이_헷갈리는_짝을_양쪽에_박았다() -> None:
+    """검사 ②가 대칭을 보지만, 이 갈래에서 특히 중요해서 여기서도 센다.
+
+    `접두_desk`는 scope `desk`와 locus `locus_desk` **둘 다**와 헷갈린다.
+    한쪽만 적으면 반대쪽에서 볼 때 안 보인다.
+    """
+    vocab = json.loads(VOCAB.read_text(encoding="utf-8"))["어휘"]
+    접두 = {k: x for k, x in vocab.items()
+            if isinstance(x, dict) and x.get("갈래") == "자산접두"}
+    assert 접두, "갈래 「자산접두」가 비어 있습니다"
+    한쪽만 = []
+    for name, term in 접두.items():
+        for other in term.get("헷갈리는_짝") or []:
+            반대 = vocab.get(other) or {}
+            if name not in (반대.get("헷갈리는_짝") or []):
+                한쪽만.append(f"{name} → {other}")
+    assert 한쪽만 == [], f"헷갈리는 짝을 한쪽만 적었습니다: {한쪽만}"
