@@ -1070,6 +1070,42 @@
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「왜 양방향인가」 절",
    "경로": "tests/test_ledger_fields.py"
+  },
+  {
+   "파일": "check_constraints_ledger.py",
+   "블록": "H",
+   "의미": "제약 대장에 박힌 숫자를 다시 세서 대장과 대조하는 검사. 종류별 필수 칸·차단요인 포인터·재는_법 유무·기대값 대조·universe 사본 신선도·필드 선언 여섯을 본다",
+   "아닌것": "칸이 비었는지만 보는 검사가 아니다. 이 대장은 **칸이 다 채워져 있어도 값이 낡는다** — 2026-09-18 백필 뒤 16일간 GOAL 하나가 이미 해소돼 있었는데 아무도 몰랐다. 그리고 값이 좋아진 것을 실패로 세지 않는다(나빠진 쪽만 NG)",
+   "소유자": "도구",
+   "근거": "tools/check_constraints_ledger.py 머리글 + ops/constraints_floor.json",
+   "경로": "tools/check_constraints_ledger.py"
+  },
+  {
+   "파일": "test_constraints_ledger.py",
+   "블록": "H",
+   "의미": "위 검사 여섯 가지에 시험을 붙인 것. 해소된 GOAL이 지워지지 않고 DONE으로 남는지도 본다",
+   "아닌것": "「관측일이 며칠째 안 바뀌었나」는 안 센다. 낡지 않은 항목도 있고(outcome-axis는 2027년까지 구조적으로 그대로), 날짜로 조르면 사람이 관측일만 갱신한다",
+   "소유자": "도구",
+   "근거": "tests/test_constraints_ledger.py 머리글",
+   "경로": "tests/test_constraints_ledger.py"
+  },
+  {
+   "파일": "constraints_floor.json",
+   "블록": "H",
+   "의미": "제약 대장의 숫자를 「다시 셀 수 있는가」의 바닥. 재는_법 없는 항목 11 · universe px_obs 어긋남 69 · 미선언 제약필드 16",
+   "아닌것": "목표가 아니다. 0을 요구하면 상시 빨강이 되고 상시 빨강은 아무도 안 본다 — 더 나빠지는 것만 막고, 고치면 내린다. tag_floor·verify_floor·defect_floor와 같은 방식이다",
+   "소유자": "사람",
+   "근거": "ops/constraints_floor.json의 _왜 · _왜 ④는 한쪽만 NG인가",
+   "경로": "ops/constraints_floor.json"
+  },
+  {
+   "파일": "constraints_staleness.json",
+   "블록": "H",
+   "의미": "제약 대장의 숫자가 실물과 갈라진 것의 목록. 루틴 constraints-refresh가 queue_open 방식으로 「낡은_항목수」를 읽어 아침 알림에 「할 일 있음」으로 낸다",
+   "아닌것": "NG 목록이 아니다 — 여기 실리는 것은 **값이 좋아진 쪽**이라 CI를 막지 않는다. 나빠진 쪽은 검사가 바로 NG로 막는다. 그리고 사람이 적는 파일이 아니다(--write가 찍는다)",
+   "소유자": "도구",
+   "근거": "ops/ledgers/constraints_staleness.json의 _설명 + ops/ledgers/routines.json의 constraints-refresh",
+   "경로": "ops/ledgers/constraints_staleness.json"
   }
  ],
  "_고친날": "2026-09-21"
