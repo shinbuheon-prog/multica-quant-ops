@@ -5,7 +5,7 @@
 > **다만 이 폴더에는 두 종류가 섞여 있다.** 위 문장은 기기 대장의 *사본*에 대한 것이다.
 > 가르는 기준은 하나다 — **`MANIFEST.csv`에 행이 있으면 사본(기기가 원본), 없으면 원본.**
 >
-> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `judgment_scores.csv`
+> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `judgment_scores.csv` · `constraints_staleness.json`
 >
 > 나머지는 전부 사본이다. (목록을 한 줄에 두는 이유 — 시험이 이 줄만 읽어 실물과 맞댄다.
 > 문장 안에 흩어 두면 뽑는 쪽이 옆 문단까지 긁어 온다. 실제로 그랬다.)
@@ -29,6 +29,15 @@
 > **기기에서 한 번 돌려야 되살아난다** — `git pull` 뒤 `ops\backup-ledgers.ps1`.
 > MANIFEST는 기기가 찍는 것이라 여기서 행을 손으로 넣지 않는다. 그게 바로 이 폴더가
 > 막으려는 「사본을 레포에서 고치는」 일이다.
+
+> **★ 2026-09-23 — `constraints_staleness.json`이 원본으로 들어왔다.**
+> `tools/check_constraints_ledger.py --write`가 만드는 생성물이고 기기에는 없다(MANIFEST에
+> 행이 없으니 이 README의 기준으로 원본이다). 하필 이 폴더에 두는 이유는 **9ae층이 읽어야
+> 하기 때문**이다 — `bootstrap_workspace.py`가 `ops/ledgers/*`를 `/home/claude/`로 평평하게
+> 넣으므로, 여기 있으면 루틴 하나(`constraints-refresh`)가 `queue_open` 방식으로 그 건수를
+> 읽어 아침 알림에 「할 일 있음」으로 낸다. 새 배관을 만들지 않으려고 자리를 맞춘 것이다.
+> `assets.jsonl`과 같은 종류다 — 사람이 적는 것이 아니라 검사가 찍는 것이고, 손으로 고치면
+> 다음 `--write`가 되돌린다.
 
 > 2026-09-21까지 이 자리에 `terms.json`·`decision_roles.json`·`sla.json`이 원본으로
 > 적혀 있었는데 **셋 다 MANIFEST에 행이 있다.** 이 README 자신의 기준으로 사본이고,

@@ -23,7 +23,8 @@
   "score-review",
   "kill-review",
   "golden-questions",
-  "prediction-accuracy"
+  "prediction-accuracy",
+  "constraints-refresh"
  ],
  "지운_것": []
 }

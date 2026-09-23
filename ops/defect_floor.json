@@ -6,8 +6,8 @@
  "max_안막힘": 3,
  "_참고": {
   "잰 값": {
-   "결함": 75,
-   "막힘": 72,
+   "결함": 77,
+   "막힘": 74,
    "안막힘": 3,
    "이사": 0,
    "끊김": 0
@@ -22,6 +22,9 @@
   },
   "내린 이력": {
    "4 → 3 (2026-09-23)": "check-pinned-a-date-the-data-outgrew를 다시 막았다. tools/check_pinned_dates.py가 ast로 chk()의 **기대값 자리**에 온 ISO 날짜를 세고, tests/test_pinned_dates.py가 ops/pinned_date_floor.json의 바닥(7)을 넘지 않는지 본다. 지금 박힌 7건을 고친 것이 아니라 **새로 박는 것을 막은 것**이다 — 그 7건은 pinned_date_floor.json이 따로 센다."
+  },
+  "늘어난 이력": {
+   "75 → 77 (2026-09-23)": "제약 대장의 값이 16일 낡은 것과, 생성 산출물(universe.csv)의 커밋 사본이 원천보다 낡은 것. 둘 다 tools/check_constraints_ledger.py가 막는다 — 안막힘은 3에서 안 늘었다."
   }
  }
 }

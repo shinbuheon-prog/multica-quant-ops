@@ -67,6 +67,19 @@ on:
       # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
       - 'tools/check_ledger_fields.py'
       - 'tests/test_ledger_fields.py'
+      # 제약 대장 — 칸이 아니라 **값**이 낡는 것을 막는다 (2026-09-23).
+      # 대장은 스키마를 100% 지키고 있었는데 숫자가 16일 낡아 GOAL 하나가 이미
+      # 해소돼 있었다. 세는 대상이 여러 파일(시세·유니버스·시트·배당·관심종목)이라
+      # 그 어느 쪽이 바뀌어도 떠야 한다 — 값이 변하는 자리가 곧 대장이 낡는 자리다.
+      - 'ops/ledgers/constraints_ledger.json'
+      - 'ops/ledgers/constraints_staleness.json'
+      - 'ops/constraints_floor.json'
+      - 'tools/check_constraints_ledger.py'
+      - 'tests/test_constraints_ledger.py'
+      - 'ops/prices/prices_long_history.csv'
+      - 'ops/fundamentals/universe.csv'
+      - 'ops/ledgers/av_dividend_coverage.csv'
+      - 'ops/ledgers/decision_roles.json'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -110,6 +123,19 @@ on:
       # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
       - 'tools/check_ledger_fields.py'
       - 'tests/test_ledger_fields.py'
+      # 제약 대장 — 칸이 아니라 **값**이 낡는 것을 막는다 (2026-09-23).
+      # 대장은 스키마를 100% 지키고 있었는데 숫자가 16일 낡아 GOAL 하나가 이미
+      # 해소돼 있었다. 세는 대상이 여러 파일(시세·유니버스·시트·배당·관심종목)이라
+      # 그 어느 쪽이 바뀌어도 떠야 한다 — 값이 변하는 자리가 곧 대장이 낡는 자리다.
+      - 'ops/ledgers/constraints_ledger.json'
+      - 'ops/ledgers/constraints_staleness.json'
+      - 'ops/constraints_floor.json'
+      - 'tools/check_constraints_ledger.py'
+      - 'tests/test_constraints_ledger.py'
+      - 'ops/prices/prices_long_history.csv'
+      - 'ops/fundamentals/universe.csv'
+      - 'ops/ledgers/av_dividend_coverage.csv'
+      - 'ops/ledgers/decision_roles.json'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -177,6 +203,19 @@ jobs:
         run: |
           python tools/check_ledger_fields.py
           PYTHONPATH=src python -m pytest tests/test_ledger_fields.py -q
+
+      # ★ 제약 대장의 숫자 (2026-09-23 신설)
+      #   이 대장은 칸이 다 채워져 있어도 **값이 낡는다.** 2026-09-18에 Actions가 장기
+      #   시세 110,012줄을 넣었는데(43f0c7e) 대장은 16일 동안 그것을 몰랐고, GOAL 하나
+      #   (long-series-1000-rows)는 이미 해소돼 있었다. verify_pipeline.py가 이 대장에서
+      #   보는 것은 개별 id 2개뿐이라 값은 아무도 안 셌다.
+      #   ★ 나빠진 쪽만 NG다 — 중앙값 501→1,500행은 성공이고, 성공으로 CI를 빨갛게
+      #     만들면 이 레포가 금지한 「성공하면 깨지는 시험」이 된다. 좋아진 쪽은
+      #     constraints_staleness.json에 일감으로 실려 아침 알림에 뜬다.
+      - name: 제약 대장 ↔ 실물 대조
+        run: |
+          python tools/check_constraints_ledger.py
+          PYTHONPATH=src python -m pytest tests/test_constraints_ledger.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify

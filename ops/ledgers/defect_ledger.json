@@ -766,6 +766,26 @@
    "무엇이": "이미 머지된 PR의 브랜치에 커밋 둘을 밀어 넣고 「PR에 얹혔습니다」라고 두 번 보고했다. 머지된 PR은 새 작업을 담지 못해, 아침 알림 수정이 반나절 동안 main에 닿지 않았다.",
    "왜 안 잡혔나": "브랜치에 push가 성공한 것을 PR이 갱신된 것으로 읽었다. push 결과만 보고 PR 상태를 안 봤다.",
    "막는 검사": null
+  },
+  {
+   "id": "ledger-schema-green-while-values-rotted",
+   "날짜": "2026-09-23",
+   "무엇이": "제약 대장 17건이 칸을 다 채우고 있었는데 **값이 16일 낡았다.** 2026-09-18에 backfill-prices.yml이 장기 시세 110,012줄을 넣었는데(43f0c7e) 대장은 그것을 몰랐고, GOAL 하나(long-series-1000-rows)는 그때 이미 해소돼 있었다 — 「1,000행 이상 4종목 · 중앙값 501행」이라 적혀 있었지만 실측은 73종목 · 1,500행이었다. FIXED 하나(av-overseas-coverage)도 「관심종목 16행은 자동 수집 대상이 될 수 없다」고 적었으나 도쿄 9종목은 이미 1,500행씩 들어와 있었다. 그리고 그것을 보고하던 세션(나)이 「GOAL에 재검토조건이 비어 있다」고 **두 번** 잘못 말했다 — 재검토조건과 대응은 FIXED의 칸이고 GOAL이 요구하는 것은 다음행동이며, 그것은 6/6 채워져 있었다.",
+   "왜 안 잡혔나": "대장에 박힌 숫자를 **다시 세는 것이 없었다.** verify_pipeline.py가 이 대장에서 보는 것은 개별 id 2개(drive-upload-must-be-typed·repo-visibility)뿐이고, 종류별 필수 칸도 값도 아무도 안 셌다. 숫자를 어떻게 다시 재는지도 대장에 안 적혀 있어서, 사람이 손으로 셀 때마다 다른 답이 나왔다.",
+   "막는 검사": {
+    "파일": "tools/check_constraints_ledger.py",
+    "문구": "나빠졌는데 대장이 모릅니다"
+   }
+  },
+  {
+   "id": "generated-copy-outlived-its-source",
+   "날짜": "2026-09-23",
+   "무엇이": "universe.csv의 px_obs가 **69종목 전부** 실물과 다르다(AAPL 500→1,500 · ABT 0→1,500 · SPCX 58→67). 이 열은 0층(fundamentals_pipeline/pipeline/s0_universe.py:168)이 prices_long_history.csv에서 세어 만드는 값이고, ops/fundamentals/universe.csv는 그 산출물의 **커밋 사본**이다. 사본의 마지막 갱신이 2026-09-08(데스크톱 번들 머지)인데 백필은 09-18이라, **0층이 백필 뒤로 한 번도 안 돌았다.** 게다가 prices_long에는 있고 universe에는 없는 종목이 9개(도쿄 전부)다.",
+   "왜 안 잡혔나": "0층을 부르는 워크플로가 없다(run-pipeline.yml·verify-pipeline.yml 둘 다 s0를 안 부른다). 그리고 생성물의 사본과 원천을 대조하는 검사가 없어서, 사본이 낡아도 파이프라인은 초록으로 돈다 — 사본을 읽는 층들이 낡은 숫자를 사실로 쓴다.",
+   "막는 검사": {
+    "파일": "tools/check_constraints_ledger.py",
+    "문구": "0층이 prices_long에서 세어 만든 값이다"
+   }
   }
  ]
 }
