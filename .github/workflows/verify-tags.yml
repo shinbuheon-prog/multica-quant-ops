@@ -14,7 +14,8 @@
 #     (사람 라벨이 스캔에 지워졌다면 여기서 바이트가 갈린다)
 #   ⑥ 결함 대장이 「이 검사가 막는다」고 적은 것이 실제로 그 자리에 있다 (ops/defect_floor.json)
 #   ⑦ 검사가 「유도한 날짜」를 「박은 날짜」와 대조하지 않는다 (ops/pinned_date_floor.json)
-#   ⑧ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
+#   ⑧ 원장이 쓰는 **필드 이름**이 어휘에 선언돼 있다 (tag_vocab.json 갈래 「루틴필드」)
+#   ⑨ 기기에서 부르는 .ps1이 PowerShell 5.1에서 깨지지 않는다 (한글이 들었으면 BOM 필수)
 #     — 태그와 직접 관계는 없으나 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
 #
 # ★ 왜 여기서 --write 하지 않는가
@@ -62,6 +63,10 @@ on:
       - 'tools/check_pinned_dates.py'
       - 'tests/test_pinned_dates.py'
       - 'fundamentals_pipeline/**.py'
+      # 원장 필드 이름 — 「이 문서 없이 만들어진 필드」를 막는다 (2026-09-23).
+      # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
+      - 'tools/check_ledger_fields.py'
+      - 'tests/test_ledger_fields.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -101,6 +106,10 @@ on:
       - 'tools/check_pinned_dates.py'
       - 'tests/test_pinned_dates.py'
       - 'fundamentals_pipeline/**.py'
+      # 원장 필드 이름 — 「이 문서 없이 만들어진 필드」를 막는다 (2026-09-23).
+      # 온톨로지.md가 적어 둔 상시 에이전트 부활 신호에 검사로 답하는 자리다.
+      - 'tools/check_ledger_fields.py'
+      - 'tests/test_ledger_fields.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -158,6 +167,16 @@ jobs:
         run: |
           python tools/check_pinned_dates.py
           PYTHONPATH=src python -m pytest tests/test_pinned_dates.py -q
+
+      # ★ 원장 필드 이름 (2026-09-23 신설)
+      #   온톨로지.md 803행이 상시 에이전트를 두지 않기로 하며 적은 부활 신호가
+      #   「이 문서 없이 만들어진 필드가 발견되면」인데, routines.json의 필드 21개가
+      #   전부 미선언이었다. 검사 ①은 라벨의 **값**만 보고 이름은 아무도 안 봤다.
+      #   상시 에이전트 대신 검사로 답한다 — 그 문서가 든 대안 1번의 모양이다.
+      - name: 원장 필드 ↔ 어휘 대조
+        run: |
+          python tools/check_ledger_fields.py
+          PYTHONPATH=src python -m pytest tests/test_ledger_fields.py -q
 
       - name: 검사 ①~⑥
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
