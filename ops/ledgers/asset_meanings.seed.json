@@ -1269,6 +1269,15 @@
    "블록": "H",
    "소유자": "사람",
    "파일": "2026-09-23_v8_probe.json"
+  },
+  {
+   "경로": "src/multica_quant_ops/tagging/share_page.py",
+   "의미": "공유 정본 페이지의 data-measure 숫자 표식을 원장 값과 맞대는 판정 한 벌 — 모르는 키·표식 부족은 NG, 값이 다르면 낡음, 고쳐 쓰기. tools/check_share_numbers.py와 아침 알림(tagging.cli stats --digest --page)이 같이 쓴다",
+   "아닌것": "도구가 아니다 — 명령줄은 tools/check_share_numbers.py다. 숫자를 세지 않는다 — 세는 것은 stats다",
+   "근거": "src/multica_quant_ops/tagging/share_page.py 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "share_page.py"
   }
  ],
  "_고친날": "2026-09-23"

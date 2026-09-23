@@ -113,3 +113,19 @@ def test_cli_stats_json은_읽히는_JSON을_낸다(capsys) -> None:
     out = json.loads(capsys.readouterr().out)
     assert out["measured_on"] == "2026-09-23"
     assert out["assets"]["total"] == _real()["assets"]["total"]
+
+
+def test_다이제스트_첫_줄은_개수만이고_이름이_없다() -> None:
+    assets = load_registry(REGISTRY)
+    text = stats.digest(_real(), verify_ng=0, page_stale=0, page_ng=0)
+    assert text.startswith("*태깅* — 자산 ") and "검사 NG 0" in text
+    assert stats.WARN not in text, "나빠진 것이 없으면 주의 줄이 없다"
+    assert not [a.asset_id for a in assets if a.asset_id in text]
+
+
+def test_다이제스트는_나빠진_것만_주의로_덧붙인다() -> None:
+    s = _real()
+    s = {**s, "assets": {**s["assets"], "unmeaning": s["floor"]["max_unmeaning"] + 1}}
+    text = stats.digest(s, verify_ng=2, page_stale=3, page_ng=0)
+    warns = [ln for ln in text.splitlines() if stats.WARN in ln]
+    assert len(warns) == 3, warns    # 검사 NG · 바닥 넘음 · 페이지 낡음

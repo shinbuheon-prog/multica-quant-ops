@@ -230,3 +230,37 @@ def render(stats: dict[str, Any]) -> str:
         b = stats["biz"]
         lines.append(f"영업 (개수만, 잰 날 {b['measured_on']}) — {dist(b['counts'])}")
     return "\n".join(lines)
+
+
+# 아침 알림에 붙는 한 줄 — 「주의:」 줄이 있으면 루틴이 없는 날에도 보낸다(routine_notify --append).
+WARN = "주의:"
+
+
+def digest(stats: dict[str, Any], *, verify_ng: int | None = None,
+           page_stale: int | None = None, page_ng: int | None = None) -> str:
+    """태깅 상태를 알림용으로 줄인다. 첫 줄은 늘 같은 모양이고, 나빠진 것만 「주의:」로 덧붙인다.
+
+    이름은 하나도 안 낸다 — 개수만 간다.
+    """
+    a = stats["assets"]
+    head = f"*태깅* — 자산 {a['total']} · 의미 {a['meaningful']} · 빈칸 {a['unmeaning']}"
+    if verify_ng is not None:
+        head += f" · 검사 NG {verify_ng}"
+    lines = [head]
+    biz = stats.get("biz")
+    if biz:
+        counts = " · ".join(f"{k} {v}" for k, v in biz["counts"].items())
+        lines.append(f"  · 영업(개수만, {biz['measured_on']}) — {counts}")
+    warn: list[str] = []
+    if verify_ng:
+        warn.append(f"검사 NG {verify_ng}건 — `tagging.cli verify` 로그를 보십시오")
+    floor = stats.get("floor") or {}
+    if floor.get("max_unmeaning") is not None and a["unmeaning"] > floor["max_unmeaning"]:
+        warn.append(f"의미 빈칸 {a['unmeaning']} > 바닥 {floor['max_unmeaning']} — 새 파일에 의미를 적으십시오")
+    if page_ng:
+        warn.append(f"공유 페이지 숫자 표식이 깨졌습니다 ({page_ng}건)")
+    if page_stale:
+        warn.append(f"공유 페이지 숫자 {page_stale}자리 낡음 — 발행 전 `check_share_numbers.py --write`")
+    lines += [f"  · {WARN} {w}" for w in warn]
+    return "\n".join(lines)
+

@@ -13,7 +13,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
-from multica_quant_ops.tagging import admission, stats
+from multica_quant_ops.tagging import admission, share_page, stats
 from multica_quant_ops.tagging.models import Asset, GuideLabels, Locus, Scope
 from multica_quant_ops.tagging.registry import (
     carry_forward,
@@ -25,7 +25,7 @@ from multica_quant_ops.tagging.scanners.base import ScannerNotReady
 from multica_quant_ops.tagging.scanners.imported import assets_from_scan, group, load_scan
 from multica_quant_ops.tagging.scanners.manifest import scan_manifest
 from multica_quant_ops.tagging.scanners.repo import git_tracked_files, scan_repo
-from multica_quant_ops.tagging.verify import Floor, verify
+from multica_quant_ops.tagging.verify import Floor, VerifyReport, verify
 from multica_quant_ops.tagging.vocab import Vocab, VocabError, load_vocab
 
 REGISTRY = Path("ops/ledgers/assets.jsonl")
@@ -139,28 +139,30 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_verify(args: argparse.Namespace) -> int:
-    root: Path = args.root
-    try:
-        vocab = _load_vocab(root, args.vocab)
-    except VocabError as exc:
-        print(f"어휘 사전 결함: {exc}", file=sys.stderr)
-        return 1
-
-    assets = load_registry(root / args.registry)
-    floor_path = root / args.floor
+def _run_verify(root: Path, registry: Path, vocab_path: Path, floor_rel: Path,
+                locus: str = "repo", measured_on: str | None = None) -> VerifyReport:
+    vocab = _load_vocab(root, vocab_path)
+    assets = load_registry(root / registry)
+    floor_path = root / floor_rel
     floor = Floor.load(floor_path) if floor_path.exists() else None
 
     tracked: list[str] | None = None
     scanned: list[Asset] | None = None
-    if args.locus == "repo":
+    if locus == "repo":
         try:
             tracked = git_tracked_files(root)
-            scanned = _scan(root, args.locus, args.measured_on)
+            scanned = _scan(root, locus, measured_on)
         except Exception as exc:  # noqa: BLE001 - git이 없는 환경에서도 검사는 돌아야 한다
             print(f"참고: 레포를 다시 훑지 못해 검사 ④⑤를 건너뜁니다 ({exc})", file=sys.stderr)
+    return verify(assets, vocab, tracked=tracked, scanned=scanned, floor=floor)
 
-    report = verify(assets, vocab, tracked=tracked, scanned=scanned, floor=floor)
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    try:
+        report = _run_verify(args.root, args.registry, args.vocab, args.floor, args.locus, args.measured_on)
+    except VocabError as exc:
+        print(f"어휘 사전 결함: {exc}", file=sys.stderr)
+        return 1
     print(report.render())
     return 0 if report.passed else 1
 
@@ -169,7 +171,20 @@ def cmd_stats(args: argparse.Namespace) -> int:
     """원장을 개수와 분포로만 센다 — 페이지·디스코드·가이드의 숫자가 여기서 나온다."""
     assets = load_registry(args.root / args.registry)
     result = stats.compute(args.root, assets, measured_on=args.measured_on)
-    if args.json:
+    if args.digest:
+        verify_ng: int | None = None
+        if args.with_verify:
+            try:
+                verify_ng = len(_run_verify(args.root, args.registry, args.vocab, FLOOR).findings)
+            except VocabError:
+                verify_ng = 1
+        page_stale = page_ng = None
+        if args.page:
+            ng, stale, _count = share_page.check((args.root / args.page).read_text(encoding="utf-8"),
+                                                 stats.flatten(result))
+            page_stale, page_ng = len(stale), len(ng)
+        print(stats.digest(result, verify_ng=verify_ng, page_stale=page_stale, page_ng=page_ng))
+    elif args.json:
         print(json.dumps(result, ensure_ascii=False, indent=1))
     else:
         print(stats.render(result))
@@ -514,6 +529,10 @@ def build_parser() -> argparse.ArgumentParser:
     counted = sub.add_parser("stats", help="원장을 개수와 분포로만 셉니다 (이름은 내지 않습니다)")
     counted.add_argument("--json", action="store_true", help="JSON으로 냅니다")
     counted.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
+    counted.add_argument("--digest", action="store_true", help="아침 알림용 한 줄로 냅니다")
+    counted.add_argument("--with-verify", action="store_true", help="--digest에 일곱 검사 NG 수를 싣습니다")
+    counted.add_argument("--page", type=Path, default=None,
+                         help="--digest에 공유 페이지 숫자 낡음을 싣습니다 (페이지 경로)")
     counted.set_defaults(func=cmd_stats)
 
     show = sub.add_parser("show", help="자산의 세 블록을 사람이 읽게 출력합니다")

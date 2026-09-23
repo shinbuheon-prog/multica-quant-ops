@@ -67,6 +67,7 @@ on:
       - 'ops/ledgers/constraints_staleness.json'
       - 'tools/check_constraints_ledger.py'
       - '.github/workflows/remind-routines.yml'
+      - 'src/multica_quant_ops/tagging/**'
 
 permissions:
   contents: read
@@ -118,12 +119,24 @@ jobs:
           mkdir -p /home/claude/pipeline/out
           cd /home/claude && python3 s9ae_routine_calendar.py
 
+      # ★ 태깅 한 줄 (2026-09-23)
+      #   루틴 알림 끝에 자산 라벨 원장의 상태를 한 줄 붙인다 — 개수만 가고 이름은 안 간다.
+      #   나빠진 것(검사 NG · 빈칸이 바닥 초과 · 공유 페이지 숫자 낡음)만 「주의:」 줄로
+      #   덧붙이고, 주의가 있으면 루틴이 없는 날에도 보낸다. 조용히 삼키면 모니터링이 아니다.
+      #   이 단계가 터져도 루틴 알림은 간다(`|| true`) — 곁가지가 본줄기를 막으면 안 된다.
+      - name: 태깅 한 줄 (개수만)
+        run: |
+          PYTHONPATH=src python3 -m multica_quant_ops.tagging.cli stats --digest --with-verify \
+            --page share/개인데이터태깅_정본.html > /home/claude/tag_digest.txt || true
+          cat /home/claude/tag_digest.txt || true
+
       # 채널마다 표기가 달라(Slack `*x*` vs Discord `**x**`) 드라이런이 두 모양을 다 낸다.
       # 설치하고 나서야 「별표가 그대로 보이네」를 아는 일이 없게 하려는 것이다.
       - name: 본문 확인 (보내지 않는다)
         run: |
           PYTHONPATH=src python3 -m multica_quant_ops.routine_notify \
             --calendar /home/claude/pipeline/out/routine_calendar.json \
+            --append /home/claude/tag_digest.txt \
             --dry-run
 
       # PR에서는 여기까지다 — 사람이 PR을 열 때마다 Slack이 울리면 안 된다.
@@ -139,4 +152,5 @@ jobs:
           fi
           PYTHONPATH=src python3 -m multica_quant_ops.routine_notify \
             --calendar /home/claude/pipeline/out/routine_calendar.json \
+            --append /home/claude/tag_digest.txt \
             --quiet-when-empty
