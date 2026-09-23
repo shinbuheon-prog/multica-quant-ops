@@ -1,0 +1,23 @@
+ticker,name,sector,gate,gate_full,score,attractiveness,health,core_state,picked_on,source,source_sha
+AAPL,Apple,소비자·소프트웨어,통과,통과,7.5,A,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+ALAB,Astera Labs,반도체,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -4.6%,8.9,S,A,대기,2026-09-23,sheet_export.csv,86e850fa7027
+AMZN,Amazon.com,소비자·소프트웨어,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -1.8%,7.2,A,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+ANET,Arista Networks,AI 인프라,통과,통과,7.4,A,A,편입,2026-09-23,sheet_export.csv,86e850fa7027
+AVGO,Broadcom,반도체,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -8.8%,8.6,S,B,대기,2026-09-23,sheet_export.csv,86e850fa7027
+BKR,Baker Hughes,전력·에너지,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -6.5%,6.5,B,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+BWXT,BWX Technologies,전력·에너지,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -11.0%,6.5,B,B,대기,2026-09-23,sheet_export.csv,86e850fa7027
+FORM,FormFactor,반도체,통과,통과,6.6,B,A,대기,2026-09-23,sheet_export.csv,86e850fa7027
+GLW,Corning,AI 인프라,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -5.0%,6.5,B,B,대기,2026-09-23,sheet_export.csv,86e850fa7027
+GOOGL,Alphabet Inc (Class A),소비자·소프트웨어,통과,통과,7.6,A,A,대기,2026-09-23,sheet_export.csv,86e850fa7027
+HOOD,Robinhood Markets,금융,통과,통과,7.0,A,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+JNJ,Johnson & Johnson,헬스케어,통과,통과,7.0,A,A,편입,2026-09-23,sheet_export.csv,86e850fa7027
+JPM,JPMorgan Chase & Co,금융,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -1.0%,8.3,A,,편입,2026-09-23,sheet_export.csv,86e850fa7027
+MP,MP Materials,항공우주·방위,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -3.2%,6.8,B,A,,2026-09-23,sheet_export.csv,86e850fa7027
+MSFT,Microsoft,소비자·소프트웨어,통과,통과,7.5,A,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+MUFG,미쓰비시UFJ FG,금융,통과,통과 — 건전성 공란(모델 비적용)이지만 통과,7.5,A,,편입,2026-09-23,sheet_export.csv,86e850fa7027
+NTRA,Natera,헬스케어,통과,통과,6.5,B,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+OII,Oceaneering International,전력·에너지,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -5.2%,7.0,A,B,편입,2026-09-23,sheet_export.csv,86e850fa7027
+ON,onsemi,반도체,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -14.7%,7.0,A,A,대기,2026-09-23,sheet_export.csv,86e850fa7027
+PLTR,Palantir Technologies,소비자·소프트웨어,통과,통과,7.6,A,A,편입,2026-09-23,sheet_export.csv,86e850fa7027
+RMBS,Rambus,반도체,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -8.6%,7.0,A,A,대기,2026-09-23,sheet_export.csv,86e850fa7027
+VRT,Vertiv Holdings,AI 인프라,대기(50일선 아래),대기(50일선 아래) — 50일선 대비 -11.5%,7.0,A,B,대기,2026-09-23,sheet_export.csv,86e850fa7027
