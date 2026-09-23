@@ -5,6 +5,7 @@
 """
 
 import argparse
+import json
 import fnmatch
 import sys
 from collections.abc import Sequence
@@ -12,7 +13,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
-from multica_quant_ops.tagging import admission
+from multica_quant_ops.tagging import admission, stats
 from multica_quant_ops.tagging.models import Asset, GuideLabels, Locus, Scope
 from multica_quant_ops.tagging.registry import (
     carry_forward,
@@ -162,6 +163,17 @@ def cmd_verify(args: argparse.Namespace) -> int:
     report = verify(assets, vocab, tracked=tracked, scanned=scanned, floor=floor)
     print(report.render())
     return 0 if report.passed else 1
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    """원장을 개수와 분포로만 센다 — 페이지·디스코드·가이드의 숫자가 여기서 나온다."""
+    assets = load_registry(args.root / args.registry)
+    result = stats.compute(args.root, assets, measured_on=args.measured_on)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+    else:
+        print(stats.render(result))
+    return 0
 
 
 def cmd_show(args: argparse.Namespace) -> int:
@@ -498,6 +510,11 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--floor", type=Path, default=FLOOR)
     check.add_argument("--measured-on", default=None)
     check.set_defaults(func=cmd_verify)
+
+    counted = sub.add_parser("stats", help="원장을 개수와 분포로만 셉니다 (이름은 내지 않습니다)")
+    counted.add_argument("--json", action="store_true", help="JSON으로 냅니다")
+    counted.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
+    counted.set_defaults(func=cmd_stats)
 
     show = sub.add_parser("show", help="자산의 세 블록을 사람이 읽게 출력합니다")
     show.add_argument("pattern", help="자산 id 또는 glob (예: 'repo:ops/fundamentals/*')")
