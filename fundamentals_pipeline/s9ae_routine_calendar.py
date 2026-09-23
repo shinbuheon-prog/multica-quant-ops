@@ -76,8 +76,29 @@ def last_done(src):
         vals = [_parse(r.get(src['열'])) for r in rows]
         vals = [x for x in vals if x]
         return (max(vals) if vals else None), f"{src['파일']} {src['열']} 최대" + ('' if vals else ' (행 없음)')
-    if kind == 'mtime':
-        return dt.date.fromtimestamp(os.path.getmtime(p)), f"{src['파일']} 수정일"
+    if kind == 'jsonl_max':
+        # JSONL 한 줄씩, 점 표기 키(rule.measured_on)를 따라가 최대 날짜.
+        # csv의 max_col과 같은 뜻인데 담긴 그릇이 다를 뿐이다.
+        vals = []
+        for line in open(p, encoding='utf-8'):
+            line = line.strip()
+            if not line:
+                continue
+            node = json.loads(line)
+            for part in src['키'].split('.'):
+                node = (node or {}).get(part) if isinstance(node, dict) else None
+            d = _parse(node)
+            if d:
+                vals.append(d)
+        return (max(vals) if vals else None), f"{src['파일']} {src['키']} 최대" + ('' if vals else ' (행 없음)')
+    # ★ 2026-09-23 — 'mtime' 방식을 없앴다. 쓰지 말 것.
+    #   파일 수정일은 「사람이 그 일을 한 날」이 아니라 「이 기계가 파일을 받은 날」이다.
+    #   GitHub Actions는 매번 새로 체크아웃하므로 mtime이 **늘 오늘**이 되고, 그 루틴은
+    #   사람이 1년을 안 해도 영원히 「정상」으로 뜬다. 실측(run #26 로그):
+    #       정상  전략 E열 재검토 …  마지막 2026-09-23  (strategy_allocation_applied.csv 수정일)
+    #   같은 계산이 개발 컨테이너에서는 09-18을 냈다 — 기계마다 답이 다르다.
+    #   안 오는 알림보다 **틀린 초록**이 나쁘다. 진짜 날짜가 파일 안에 없으면 출처를 비우고
+    #   「기록 없음」으로 둔다(allocation-review가 그 길을 갔다).
     if kind == 'drive_sync':
         d = json.load(open(p, encoding='utf-8'))
         for f in d.get('files', []):
@@ -150,6 +171,13 @@ def status_of(r, last, due, why, today):
     if r['마지막_실행_출처'] is None:
         return '기록 없음'
     if r['마지막_실행_출처'].get('방식') == 'queue_open':
+        # ★ 2026-09-23 — 「없어서 모른다」와 「열린 건이 있다」는 둘 다 last=None이었다.
+        #   그래서 출처 파일이 아예 없는데도 「할 일 있음」이라고 단언했다(run #26:
+        #   할 일 있음 … (pipeline/out/rebuild_queue_latest.json 없음)). 알림은
+        #   「대기열에 열린 건이 있습니다 1」이라고 말했지만 실제로는 아무것도 몰랐다.
+        #   drive_sync가 바로 아래에서 why를 읽는 것과 같은 방식으로 가른다.
+        if '없음' in why:
+            return '기록 없음'
         return '할 일 있음' if last is None else '정상'
     if r['마지막_실행_출처'].get('방식') == 'drive_sync' and '어긋남' in why:
         return '밀림'
@@ -176,7 +204,11 @@ def main():
         due = next_due(r, last, today)
         st = status_of(r, last, due, why, today)
         rec = {k: r[k] for k in ('id', '이름', '주기', '언제', '누가', '시간_분', '무엇', '허용_경과일', '근거')}
-        rec.update({'요일': r.get('요일'), '일자': r.get('일자'), '월': r.get('월'),
+        # 자리·스킬은 알림이 「어디서 · 무엇으로 시작하나」를 말하는 데 쓴다.
+        # 원장에는 처음부터 있었는데 여기서 버려서, 알림이 밀린 것만 알려 주고
+        # 이어서 하는 법은 말하지 못했다 (2026-09-23).
+        rec.update({'자리': r.get('자리'), '스킬': r.get('스킬') or [],
+                    '요일': r.get('요일'), '일자': r.get('일자'), '월': r.get('월'),
                     '마지막_실행': _iso(last), '근거_문구': why, '다음_예정': _iso(due), '상태': st,
                     '기록_없는_이유': r.get('기록_없는_이유')})
         out['루틴'].append(rec)

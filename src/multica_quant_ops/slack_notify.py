@@ -25,9 +25,11 @@ stdlib `urllib`만 쓰고, HTTP 코드마다 **사람이 무엇을 고쳐야 하
 import argparse
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -36,18 +38,33 @@ ENV_WEBHOOK = "SLACK_WEBHOOK_URL"
 
 # 알려야 할 상태와 그 상태를 **사람 말로 옮긴 제목**.
 # 「정상」은 안 보낸다 — 매일 정상이라고 알리면 사람이 알림을 끈다.
-# 「기록 없음」도 안 보낸다 — 지금 19개라 매일 보내면 그게 소음이 된다. 꼬리 집계에만 센다.
+# 「기록 없음」은 **기한이 지난 것만** 보낸다 — 아래 ② 블록. 12건을 매일 다 보내면 소음이지만,
+# 기한을 넘긴 것까지 빼면 침묵이 된다 (2026-09-23에 20일·15일·11일 지난 셋이 그랬다).
 #
 # ★ 상태를 뭉치지 않는다 (2026-09-21)
 #   처음엔 밀림·지금·할 일 있음을 「밀렸습니다」 한 덩어리로 냈는데, 「할 일 있음」은
 #   **대기열에 열린 건이 있다**는 뜻이지 기한을 넘긴 것이 아니다. 다음 예정이 미래인데
 #   밀렸다고 적으면 그건 거짓말이고, 알림이 거짓말을 하면 사람이 알림을 안 믿는다.
-STATUS_TITLES: tuple[tuple[str, str], ...] = (
-    ("밀림", "밀렸습니다"),
-    ("지금", "지금 할 때입니다"),
-    ("할 일 있음", "대기열에 열린 건이 있습니다"),
-    ("임박", "곧 합니다"),
+#
+# ★ 날짜 칸의 이름이 상태마다 다르다 (2026-09-23)
+#   「할 일 있음」의 다음_예정은 **미래의 정기 기한**이지 밀린 날이 아니다. 그런데 다른
+#   줄과 똑같이 `· 2026-11-15`로만 찍혀서, 11월 날짜가 밀린 것처럼 보였다. 셋째 칸에
+#   그 날짜를 뭐라고 부를지 같이 적는다.
+STATUS_TITLES: tuple[tuple[str, str, str], ...] = (
+    ("밀림", "밀렸습니다", "예정"),
+    ("지금", "지금 할 때입니다", "예정"),
+    ("할 일 있음", "대기열에 열린 건이 있습니다", "다음 기한"),
+    ("임박", "곧 합니다", "예정"),
 )
+
+# 「먼저 이것부터」에 몇 건을 자세히 낼지. 3건이면 Discord 2000자의 절반도 안 쓴다.
+PRIORITY_LIMIT = 3
+
+# 「먼저」에 올릴 상태 — **아는 것만** 올린다.
+#   「기록 없음」은 기한이 지났어도 여기 안 넣는다. 안 한 것인지 하고도 기록이 안 남은
+#   것인지 모르는데 「먼저 이것부터」라고 하면 그건 기계가 모르는 것을 시키는 일이다.
+#   따로 「기록이 없어 모릅니다」 블록으로 낸다 — 밀린 것과 모르는 것은 다르다.
+PRIORITY_STATUSES = frozenset({"밀림", "지금"})
 
 
 @dataclass(frozen=True)
@@ -94,6 +111,76 @@ def _overdue_mark(row: dict[str, Any], tail: str) -> str:
     return f"  ← 밀림 ({since} 예정)"
 
 
+def _days_over(row: dict[str, Any], today: str) -> int:
+    """예정일이 며칠 지났나. 안 지났으면 0.
+
+    ★ 2026-09-23 — 날짜만 주고 사람에게 빼기를 시키고 있었다
+      `· 2026-09-07`만 적혀 있으면 16일 지난 것인지 어제인지 읽는 사람이 계산해야 한다.
+      아침에 폰으로 보는 알림에서 그 계산을 시키면 사람은 그냥 안 한다.
+
+    오늘은 `생성일`에서 가져온다 — `date.today()`를 부르면 같은 달력으로 두 번 그려도
+    값이 달라져 시험이 못 고정한다. 계산한 날의 기준은 계산한 쪽이 갖고 있어야 한다.
+    """
+    due = str(row.get("다음_예정") or "")
+    if not due or not today:
+        return 0
+    try:
+        gap = (date.fromisoformat(today) - date.fromisoformat(due)).days
+    except ValueError:
+        return 0
+    return max(gap, 0)
+
+
+def _first_step(row: dict[str, Any]) -> str:
+    """무엇으로 시작하나 — 한 줄.
+
+    자료는 원장에 처음부터 있었다(`스킬`·`무엇`). 9ae가 `스킬`을 버리고 알림이 `무엇`을
+    안 실어서, 「밀렸다」까지만 말하고 「그래서 뭘 열면 되나」는 말하지 못했다.
+
+    ※ 한계를 적어 둔다 — 원장에 **「첫 동작」 전용 칸이 없다.** `무엇`의 첫 문장은
+      「무엇을 하는가」이지 「어떻게 시작하는가」가 아니라서, 시작 방법이 둘째 문장에
+      있는 루틴은 그 줄을 놓친다(`pipeline-run`의 「세션에 『파이프라인 돌려줘』 한 마디」가
+      그렇다). 여기서 문장을 **골라내는 규칙을 지어내지 않는다** — 그건 기계가 사람의
+      뜻을 추측하는 일이다. 고치려면 원장에 칸을 하나 두는 것이 맞다.
+    """
+    skills = row.get("스킬") or []
+    if skills:
+        return f"스킬 {skills[0]}"
+    what = str(row.get("무엇") or "").strip()
+    if not what:
+        return ""
+    head = re.split(r"(?<=다)\.\s|(?<=[.!?])\s", what, maxsplit=1)[0].strip()
+    return head if len(head) <= 70 else head[:69] + "…"
+
+
+def _line(row: dict[str, Any], today: str, date_label: str = "예정") -> str:
+    """목록 한 줄 — 이름 · 걸리는 시간 · 예정일 · 며칠 지났나."""
+    minutes = row.get("시간_분") or 0
+    line = f"  · {row['이름']}  ({minutes}분)"
+    due = row.get("다음_예정")
+    if due:
+        line += f" · {due} {date_label}"
+        over = _days_over(row, today)
+        if over:
+            line += f" · {over}일 지남"
+    return line
+
+
+def _priority(rows: list[dict[str, Any]], today: str) -> list[dict[str, Any]]:
+    """먼저 할 것 — 기한을 넘긴 것 중에서 고른다.
+
+    규칙은 결정적이다(R): **더 오래 밀린 것 먼저, 같으면 빨리 끝나는 것 먼저.**
+    지어낸 중요도 가중치를 쓰지 않는다 — 무엇이 더 중한지는 사람이 아는 것이고,
+    기계가 확실히 아는 것은 「얼마나 오래 밀렸나」와 「얼마나 걸리나」뿐이다.
+    """
+    over = [
+        r for r in rows
+        if r.get("상태") in PRIORITY_STATUSES and _days_over(r, today) > 0
+    ]
+    over.sort(key=lambda r: (-_days_over(r, today), r.get("시간_분") or 0, str(r.get("id"))))
+    return over[:PRIORITY_LIMIT]
+
+
 def build_routine_digest(calendar: dict[str, Any]) -> str:
     """보낼 본문. 빈 날에도 한 줄은 낸다 — 침묵과 고장을 가를 수 있어야 한다."""
     rows: list[dict[str, Any]] = calendar["루틴"]
@@ -103,25 +190,58 @@ def build_routine_digest(calendar: dict[str, Any]) -> str:
     # 「이번주 표」는 daily를 일부러 뺀다(표가 어지러워져서). 사람이 손대는 daily는 따로 넣는다.
     daily = [r for r in rows if r["주기"] == "daily" and "사람" in str(r.get("누가", ""))]
 
-    lines = [f"*루틴 리마인드* · {calendar.get('생성일', '')} ({calendar.get('요일', '')})"]
+    as_of = str(calendar.get("생성일", ""))
+    lines = [f"*루틴 리마인드* · {as_of} ({calendar.get('요일', '')})"]
     said = 0
 
-    def block(title: str, items: list[dict[str, Any]], tail: str = "") -> None:
+    # ① 먼저 할 것 셋 — 여기만 자세히 적는다.
+    #    아래 목록에서는 뺀다. 같은 줄을 두 번 읽히면 「먼저」가 강조가 아니라 소음이 된다.
+    first = _priority(rows, as_of)
+    if first:
+        said += len(first)
+        lines.append("\n*먼저 이것부터*")
+        for n, r in enumerate(first, 1):
+            where = r.get("자리") or "?"
+            minutes = r.get("시간_분") or 0
+            # 「N일 지남」과 「예정일」을 둘 다 남긴다. 일수만 있으면 분기 루틴이 언제
+            # 걸린 것인지 알 수 없고, 날짜만 있으면 사람이 빼기를 해야 한다.
+            due = r.get("다음_예정")
+            when = f"{_days_over(r, as_of)}일 지남" + (f" ({due} 예정)" if due else "")
+            lines.append(f" {n}. {r['이름']}  · {when} · {where} · {minutes}분")
+            step = _first_step(r)
+            if step:
+                lines.append(f"    → {step}")
+
+    def block(title: str, items: list[dict[str, Any]], date_label: str = "예정") -> None:
         nonlocal said
         if not items:
             return
         said += len(items)
         lines.append(f"\n{title} {len(items)}")
         for r in items:
-            minutes = r.get("시간_분") or 0
-            note = f" · {r[tail]}" if tail and r.get(tail) else ""
-            lines.append(f"  · {r['이름']}  ({minutes}분){note}{_overdue_mark(r, tail)}")
+            if date_label == "":
+                minutes = r.get("시간_분") or 0
+                lines.append(f"  · {r['이름']}  ({minutes}분){_overdue_mark(r, '')}")
+            else:
+                lines.append(_line(r, as_of, date_label))
 
-    # 오늘 것이 먼저다 — 아침에 보는 사람이 제일 먼저 알아야 할 것이기 때문이다.
-    seen = {r["id"] for r in today + daily}
-    block("오늘", today + daily)
-    for status, title in STATUS_TITLES:
-        block(title, [r for r in rows if r["상태"] == status and r["id"] not in seen], "다음_예정")
+    # 오늘 것이 그다음이다 — 아침에 보는 사람이 제일 먼저 알아야 할 것이기 때문이다.
+    seen = {r["id"] for r in today + daily} | {r["id"] for r in first}
+    block("오늘", [r for r in today + daily if r["id"] not in {x["id"] for x in first}], "")
+    for status, title, date_label in STATUS_TITLES:
+        block(title, [r for r in rows if r["상태"] == status and r["id"] not in seen], date_label)
+
+    # ② 기한을 넘긴 「기록 없음」 — 지금까지 통째로 조용했던 자리다.
+    #    2026-09-23 실측: 월별 활동보고 20일 · 청구·정산 15일 · 매크로 갱신 11일이
+    #    기한을 넘겼는데 알림이 한 줄도 내지 않았다. 「기록 없음 12건을 매일 보내면
+    #    소음」이라 뺀 것은 옳았지만, **기한이 지난 것까지 뺀 것은 과했다.**
+    #    제목을 「밀렸습니다」로 쓰지 않는다 — 안 한 것인지 기록만 없는 것인지 모른다.
+    unknown = [
+        r for r in rows
+        if r["상태"] == "기록 없음" and r["id"] not in seen and _days_over(r, as_of) > 0
+    ]
+    unknown.sort(key=lambda r: (-_days_over(r, as_of), str(r.get("id"))))
+    block("기록이 없어 모릅니다 (기한 지남)", unknown, "예정이었음")
 
     if not said:
         lines.append("\n오늘 잡힌 루틴이 없습니다.")
