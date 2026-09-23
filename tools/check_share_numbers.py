@@ -58,7 +58,7 @@ PAGE = REPO / "share" / "개인데이터태깅_정본.html"
 REGISTRY = REPO / "ops" / "ledgers" / "assets.jsonl"
 최소_표식 = 40
 # 분포 — 한 건도 없으면 키가 안 생기므로 0으로 본다
-DISTRIBUTIONS = ("assets.scope.", "assets.locus.", "assets.kind.", "assets.sensitivity.",
+DISTRIBUTIONS = ("assets.scope.", "assets.locus.", "assets.kind.", "assets.sensitivity.", "assets.affiliation.",
                  "routines.domain.", "routines.invocation.", "ledgers.constraints.")
 MARK = re.compile(r'(<(span|tspan) data-measure="([^"]+)">)([^<]*)(</\2>)')
 

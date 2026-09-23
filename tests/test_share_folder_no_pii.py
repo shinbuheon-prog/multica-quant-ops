@@ -71,3 +71,26 @@ def test_README가_무엇이_없는지를_적어_두었다() -> None:
     text = (날리지 / "README.md").read_text(encoding="utf-8")
     assert "무엇이 여기 **없는가**" in text
     assert "모양으로" in text, "이름이 아니라 모양으로 막는다는 근거가 문서에 없습니다"
+
+
+# ── 바깥 내보내기도 같은 모양으로 본다 (2026-09-23, 검사 ⑦과 함께) ─────────────────
+# docs/통합레포_검수와운영설계_20260922.md 6절: 「검사 ⑦을 세울 때 share/에만 걸린
+# PII 시험의 범위도 같이 넓힌다.」 세션이 커넥터로 읽어 내보낸 파일은 레포에 커밋된다 —
+# 이름을 떨구는 차단 목록이 한 번 빗나가면 여기서 잡아야 한다.
+SCANS = REPO_ROOT / "ops" / "ledgers" / "scans"
+
+
+def _scans() -> list[Path]:
+    return sorted(p for p in SCANS.glob("*.json") if p.is_file())
+
+
+def test_바깥_내보내기가_비어_있지_않다() -> None:
+    assert _scans(), "ops/ledgers/scans/에 내보내기가 하나도 없습니다 — 경로가 틀렸습니다"
+
+
+@pytest.mark.parametrize("label,pattern", sorted(SHAPES.items()))
+def test_바깥_내보내기에_해당_모양이_없다(label: str, pattern: str) -> None:
+    hits = [f"{p.relative_to(REPO_ROOT)}: {m}"
+            for p in _scans() for m in re.findall(pattern, p.read_text(encoding="utf-8"))]
+    assert not hits, f"{label} 모양이 바깥 내보내기에 있습니다:\n  " + "\n  ".join(hits)
+

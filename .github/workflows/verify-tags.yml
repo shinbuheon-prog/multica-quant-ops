@@ -240,7 +240,7 @@ jobs:
           python tools/check_share_numbers.py
           PYTHONPATH=src python -m pytest tests/test_share_prompts.py tests/test_share_numbers.py tests/test_share_folder_no_pii.py -q
 
-      - name: 검사 ①~⑥
+      - name: 검사 ①~⑦
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
 
       - name: 재현성 — 두 번 돌려 같은 바이트인가

@@ -505,7 +505,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--limit", type=int, default=15, help="달라진 자산을 몇 개까지 보일지")
     scan.set_defaults(func=cmd_scan)
 
-    check = sub.add_parser("verify", help="여섯 검사를 돌립니다")
+    check = sub.add_parser("verify", help="일곱 검사를 돌립니다")
     check.add_argument("--locus", default="repo")
     check.add_argument("--floor", type=Path, default=FLOOR)
     check.add_argument("--measured-on", default=None)

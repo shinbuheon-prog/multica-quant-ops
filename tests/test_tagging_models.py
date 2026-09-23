@@ -101,3 +101,32 @@ def test_empty_blocks_report_themselves_as_empty() -> None:
     assert HumanLabels().is_empty()
     assert GuideLabels().is_empty()
     assert not HumanLabels(meaning="x").is_empty()
+
+
+def test_소속은_비면_줄에_안_쓰고_적으면_왕복한다() -> None:
+    """기존 자산 줄을 바이트 그대로 두려고, 비어 있는 affiliation은 키째 안 쓴다."""
+    from multica_quant_ops.tagging.models import HumanLabels
+
+    assert "affiliation" not in HumanLabels(meaning="뜻").to_json()
+    back = HumanLabels.from_json(HumanLabels(meaning="뜻", affiliation="회사").to_json())
+    assert back.affiliation == "회사"
+
+
+def test_소속은_scope에서_계산하고_사람이_뒤집는다() -> None:
+    from dataclasses import replace as _replace
+
+    from multica_quant_ops.tagging.models import (
+        AFFILIATION_BY_SCOPE,
+        Asset,
+        HumanLabels,
+        Kind,
+        Locus,
+        Scope,
+        affiliation_of,
+    )
+
+    assert set(AFFILIATION_BY_SCOPE) == set(Scope), "scope가 늘면 소속 규칙도 정해야 한다"
+    a = Asset(asset_id="repo:a", scope=Scope.QUANT, locus=Locus.REPO, kind=Kind.DOC)
+    assert affiliation_of(a) == "개인"
+    assert affiliation_of(_replace(a, scope=Scope.BIZ)) == "회사"
+    assert affiliation_of(_replace(a, human=HumanLabels(affiliation="회사"))) == "회사"

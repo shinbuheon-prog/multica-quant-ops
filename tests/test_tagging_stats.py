@@ -25,7 +25,7 @@ def test_분포마다_합이_자산_총수와_같다() -> None:
     a = _real()["assets"]
     assert a["total"] > 0, "0건을 세고 통과하는 것이 가장 나쁜 실패 모양이다"
     assert a["meaningful"] + a["unmeaning"] == a["total"]
-    for axis in ("scope", "locus", "kind", "sensitivity"):
+    for axis in ("scope", "locus", "kind", "sensitivity", "affiliation"):
         assert sum(a[axis].values()) == a["total"], f"{axis} 분포가 총수와 다릅니다"
 
 

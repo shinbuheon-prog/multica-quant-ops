@@ -28,7 +28,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from multica_quant_ops.tagging.models import Asset
+from multica_quant_ops.tagging.models import Asset, affiliation_of
 
 ROUTINES = Path("ops/ledgers/routines.json")
 ROUTINE_GLOB = "ops/ledgers/routines*.json"
@@ -70,6 +70,7 @@ def asset_stats(assets: Sequence[Asset]) -> dict[str, Any]:
         "locus": dict(sorted(Counter(a.locus.value for a in assets).items())),
         "kind": dict(sorted(Counter(a.kind.value for a in assets).items())),
         "sensitivity": dict(sorted(Counter(_sensitivity(a) for a in assets).items())),
+        "affiliation": dict(sorted(Counter(affiliation_of(a) for a in assets).items())),
     }
 
 
@@ -151,6 +152,7 @@ def ledger_stats(root: Path) -> dict[str, Any]:
         out["graph"] = {"stages": _size(graph.get("단계")), "reads": _size(graph.get("읽기")),
                         "writes": _size(graph.get("쓰기")), "mismatch": _size(graph.get("어긋남"))}
     out["floors"] = {"files": len(list(root.glob(FLOOR_GLOB)))}
+    out["tools"] = {"check": len(list(root.glob("tools/check_*.py")))}
     return out
 
 
@@ -206,6 +208,7 @@ def render(stats: dict[str, Any]) -> str:
         f"  scope     {dist(a['scope'])}",
         f"  locus     {dist(a['locus'])}",
         f"  민감도     {dist(a['sensitivity'])}",
+        f"  소속      {dist(a['affiliation'])}",
         f"  kind      {dist(a['kind'])}",
         f"루틴 {r['total']}개 · 업무 {dist(r['domain'])} · 호출 {dist(r['invocation'])}",
         f"  영업·백오피스 {r['work_count']}개 — 주당 {r['weekly_minutes']}분 ≈ {r['weekly_hours']}시간"
