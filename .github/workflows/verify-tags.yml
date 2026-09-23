@@ -36,6 +36,7 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      - 'tests/test_scan_desk_script.py'
       # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
       # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
       - 'tools/merge_routines.py'
@@ -104,6 +105,7 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      - 'tests/test_scan_desk_script.py'
       # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
       # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
       - 'tools/merge_routines.py'
@@ -185,8 +187,10 @@ jobs:
         run: PYTHONPATH=src python -m pytest tests/test_tagging_*.py -q
 
       # 태그와 직접 관계는 없지만, 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
-      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수)
-        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py -q
+      # scan-desk.ps1은 리눅스에서 못 돌린다. 그래서 돌리지 않고 볼 수 있는 것 —
+      # 차단 낱말이 Drive 도구와 같은 목록인지, 행의 키가 읽는 쪽 계약과 같은지 — 만 센다 (2026-09-23).
+      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수) · 기기 스캔 약속
+        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py tests/test_scan_desk_script.py -q
 
       - name: 업무 루틴 · 내보내기 · 알림 시험
         # ★ 2026-09-23 — 알림 시험 셋(routine·discord·fundamentals notify, 34개)이 그때까지

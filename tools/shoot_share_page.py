@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"기준선 {left.name}이 없습니다")
         dest = args.out / f"{args.label}_vs_{args.compare}_phone.png"
         side_by_side(left, args.out / f"{args.label}_phone.png", dest)
-        print(f"  나란히: {dest.relative_to(REPO)}")
+        print(f"  나란히: {dest}")
 
     print("OK" if not ng else f"NG {ng}건 — 가로로 넘치는 것이 있습니다")
     return 1 if ng else 0
