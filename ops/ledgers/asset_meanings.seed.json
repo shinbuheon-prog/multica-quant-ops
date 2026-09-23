@@ -2637,6 +2637,888 @@
    "블록": "H",
    "소유자": "사람",
    "파일": "2026-09-23_v14_probe.json"
+  },
+  {
+   "경로": "fundamentals_pipeline/README.md",
+   "의미": "재무분석 파이프라인 부분 복구본의 안내 — 2026-09-18 컨테이너 초기화 뒤 남은 코드를 긴급 보존해 레포에 고정한 폴더이고 아직 완전하지 않다",
+   "아닌것": "run_pipeline.sh로 끝까지 도는 완본이 아니다",
+   "근거": "fundamentals_pipeline/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md"
+  },
+  {
+   "경로": "fundamentals_pipeline/ark_gas_template.gs",
+   "의미": "ARK 포트폴리오 빌더 v2 Apps Script 틀의 파이프라인 쪽 사본 — 데이터 기준일은 ARK_DATA[code].asOf를 따른다",
+   "아닌것": "tools/ark/의 틀과 같은 것이 아니다 — 파이프라인 쪽 사본이라 두 벌이다. 데이터가 치환되기 전의 틀이다",
+   "근거": "fundamentals_pipeline/ark_gas_template.gs 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_gas_template.gs"
+  },
+  {
+   "경로": "fundamentals_pipeline/ark_holdings_build.py",
+   "의미": "ARK Holdings 통합 빌더의 파이프라인 쪽 사본 — 공식 Holdings PDF 7개(ARKX 포함)를 파싱해 holdings JSON·GAS 스크립트·유니버스 대조 리포트를 만든다",
+   "아닌것": "tools/ark/ark_holdings_build.py와 같은 파일이 아니다(그쪽은 6개 PDF). PDF를 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/ark_holdings_build.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_holdings_build.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/audit_automation.py",
+   "의미": "자동 갱신 설계 대비 구현 상태 검수 — 설계 문서가 약속한 것이 파일로 실제 있는지 대조해 구현·바꿀 수 없는 것·끌어올릴 것·미구현 넷으로 판정한다",
+   "아닌것": "구현하지 않는다 — 판정만 한다. 미구현이 하나라도 있으면 검수 실패다",
+   "근거": "fundamentals_pipeline/audit_automation.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "audit_automation.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/av_collect.py",
+   "의미": "세션 시점 Alpha Vantage 시세 수집 — 무엇을 받을지(계획)와 어떻게 넣을지(병합)를 파일로 고정한다. 예약작업의 파일이 워크스페이스에 도착하지 않아 세션으로 옮겼다",
+   "아닌것": "예약작업이 아니다. 매일 자동이 아니라 세션을 열 때마다다",
+   "근거": "fundamentals_pipeline/av_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "av_collect.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/basket_build.py",
+   "의미": "바구니 층 복원본 — 계산이 아니라 사람이 정한 바구니 목록(baskets_seed.csv)을 이어받아 유니버스 변화에 맞춰 다시 내놓는다",
+   "아닌것": "배정을 새로 만들지 않는다. 원본과 달리 사람 소유 파일(watchlist_priceonly.csv)을 쓰지 않는다",
+   "근거": "fundamentals_pipeline/basket_build.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "basket_build.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/baskets_seed.csv",
+   "의미": "바구니 씨앗 — 종목별 바구니 코드·이름·그룹·출처(ticker,basket,basket_name,group,source). tools/rebuild_baskets.py가 살아남은 내보내기에서 되읽어 레포에 앉혔다",
+   "아닌것": "계산 결과가 아니다 — 사람이 정해 둔 배정을 되읽은 것이다",
+   "근거": "fundamentals_pipeline/baskets_seed.csv 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "baskets_seed.csv"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_core_watch_tab.py",
+   "의미": "대시보드에 8번째 탭 「집중모니터링」을 붙인다 — 9ac층 기계 스크린(core_screen.json)을 그대로 그리고, 사람 선택은 core_watch.csv에서 읽는다",
+   "아닌것": "코어를 고르지 않는다 — 사람 선택(H)과 기계 스크린(R)을 나란히 보여 줄 뿐이다",
+   "근거": "fundamentals_pipeline/build_core_watch_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_core_watch_tab.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_deep_card.py",
+   "의미": "「종목별 상세」 탭 머리의 심층분석 색인 인포그래픽 — 9af층 산출물(deep_index_latest.json)을 그대로 그린다",
+   "아닌것": "숫자를 만들지 않는다. 스킬점수와 시트 점수의 차이를 오차라 부르지 않는다",
+   "근거": "fundamentals_pipeline/build_deep_card.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_deep_card.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_drive_manifest.py",
+   "의미": "Drive 무결성 매니페스트 — 로컬 기준값(크기·해시·행수)만 남긴다. 44바이트짜리 빈 백업이 성공으로 올라간 일을 잡으려고 2026-09-19에 다시 지었다",
+   "아닌것": "업로드하지 않는다",
+   "근거": "fundamentals_pipeline/build_drive_manifest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_drive_manifest.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_macro_card.py",
+   "의미": "「퀀트 기반」 탭 매크로 카드(LEI v1) — 9ad층 macro_latest.json을 그대로 그린다",
+   "아닌것": "계산하지 않는다. 국면 라벨·점수·권고를 쓰지 않는다. 파일이 없으면 「미수집」 카드다",
+   "근거": "fundamentals_pipeline/build_macro_card.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_macro_card.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops.py",
+   "의미": "운영(우선순위 큐)·검수(데이터 신뢰도) 탭용 데이터 산출 4판 — 원천이 아니라 파이프라인 1층 산출물(panel_pit·prices)만 읽고, 보고서 여부는 공시일 사실로 안다",
+   "아닌것": "보고서가 나왔는지 문자열로 추정하지 않는다(3판의 오판을 고쳤다)",
+   "근거": "fundamentals_pipeline/build_ops.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_dash.py",
+   "의미": "portfolio-dashboard.html을 탭 구조로 재구성 — 기존 개요를 지우지 않고 감싸 「우선순위 큐」·「데이터 검수」 탭을 붙이고 섹터↔실측 군집 전환을 둔다",
+   "아닌것": "두 번 돌리면 중복된다(폴더 CLAUDE.md). 새 숫자를 계산하는 층이 아니다",
+   "근거": "fundamentals_pipeline/build_ops_dash.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_dash.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_index_tab.py",
+   "의미": "대시보드에 6번째 탭 「인덱스」를 붙인다 — 산출물 표지 링크와 예약작업 표를 한 탭에 모은다(2026-09-04 요청)",
+   "아닌것": "독립 페이지가 아니다",
+   "근거": "fundamentals_pipeline/build_ops_index_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_index_tab.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_v2.py",
+   "의미": "운영·검수 탭 데이터 산출 2판 — 계산할 수 있는 신호만 점수에 넣고, 기준선이 없는 신호는 「기준선 대기」로 표시한다. 가격 배점을 20일선 교차에서 이격도로 옮겼다",
+   "아닌것": "현행판이 아니다 — 4판은 build_ops.py다",
+   "근거": "fundamentals_pipeline/build_ops_v2.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_v2.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_routine_tab.py",
+   "의미": "대시보드에 9번째 탭 「운영 캘린더」를 붙이고 운영_타임테이블.md를 굽는다 — 정책은 routines.json, 상태는 9ae층 routine_calendar.json을 그릴 뿐",
+   "아닌것": "새 계산이 없다. 문서에 날짜를 박지 않는다",
+   "근거": "fundamentals_pipeline/build_routine_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_routine_tab.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ticker_detail_dash.py",
+   "의미": "대시보드에 5번째 탭 「종목별 상세」를 붙인다 — s9g_ticker_detail.py가 만든 ticker_detail.json을 그대로 인라인한다",
+   "아닌것": "기존 탭을 건드리지 않는다. 새 숫자를 계산하지 않는다",
+   "근거": "fundamentals_pipeline/build_ticker_detail_dash.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ticker_detail_dash.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/consensus_collect.py",
+   "의미": "컨센서스 목표주가 갱신 — 세션이 받아 온 값을 이 스크립트가 넣는다. 워크북 작성 때 컨센서스와 지금 값의 드리프트를 보고 15% 이상이면 재검토 후보로 표시한다",
+   "아닌것": "정답이 아니다 — 시장 시각이 얼마나 움직였는지의 드리프트다. 스스로 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/consensus_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "consensus_collect.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/core_gate.py",
+   "의미": "코어(집중모니터링) 편입 게이트 계산 한 벌 — 통과·대기·미달을 판정하고, 정책값은 core_gate.json 한 곳에 둔다",
+   "아닌것": "후보를 고르지 않는다 — 코어에 무엇을 넣을지는 사람이 core_watch.csv에 적는다",
+   "근거": "fundamentals_pipeline/core_gate.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "core_gate.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/deep_chart_render.py",
+   "의미": "심층분석 종목별 그래프 공용 SVG 렌더러 — deep_chart_data/{티커}.json 공통 스키마(추세·막대 비교·묶음 막대)로 어떤 업종이든 그린다",
+   "아닌것": "종목별 전용 스크립트가 아니다. 숫자를 만들지 않는다",
+   "근거": "fundamentals_pipeline/deep_chart_render.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "deep_chart_render.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/final_check.py",
+   "의미": "최종 산출물 점검 — 이번 회차가 실제로 무엇을 남겼는지 마지막에 센다. 「없음」보다 위험한 「낡음」(지난 회차 파일이 남은 것)을 잡는다. 2026-09-19에 다시 지었다",
+   "아닌것": "산출물을 만들지 않는다",
+   "근거": "fundamentals_pipeline/final_check.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "final_check.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/gas_sim.js",
+   "의미": "Apps Script 모의 실행기 — gas/Code.gs를 실제로 돌려 시트 API 경계(범위·데이터 크기 불일치, 없는 시트, 모자란 행) 오류를 잡는다",
+   "아닌것": "값 검증이 아니다(gas_verify.js). 실제 시트에 쓰지 않는다",
+   "근거": "fundamentals_pipeline/gas_sim.js 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "gas_sim.js"
+  },
+  {
+   "경로": "fundamentals_pipeline/gas_verify.js",
+   "의미": "GAS 순수 계산부 검증 — 배포되는 Code.gs의 ==PURE-START==~==PURE-END== 구간을 읽어 그대로 실행해 값을 대 본다",
+   "아닌것": "코드를 복사해 두지 않는다 — 복사본이 맞고 원본이 틀린 상태를 막으려는 것이다",
+   "근거": "fundamentals_pipeline/gas_verify.js 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "gas_verify.js"
+  },
+  {
+   "경로": "fundamentals_pipeline/hold_rule.py",
+   "의미": "「채점 항목이 3개 미만이면 점수를 내지 않는다」 규칙 한 벌 — 모르는 것이 강점처럼 보이는 것을 막는다(PLTR이 이 규칙으로 9.0을 잃었다가 7.6으로 복귀)",
+   "아닌것": "채점하지 않는다 — 보류 여부만 판정한다",
+   "근거": "fundamentals_pipeline/hold_rule.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "hold_rule.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/human_csv.py",
+   "의미": "사람이 쓰는 CSV(core_watch·deep_analysis_index·feedback_log 등)를 읽는 한 벌 — utf-8-sig가 실패하면 cp949로 읽고 어느 쪽인지 돌려준다",
+   "아닌것": "사람 파일을 고쳐 쓰지 않는다 — 읽는 쪽이 받아 준다",
+   "근거": "fundamentals_pipeline/human_csv.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "human_csv.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/macro_collect.py",
+   "의미": "매크로 시계열 적재 — 세션이 MCP로 받아 온 Alpha Vantage 경제 지표를 macro_series.csv로 굳힌다(LEI v1). 무료 티어에서 되는 것만 담는다",
+   "아닌것": "파이썬이 직접 호출하지 않는다(MCP로만 닿는다). 갱신은 사람(세션)이 한다",
+   "근거": "fundamentals_pipeline/macro_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "macro_collect.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/mutation_test.py",
+   "의미": "뮤테이션 테스트 — 일부러 틀린 값을 넣어 검사가 실제로 죽는지 본다. 「전부 통과」가 값이 옳아서인지 볼 검사가 없어서인지 가른다",
+   "아닌것": "파이프라인 검사 자체가 아니다 — 검사를 검사한다",
+   "근거": "fundamentals_pipeline/mutation_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "mutation_test.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/factorlib.py",
+   "의미": "팩터 계산 공용 상수·함수 복원본 — 2층이 임계값을, 2b층이 계산 전부를 쓴다. import로만 쓰여 첫 유실 조사에서 빠졌다가 ModuleNotFoundError로 드러났다",
+   "아닌것": "지어낸 값이 아니다 — 값마다 역산 근거를 옆에 적었다",
+   "근거": "fundamentals_pipeline/pipeline/factorlib.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "factorlib.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s0_universe.py",
+   "의미": "0층 유니버스 — 무엇을 언제부터 보고 있었는지(진입·퇴출)를 고정해 out/universe.csv·universe_meta.json을 낸다. 아래 층은 전부 이 명단 위에서 계산한다",
+   "아닌것": "종목을 고르지 않는다 — UNIVERSE 표는 사람이 고른 것이다",
+   "근거": "fundamentals_pipeline/pipeline/s0_universe.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0_universe.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s0b_prices.py",
+   "의미": "0b층 — 레포의 한 파일(ops/prices/prices_long_history.csv)에 둔 가격·공시일 원천을 1층이 읽는 prices_long/<티커>.csv 모양으로 펼친다(2026-09-18 신설)",
+   "아닌것": "새로 계산하지 않는다. 유니버스 종목만 펼친다",
+   "근거": "fundamentals_pipeline/pipeline/s0b_prices.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0b_prices.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s1b_vintage.py",
+   "의미": "1b층 vintage 복원본 — 같은 분기 값이 나중에 바뀌었는지를 접수번호별 원시 팩트에서 찾는다. 판정 규칙은 살아남은 증거 12행에서 역산했고 --validate로 다시 맞춘다",
+   "아닌것": "원천을 받지 않는다 — tools/collect_facts.py가 받는다",
+   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s1b_vintage.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s2_factors.py",
+   "의미": "2층 팩터(point-in-time) — 1층 산출물만 읽고 기준일 D에 known_date <= D인 행만 써서 팩터를 만든다. 주식수는 순이익/희석EPS로 역산한다",
+   "아닌것": "원천(panel_merged·filings·prices_adj)을 직접 열지 않는다",
+   "근거": "fundamentals_pipeline/pipeline/s2_factors.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s2_factors.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s2b_panel.py",
+   "의미": "2b층 팩터 패널 복원본 — 과거 기준일마다 팩터를 다시 계산해 시계열로 쌓는다(IC·백테스트의 전제). 격자 5거래일·기준일 201개 등 되찾은 근거를 머리말에 적었다",
+   "아닌것": "한 기준일 팩터가 아니다(2층)",
+   "근거": "fundamentals_pipeline/pipeline/s2b_panel.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s2b_panel.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s3_signals.py",
+   "의미": "3층 시그널 복원본 — 2층 z를 밸류·퀄리티·성장·모멘텀·저변동 다섯 그룹 평균으로 합성하고 종목별 자료 상태를 적는다. 화면값으로 검산했다",
+   "아닌것": "매수·매도 신호가 아니다 — 합성 팩터다",
+   "근거": "fundamentals_pipeline/pipeline/s3_signals.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s3_signals.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s3b_horizon.py",
+   "의미": "3b층 매매기간성향 복원본 — 모멘텀·저변동 팩터로만 단기추세형·장기보유형·중립·판단보류를 가른다. 임계값은 살아남은 화면의 사유 문장에서 읽었다",
+   "아닌것": "투자 판정이 아니다 — 보유 기간 성향이다",
+   "근거": "fundamentals_pipeline/pipeline/s3b_horizon.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s3b_horizon.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s4_view.py",
+   "의미": "4층 화면 주입 절반 복원본 — 종목별 한 줄(view_data.json)을 낸다. 화면 템플릿이 유실돼 주입은 못 하고 그 사실을 말한다",
+   "아닌것": "화면을 만들지 못한다 — 템플릿 파일이 없다",
+   "근거": "fundamentals_pipeline/pipeline/s4_view.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s4_view.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s5_costs.py",
+   "의미": "5층 거래비용·체결 모형 — 거래대금(ADV)은 측정하고, Roll 스프레드 추정은 이 표본에서 쓸 수 없다는 결론까지 적는다",
+   "아닌것": "비용을 「대략 몇 bp」로 뭉뚱그리지 않는다. 1층 산출물만 읽는다",
+   "근거": "fundamentals_pipeline/pipeline/s5_costs.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s5_costs.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s6_ic.py",
+   "의미": "6층 팩터 평가(IC·분위수) 복원본 — 「이 팩터가 작동하는가」에 아직 답할 수 없음을 수치로 만든다. 스피어만 IC, Newey-West 시차 n/4, 독립 관측 5개 미만이면 검정 안 함",
+   "아닌것": "팩터가 작동한다는 증거가 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s6_ic.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s6_ic.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s6b_bench.py",
+   "의미": "6b층 고정 벤치마크 — 동일가중·역변동성과 팩터 포트폴리오를 나란히 놓아 「정보가 없다」와 「아무것도 안 하는 것보다 낫지 않다」를 가른다",
+   "아닌것": "자산곡선이 아니다(7층)",
+   "근거": "fundamentals_pipeline/pipeline/s6b_bench.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s6b_bench.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s7_backtest.py",
+   "의미": "7층 최소 백테스트 엔진 — 겹치지 않는 5거래일 보유(H == STEP == 5)로 달력을 덮어 자산곡선을 만든다",
+   "아닌것": "겹친 수익률을 이어 붙이지 않는다. 실거래 성과가 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s7_backtest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s7_backtest.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/regen_artifact_body.py",
+   "의미": "대시보드 아티팩트 게시용 본문 추출 — 줄 번호로 잘라 <head>의 스타일이 빠지던 옛 결함(2026-09-06)을 고친 판",
+   "아닌것": "대시보드를 만들지 않는다 — 게시본만 뽑는다",
+   "근거": "fundamentals_pipeline/regen_artifact_body.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "regen_artifact_body.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/reproducibility_test.py",
+   "의미": "재현 가능성 시험 — 입력이 같으면 같은 결과가 나오는지 값으로 확인한다(2026-09-07)",
+   "아닌것": "실행 순서 검사가 아니다(9y층이 순서를 본다)",
+   "근거": "fundamentals_pipeline/reproducibility_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "reproducibility_test.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric.py",
+   "의미": "채점 루브릭의 계산 부분 한 벌 — TTM 창·전년 동기·일회성 오염 탐지·주식수 역산 규칙을 여덟 파일 복사본에서 한 곳으로 모았다. score5~11이 읽어 쓴다",
+   "아닌것": "드라이버가 아니다 — 항목 점수 산식은 tools/rubric_score.py다",
+   "근거": "fundamentals_pipeline/rubric.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric_edge_test.py",
+   "의미": "루브릭 경계 시험 — 합성 입력으로 판정에 일부러 이상한 값을 먹여 한계를 본다(2026-09-07)",
+   "아닌것": "실제 종목 시험이 아니다. 뮤테이션 테스트(검사를 시험)가 아니다",
+   "근거": "fundamentals_pipeline/rubric_edge_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_edge_test.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric_sensitivity.py",
+   "의미": "루브릭 상수 민감도 — MIN_ITEMS·MATERIALITY 등 상수를 바꾸면 몇 종목이 어떻게 움직이는지 잰다",
+   "아닌것": "상수를 바꾸지 않는다 — 재기만 한다",
+   "근거": "fundamentals_pipeline/rubric_sensitivity.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_sensitivity.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s0_prices_av_sync.py",
+   "의미": "prices_av/*.csv ↔ Drive 백업 왕복 동기화 — 예약 트리거가 컨테이너 경계를 넘어 시세 누적치를 이어받게 Drive를 진짜 저장소로 삼는다(2026-09-11)",
+   "아닌것": "시세를 받지 않는다(av_collect.py)",
+   "근거": "fundamentals_pipeline/s0_prices_av_sync.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0_prices_av_sync.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9_sheet_export.py",
+   "의미": "9층 스프레드시트 내보내기 — 파이프라인이 소유하는 종목 지표(점수·신뢰도·건전성·팩터·가격·공시일)를 티커를 조인 키로 sheet_export.csv에 낸다",
+   "아닌것": "거래내역·보유수량·NAV를 모른다 — 그건 시트가 소유한다",
+   "근거": "fundamentals_pipeline/s9_sheet_export.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9_sheet_export.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ab_golden_questions.py",
+   "의미": "9ab층 골든 질문 — 사람이 실제로 묻는 질문과 그 답이 나오는 자리를 고정한다",
+   "아닌것": "답을 박아 두지 않는다 — 자리를 고정한다",
+   "근거": "fundamentals_pipeline/s9ab_golden_questions.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ab_golden_questions.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ac_core_screen.py",
+   "의미": "9ac층 코어 기계 스크린 — 시트 「코어게이트」 결과를 매 실행 세고 줄 세워 사람이 고른 코어와 대조한다",
+   "아닌것": "코어를 고르지 않는다. 게이트를 판정하지 않는다(core_gate.py)",
+   "근거": "fundamentals_pipeline/s9ac_core_screen.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ac_core_screen.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ad_macro_regime.py",
+   "의미": "9ad층 매크로 국면 표시 — macro_series.csv에서 시리즈별 최신값·전월비·전년비·10y-3m 역전 여부를 계산만 한다(LEI v1)",
+   "아닌것": "국면을 판정·권고하지 않는다. 못 받는 항목은 「미수집」 자리만 잡는다",
+   "근거": "fundamentals_pipeline/s9ad_macro_regime.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ad_macro_regime.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ae_routine_calendar.py",
+   "의미": "9ae층 운영 캘린더 — routines.json(정책)과 실물 파일의 날짜를 합쳐 루틴별 마지막 실행·다음 예정·상태를 계산한다. 아침 루틴 알림이 이 결과를 읽는다",
+   "아닌것": "루틴을 정하지 않는다 — 정책은 routines.json이다",
+   "근거": "fundamentals_pipeline/s9ae_routine_calendar.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ae_routine_calendar.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9af_deep_index.py",
+   "의미": "9af층 심층분석 색인 집계 — 사람이 쌓는 deep_analysis_index.csv를 티커별 최신·커버리지·신선도로 센다",
+   "아닌것": "원장을 고치지 않는다 — 세기만 한다",
+   "근거": "fundamentals_pipeline/s9af_deep_index.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9af_deep_index.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ag_watchlist_deep.py",
+   "의미": "9ag층 — 관심종목(가격전용) 목록과 심층분석 원장(둘 다 사람 소유)을 병합해 watchlist_priceonly_export.csv(Drive 업로드용)를 낸다",
+   "아닌것": "사람 소유 파일을 쓰지 않는다 — 산출물만 쓴다",
+   "근거": "fundamentals_pipeline/s9ag_watchlist_deep.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ag_watchlist_deep.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ah_deep_chart.py",
+   "의미": "9ah층 — deep_chart_data/{티커}.json을 종목별 그래프 화면이 될 모양으로 모은다",
+   "아닌것": "그리지 않는다(deep_chart_render.py). 숫자를 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9ah_deep_chart.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ah_deep_chart.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ai_nbim_esg.py",
+   "의미": "9ai층 — NBIM(노르웨이 국부펀드) ESG 제외목록 관찰 신호를 관심종목·채점 대상 양쪽 열에 붙인다",
+   "아닌것": "새 원점수가 아니다 — 투자점수·판정·건전성·코어게이트를 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9ai_nbim_esg.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ai_nbim_esg.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9aj_judgment_scorecard.py",
+   "의미": "9aj층 판정 성과표 — 사람 판정(judgment_scores.csv)에 팩터와 같은 검증 잣대(90거래일 실현수익률·벤치마크 대조·코호트 집계·독립 표본 수)를 붙인다(2026-09-11)",
+   "아닌것": "판정을 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9aj_judgment_scorecard.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9aj_judgment_scorecard.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9b_feedback.py",
+   "의미": "9b층 사용자 피드백 수집 — GAS가 Drive에 올린 feedback_export.csv를 누적 로그(feedback_log.csv)에 쌓는다",
+   "아닌것": "투자점수를 자동으로 바꾸지 않는다. Drive에 직접 접근하지 않는다",
+   "근거": "fundamentals_pipeline/s9b_feedback.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9b_feedback.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9c_predict_log.py",
+   "의미": "9c층 예측 로그 적재 — 새로 채점·재채점한 종목의 스냅숏(티커·채점일·판정·점수·등급·가격)을 prediction_log.csv에 append한다",
+   "아닌것": "판정이 맞았는지 검증하지 않는다(9aj층)",
+   "근거": "fundamentals_pipeline/s9c_predict_log.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9c_predict_log.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9d_filing_alert.py",
+   "의미": "9d층 공시 자동 감지 신호 — 예약작업이 쌓은 filing_alerts.csv에서 아직 재채점 전인 알림만 골라 시트의 읽기전용 「공시신호」 열로 낸다",
+   "아닌것": "새 원점수가 아니다. filing_alerts.csv를 쓰지 않는다",
+   "근거": "fundamentals_pipeline/s9d_filing_alert.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9d_filing_alert.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9e_snapshot_signal.py",
+   "의미": "9e층 — 주간 스냅숏 작업이 남긴 CSV와 예측정확도를 읽어 주간관측·최근변화·예측정확도 신호 열을 낸다(2026-09-06)",
+   "아닌것": "입력 파일이 없으면 건너뛴다 — 9q층이 계산으로 대신한다",
+   "근거": "fundamentals_pipeline/s9e_snapshot_signal.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9e_snapshot_signal.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9f_valuation_signal.py",
+   "의미": "9f층 — 밸류에이션 워크북의 「반증 가능 출력」(목표주가·투자기간·논지·킬 기준)을 sheet_export.csv 열로 승격한다. 종목 수는 valuation_manifest.json을 순회한다",
+   "아닌것": "워크북을 읽지 않는다(extract_manifest.py). 종목 수를 박지 않는다",
+   "근거": "fundamentals_pipeline/s9f_valuation_signal.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9f_valuation_signal.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9g_ticker_detail.py",
+   "의미": "9g층 종목별 상세(주요통계·재무건전성·가격모멘텀) — 채점 종목과 관심종목을 합쳐 상세 카드용 JSON을 만든다",
+   "아닌것": "새 숫자를 계산하지 않는다(목표가 괴리율은 있는 두 숫자의 나눗셈뿐)",
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9g_ticker_detail.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9i_rebuild_queue.py",
+   "의미": "9i층 밸류에이션 재빌드 대기열 — 워크북 기준일과 최근 공시일을 비교해 새 공시보다 낡은 워크북을 계산으로 찾는다(2026-09-06)",
+   "아닌것": "받아 오지 않는다 — 두 날짜를 비교한다",
+   "근거": "fundamentals_pipeline/s9i_rebuild_queue.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9i_rebuild_queue.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9j_dash_readability.py",
+   "의미": "대시보드 가독성 층 — 조립이 끝난 화면을 훑어 .warn/.pend 경고문을 접고 숫자를 위로 올린다",
+   "아닌것": "탭 목록을 박지 않는다. 내용을 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9j_dash_readability.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9j_dash_readability.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9k_decision_boundary.py",
+   "의미": "판정·가이드 분리 검사 — 가이드가 판정에 새는지 값으로 확인한다(「판정은 알고리즘이, AI는 가이드만」)",
+   "아닌것": "판정하지 않는다 — 분리가 지켜지는지 본다",
+   "근거": "fundamentals_pipeline/s9k_decision_boundary.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9k_decision_boundary.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9l_ledgers.py",
+   "의미": "제약 대장·틀렸던 것 대장 검사 — 대장에 적힌 검사가 코드에 실제로 있는지, FIXED에 실측 근거가 있는지 확인한다",
+   "아닌것": "대장을 고치지 않는다",
+   "근거": "fundamentals_pipeline/s9l_ledgers.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9l_ledgers.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9m_tag_stall.py",
+   "의미": "태그 정지 자동 감지 — 상태코드가 아니라 적재된 값의 기간을 보고 「응답은 하는데 값이 멈춘」 SEC 태그 항목을 찾는다",
+   "아닌것": "값을 고치지 않는다 — 찾기만 한다",
+   "근거": "fundamentals_pipeline/s9m_tag_stall.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9m_tag_stall.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9n_clusters.py",
+   "의미": "실측 군집 — 손으로 적어 둔 군집 목록 대신 수익률 상관에서 계산한다(2026-09-07)",
+   "아닌것": "섹터 분류가 아니다 — 섹터와 군집의 어긋남을 보이려는 것이다",
+   "근거": "fundamentals_pipeline/s9n_clusters.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9n_clusters.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9o_ytd_reconcile.py",
+   "의미": "누계/분기 3자 대조 — 「누계로만 보유」와 「분기인지 누계인지 모름」을 SEC 원시 팩트로 가른다. 규칙을 먼저 검증하고 통과할 때만 적용한다",
+   "아닌것": "규칙을 검증하기 전에 분기값을 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9o_ytd_reconcile.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9o_ytd_reconcile.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9p_adj_verify.py",
+   "의미": "수정주가 교차 검증 — stockanalysis의 수정주가를 Alpha Vantage 배당 기록으로 재현해 본다",
+   "아닌것": "수정주가를 새로 만들지 않는다 — 독립된 출처로 검산한다",
+   "근거": "fundamentals_pipeline/s9p_adj_verify.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9p_adj_verify.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9q_local_signals.py",
+   "의미": "주간관측·최근변화·예측정확도를 받아 오지 않고 계산한다 — 예약작업 산출물이 도착하지 않아 한 번도 채워지지 않던 세 열을 채운다(2026-09-07)",
+   "아닌것": "9e층 입력 파일을 기다리지 않는다",
+   "근거": "fundamentals_pipeline/s9q_local_signals.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9q_local_signals.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9r_headline_facts.py",
+   "의미": "표제의 날짜·종목수를 사실로 맞춘다 — 이틀 뒤처진 「최종 갱신」 배너를 고치려고 생겼다",
+   "아닌것": "문자열 치환을 더 얹지 않는다 — 사실에서 다시 만든다",
+   "근거": "fundamentals_pipeline/s9r_headline_facts.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9r_headline_facts.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9s_doc_guard.py",
+   "의미": "문서가 편집 중에 줄어들지 않았는지 지킨다 — 추적 문서마다 절 개수·바이트 기준선보다 줄면 실패한다",
+   "아닌것": "늘어난 것은 막지 않는다",
+   "근거": "fundamentals_pipeline/s9s_doc_guard.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9s_doc_guard.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9t_drive_sync.py",
+   "의미": "9t층 — Drive가 로컬과 어긋나 있는지와 며칠째인지 계산해 대시보드에 올린다",
+   "아닌것": "고치지 않는다 — 업로드는 세션(사람)이 한다",
+   "근거": "fundamentals_pipeline/s9t_drive_sync.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9t_drive_sync.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9u_run_delta.py",
+   "의미": "9u층 — 지난 실행 대비 무엇이 줄었는지(검사 수·커버리지 등) 본다. 절댓값만 보던 층들의 조용한 감소를 잡는다(2026-09-07)",
+   "아닌것": "절댓값 검사가 아니다",
+   "근거": "fundamentals_pipeline/s9u_run_delta.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9u_run_delta.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9v_data_queue.py",
+   "의미": "9v층 데이터 확보 큐 — 「무엇을 구하면 무엇이 풀리는가」를 네 파일에 흩어진 조건에서 한 자리로 모은다",
+   "아닌것": "데이터를 구하지 않는다 — 목록을 모은다",
+   "근거": "fundamentals_pipeline/s9v_data_queue.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9v_data_queue.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9w_score_history.py",
+   "의미": "9w층 채점 이력 — 재채점하면 점수가 얼마나 흔들리는지 잰다(예측정확도가 2027-01까지 비는 동안의 대체 지표)",
+   "아닌것": "판정이 맞았는지가 아니다",
+   "근거": "fundamentals_pipeline/s9w_score_history.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9w_score_history.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9x_score_evidence.py",
+   "의미": "9x층 — score5~11 덤프 8개를 읽어 채점 근거를 한 표로 세운다",
+   "아닌것": "점수를 다시 계산하지 않는다. 없는 항목을 0으로 채우지 않는다",
+   "근거": "fundamentals_pipeline/s9x_score_evidence.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9x_score_evidence.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9y_layer_graph.py",
+   "의미": "9y층 층 의존 지도 — 어느 층이 무엇을 읽고 쓰는지를 코드에서 뽑아 순서까지 값으로 검사한다",
+   "아닌것": "손으로 적은 지도가 아니다",
+   "근거": "fundamentals_pipeline/s9y_layer_graph.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9y_layer_graph.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9z_human_loop.py",
+   "의미": "9z층 — 사람이 시스템에 되돌려 준 것(피드백·재빌드 처리 이력)과 공란 열이 왜 비었는지를 보인다",
+   "아닌것": "사람 파일을 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9z_human_loop.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9z_human_loop.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/sa_ingest_unpack.py",
+   "의미": "stockanalysis 히스토리를 prices_long/에 적재 — 대화 문맥으로 옮긴 압축 포맷(거래일 달력 + 센트 정수)을 푼다",
+   "아닌것": "종가(close)를 지어내지 않는다 — 수정종가만 받았다",
+   "근거": "fundamentals_pipeline/sa_ingest_unpack.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "sa_ingest_unpack.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score_dump.py",
+   "의미": "채점 근거 덤프 한 벌 — score5~11이 「무엇을 왜 그렇게 매겼는가」를 같은 모양의 JSON으로 남긴다",
+   "아닌것": "채점하지 않는다",
+   "근거": "fundamentals_pipeline/score_dump.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score_dump.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/scored_target.py",
+   "의미": "채점 대상 종목 수를 박지 않고 유도한다 — 드라이버마다 「66종목」을 박아 두던 것을 없앴다",
+   "아닌것": "종목을 고르지 않는다",
+   "근거": "fundamentals_pipeline/scored_target.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "scored_target.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/stamp_checks.py",
+   "의미": "이번 회차 파이프라인 로그에서 검사 건수를 세어 화면에 박는다 — 손으로 적은 「검증 99건」이 실제 286건과 어긋났던 일에서 나왔다",
+   "아닌것": "검사를 돌리지 않는다 — 센다",
+   "근거": "fundamentals_pipeline/stamp_checks.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "stamp_checks.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/valuation_models/build_price_keys.py",
+   "의미": "price_keys.json 생성 — 워크북 74종목의 가격키(어느 시세 피드를 어느 통화로 읽는가). MUFG 상승여력 +16,847% 사고에서 나왔다",
+   "아닌것": "시세를 받지 않는다",
+   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_price_keys.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/valuation_models/extract_manifest.py",
+   "의미": "9f층 추출 복원본 — 밸류에이션 워크북의 「반증 가능 출력」을 valuation_manifest.json으로 옮긴다",
+   "아닌것": "시트 열로 승격하지 않는다(s9f_valuation_signal.py). 워크북은 기기에 있다",
+   "근거": "fundamentals_pipeline/valuation_models/extract_manifest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "extract_manifest.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/verify_pipeline.py",
+   "의미": "파이프라인 독립 검증 — 산출물을 믿지 않고 원천(filings·prices_adj·panel_merged)에서 다시 계산해 최종 산출물과 대조한다",
+   "아닌것": "층 자기 검사가 아니다 — 독립 재계산이다",
+   "근거": "fundamentals_pipeline/verify_pipeline.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "verify_pipeline.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/watch_collect.py",
+   "의미": "관심종목(비USD·워치리스트 경유) 시세 갱신 — 세션이 받아 온 값을 이 스크립트가 넣는다. Alpha Vantage 무료가 한국·도쿄 원주를 안 주기 때문이다",
+   "아닌것": "스스로 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/watch_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "watch_collect.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score5_full.py",
+   "의미": "채점 드라이버 배치 5 (ATI·AVAV·MDT·PTC·QCOM) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score5_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score5_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score5b_full.py",
+   "의미": "채점 드라이버 배치 5b (ETN·LHX·LLY·OKLO·TWST) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score5b_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score5b_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score6_full.py",
+   "의미": "채점 드라이버 배치 6 (NRIX·PSNL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score6_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score6_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score7_full.py",
+   "의미": "채점 드라이버 배치 7 (OII·CRCL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score7_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score7_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score8_full.py",
+   "의미": "채점 드라이버 배치 8 (INSM·AMZN·GOOGL·TSLA·RVMD) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score8_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score8_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score9_full.py",
+   "의미": "채점 드라이버 배치 9 (BEAM·TEM·CRWD·RKLB·QBTS·RGTI·JPM) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score9_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score9_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score10_full.py",
+   "의미": "채점 드라이버 배치 10 (ANET·PLTR·PFE·ALAB·MSFT·FORM·AAOI·ORCL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score10_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score10_full.py"
+  },
+  {
+   "경로": "fundamentals_pipeline/score11_full.py",
+   "의미": "채점 드라이버 배치 11 (XOM·ENPH·MP·NTSK·AVGO·ABT·PATH·TENB) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score11_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score11_full.py"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_phone.png",
+   "의미": "정본 페이지 발행 15판을 390폭으로 찍은 페이지 전체 — 파이프라인 복구본 96개에 의미를 적어 빈칸과 바닥이 166에서 70으로 내려간 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v15_phone.png"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_probe.json",
+   "의미": "15판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v15_probe.json"
   }
  ],
  "_고친날": "2026-09-23"
