@@ -1,0 +1,41 @@
+{
+ "_설명": "run_pipeline.sh가 부르는데 **작업공간에 없는** 스크립트 명단입니다. 여기 이름이 적힌 것만 건너뛰고, 목록 밖의 스크립트가 없으면 회차는 그 자리에서 멈춥니다. 되찾으면 이 목록에서 지우십시오.",
+ "_유실": "2026-09-18 컨테이너 초기화. 바탕화면 05_파이프라인코드(69개)·레포 fundamentals_pipeline(76개) 어느 쪽에도 사본이 없습니다.",
+ "_적은날": "2026-09-26",
+ "_영향": "① 화면 조립부(build_*_section·priceonly 탭)가 없어 **화면을 처음부터 다시 구울 수 없습니다** — 지금 정본에 이미 구워져 있는 구간은 그대로 살아 있습니다. ② 개별 심층분석 계산기 18개는 산출물이 남아 있어 값은 유효하고, 다시 계산만 못 합니다. ③ duckdb·light_valuation은 부가 기능입니다.",
+ "화면_조립부": [
+  "build_backtest_section.py",
+  "build_hardening_section.py",
+  "build_ic_section.py",
+  "build_price_section.py",
+  "build_priceonly_panel_tab.py",
+  "build_score5_section.py",
+  "build_score5b_section.py",
+  "build_sheet_section.py"
+ ],
+ "개별_심층분석_계산기": [
+  "abb_ABBN_calc.py",
+  "ajinomoto_2802_calc.py",
+  "arqit_ARQQ_calc.py",
+  "furukawa_5801_calc.py",
+  "gsyuasa_6674_calc.py",
+  "hanwha_012450_calc.py",
+  "hd_009540_calc.py",
+  "hds_6324_calc.py",
+  "hyundaiautoever_307950_calc.py",
+  "ipsen_IPSEY_calc.py",
+  "light_valuation_calc.py",
+  "mitsubishielectric_6503_calc.py",
+  "nabtesco_6268_calc.py",
+  "oxford_OXIG_calc.py",
+  "posco_022100_calc.py",
+  "resonac_4004_calc.py",
+  "robostar_090360_calc.py",
+  "samsungheavy_010140_calc.py",
+  "sumitomo_5802_calc.py",
+  "tdk_6762_calc.py"
+ ],
+ "그밖": [
+  "duckdb_setup.py"
+ ]
+}

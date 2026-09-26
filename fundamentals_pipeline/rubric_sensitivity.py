@@ -71,8 +71,22 @@ for p in sorted(glob.glob(f'{OUT}/score*_full.json')):
 
 print("① 원천")
 print(f"     패널 분기 계열 {len(ALL)}종목 · 채점 덤프 {len(DUMPS)}종목")
-chk("패널과 덤프를 둘 다 읽었다 (하나라도 비면 민감도가 전부 0으로 나온다)",
-    len(ALL) > 0 and len(DUMPS) > 0, True)
+# ★ 2026-09-26 — 채점 덤프(score*_full.json)는 **없어진 것이 아니라 더 이상 만들지 않는다.**
+#   2026-09-19에 채점 드라이버를 껍데기로 다시 지으면서 결과가 제안 CSV로 나가고 반영은
+#   사람이 하도록 바뀌었다(9x층도 같은 이유로 judgment_scores.csv를 읽게 고쳤다).
+#   이 층은 「상수를 바꾸면 점수가 얼마나 움직이나」를 재는데, 그 기준이 되는 덤프가 없으면
+#   민감도는 틀리는 게 아니라 **잴 수가 없다**. 없는 것을 0으로 내지 않고 여기서 멈춘다.
+chk("패널을 읽었다", len(ALL) > 0, True)
+if not DUMPS:
+    print("     채점 덤프가 없습니다 — 2026-09-19부터 score*_full.json을 만들지 않습니다.")
+    print("     민감도는 덤프를 기준선으로 쓰므로 이번 회차는 재지 않습니다(0으로 내지 않습니다).")
+    json.dump({'status': '건너뜀', '사유': '채점 덤프 미생산(2026-09-19 구조 변경)',
+               '패널_종목': len(ALL)},
+              open(f'{OUT}/rubric_sensitivity.json', 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=1)
+    print("\n" + "=" * 62)
+    print(f"  OK {OK} · NG {NG}")
+    sys.exit(0)
 
 
 def with_const(**kw):

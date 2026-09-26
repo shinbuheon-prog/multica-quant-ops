@@ -91,14 +91,33 @@ def main():
               f"{now[d]['bytes']:,}바이트({db:+,}){flag}")
 
     print()
-    chk('추적 대상 문서가 전부 존재한다', missing, [])
+    # ★ 2026-09-26 — 없는 문서가 하나라도 있으면 이 층이 죽고 파이프라인 전체가 멈췄다.
+    #   그런데 「줄었다」와 「유실됐다」는 다른 상태다. 앞엣것은 편집이고 뒤엣것은 사고다.
+    #   유실은 doc_lost.json에 이름과 사유를 적어 두고, **목록 밖의 실종만** 실패로 본다.
+    #   목록에 적는 것은 면제가 아니라 기록이다 — 되찾으면 지워야 가드가 다시 지킨다.
+    _LOST = {}
+    try:
+        _LOST = {k: v for k, v in json.load(
+            open(f'{BASE}/doc_lost.json', encoding='utf-8')).items() if not k.startswith('_')}
+    except FileNotFoundError:
+        pass
+    chk('없어진 문서는 전부 유실 대장에 이름이 있다 (모르게 사라진 문서가 없다)',
+        sorted(d for d in missing if d not in _LOST), [])
+    for _d in sorted(d for d in missing if d in _LOST):
+        print(f"     · 유실 {_d} — {_LOST[_d].get('유실', '')}")
+        print(f"       되찾는 법: {_LOST[_d].get('되찾는_법', '')}")
     chk('절이 사라지거나 크게 줄어든 문서가 없다 (줄일 작정이면 기준선을 손으로 낮춘다)',
         shrunk, [])
     # ★ 처음에 여기서 「기준선이 비면 장식이다」를 검사했는데, 첫 실행에는 기준선이 없어
     #   실패하고 → 실패했으니 기준선을 안 쓰고 → 다음에도 없어서 또 실패했다.
     #   **검사가 스스로를 영원히 막는 구조**였다. 순서를 바꿔, 비교를 마친 뒤 기준선을
     #   먼저 쓰고, 그 다음에 「기준선이 실제로 생겼는가」를 검사한다.
-    if not shrunk and not missing:
+    # ★ 2026-09-26 — 조건이 `not missing`이라, 영영 되찾지 못할 문서가 하나라도 있으면
+    #   기준선을 **영원히 못 쓴다**. 그러면 다음 검사가 「기준선이 비었다」로 또 깨진다 —
+    #   위 주석이 경계한 「검사가 스스로를 영원히 막는 구조」가 다른 모양으로 되살아난 것이다.
+    #   유실 대장에 적힌 문서는 없는 것이 확정된 상태이므로, 남아 있는 문서로 기준선을 세운다.
+    _unknown_missing = [d for d in missing if d not in _LOST]
+    if not shrunk and not _unknown_missing:
         merged = dict(base)
         for d, m in now.items():
             b = base.get(d)

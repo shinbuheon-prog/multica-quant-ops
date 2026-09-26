@@ -31,6 +31,7 @@
 2026-09-07 신설.
 """
 import csv
+import datetime as dt
 import json
 import re
 import os
@@ -133,6 +134,23 @@ def load_adj():
 def main():
     global ok, ng
     print("■ 수정주가 교차 검증 (9p층)")
+    # ★ 2026-09-26 — 이 층은 원천이 없으면 FileNotFoundError로 **죽었다**. set -e 때문에
+    #   파이프라인 전체가 여기서 멈춘다. 그런데 이 층의 일은 「남의 조정을 우리 배당 기록으로
+    #   검산」하는 것이라, 대조할 한쪽이 없으면 검산 자체가 성립하지 않는다.
+    #   2026-09-18 컨테이너 초기화로 prices_adj·prices_av 두 벌이 사라졌고, 09-23 회차에서
+    #   이미 「대체할 사본이 없어 건너뛴다」고 정해 두었다 — 그 결정을 코드로 옮긴다.
+    #   **없는 것을 통과시키지도, 실패시키지도 않는다**(9y층 되돌리는-층 예외와 같은 모양).
+    _missing = [d for d in ('prices_adj', 'prices_av')
+                if not os.path.isdir(f'{BASE}/{d}') or not os.listdir(f'{BASE}/{d}')]
+    if _missing:
+        print(f"  · 원천이 없어 이번 회차는 건너뜁니다 — {' · '.join(_missing)}")
+        print("    (2026-09-18 초기화로 유실. 되찾으면 검사가 그대로 다시 돕니다.)")
+        print("    이 층을 「통과」로 세지 않습니다 — 확인하지 못한 것입니다.")
+        json.dump({'status': '건너뜀', '사유': '원천 없음', '없는_원천': _missing,
+                   'on': dt.date.today().isoformat()},
+                  open(f'{OUT}/adj_verify.json', 'w', encoding='utf-8'),
+                  ensure_ascii=False, indent=1)
+        return
     close, adj = load_close(), load_adj()
     divs = defaultdict(dict)
     for r in read_rows(DIV):
