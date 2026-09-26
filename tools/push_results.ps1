@@ -18,6 +18,8 @@ $files = @(
   "ops/ledgers/universe_members.csv",      # 유니버스 명단(사람 소유, 2026-09-26부터 0층이 이 파일을 읽는다)
   "ops/ledgers/unscored_reasons.json",     # 미채점 사유(편입 직후 종목이 여기 없으면 4층·9층이 멈춘다)
   "ops/ledgers/panel_merged.csv",          # 재무 패널(세션이 SEC 팩트에서 병합) — 없는 종목은 fin_* 공란
+  # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
+  "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
   "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
   "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"

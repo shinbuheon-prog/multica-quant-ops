@@ -39,6 +39,11 @@ jobs:
 
       # 층들이 BASE = '/home/claude'를 하드코딩하고 있다. 90여 개 파일의 경로를 건드리는 쪽이
       # 훨씬 위험하므로 러너에 그 자리를 만들어 준다.
+      # ★ 2026-09-26 — 종목 명단이 흩어진 네 곳(명단·수집 목록·관심종목 대장·도쿄 시세 목록)이 서로 맞는지 먼저 본다.
+      #   어긋나면 여기서 멈춘다 — 09-26에 ISRG(명단 누락)·7203/4063/6702(시세 목록 누락)가 조용히 빠졌던 자리.
+      - name: 종목 명단 네 곳이 서로 맞는지 본다
+        run: python3 tools/add_ticker.py --check --no-desk --repo .
+
       - name: /home/claude 자리 만들기
         run: sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
 
