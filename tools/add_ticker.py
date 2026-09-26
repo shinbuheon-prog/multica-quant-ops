@@ -132,6 +132,21 @@ def add_us(a, repo, desk, today, log):
         if os.path.exists(rp):
             add_reason(rp, a.ticker, today, log)
     append_line(os.path.join(repo, 'ops', 'tickers.txt'), a.ticker, log, comment=f'{today} 편입 — add_ticker.py')
+    # 수집기 넷(collect_facts·collect_filings·collect_metrics·fill_panel_from_facts)은 아직 ops/fundamentals/universe.csv(18열)의
+    # ticker·cik를 읽는다. 명단 원천은 universe_members.csv지만 그 넷을 고치기 전까지 여기에도 같은 줄을 둔다(재무·시세 칸은 비움).
+    uni = os.path.join(repo, 'ops', 'fundamentals', 'universe.csv')
+    if os.path.exists(uni):
+        rows_u, cols_u, bom_u, nl_u, s_u = read_csv(uni)
+        if not any(r['ticker'].strip() == a.ticker for r in rows_u):
+            urow = {c: '' for c in cols_u}
+            urow.update({k: row[k] for k in row if k in urow})
+            urow['note'] = f'{today} 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)'
+            if not s_u.endswith(nl_u): s_u += nl_u
+            out = io.StringIO(); csv.DictWriter(out, fieldnames=cols_u, lineterminator=nl_u).writerow(urow)
+            open(uni, 'wb').write((b'\xef\xbb\xbf' if bom_u else b'') + (s_u + out.getvalue()).encode('utf-8'))
+            log.append(f'  + {uni} — {a.ticker} 한 줄(수집기용)')
+        else:
+            log.append(f'  = {uni} — {a.ticker} 이미 있음')
     basket = a.basket or SECTORS[a.sector]
     seed = os.path.join(repo, 'fundamentals_pipeline', 'baskets_seed.csv')
     if os.path.exists(seed):
@@ -177,6 +192,9 @@ def check(repo, desk):
     jp = {l[:-2] for l in lines(os.path.join(repo, 'ops', 'tickers_jp.txt')) if l.endswith('.T')}
     chk('관심종목 대장의 TYO 종목 = ops/tickers_jp.txt (도쿄 시세 수집 목록이 대장과 같다)', sorted(tyo ^ jp), [])
     chk('유니버스와 관심종목이 겹치지 않는다', sorted(members & {r['ticker'].strip() for r in watch}), [])
+    uni = os.path.join(repo, 'ops', 'fundamentals', 'universe.csv')
+    if os.path.exists(uni):
+        chk('ops/fundamentals/universe.csv(수집기가 읽는 사본) 종목 = 명단', sorted(tick(uni) ^ members), [])
     seed = os.path.join(repo, 'fundamentals_pipeline', 'baskets_seed.csv')
     if os.path.exists(seed):
         chk('유니버스 종목은 전부 바구니 씨앗에 있다', sorted(members - tick(seed)), [])
@@ -199,6 +217,8 @@ def self_test():
             open(os.path.join(base, 'watchlist_priceonly.csv'), 'wb').write(('﻿' + ','.join(WATCH_COLS) + '\r\n2802,Ajinomoto,아지노모토,TYO,TYO:2802,JPY,B2,항공우주·방위·산업재,,,,,,,,,,\r\n').encode('utf-8'))
             json.dump({'종목': {}}, open(os.path.join(base, 'unscored_reasons.json'), 'w', encoding='utf-8'), ensure_ascii=False)
         open(os.path.join(repo, 'ops', 'tickers.txt'), 'w').write('# list\nAAPL\n')
+        os.makedirs(os.path.join(repo, 'ops', 'fundamentals'))
+        open(os.path.join(repo, 'ops', 'fundamentals', 'universe.csv'), 'w').write('ticker,name,sector,cik,fye_month,watch_added,list_date,exit_date,status,fin_first,fin_last,fin_quarters,px_first,px_last,px_obs,px_source,periodic_filer,note\nAAPL,Apple,soft,0000320193,9,2026-08-28,,,active,,,,,,,,yes,\n')
         open(os.path.join(repo, 'ops', 'tickers_jp.txt'), 'w').write('# jp\n2802.T\n')
         open(os.path.join(repo, 'fundamentals_pipeline', 'baskets_seed.csv'), 'w').write('ticker,basket,basket_name,group,source\nAAPL,B1,테크·소프트웨어·반도체,sec,x\n')
         print('■ 자체검사')
@@ -207,7 +227,7 @@ def self_test():
         a = argparse.Namespace(ticker='ISRG', name='Intuitive Surgical', cik='0001035267', sector='heal', fye='12',
                                filer='yes', note='', basket='')
         add_us(a, repo, desk, '2026-09-26', log)
-        chk('미국 종목은 여섯 자리에 들어간다 (06 명단·레포 명단·06 사유·레포 사유·tickers·씨앗)', sum(1 for l in log if l.startswith('  + ')), 6)
+        chk('미국 종목은 일곱 자리에 들어간다 (06 명단·레포 명단·06 사유·레포 사유·tickers·씨앗·수집기용 universe.csv)', sum(1 for l in log if l.startswith('  + ')), 7)
         rows = read_csv(os.path.join(desk, 'universe_members.csv'))[0]
         chk('06 명단에 ISRG 행이 생기고 CIK가 그대로다', [r['cik'] for r in rows if r['ticker'] == 'ISRG'], ['0001035267'])
         chk('BOM·CRLF가 유지된다', open(os.path.join(desk, 'universe_members.csv'), 'rb').read()[:3] == b'\xef\xbb\xbf' and b'\r\n' in open(os.path.join(desk, 'universe_members.csv'), 'rb').read(), True)

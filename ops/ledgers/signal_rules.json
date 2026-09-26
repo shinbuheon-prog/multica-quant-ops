@@ -1,0 +1,16 @@
+{
+ "_설명": "관심신호 정책(사람 소유). 새 점수가 아니다 — 이미 시트에 있는 열에서 참/거짓만 세어 「켜진 신호 n/8」로 적는다. s9an_signals.py가 읽는다. 임계값을 바꾸려면 여기만 고친다.",
+ "version": "v1.0",
+ "made_on": "2026-09-26",
+ "flags": [
+  {"id": "여력",   "label": "현재가여력 ≥ +20%",        "column": "현재가여력", "test": "pct_ge", "value": 20,    "읽는_법": "목표주가 대비 상승 여력(워크북)이 20% 이상"},
+  {"id": "킬",     "label": "킬기준 미발동(판정된 것 중 발동·근접 없음)", "column": "킬상태", "test": "kill_clear", "읽는_법": "quant 규칙이 1개 이상 판정됐고 발동·근접이 없다. 판정된 규칙이 없으면 꺼짐(모르는 것은 켜지 않는다)"},
+  {"id": "돌파",   "label": "최근변화 상향돌파",          "column": "최근변화", "test": "contains", "value": "상향돌파"},
+  {"id": "공시",   "label": "새 공시 신호",               "column": "공시신호", "test": "nonempty"},
+  {"id": "ARK",    "label": "ARK 편입 있음",              "column": "ARK편입수", "test": "nonempty_not_expired", "읽는_법": "⚠만료가 붙어 있으면 꺼짐"},
+  {"id": "코어",   "label": "코어게이트 통과",            "column": "코어게이트", "test": "startswith", "value": "통과"},
+  {"id": "예측",   "label": "예측정확도 적중",            "column": "예측정확도", "test": "contains", "value": "적중"},
+  {"id": "논지",   "label": "재빌드대기 없음(논지 신선)",   "column": "재빌드대기", "test": "empty"}
+ ],
+ "shade": {"strong": 5, "light": 3, "_설명": "시트 음영 기준 — GAS가 관심신호 n이 strong 이상이면 진하게, light 이상이면 옅게 칠한다. 킬상태에 「발동」이 있으면 붉은 테두리."}
+}

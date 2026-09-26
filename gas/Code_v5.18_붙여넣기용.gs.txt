@@ -1,0 +1,100 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.18 — 파일 **맨 끝에** 붙이는 판 (2026-09-26 밤) · 관심신호 음영 · 킬 발동 표시
+   지표 탭에 새로 들어온 두 열 「관심신호」(n/8 · 켜진 신호)와 「킬상태」(발동/근접/미발동/…)를 색으로 보이게 한다.
+
+   ★ 왜
+     9an층이 시트에 두 열을 적어 주지만, refreshMetrics()는 s.clear()로 서식까지 지우고 새로 쓰므로 색은 매번 다시
+     칠해야 한다. 값은 파이프라인이 정하고(정책 ops/ledgers/signal_rules.json 한 곳) 시트는 **칠하기만** 한다 —
+     여기서 신호를 다시 세거나 판정하지 않는다.
+
+   ★ 무엇을
+     · paintSignals_(): 지표 탭 머리글에서 「관심신호」「킬상태」 열을 찾아, 관심신호 n ≥ strong이면 진한 음영,
+       ≥ light면 옅은 음영, 킬상태에 「발동」이 있으면 붉은 글씨+테두리, 「근접」이면 주황 글씨. 임계(strong·light)는
+       GitHub의 signal_rules.json(main · PAT)에서 읽고, 못 읽으면 5·3을 쓰되 감사로그에 「기본값」이라고 남긴다.
+     · runAll()을 다시 정의해 refreshMetrics() 바로 뒤에 paintSignals_()를 부른다(실패해도 회차는 계속).
+     · 메뉴 없이도 실행 드롭다운에서 paintSignals_ ▶ 로 언제든 다시 칠할 수 있다.
+
+   ★ 붙이는 자리 — v5.17 세 줄 아래(파일 맨 끝). 붙이고 저장 → 「전체 순서대로 실행」(또는 paintSignals_ ▶).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var SIGNAL_PAINT = {
+  COL_SIGNAL: '관심신호', COL_KILL: '킬상태',
+  RULES_PATH: 'ops/ledgers/signal_rules.json',       // 정책 한 곳 — GITHUB_SYNC_CONFIG.BRANCH에서 읽는다
+  DEFAULT_STRONG: 5, DEFAULT_LIGHT: 3,
+  BG_STRONG: '#c6e0b4', BG_LIGHT: '#e2efda',           // 초록 진함/옅음
+  KILL_FIRED: '#c00000', KILL_NEAR: '#e46c0a'
+};
+
+function signalShade_() {
+  // GitHub의 signal_rules.json에서 strong·light를 읽는다. 못 읽으면 기본값 + 사유.
+  try {
+    var pat = githubPat_();
+    if (pat) {
+      var got = fetchGithubRaw_(SIGNAL_PAINT.RULES_PATH, pat);
+      if (got.ok) {
+        var j = JSON.parse(got.text);
+        if (j.shade && j.shade.strong && j.shade.light) return { strong: j.shade.strong, light: j.shade.light, src: 'signal_rules.json' };
+      }
+    }
+  } catch (e) { /* 아래 기본값 */ }
+  return { strong: SIGNAL_PAINT.DEFAULT_STRONG, light: SIGNAL_PAINT.DEFAULT_LIGHT, src: '기본값' };
+}
+
+function paintSignals_() {
+  var s = sheet_(CFG.SHEET_METRICS);
+  var lastRow = s.getLastRow(), lastCol = s.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) { audit_('paintSignals_', 'WARN', '지표 탭이 비어 있음'); return; }
+  var head = s.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+  var cs = head.indexOf(SIGNAL_PAINT.COL_SIGNAL) + 1, ck = head.indexOf(SIGNAL_PAINT.COL_KILL) + 1;
+  if (!cs && !ck) { audit_('paintSignals_', 'WARN', '관심신호·킬상태 열이 없음 — 9an층 이전 파일'); return; }
+  var shade = signalShade_();
+  var n = lastRow - 1, painted = 0, fired = 0;
+  if (cs) {
+    var vals = s.getRange(2, cs, n, 1).getValues();
+    var bg = [], note = [];
+    for (var i = 0; i < n; i++) {
+      var m = String(vals[i][0]).match(/^(\d+)\s*\//);
+      var k = m ? parseInt(m[1], 10) : -1;
+      var color = k >= shade.strong ? SIGNAL_PAINT.BG_STRONG : k >= shade.light ? SIGNAL_PAINT.BG_LIGHT : null;
+      bg.push([color]);
+      if (color) painted++;
+    }
+    s.getRange(2, cs, n, 1).setBackgrounds(bg);
+    s.getRange(1, cs).setNote('켜진 신호 수 / 전체. 음영: ≥' + shade.strong + ' 진함 · ≥' + shade.light + ' 옅음 (' + shade.src + '). 새 점수가 아니라 개수 — 매수 근거 아님.');
+  }
+  if (ck) {
+    var kv = s.getRange(2, ck, n, 1).getValues();
+    var fc = [], fw = [];
+    for (var r = 0; r < n; r++) {
+      var t = String(kv[r][0]);
+      var isFired = /^발동/.test(t), isNear = /^근접/.test(t);
+      fc.push([isFired ? SIGNAL_PAINT.KILL_FIRED : isNear ? SIGNAL_PAINT.KILL_NEAR : null]);
+      fw.push([isFired ? 'bold' : 'normal']);
+      if (isFired) fired++;
+    }
+    s.getRange(2, ck, n, 1).setFontColors(fc).setFontWeights(fw);
+    s.getRange(1, ck).setNote('킬기준 판정(kill_rules.json · tools/kill_check.py). 발동=붉은 굵게 · 근접=주황. 정성·미구조화는 사람이 본다.');
+  }
+  audit_('paintSignals_', 'OK', '음영 ' + painted + '행 · 킬 발동 ' + fired + '종목 · 임계 ' + shade.strong + '/' + shade.light + ' (' + shade.src + ')');
+}
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}

@@ -1,0 +1,255 @@
+# -*- coding: utf-8 -*-
+"""킬기준 판정 — 규칙(kill_rules.json)을 SEC 팩트(facts.csv)에 대 보고 종목별 킬상태를 만든다 (2026-09-26 A7 신설).
+
+★ 왜
+  밸류에이션 워크북 83종목의 킬기준 K1~K3(264문장)은 사람이 쓴 문장이라 매 실행 아무도 대 보지 않았다.
+  「매출총이익률이 47% 밑으로」 같은 수치 조건은 원문 팩트로 매주 판정할 수 있다. 문장을 규칙으로 옮겨
+  두면(kill_rules.json — 사람 소유 대장) 이 도구가 매 실행 판정하고, 시트 「킬상태」 열에 적는다.
+
+★ 원칙
+  · 규칙은 kill_rules.json 한 곳. 여기에는 임계값이 없다.
+  · kind=quant 만 판정한다. qual(정성)·unstructured(아직 규칙으로 안 옮긴 문장)는 「정성」「미구조화」로 그대로 적는다 —
+    판정한 척하지 않는다.
+  · 팩트에 없는 재료(예: CAPEX 미수집)면 「판정불가 — 재료 없음」. 0으로 채우지 않는다.
+  · 상태는 넷: 발동(조건이 창 길이만큼 연속 충족) · 근접(최근 분기가 임계의 근접대 안) · 미발동 · 판정불가.
+
+★ 분기열 만들기
+  facts.csv의 기간형 값 중 80~100일짜리를 분기로 본다. 10-K에는 4분기 값이 따로 없으므로 연간(350~380일) 값이 있고
+  앞 3분기가 다 있으면 Q4 = 연간 − 3분기 합으로 만든다(표준 관행 · 만든 값은 derived=True로 남긴다).
+
+★ 쓰는 법
+  python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out ops/quant/kill_status.csv
+  python3 tools/kill_check.py --self-test
+"""
+import argparse, csv, datetime as dt, json, os, sys
+from collections import defaultdict
+
+Q_MIN, Q_MAX = 80, 100
+Y_MIN, Y_MAX = 350, 380
+OK = NG = 0
+
+
+def chk(name, a, b):
+    global OK, NG
+    good = a == b
+    print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({a!r} vs {b!r})"))
+    OK += good; NG += (not good)
+
+
+def num(v):
+    try:
+        s = str(v).strip(); return float(s) if s else None
+    except ValueError:
+        return None
+
+
+def days(a, b):
+    return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+
+
+# ───────────────────────── 팩트 → 분기열
+def load_facts(rows):
+    """{ticker: {'inst': {(concept,end): v}, 'dur': {(concept,start,end): v}}} — 접수일 없는 행 제외 · 같은 자리는 최초 접수값."""
+    best = {}
+    for r in rows:
+        if not (r.get('filed') or '').strip():
+            continue
+        v = num(r.get('val'))
+        if v is None or not r.get('end'):
+            continue
+        key = (r['ticker'], r['concept'], r.get('start') or '', r['end'])
+        prev = best.get(key)
+        if prev is None or (r['filed'], r.get('accn', '')) < prev[0]:
+            best[key] = ((r['filed'], r.get('accn', '')), v)
+    D = defaultdict(lambda: {'inst': {}, 'dur': {}})
+    for (t, c, st, en), (_, v) in best.items():
+        (D[t]['dur'] if st else D[t]['inst'])[((c, st, en) if st else (c, en))] = v
+    return D
+
+
+def q_series(d, concept):
+    """→ [(end, val, derived)] 최신순. 10-K의 Q4는 연간−3분기로 만든다."""
+    qs = {en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}
+    ys = [(st, en, v) for (c, st, en), v in d['dur'].items() if c == concept and Y_MIN <= days(st, en) <= Y_MAX]
+    out = {en: (v, False) for en, v in qs.items()}
+    for st, en, v in ys:
+        if en in out:
+            continue
+        prior = [q for q in qs if st < q < en]          # 연간 창 안의 분기말들
+        if len(prior) == 3:
+            out[en] = (v - sum(qs[q] for q in prior), True)
+    return sorted(((en, v, dv) for en, (v, dv) in out.items()), reverse=True)
+
+
+def inst_series(d, concept):
+    return sorted(((en, v, False) for (c, en), v in d['inst'].items() if c == concept), reverse=True)
+
+
+def ratio_series(a, b):
+    """같은 분기말끼리 a/b. 분모 0·없음은 건너뛴다."""
+    B = {en: v for en, v, _ in b}
+    out = []
+    for en, v, dv in a:
+        if en in B and B[en]:
+            out.append((en, v / B[en], dv))
+    return out
+
+
+def yoy_series(s):
+    """같은 분기의 1년 전 대비 증감률. 1년 전(350~380일 전) 분기가 없으면 건너뛴다."""
+    by = {en: v for en, v, _ in s}
+    out = []
+    for en, v, dv in s:
+        prev = next((p for p in by if 350 <= days(p, en) <= 380), None)
+        if prev and by[prev]:
+            out.append((en, v / abs(by[prev]) - 1, dv))
+    return out
+
+
+def diff_series(a, b):
+    B = {en: v for en, v, _ in b}
+    return [(en, v - B[en], dv) for en, v, dv in a if en in B]
+
+
+METRICS = {
+    # 이름: (설명, 계산) — 계산은 d(팩트) → [(end, val, derived)] 최신순
+    'gross_margin_q': ('분기 매출총이익률 GP/REV', lambda d: ratio_series(q_series(d, 'GP'), q_series(d, 'REV'))),
+    'op_margin_q':    ('분기 영업이익률 OI/REV',   lambda d: ratio_series(q_series(d, 'OI'), q_series(d, 'REV'))),
+    'net_margin_q':   ('분기 순이익률 NI/REV',     lambda d: ratio_series(q_series(d, 'NI'), q_series(d, 'REV'))),
+    'rev_yoy_q':      ('분기 매출 전년동기 대비',   lambda d: yoy_series(q_series(d, 'REV'))),
+    'ni_yoy_q':       ('분기 순이익 전년동기 대비', lambda d: yoy_series(q_series(d, 'NI'))),
+    'oi_yoy_q':       ('분기 영업이익 전년동기 대비', lambda d: yoy_series(q_series(d, 'OI'))),
+    'ocf_q':          ('분기 영업현금흐름',          lambda d: q_series(d, 'OCF')),
+    'fcf_q':          ('분기 FCF = OCF − CAPEX (CAPEX 미수집이면 빈 열)', lambda d: diff_series(q_series(d, 'OCF'), q_series(d, 'CAPEX'))),
+    'capex_to_rev_q': ('분기 CAPEX/매출 (CAPEX 미수집이면 빈 열)', lambda d: ratio_series(q_series(d, 'CAPEX'), q_series(d, 'REV'))),
+    'goodwill_to_equity': ('영업권/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'GW'), inst_series(d, 'EQ'))),
+    'debt_to_equity':     ('총부채/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'LIAB'), inst_series(d, 'EQ'))),
+    'cash_q':             ('현금및현금성자산(시점 · CASH 미수집이면 빈 열)', lambda d: inst_series(d, 'CASH')),
+}
+OPS = {'<': lambda a, b: a < b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '>=': lambda a, b: a >= b}
+
+
+def fmt(v, metric):
+    if metric.endswith('_q') and metric not in ('ocf_q', 'fcf_q', 'cash_q') or metric in ('goodwill_to_equity', 'debt_to_equity'):
+        return f'{v*100:.1f}%' if ('margin' in metric or 'yoy' in metric or 'to_rev' in metric) else f'{v:.2f}'
+    return f'{v:,.0f}'
+
+
+def evaluate(rule, d):
+    """→ (status, detail)"""
+    if rule.get('kind') != 'quant':
+        return ('정성' if rule.get('kind') == 'qual' else '미구조화'), ''
+    m = rule['metric']
+    if m not in METRICS:
+        return '판정불가', f'모르는 지표 {m}'
+    s = METRICS[m][1](d)
+    n = int(rule.get('consecutive', 1))
+    if len(s) < n:
+        return '판정불가', f'재료 없음 ({METRICS[m][0]} · 분기 {len(s)}개 < {n})'
+    op, thr = OPS[rule['op']], float(rule['threshold'])
+    recent = s[:n]
+    hit = all(op(v, thr) for _, v, _ in recent)
+    latest_en, latest_v, latest_dv = s[0]
+    obs = ' · '.join(f"{en[:7]} {fmt(v, m)}{'*' if dv else ''}" for en, v, dv in recent)
+    if hit:
+        return '발동', f"{obs} {rule['op']} {fmt(thr, m)}"
+    near = rule.get('near')
+    if near is None:
+        near = abs(thr) * 0.1 if thr else 0.02
+    if abs(latest_v - thr) <= near and not op(latest_v, thr):
+        return '근접', f"{obs} (임계 {fmt(thr, m)} ± {fmt(near, m)})"
+    return '미발동', f"{obs} vs {rule['op']} {fmt(thr, m)}"
+
+
+def run(rules, D):
+    out = []
+    for r in rules:
+        d = D.get(r['ticker'], {'inst': {}, 'dur': {}})
+        st, detail = evaluate(r, d)
+        out.append({'ticker': r['ticker'], 'id': r['id'], 'kind': r.get('kind', 'unstructured'),
+                    'status': st, 'metric': r.get('metric', ''), 'detail': detail,
+                    'source_text': (r.get('source_text') or '')[:120]})
+    return out
+
+
+def summarize(rows):
+    """종목별 한 줄: 「K1 근접 · K2 미발동 · K3 정성」 + 전체 판정."""
+    by = defaultdict(list)
+    for r in rows:
+        by[r['ticker']].append(r)
+    out = {}
+    for t, rs in by.items():
+        parts = [f"{r['id']} {r['status']}" for r in rs]
+        sts = [r['status'] for r in rs]
+        head = ('발동' if '발동' in sts else '근접' if '근접' in sts else
+                '미발동' if '미발동' in sts else '판정불가' if '판정불가' in sts else
+                '정성' if '정성' in sts else '미구조화')
+        out[t] = {'head': head, 'line': ' · '.join(parts), 'n_quant': sum(1 for s in sts if s in ('발동', '근접', '미발동')),
+                  'n_total': len(rs), 'fired': [r['id'] for r in rs if r['status'] == '발동']}
+    return out
+
+
+COLS = ['ticker', 'id', 'kind', 'status', 'metric', 'detail', 'source_text']
+
+
+def self_test():
+    print('■ 자체검사')
+    def row(t, c, st, en, v):
+        return dict(ticker=t, concept=c, start=st, end=en, val=str(v), filed='2026-01-01', accn='a')
+    F = []
+    # 4분기 매출·매출총이익 (Q4는 연간에서 파생)
+    qs = [('2025-01-01', '2025-03-31'), ('2025-04-01', '2025-06-30'), ('2025-07-01', '2025-09-30')]
+    for i, (st, en) in enumerate(qs):
+        F += [row('A', 'REV', st, en, 100), row('A', 'GP', st, en, 48 - i)]     # 48, 47, 46
+    F += [row('A', 'REV', '2025-01-01', '2025-12-31', 400), row('A', 'GP', '2025-01-01', '2025-12-31', 185)]  # Q4 GP = 185-141 = 44
+    D = load_facts(F)
+    s = q_series(D['A'], 'GP')
+    chk('연간−3분기로 Q4를 만든다 (파생 표시)', (s[0][0], s[0][1], s[0][2]), ('2025-12-31', 44.0, True))
+    chk('분기열은 최신순 4개', [x[1] for x in s], [44.0, 46.0, 47.0, 48.0])
+    gm = METRICS['gross_margin_q'][1](D['A'])
+    chk('매출총이익률 최신 44%', round(gm[0][1], 2), 0.44)
+    r1 = {'ticker': 'A', 'id': 'K1', 'kind': 'quant', 'metric': 'gross_margin_q', 'op': '<', 'threshold': 0.47, 'consecutive': 1}
+    chk('47% 밑이면 발동', evaluate(r1, D['A'])[0], '발동')
+    r2 = dict(r1, consecutive=3)
+    chk('3분기 연속은 아직 아니면 미발동/근접 중 하나', evaluate(r2, D['A'])[0] in ('미발동', '근접'), True)
+    r3 = dict(r1, threshold=0.43, near=0.02)
+    chk('임계 근접대(43%±2%)에 있으면 근접', evaluate(r3, D['A'])[0], '근접')
+    r4 = dict(r1, threshold=0.30)
+    chk('멀면 미발동', evaluate(r4, D['A'])[0], '미발동')
+    r5 = {'ticker': 'A', 'id': 'K2', 'kind': 'quant', 'metric': 'capex_to_rev_q', 'op': '>', 'threshold': 0.2, 'consecutive': 4}
+    chk('재료(CAPEX)가 없으면 판정불가 — 0으로 안 채운다', evaluate(r5, D['A'])[0], '판정불가')
+    chk('정성 규칙은 판정하지 않는다', evaluate({'ticker': 'A', 'id': 'K3', 'kind': 'qual'}, D['A'])[0], '정성')
+    chk('규칙으로 안 옮긴 문장은 미구조화', evaluate({'ticker': 'A', 'id': 'K4'}, D['A'])[0], '미구조화')
+    S = summarize(run([r1, r5, {'ticker': 'A', 'id': 'K3', 'kind': 'qual'}], D))
+    chk('종목 요약은 발동이 하나라도 있으면 발동', (S['A']['head'], S['A']['fired']), ('발동', ['K1']))
+    chk('종목 요약 한 줄', S['A']['line'], 'K1 발동 · K2 판정불가 · K3 정성')
+    print(f'  OK {OK} · NG {NG}')
+    return NG == 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--facts', default='ops/facts/facts.csv')
+    ap.add_argument('--rules', default='ops/ledgers/kill_rules.json')
+    ap.add_argument('--out', default='ops/quant/kill_status.csv')
+    ap.add_argument('--self-test', action='store_true')
+    a = ap.parse_args()
+    if a.self_test:
+        sys.exit(0 if self_test() else 1)
+    rules = json.load(open(a.rules, encoding='utf-8'))['rules']
+    D = load_facts(list(csv.DictReader(open(a.facts, encoding='utf-8-sig'))))
+    rows = run(rules, D)
+    os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+    with open(a.out, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=COLS, lineterminator='\n'); w.writeheader(); w.writerows(rows)
+    from collections import Counter
+    c = Counter(r['status'] for r in rows)
+    print(f"■ 킬기준 판정 — 규칙 {len(rows)}건 / 종목 {len({r['ticker'] for r in rows})} · " + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
+    for r in rows:
+        if r['status'] in ('발동', '근접'):
+            print(f"   {r['status']} {r['ticker']} {r['id']} — {r['detail']}")
+    print(f"   저장: {a.out}")
+
+
+if __name__ == '__main__':
+    main()

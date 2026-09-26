@@ -79,6 +79,12 @@ CONCEPTS = {
     'GP':   ['GrossProfit'],                        # 매출총이익 → Piotroski 8번
     'SH':   ['WeightedAverageNumberOfDilutedSharesOutstanding',
              'WeightedAverageNumberOfSharesOutstandingBasic'],  # 희석주식수 → Piotroski 7번
+    # ★ 2026-09-26 A7 추가 — 킬기준 규칙(kill_rules.json)이 FCF·CAPEX/매출·현금 조건을 판정하려면 필요하다.
+    #   없으면 kill_check.py가 「판정불가 — 재료 없음」으로 정직하게 비운다(0으로 안 채운다).
+    'CAPEX': ['PaymentsToAcquirePropertyPlantAndEquipment',
+              'PaymentsToAcquireProductiveAssets'],          # 설비투자 → FCF = OCF − CAPEX · CAPEX/매출
+    'CASH':  ['CashAndCashEquivalentsAtCarryingValue',
+              'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],  # 현금 → 존속 여력 규칙
 }
 HEADER = ['ticker', 'concept', 'tag', 'unit', 'start', 'end', 'val',
           'accn', 'form', 'filed', 'fy', 'fp']

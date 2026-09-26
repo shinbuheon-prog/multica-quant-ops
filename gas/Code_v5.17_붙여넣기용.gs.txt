@@ -1,0 +1,26 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.17 — 파일 **맨 끝에** 붙이는 판 (2026-09-26 밤) · 세 줄
+   시트가 받는 지표·관심종목 파일을 **GitHub Actions 산출물**로 바꾼다. 이걸로 사람 push 구간이 없어진다.
+
+   ★ 왜
+     v5.15는 `ops/fundamentals/sheet_export.csv`(세션이 만들어 사람이 push하던 파일)를 받았다.
+     2026-09-26 실측으로 목요일 Actions(run-pipeline.yml)가 만드는 `ops/quant/sheet_export_generated.csv`가
+     정본과 같은 파일임이 확인됐다 — sheet_gap 빈 열 0 · 사유 0 · 셀 대조 45열 동일(ISRG 70번째 행 추가분 제외).
+     관심종목도 `ops/quant/watchlist_priceonly_export_generated.csv`(20행)가 사본과 셀 단위로 같다.
+     그래서 받는 경로를 그 둘로 돌린다. 브랜치도 main — 예약 실행(목요일 22:00 UTC)이 main에서만 돌기 때문.
+
+   ★ 순서 (이 순서를 지키십시오 — 앞뒤가 바뀌면 sync가 404로 실패하고 Drive 사본은 그대로 남습니다. 망가지진 않습니다)
+     1. 브랜치 → main 머지·push (PowerShell, 대화에 준 명령)
+     2. 이 블록을 Code.gs 맨 끝에 붙이고 저장
+     3. 실행 드롭다운에서 syncAllFromGithub ▶ → 감사로그에 「지표 70행 · 커밋 2026-09-26」 「관심종목 20행」
+     4. checkConnections ▶ → 연결상태 탭 「GitHub 지표 CSV(main·PAT)」 「GitHub 관심종목 CSV(main·PAT)」 정상
+     5. 「전체 순서대로 실행」 → 지표 탭 70행(ISRG 미채점) · 관심종목 20행(6501)
+
+   ★ 무엇을 — v5.15의 정책값 GITHUB_SYNC_CONFIG 세 항목만 바꾼다. 나중 문장이 이기므로(파일 끝) 위쪽 v5.15는 그대로 둔다.
+     v5.16의 연결상태 줄은 이 객체에서 파생되므로 자동으로 새 경로를 감시한다.
+   ★ 되돌리기 — 이 세 줄을 지우면 v5.15 경로로 돌아간다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+GITHUB_SYNC_CONFIG.BRANCH = 'main';                                                        // 예약 실행이 도는 브랜치
+GITHUB_SYNC_CONFIG.FILES[0].path = 'ops/quant/sheet_export_generated.csv';                 // 지표 — 목요일 Actions 산출물
+GITHUB_SYNC_CONFIG.FILES[1].path = 'ops/quant/watchlist_priceonly_export_generated.csv';   // 관심종목 — 같은 실행의 산출물

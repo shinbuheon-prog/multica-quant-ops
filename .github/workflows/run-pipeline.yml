@@ -75,6 +75,9 @@ jobs:
           python3 tools/health_score.py --self-test | tail -1
           python3 tools/health_score.py --derived /tmp/derived_pre.csv --rubric ops/ledgers/health_rubric.json \
                   --judgment ops/ledgers/judgment_scores.csv --out /home/claude/health_generated.csv | head -4
+          # A7 — 킬기준 판정(규칙 kill_rules.json × facts.csv). 9an층이 이 파일로 「킬상태」를 적는다.
+          python3 tools/kill_check.py --self-test | tail -1
+          python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out /home/claude/kill_status.csv | head -6
 
       - name: 층 돌리기 — 기준선 아래로 내려가면 여기서 멈춘다
         run: |
@@ -121,6 +124,9 @@ jobs:
           python3 tools/health_score.py --derived ops/metrics/derived.csv --rubric ops/ledgers/health_rubric.json \
                   --judgment ops/ledgers/judgment_scores.csv --out ops/quant/health_generated.csv | head -4
 
+      - name: 킬기준 판정 (레포에 남길 판)
+        run: python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out ops/quant/kill_status.csv | head -3
+
       - name: 산출물 모으기
         run: |
           set -e
@@ -133,6 +139,7 @@ jobs:
           cp /home/claude/pipeline/out/universe.csv   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/signals.json   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/ic_meta.json   out/ 2>/dev/null || true
+          cp /home/claude/pipeline/out/attention.json out/ 2>/dev/null || true   # A7 관심신호 상세(라이브 카드용)
           # 채점 드라이버 8벌이 낸 제안 (사람이 반영한다 — 자동 반영하지 않는다)
           cp /home/claude/ops/quant/judgment_scores_proposed_*.csv out/ 2>/dev/null || true
           # ★ 2026-09-26 A0 2/2 — 9q층이 이번 실행을 append한 스냅샷 이력을 레포로 되돌린다.
@@ -192,7 +199,7 @@ jobs:
           cp out/universe.csv     ops/quant/universe_generated.csv
           if [ -f out/watchlist_priceonly_export.csv ]; then cp out/watchlist_priceonly_export.csv ops/quant/watchlist_priceonly_export_generated.csv; fi
           cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true
-          for f in view_data.json signals.json ic_meta.json mcap.csv run_summary.json; do
+          for f in view_data.json signals.json ic_meta.json attention.json mcap.csv run_summary.json; do
             [ -f "out/$f" ] && cp "out/$f" "ops/quant/$f"
           done
           # 채점 제안 — judgment_scores.csv(사람 소유·정답지)는 건드리지 않는다

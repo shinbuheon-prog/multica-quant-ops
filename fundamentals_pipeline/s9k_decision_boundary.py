@@ -56,7 +56,8 @@ GUIDE_SOURCES = [
 # 2026-09-07 저녁 — ARK 보유(역할 G, 시트 「ARK편입수」)도 가이드다. 비워도 H·R 30열이 그대로여야 한다.
 ] + [(_p, '{}') for _p in sorted(__import__('glob').glob(f'{BASE}/ark_holdings_*.json'))]
 # 시트를 다시 만드는 데 필요한 층 — 9f가 컨센서스를, 9가 나머지를 읽는다.
-REBUILD = [f'{BASE}/s9f_valuation_signal.py', f'{BASE}/s9_sheet_export.py']
+# 2026-09-26 A7 — 9an층(킬상태·관심신호)도 시트를 만드는 층이다. 빼면 재생성 뒤 두 열이 사라져 대조가 깨진다.
+REBUILD = [f'{BASE}/s9f_valuation_signal.py', f'{BASE}/s9_sheet_export.py', f'{BASE}/s9an_signals.py']
 
 ok = ng = 0
 

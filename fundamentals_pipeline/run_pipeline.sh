@@ -117,6 +117,9 @@ echo "════ 9i층 밸류에이션 재빌드 대기열 (공시·드리프�
 #   이 층의 산출물(nbim_esg_latest.json)을 읽으므로 둘보다 앞이어야 한다.
 echo "════ 9ai층 NBIM ESG 제외목록 관찰 (표시만, 새 점수 없음) ════"; python3 s9ai_nbim_esg.py | tail -12
 echo "════ 9층 시트 내보내기 ════";             python3 s9_sheet_export.py | tail -3
+# ★ 2026-09-26 A7 — 킬상태·관심신호 두 열. 판정은 tools/kill_check.py(러너가 층 전에 만들어 둔 kill_status.csv),
+#   정책은 signal_rules.json·kill_rules.json(사람 소유). 새 점수를 만들지 않는다 — 있는 열에서 참/거짓을 셀 뿐.
+echo "════ 9an층 킬상태·관심신호 (시트 두 열) ════"; python3 s9an_signals.py | tail -4
 # ★ 2026-09-07 저녁 신설(투트랙 통합): 코어 게이트 현황 + 사람이 고른 코어 대조. 시트 열을 읽으므로 9층 뒤. 시트에 돌려주는 것 없음(순환 아님).
 echo "════ 9ac층 코어 기계 스크린 (게이트 통과 현황 · 사람 선택 대조) ════"; python3 s9ac_core_screen.py | tail -6
 # 9k는 가이드 입력을 잠시 비우고 시트를 다시 만들어 본다(절제 실험). 그래서 시트를

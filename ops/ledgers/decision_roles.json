@@ -211,6 +211,14 @@
   "심층분석": {
    "역할": "R",
    "출처": "deep_analysis_index.csv의 티커별 최신 행에서 판정·분석일·파일을 옮기고, sla.json(deep_analysis 90일)로 ⚠만료를 붙인다"
+  },
+  "킬상태": {
+   "역할": "R",
+   "출처": "ops/ledgers/kill_rules.json(사람) × facts.csv → tools/kill_check.py 판정. 정성·미구조화는 판정 안 함 · 2026-09-26"
+  },
+  "관심신호": {
+   "역할": "G",
+   "출처": "signal_rules.json — 시트 열 8개의 참/거짓 개수(s9an_signals.py). 정렬·음영용 가이드, 판정 근거 아님"
   }
  }
 }

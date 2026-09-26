@@ -19,6 +19,8 @@ $files = @(
   "ops/ledgers/unscored_reasons.json",     # 미채점 사유(편입 직후 종목이 여기 없으면 4층·9층이 멈춘다)
   "ops/ledgers/panel_merged.csv",          # 재무 패널(세션이 SEC 팩트에서 병합) — 없는 종목은 fin_* 공란
   "ops/ledgers/health_rubric.json",        # 건전성 v2 루브릭(정책값 한 곳 · 사람 소유)
+  "ops/ledgers/kill_rules.json", "ops/ledgers/signal_rules.json",   # 킬기준 규칙 · 관심신호 정책(사람 소유)
+  "ops/ledgers/decision_roles.json",       # 열 역할 대장(H/R/G)
   # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
@@ -30,7 +32,7 @@ $files += Get-ChildItem gas -Filter "Code_v*.gs.txt" | ForEach-Object { "gas/" +
 # 바탕화면 06_데이터·대장의 사람 소유 원본 → 레포 사본. 원본이 없으면 레포 사본을 그대로 둔다(지우지 않는다).
 $desk = "$env:USERPROFILE\Desktop\AI투자시스템\06_데이터·대장"
 foreach ($n in @("judgment_scores.csv","core_watch.csv","deep_analysis_index.csv","watchlist_priceonly.csv",
-                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json")) {
+                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json","kill_rules.json","signal_rules.json","decision_roles.json")) {
   $src = Join-Path $desk $n
   if (Test-Path $src) { Copy-Item $src ("ops/ledgers/" + $n) -Force }
 }

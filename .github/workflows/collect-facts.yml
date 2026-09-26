@@ -15,6 +15,8 @@
 name: Collect XBRL facts
 
 on:
+  schedule:
+    - cron: "0 21 * * 3"        # 수요일 21:00 UTC — 목요일 22:00 파이프라인 전에 팩트를 새로 받는다 (2026-09-26 A7)
   workflow_dispatch:
     inputs:
       mode:
@@ -47,11 +49,11 @@ jobs:
         run: python3 tools/collect_facts.py --limit 3 --dry-run
 
       - name: Collect (all tickers)
-        if: inputs.mode == 'full'
+        if: inputs.mode == 'full' || github.event_name == 'schedule'   # 예약 실행은 항상 full
         run: python3 tools/collect_facts.py
 
       - name: Commit facts
-        if: inputs.mode == 'full'
+        if: inputs.mode == 'full' || github.event_name == 'schedule'   # 예약 실행은 항상 full
         run: |
           if [ ! -f ops/facts/facts.csv ]; then
             echo "::warning::팩트 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."
