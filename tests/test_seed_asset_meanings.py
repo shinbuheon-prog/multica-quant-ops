@@ -181,6 +181,51 @@ def test_the_shipped_registry_never_holds_h_and_g_at_once() -> None:
     assert both == [], f"의미와 제안이 동시에 적힌 자산: {both}"
 
 
+def _pattern(pattern: str, **extra: str) -> dict[str, str]:
+    row = _row("", 경로패턴=pattern, 의미="수집 폴더의 뜻")
+    del row["파일"]
+    row.update(extra)
+    return row
+
+
+def test_a_path_pattern_labels_every_matching_asset() -> None:
+    assets = [_asset("ops/ir/AAPL/2026-07-31_10-Q.txt.gz"), _asset("ops/ir/7203/2026-09-26_決算短信.txt.gz"),
+              _asset("ops/ir/ir_index.csv")]
+    merged, log = _apply(assets, [_pattern("ops/ir/*/*.txt.gz")])
+
+    assert [a.human.meaning for a in merged] == ["수집 폴더의 뜻", "수집 폴더의 뜻", ""]
+    assert len(log["H로 적용"]) == 2
+
+
+def test_a_pattern_star_does_not_cross_folders() -> None:
+    merged, log = _apply([_asset("ops/ir/AAPL/old/x.txt.gz")], [_pattern("ops/ir/*/*.txt.gz")])
+
+    assert merged[0].human.meaning == ""
+    assert log["패턴 안 맞음"] == ["ops/ir/*/*.txt.gz"]
+
+
+def test_a_pattern_never_overwrites_a_human_label() -> None:
+    merged, log = _apply([_asset("ops/ir/A/x.txt.gz", meaning="사람이 적음")], [_pattern("ops/ir/*/*.txt.gz")])
+
+    assert merged[0].human.meaning == "사람이 적음"
+    assert log["이미 사람이 적음"] == ["ops/ir/A/x.txt.gz"]
+
+
+def test_an_individual_row_beats_a_pattern_even_under_force() -> None:
+    assets = [_asset("ops/ir/A/x.txt.gz"), _asset("ops/ir/B/y.txt.gz")]
+    seed = [_pattern("ops/ir/*/*.txt.gz"), _row("x.txt.gz", 의미="이 파일만의 뜻")]
+    merged, _ = _apply(assets, seed, force=True)
+
+    assert [a.human.meaning for a in merged] == ["이 파일만의 뜻", "수집 폴더의 뜻"]
+
+
+def test_a_pattern_row_claiming_a_human_author_is_refused() -> None:
+    merged, log = _apply([_asset("ops/ir/A/x.txt.gz")], [_pattern("ops/ir/*/*.txt.gz", 적은이="사람")])
+
+    assert merged[0].human.meaning == ""
+    assert log["적은이 거부"]
+
+
 def test_applying_twice_changes_nothing_the_second_time() -> None:
     once, _ = _apply([_asset("a.md")], [_row("a.md")])
     twice, log = _apply(once, [_row("a.md")])
@@ -198,7 +243,8 @@ def test_the_shipped_seed_covers_every_manifest_row() -> None:
     if not seed_path.exists() or not manifest.exists():
         return
 
-    seeded = {row["파일"] for row in seed_tool.load_seed(seed_path)}
+    # 경로 패턴 행은 홑이름이 없다 — 대장 대조는 개별 행만 본다
+    seeded = {row["파일"] for row in seed_tool.load_seed(seed_path) if not row.get("경로패턴")}
     with manifest.open(encoding="utf-8", newline="") as handle:
         names = {row["file"] for row in csv.DictReader(handle)}
 
@@ -238,10 +284,11 @@ def test_every_shipped_seed_row_carries_evidence() -> None:
         return
 
     for row in seed_tool.load_seed(seed_path):
-        assert row.get("근거", "").strip(), f"{row['파일']}: 근거가 비어 있다"
+        name = row.get("파일") or row.get("경로패턴")
+        assert row.get("근거", "").strip(), f"{name}: 근거가 비어 있다"
         if row.get("블록") in ("H", "G"):
-            assert row.get("의미", "").strip(), f"{row['파일']}: 의미가 비어 있다"
-            assert row.get("아닌것", "").strip(), f"{row['파일']}: 「무엇이 아닌가」가 비어 있다"
+            assert row.get("의미", "").strip(), f"{name}: 의미가 비어 있다"
+            assert row.get("아닌것", "").strip(), f"{name}: 「무엇이 아닌가」가 비어 있다"
 
 
 def test_the_shipped_seed_is_valid_json_with_its_rules_written_down() -> None:

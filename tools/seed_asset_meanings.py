@@ -38,6 +38,16 @@
 「사람」은 사람이 확인했다는 뜻이라 `tag confirm`만 쓴다 — 여기서 「사람」을 적은 행은 적용하지
 않고 「적은이 거부」로 보고한다. 기계가 사람 판단을 자칭하는 길을 막는 것이다(검사 ④).
 
+## 경로 패턴 행 (2026-09-27)
+
+`경로패턴` 칸이 있는 행은 홑이름 대신 **경로 모양**으로 자산을 고른다 — `ops/ir/*/*.txt.gz`처럼.
+`/`로 나눈 칸 수가 같고 칸마다 `fnmatch`가 맞아야 한다(`*`는 `/`를 넘지 않는다).
+이름이 매주 바뀌는 **수집 폴더에만** 쓴다. IR 원문은 화요일마다 종류별 최신으로 갈려
+한 줄씩 적은 의미가 다음 주면 빈칸이 된다 — 한 줄씩 적으면 매주 같은 일을 다시 한다.
+- 개별 행(`파일`·`경로`)이 먼저 돌고, 그 실행에서 개별 행이 적은 자산은 패턴이 건드리지 않는다
+- 이미 사람이 적은 H를 덮지 않는 것은 같다(`--force` 없이는)
+- 맞는 자산이 하나도 없으면 「패턴 안 맞음」으로 보고한다
+
 ## 쓰는 법
 
     python tools/seed_asset_meanings.py                # 점검만 (기본)
@@ -48,6 +58,7 @@
 import argparse
 import json
 import sys
+from fnmatch import fnmatchcase
 from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
@@ -90,6 +101,32 @@ def index_by_basename(assets: list[Asset]) -> dict[str, list[Asset]]:
     return index
 
 
+def path_matches(path: str, pattern: str) -> bool:
+    """`/`로 나눈 칸마다 fnmatch — `*`가 폴더 경계를 넘지 않게 한다."""
+    parts, wanted = path.split("/"), pattern.split("/")
+    return len(parts) == len(wanted) and all(fnmatchcase(p, w) for p, w in zip(parts, wanted))
+
+
+def _human_from(row: dict[str, str], asset: Asset, stamp: str, author: str) -> Asset:
+    return replace(
+        asset,
+        human=HumanLabels(
+            meaning=row.get("의미", ""),
+            not_=row.get("아닌것", ""),
+            owner=row.get("소유자", ""),
+            sensitivity=asset.human.sensitivity or "비공개",
+            terms=asset.human.terms,
+            evidence=row.get("근거", ""),
+            authored_on=stamp,
+            authored_by=author,
+        ),
+        # 이 도구가 전에 남긴 제안은 비운다. 안 비우면 한 자산이 「이건 이것이다」와
+        # 「레포 어디에도 설명이 없다」를 **동시에** 말하게 된다 — 실제로 그렇게 났다.
+        # 남이 붙인 가이드는 건드리지 않는다.
+        guide=GuideLabels() if _is_own_guide(asset) else asset.guide,
+    )
+
+
 def apply_seed(
     assets: list[Asset],
     seed: list[dict[str, str]],
@@ -102,7 +139,10 @@ def apply_seed(
     changes: dict[str, Asset] = {}
     log: dict[str, list[str]] = defaultdict(list)
 
+    patterns = [row for row in seed if (row.get("경로패턴") or "").strip()]
     for row in seed:
+        if row in patterns:
+            continue
         name = (row.get("파일") or "").strip()
         block = (row.get("블록") or "").strip()
         wanted = (row.get("경로") or "").strip()
@@ -135,23 +175,7 @@ def apply_seed(
                 # 「사람」은 `tag confirm`만 쓴다 — 위 머리글 「적은 날 · 적은이」.
                 log["적은이 거부"].append(f"{name} ({author!r} — 씨앗은 {SEED_AUTHOR!r}만)")
                 continue
-            changes[asset.asset_id] = replace(
-                asset,
-                human=HumanLabels(
-                    meaning=row.get("의미", ""),
-                    not_=row.get("아닌것", ""),
-                    owner=row.get("소유자", ""),
-                    sensitivity=asset.human.sensitivity or "비공개",
-                    terms=asset.human.terms,
-                    evidence=row.get("근거", ""),
-                    authored_on=row_stamp,
-                    authored_by=author,
-                ),
-                # 이 도구가 전에 남긴 제안은 비운다. 안 비우면 한 자산이 「이건 이것이다」와
-                # 「레포 어디에도 설명이 없다」를 **동시에** 말하게 된다 — 실제로 그렇게 났다.
-                # 남이 붙인 가이드는 건드리지 않는다.
-                guide=GuideLabels() if _is_own_guide(asset) else asset.guide,
-            )
+            changes[asset.asset_id] = _human_from(row, asset, row_stamp, author)
             log["H로 적용"].append(name)
         elif block == "G":
             if asset.human.meaning.strip() and not force:
@@ -186,20 +210,47 @@ def apply_seed(
         else:
             log["모르는 블록"].append(f"{name} ({block!r})")
 
+    # 경로 패턴 — 개별 행이 이 실행에서 적은 자산은 건드리지 않는다(개별 행이 이긴다).
+    for row in patterns:
+        pattern = row["경로패턴"].strip()
+        label = f"패턴 {pattern}"
+        if (row.get("블록") or "").strip() != "H":
+            log["모르는 블록"].append(f"{label} (패턴 행은 H만)")
+            continue
+        author = (row.get("적은이") or "").strip() or SEED_AUTHOR
+        if author != SEED_AUTHOR:
+            log["적은이 거부"].append(f"{label} ({author!r} — 씨앗은 {SEED_AUTHOR!r}만)")
+            continue
+        row_stamp = (row.get("적은날") or "").strip() or stamp
+        hits = [a for a in assets if path_matches(a.path, pattern)]
+        if not hits:
+            log["패턴 안 맞음"].append(pattern)
+            continue
+        for asset in hits:
+            if asset.asset_id in changes:
+                continue
+            if asset.human.meaning.strip() and not force:
+                log["이미 사람이 적음"].append(asset.path)
+                continue
+            changes[asset.asset_id] = _human_from(row, asset, row_stamp, author)
+            log["H로 적용"].append(asset.path)
+
     merged = [changes.get(asset.asset_id, asset) for asset in assets]
     return merged, dict(log)
 
 
 def render(log: dict[str, list[str]]) -> str:
     order = ["H로 적용", "G로 제안", "설명없음 표시", "이미 사람이 적음",
-             "홑이름 모호", "경로 안 맞음", "원장에 없음", "모르는 블록"]
+             "홑이름 모호", "경로 안 맞음", "패턴 안 맞음", "원장에 없음", "적은이 거부",
+             "모르는 블록"]
     lines = []
     for key in order:
         names = log.get(key)
         if not names:
             continue
         lines.append(f"  {key:<14}{len(names):>4}")
-        if key in ("홑이름 모호", "경로 안 맞음", "원장에 없음", "모르는 블록"):
+        if key in ("홑이름 모호", "경로 안 맞음", "패턴 안 맞음", "원장에 없음", "적은이 거부",
+                   "모르는 블록"):
             for name in names:
                 lines.append(f"      · {name}")
     return "\n".join(lines)
