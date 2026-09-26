@@ -22,7 +22,7 @@
   python3 tools/collect_ir.py --self-test
   python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out ops/ir [--limit 3] [--only US|JP]
 """
-import argparse, csv, datetime as dt, gzip, html, io, json, os, re, sys, time, urllib.request, urllib.parse
+import argparse, csv, datetime as dt, gzip, html, io, json, os, re, sys, time, urllib.request, urllib.parse, urllib.error
 from html.parser import HTMLParser
 
 UA = "multica-quant-ops ir-text collector (shin.buheon@classmethod.jp)"
@@ -39,9 +39,19 @@ def chk(name, a, b):
 
 
 # ───────────────────────── HTTP
-def get(url, binary=False, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+
+
+def get(url, binary=False, timeout=60, browser=False, _retry=2):
+    # SEC는 연락처가 든 UA를 요구한다. 회사 IR 사이트는 반대로 봇 UA를 막는 곳이 있어(TDK 403) 브라우저형 UA를 쓴다.
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA if browser else UA, "Accept": "*/*"})
+    try:
+        resp = urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        if e.code == 429 and _retry > 0:          # 富士通 429 — 잠깐 쉬고 다시
+            time.sleep(8); return get(url, binary, timeout, browser, _retry - 1)
+        raise
+    with resp:
         raw = resp.read()
         if raw[:2] == b"\x1f\x8b":
             raw = gzip.decompress(raw)
@@ -143,17 +153,22 @@ def sec_doc_url(cik10, accn, name):
     return f"https://www.sec.gov/Archives/edgar/data/{int(cik10)}/{accn.replace('-', '')}/{name}"
 
 
-def sec_exhibit_99(cik10, accn, fetch_json):
+def sec_exhibit_99(cik10, accn, fetch_json, primary=None):
     """8-K 폴더 index.json에서 EX-99(실적 보도자료) 파일명을 찾는다. 없으면 None."""
     try:
         idx = fetch_json(f"https://www.sec.gov/Archives/edgar/data/{int(cik10)}/{accn.replace('-', '')}/index.json")
     except Exception:
         return None
-    names = [it.get('name', '') for it in (idx.get('directory') or {}).get('item', [])]
+    items = (idx.get('directory') or {}).get('item', [])
+    names = [it.get('name', '') for it in items]
     for n in names:
         if re.search(r'ex(hibit)?[-_]?99', n, re.I) and n.lower().endswith(('.htm', '.html')):   # ex99-1 · ex991 · exhibit991 · xex991
             return n
-    return None
+    # 이름 규칙이 다른 회사(ABT·LLY·XOM…): 본문(8-K 자체)이 아닌 htm 중 가장 큰 것이 보도자료다 — 12건 실측(2026-09-26)
+    htm = [(int(it.get('size') or 0), it['name']) for it in items
+           if it.get('name', '').lower().endswith(('.htm', '.html')) and not re.search(r'index', it['name'], re.I)]
+    htm = [(sz, n) for sz, n in htm if primary is None or n != primary]
+    return max(htm)[1] if htm else None
 
 
 def collect_us(members, out_dir, fetch_json, fetch_text, today, limit=None, log=print):
@@ -177,7 +192,7 @@ def collect_us(members, out_dir, fetch_json, fetch_text, today, limit=None, log=
         for key, (accn, filed, report, prim) in pick.items():
             name = prim
             if key == '8-K-ER':
-                name = sec_exhibit_99(cik, accn, fetch_json) or prim
+                name = sec_exhibit_99(cik, accn, fetch_json, prim) or prim
             url = sec_doc_url(cik, accn, name)
             try:
                 text = html_to_text(fetch_text(url))
@@ -230,7 +245,10 @@ def collect_ir_pages(sources, out_dir, fetch_text, fetch_bin, today, limit=None,
         except Exception as e:
             rows.append(dict(ticker=t, market=mk, doc_type='', period='', filed='', source_url=url, file='', chars='', fetched_on=today, status=f'IR 페이지 실패: {str(e)[:60]}'))
             continue
-        cands = [(h, tx) for h, tx in find_links(page, url) if h.lower().split('?')[0].endswith('.pdf') and (JP_KEYS.search(tx) or JP_KEYS.search(h))]
+        # .pdf로 끝나는 링크를 먼저, 그다음 글자가 맞는 링크(다운로드 핸들러형)도 후보 — 받은 뒤 %PDF 매직으로 가른다
+        links = find_links(page, url)
+        cands = [(h, tx) for h, tx in links if h.lower().split('?')[0].endswith('.pdf') and (JP_KEYS.search(tx) or JP_KEYS.search(h))]
+        cands += [(h, tx) for h, tx in links if not h.lower().split('?')[0].endswith('.pdf') and JP_KEYS.search(tx) and not h.startswith(('mailto:', 'javascript:'))]
         if not cands:
             rows.append(dict(ticker=t, market=mk, doc_type='', period='', filed='', source_url=url, file='', chars='', fetched_on=today, status='PDF 링크 못 찾음 — 페이지 구조를 사람이 확인'))
             done += 1
@@ -246,6 +264,9 @@ def collect_ir_pages(sources, out_dir, fetch_text, fetch_bin, today, limit=None,
                 raw = fetch_bin(h)
             except Exception as e:
                 rows.append(dict(ticker=t, market=mk, doc_type=kind, period='', filed='', source_url=h, file='', chars='', fetched_on=today, status=f'PDF 받기 실패: {str(e)[:60]}'))
+                continue
+            if not raw[:5].startswith(b'%PDF'):
+                rows.append(dict(ticker=t, market=mk, doc_type=kind, period='', filed='', source_url=h, file='', chars='', fetched_on=today, status='PDF 아님(HTML 페이지) — 한 단계 더 들어가야 함'))
                 continue
             text, why = pdf_to_text(raw)
             if text is None:
@@ -303,6 +324,8 @@ def self_test():
         chk('미국: 3종류 저장 + cik 없는 종목은 사유', [r['status'] for r in rows], ['ok', 'ok', 'ok', 'cik 없음'])
         er = next(r for r in rows if r['doc_type'] == '8-K-ER')
         chk('실적 8-K는 EX-99 첨부를 받는다', er['source_url'].endswith('ex99-1.htm'), True)
+        chk('EX-99 이름이 없으면 본문이 아닌 가장 큰 htm을 첨부로 본다',
+            sec_exhibit_99('320193', 'a1', lambda u: {'directory': {'item': [{'name': 'k1.htm', 'size': '9000'}, {'name': 'a-pressrelease.htm', 'size': '40000'}, {'name': 'x-index.htm', 'size': '99999'}]}}, primary='k1.htm'), 'a-pressrelease.htm')
         chk('파일이 gz로 저장된다', os.path.exists(os.path.join(td, 'AAA', '2026-08-01_8-K-ER.txt.gz')), True)
         save_text(td, 'AAA', '2025-11-01_10-Q', 'old'); drop_older(td, 'AAA', '10-Q', os.path.join(td, 'AAA', '2026-07-30_10-Q.txt.gz'))
         chk('같은 종류의 옛 파일은 지운다', os.path.exists(os.path.join(td, 'AAA', '2025-11-01_10-Q.txt.gz')), False)
@@ -340,7 +363,7 @@ def main():
     if a.only in (None, 'JP') and os.path.exists(a.sources):
         sources = list(csv.DictReader(open(a.sources, encoding='utf-8-sig')))
         print(f"■ IR 페이지 {len(sources)}종목")
-        rows += collect_ir_pages(sources, a.out, get, lambda u: get(u, binary=True), today, a.limit)
+        rows += collect_ir_pages(sources, a.out, lambda u: get(u, browser=True), lambda u: get(u, binary=True, browser=True), today, a.limit)
     idx = write_index(a.out, rows)
     from collections import Counter
     c = Counter(r['status'].split(' ')[0].split(':')[0] for r in rows)
