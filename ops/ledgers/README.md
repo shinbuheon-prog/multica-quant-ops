@@ -5,7 +5,7 @@
 > **다만 이 폴더에는 두 종류가 섞여 있다.** 위 문장은 기기 대장의 *사본*에 대한 것이다.
 > 가르는 기준은 하나다 — **`MANIFEST.csv`에 행이 있으면 사본(기기가 원본), 없으면 원본.**
 >
-> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `judgment_scores.csv` · `constraints_staleness.json` · `doc_lost.json` · `pipeline_lost_steps.json` · `run_shrink_reasons.json` · `ytd_open_items.json`
+> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `judgment_scores.csv` · `constraints_staleness.json` · `doc_lost.json` · `pipeline_lost_steps.json` · `run_shrink_reasons.json` · `ytd_open_items.json` · `universe_members.csv` · `unscored_reasons.json` · `watchlist_priceonly.csv` · `panel_merged_ISRG제안_20260926.csv` · `health_rubric.json`
 >
 > 나머지는 전부 사본이다. (목록을 한 줄에 두는 이유 — 시험이 이 줄만 읽어 실물과 맞댄다.
 > 문장 안에 흩어 두면 뽑는 쪽이 옆 문단까지 긁어 온다. 실제로 그랬다.)
@@ -30,6 +30,8 @@
 > MANIFEST는 기기가 찍는 것이라 여기서 행을 손으로 넣지 않는다. 그게 바로 이 폴더가
 > 막으려는 「사본을 레포에서 고치는」 일이다.
 
+> **★ 2026-09-26 밤 — 대장 다섯이 원본으로 들어왔다(Cowork A0·A6 커밋 80b413c · d5b34e0 · c2a5d01).** `universe_members.csv`(0층 명단 한 곳) · `unscored_reasons.json`(미채점 사유) · `watchlist_priceonly.csv`(관심종목 대장 사본 — 사람 소유) · `panel_merged_ISRG제안_20260926.csv`(제안 파일) · `health_rubric.json`(건전성 v2 정책값)은 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 기기 06_데이터·대장이 원본인 것도 있어(`tools/push_results.ps1`이 먼저 복사해 온다) MANIFEST에 행을 줄지는 기기 쪽에서 정한다.
+>
 > **★ 2026-09-26 — 대장 넷과 `.rej` 하나가 원본으로 들어왔다(Cowork 커밋 5906c04).** `doc_lost.json` · `pipeline_lost_steps.json` · `run_shrink_reasons.json` · `ytd_open_items.json`은 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다(파이프라인 층이 작업 공간에서 읽는다). `온톨로지.md.rej`(패치가 거부된 조각 702줄)는 같은 날 지웠다 — 7개 hunk의 「적용 후 모습」이 `온톨로지.md` 본문에 전부 그대로 있어(추가 361줄 모두 있음 · 삭제 165줄 모두 없음) 그 파일에만 남은 내용이 없었다. git 이력에는 남는다.
 >
 > **★ 2026-09-23 — `constraints_staleness.json`이 원본으로 들어왔다.**
