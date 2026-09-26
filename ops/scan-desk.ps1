@@ -24,7 +24,7 @@ $ErrorActionPreference = 'Stop'
 
 # 차단 낱말 — tools/drive_scan_import.py 의 BLOCKED_WORDS 와 **같은 목록**이다.
 #   두 벌이라 tests/test_scan_desk_script.py 가 둘을 맞댄다. 한쪽만 고치면 CI가 빨개진다.
-$BlockedWords = @('견적서', '이용내역서', '請求書', '請求', '계약서', '契約', 'MTG', '미팅', 'によるメモ')
+$BlockedWords = @('견적서', '이용내역서', '請求書', '請求', '계약서', '契約', 'MTG', '미팅', 'によるメモ', 'CMKR', '컨택 리스트', '온보딩 프로그램')
 
 if (-not (Test-Path -LiteralPath $Desk)) {
   Write-Host "기기 폴더가 없습니다: $Desk" -ForegroundColor Red

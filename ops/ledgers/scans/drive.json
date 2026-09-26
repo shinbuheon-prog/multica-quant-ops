@@ -51,15 +51,6 @@
       "parent": "root"
     },
     {
-      "id": "12-c40b9ZK6Iy_0XUrxFDcGZ4CCm5jJjWktf0NXB3kGA",
-      "title": "온보딩 프로그램 [유상/옵션]",
-      "kind": "document",
-      "bytes": 1024,
-      "created": "2026-09-18T00:10:10Z",
-      "modified": "2026-09-18T00:13:22Z",
-      "parent": "root"
-    },
-    {
       "id": "12XwxAc9qV52FsbUW8gnsC2pSJk6RVy7UGEIXGr2d-v4",
       "title": "SPCX_2026Q2_펀더멘털분석.md",
       "kind": "document",
@@ -147,15 +138,6 @@
       "bytes": 1989,
       "created": "2026-08-26T05:27:42Z",
       "modified": "2026-08-26T05:27:44Z",
-      "parent": "root"
-    },
-    {
-      "id": "17XZtWKnPPdu6iDZn8mQoG0U3-alcExcHgUjYwvIYiWY",
-      "title": "CMKR_Activity_Report_202608_20",
-      "kind": "presentation",
-      "bytes": 285877,
-      "created": "2026-08-21T05:55:12Z",
-      "modified": "2026-08-21T05:55:52Z",
       "parent": "root"
     },
     {
@@ -690,15 +672,6 @@
       "parent": "root"
     },
     {
-      "id": "1_HmhX11WvKmFqdM68OlOgNuljIhEcXGbhQ1BXdAgdGA",
-      "title": "CMKR_Activity_Report_202608_20",
-      "kind": "presentation",
-      "bytes": 285872,
-      "created": "2026-08-21T05:31:50Z",
-      "modified": "2026-08-21T05:32:40Z",
-      "parent": "root"
-    },
-    {
       "id": "1aj9Di_mO-pI3C34sB_pEZC82nH-V6Pym",
       "title": "prices_av_backup_2026-09-11.csv",
       "kind": "plain",
@@ -906,24 +879,6 @@
       "parent": "root"
     },
     {
-      "id": "1mrwxR84ZKNjBB7er9W_tmxbi4xVnoQm48GvBuRfmhPM",
-      "title": "CMKR_영업활동_원장",
-      "kind": "spreadsheet",
-      "bytes": 54594,
-      "created": "2026-08-03T07:07:42Z",
-      "modified": "2026-09-21T07:01:12Z",
-      "parent": "root"
-    },
-    {
-      "id": "1n0uziuLFMU9Ftxym9L6z5NvPD5VOOTER",
-      "title": "CMKR_Activity_Report_202608_20.pdf",
-      "kind": "pdf",
-      "bytes": 371131,
-      "created": "2026-08-21T05:55:17Z",
-      "modified": "2026-08-21T05:55:17Z",
-      "parent": "root"
-    },
-    {
       "id": "1nLUsr-V8CxLdWHsWpCR4l2CsT5ojrGp42qMcXkABRzc",
       "title": "_watchlist.md",
       "kind": "document",
@@ -1029,15 +984,6 @@
       "bytes": 15820,
       "created": "2026-09-02T06:38:47Z",
       "modified": "2026-09-02T06:38:49Z",
-      "parent": "root"
-    },
-    {
-      "id": "1t42Hvhy-I_0hplq0cE_bf2m_n1eq7hp8FunBfFvlzGg",
-      "title": "일본계 IT기업 한국법인 아웃바운드 컨택 리스트",
-      "kind": "spreadsheet",
-      "bytes": 4880,
-      "created": "2026-09-15T01:25:10Z",
-      "modified": "2026-09-15T07:24:58Z",
       "parent": "root"
     },
     {
