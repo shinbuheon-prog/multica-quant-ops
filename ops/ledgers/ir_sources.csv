@@ -1,0 +1,21 @@
+﻿ticker,market,ir_url,note
+2802,JP,https://www.ajinomoto.co.jp/company/jp/ir/library/result.html,2026-09-26 확인 — 決算短信 PDF(data.swcms.net) 최신순
+7203,JP,https://global.toyota/jp/ir/financial-results/index.html,2026-09-26 확인 — 決算要旨·決算報告プレゼンテーション PDF
+4063,JP,https://www.shinetsu.co.jp/en/ir/ir-data/ir-results/,"2026-09-26 확인 — 영문 페이지, ""Consolitated Financial Results""(원문 오타) PDF 최신순"
+6501,JP,https://www.hitachi.com/ja-jp/ir/library/fr/,미검증 — hitachi.co.jp/IR/library/fr/ 에서 이 주소로 302. 첫 실행 결과 보고 고칠 것
+6702,JP,https://global.fujitsu/ja-jp/ir/library/finance,미검증 — 검색 결과 「決算短信・決算説明会」 페이지. 대안 https://pr.fujitsu.com/jp/ir/finance/
+6503,JP,https://www.mitsubishielectric.co.jp/ir/data/financial_result/,미검증 — 검색 결과 「決算関連」 페이지
+6762,JP,https://www.tdk.com/en/ir/ir_library/index.html,미검증 — 영문 IR 라이브러리
+4004,JP,https://www.resonac.com/jp/ir/library/results.html,미검증 — 「決算発表関連資料（決算短信・決算説明資料）」
+5801,JP,https://www.furukawaelectric.com/ir/library/finalreport/index.html,미검증 — 「決算発表・FACT BOOK」
+5802,JP,https://sei.co.jp/ir/,미검증·약함 — IR 톱. 決算 페이지 주소를 사람이 확인해 바꿀 것
+6268,JP,https://www.nabtesco.com/en/about/ir/library/settlement/,미검증 — 영문 Financial Reports
+6324,JP,https://www.hds.co.jp/ir/data/accounts/,미검증 — 「決算短信」 페이지
+6674,JP,https://ir.gs-yuasa.com/jp/ir/library/financial_reports.html,미검증 — 「決算短信」 페이지
+009540,KR,,DART OpenAPI(무료 키)로 받는 경로 미구현 — 키를 GitHub Secrets에 넣으면 붙인다
+010140,KR,,DART — 위와 같음
+012450,KR,,DART — 위와 같음
+022100,KR,,DART — 위와 같음
+090360,KR,,DART — 위와 같음
+307950,KR,,DART — 위와 같음
+ARQQ,US,,SEC 외국민간발행인(20-F·6-K) — universe_members에 없어 미국 경로 밖. 필요하면 cik를 적어 넣는다

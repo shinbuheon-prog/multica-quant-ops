@@ -1,0 +1,79 @@
+# IR 본문(10-K·10-Q·실적 8-K / 決算短信·決算説明)을 텍스트로 받아 레포에 둔다 — 2026-09-26 A8 신설.
+#
+# ★ 왜 여기서
+#   Cowork 세션과 데스크톱은 SEC·회사 IR에 닿지 못한다(프록시 · 2026-09-26 실측). Actions만 닿는다.
+#   시세(refresh-daily-prices)·공시(collect-filings)·팩트(collect-facts)와 같은 자리다.
+#
+# ★ 무엇을 남기나
+#   ops/ir/<TICKER>/<날짜>_<종류>.txt.gz (종류별 최신 1개만 · 옛 것은 지운다) + ops/ir/ir_index.csv
+#   판단·요약은 하지 않는다. 사업질·심층분석 초안은 세션이 이 텍스트를 읽어 만든다(A9).
+#
+# ★ 도쿄·서울은 ops/ledgers/ir_sources.csv 의 ir_url 이 있어야 한다. 비면 색인에 「ir_url 없음」으로 남는다.
+name: Collect IR texts
+
+on:
+  schedule:
+    - cron: "0 20 * * 2"        # 화요일 20:00 UTC — 수요일 팩트·목요일 파이프라인 전에
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "US = SEC만 · JP = IR 페이지만 · (비움) = 둘 다"
+        type: choice
+        options: ["", "US", "JP"]
+        default: ""
+      limit:
+        description: "종목 수 제한 (비우면 전부) — 처음엔 3으로 시험"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 자체검사 (네트워크 없음)
+        run: python3 tools/collect_ir.py --self-test | tail -1
+
+      - name: PDF 추출기 (도쿄 決算短信용)
+        run: pip install --quiet pdfplumber
+
+      # 스캔본 PDF는 드물다. tesseract는 무거워 기본으로 안 넣는다 — 색인에 scan_needs_ocr 가 뜨면 그때 붙인다.
+
+      - name: 받기
+        run: |
+          set -o pipefail
+          ARGS=""
+          [ -n "${{ inputs.only }}" ]  && ARGS="$ARGS --only ${{ inputs.only }}"
+          [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
+          python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out ops/ir $ARGS
+
+      - name: 색인 요약
+        run: |
+          python3 - <<'PY'
+          import csv, collections
+          rows = list(csv.DictReader(open('ops/ir/ir_index.csv', encoding='utf-8-sig')))
+          c = collections.Counter(r['status'].split(' ')[0].split(':')[0] for r in rows)
+          print(f"색인 {len(rows)}줄 · " + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
+          for r in rows:
+              if r['status'] != 'ok':
+                  print(f"  {r['ticker']:7s} {r['doc_type']:8s} {r['status'][:90]}")
+          PY
+
+      - name: 레포에 커밋
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ops/ir
+          if git diff --cached --quiet; then echo "바뀐 것이 없어 커밋하지 않습니다."; exit 0; fi
+          N=$(( $(wc -l < ops/ir/ir_index.csv) - 1 ))
+          git commit -m "ir: IR 본문 텍스트 수집 (색인 ${N}줄)"
+          git pull --rebase --autostash
+          git push
