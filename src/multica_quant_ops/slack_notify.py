@@ -104,9 +104,17 @@ def _overdue_mark(row: dict[str, Any], tail: str) -> str:
 
     상태 블록(「밀렸습니다」 등)에는 붙이지 않는다 — 제목이 이미 말하고 있어 군더더기다.
     붙일 자리는 상태를 말하지 않는 「오늘」 칸뿐이다.
+
+    ★ 2026-09-24 — 「할 일 있음」도 같은 자리에서 숨었다
+      제약 대장 루틴이 오늘 칸에 들면서 「대기열에 열린 건이 있습니다」 블록에서 빠졌고,
+      **왜 오늘 하는지**(열린 건 1)가 본문에서 사라졌다. 9ae가 적은 근거 문구를 그대로 붙인다.
     """
+    if tail:
+        return ""
+    if row.get("상태") == "할 일 있음" and row.get("근거_문구"):
+        return f"  ← {row['근거_문구']}"
     since = row.get("다음_예정")
-    if tail or row.get("상태") != "밀림" or not since:
+    if row.get("상태") != "밀림" or not since:
         return ""
     return f"  ← 밀림 ({since} 예정)"
 

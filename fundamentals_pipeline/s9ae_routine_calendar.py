@@ -18,12 +18,21 @@ import glob
 import json
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = f'{BASE}/pipeline/out'
 DST = f'{OUT}/routine_calendar.json'
 PERIOD_DAYS = {'daily': 1, 'weekly': 7, 'monthly': 30, 'quarterly': 91, 'yearly': 365}
 WEEKDAY_KO = ['월', '화', '수', '목', '금', '토', '일']
+# 루틴의 요일·날짜는 **사람이 사는 시간대**로 센다 — 「목요일이면 한 바퀴가 돈다」는 서울의 목요일이다.
+#
+# ★ 2026-09-24 — 목요일 수집이 매주 「안 했다」로 보였다
+#   시세 수집은 서울 목요일 아침(08:54)에 돌고 `updated_at`을 UTC로 적는다(2026-09-23T23:54Z).
+#   그 문자열을 앞 10자로 자르면 **수요일**이 되고, 러너의 `date.today()`도 UTC다. 그래서
+#   그날 아침 알림이 수집을 「임박」(아직 안 함)으로 냈다. 09-22의 date·updated_at 혼동과 같은
+#   날짜 경계 자리다. 시간대가 붙은 값만 서울 날짜로 바꾸고, 날짜만 있는 값은 그대로 둔다.
+LOCAL_TZ = ZoneInfo('Asia/Seoul')
 
 OK = NG = 0
 
@@ -40,8 +49,19 @@ def _iso(d):
     return None if d is None else d.isoformat()
 
 
+def _local_today():
+    """오늘 — 러너의 시간대(UTC)가 아니라 LOCAL_TZ 기준."""
+    return dt.datetime.now(LOCAL_TZ).date()
+
+
 def _parse(s):
-    s = str(s or '').strip()[:10]
+    s = str(s or '').strip()
+    if 'T' in s and (s.endswith('Z') or '+' in s[10:] or '-' in s[10:]):
+        try:  # 시간대가 붙은 타임스탬프 → 서울 날짜 (위 LOCAL_TZ 주석)
+            return dt.datetime.fromisoformat(s.replace('Z', '+00:00')).astimezone(LOCAL_TZ).date()
+        except ValueError:
+            pass
+    s = s[:10]
     if not s:
         return None
     for fmt in ('%Y-%m-%d', '%Y/%m/%d', '%m/%d/%Y'):
@@ -195,7 +215,7 @@ def status_of(r, last, due, why, today):
 
 
 def main():
-    today = dt.date.today()
+    today = _local_today()
     R = json.load(open(f'{BASE}/routines.json', encoding='utf-8'))
     out = {'생성일': today.isoformat(), '요일': WEEKDAY_KO[today.weekday()], '루틴': [], '이번주': {}, '집계': {}}
     print(f"① 루틴 {len(R['루틴'])}개 — 마지막 실행은 실물 파일에서, 예정은 규칙에서")
