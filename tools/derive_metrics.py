@@ -61,6 +61,7 @@ Q_MIN, Q_MAX = 80, 100          # 분기로 볼 기간 길이(일)
 Y_MIN, Y_MAX = 350, 380         # 연간으로 볼 기간 길이(일)
 
 COLS = ['ticker', 'asof', 'current_ratio', 'debt_to_equity', 'interest_coverage',
+        'ocf_margin', 'ocf_to_ni',   # 2026-09-26 건전성 v2 「현금창출」 재료 — OCF TTM ÷ 매출 TTM · OCF TTM ÷ 순이익 TTM
         'altman_z', 'altman_z_note', 'piotroski_f', 'piotroski_scaled',
         'piotroski_detail', 'note']
 
@@ -176,13 +177,26 @@ def ttm(d, con, asof):
 
 
 # ═══════════════════════════════════════════════ 비율
+def liab_at(d, asof):
+    """총부채. 회사가 Liabilities 태그를 안 쓰면(ETN·ORCL 등 LiabilitiesAndStockholdersEquity만 보고)
+    항등식 총부채 = 총자산 − 자기자본으로 만든다. 지어내는 게 아니라 같은 시점의 두 값에서 나오는 값이다.
+    → (값, 출처) · 없으면 (None, '')"""
+    v = inst_at(d, 'LIAB', asof)
+    if v is not None:
+        return v, 'LIAB'
+    A, E = inst_at(d, 'ASSETS', asof), inst_at(d, 'EQ', asof)
+    if A is not None and E is not None:
+        return A - E, '총자산−자본'
+    return None, ''
+
+
 def altman_z(d, asof, mcap=None):
     """상장 제조업 판. 한 조각이라도 없으면 None과 사유를 함께 돌려준다."""
     A = inst_at(d, 'ASSETS', asof) or latest_inst(d, 'ASSETS')[1]
     CA = inst_at(d, 'CA', asof) or latest_inst(d, 'CA')[1]
     CL = inst_at(d, 'CL', asof) or latest_inst(d, 'CL')[1]
     RE = inst_at(d, 'RE', asof) or latest_inst(d, 'RE')[1]
-    LIAB = inst_at(d, 'LIAB', asof) or latest_inst(d, 'LIAB')[1]
+    LIAB = liab_at(d, asof)[0]
     EBIT = ttm(d, 'OI', asof)
     REV = ttm(d, 'REV', asof)
     miss = [n for n, v in (('자산', A), ('유동자산', CA), ('유동부채', CL),
@@ -260,10 +274,15 @@ def derive(D, mcaps=None):
         prev = next((e for e in reversed(ends) if 300 <= days(e, asof) <= 430), None)
 
         cr = div(inst_at(d, 'CA', asof), inst_at(d, 'CL', asof))
-        de = div(inst_at(d, 'LIAB', asof), inst_at(d, 'EQ', asof))
+        _liab, _liab_src = liab_at(d, asof)
+        de = div(_liab, inst_at(d, 'EQ', asof))
         oi, ie = ttm(d, 'OI', asof), ttm(d, 'INT', asof)
         ic = div(oi, abs(ie) if ie is not None else None)
         z, znote = altman_z(d, asof, mcaps.get(t))
+        # 현금창출(건전성 v2) — 둘 다 TTM. 순이익이 0 이하면 OCF/NI는 뜻이 없어 비운다(음수 나누기 금지).
+        ocf, rev, ni = ttm(d, 'OCF', asof), ttm(d, 'REV', asof), ttm(d, 'NI', asof)
+        ocf_m = div(ocf, rev) if (rev is not None and rev > 0) else None
+        ocf_ni = div(ocf, ni) if (ni is not None and ni > 0) else None
         pf, pn, pdet = (piotroski(d, asof, prev) if prev else (None, 0, {}))
 
         # 비례 환산 (위 설명 참고). 원시 n/m은 그대로 두고 옆 칸에 적는다.
@@ -275,13 +294,17 @@ def derive(D, mcaps=None):
             why.append(f'Piotroski 환산: 잰 항목이 {pn}개뿐 (바닥 {MIN_MEASURED})')
         if cr is None: why.append('유동비율: 유동자산·유동부채 없음')
         if de is None: why.append('부채자본: 총부채·자본 없음')
+        if de is not None and _liab_src == '총자산−자본': why.append('부채자본: 총부채는 총자산−자본 항등식')
         if ic is None: why.append('이자보상: 영업이익·이자비용 없음')
+        if ocf_m is None: why.append('현금창출: 영업현금흐름·매출 없음' if (ocf is None or rev is None) else '현금창출: 매출이 0 이하')
         if pf is None: why.append('Piotroski: 전년 시점 없음' if not prev else 'Piotroski: 재료 없음')
         out.append({
             'ticker': t, 'asof': asof,
             'current_ratio': '' if cr is None else f'{cr:.4f}',
             'debt_to_equity': '' if de is None else f'{de:.4f}',
             'interest_coverage': '' if ic is None else f'{ic:.4f}',
+            'ocf_margin': '' if ocf_m is None else f'{ocf_m:.4f}',
+            'ocf_to_ni': '' if ocf_ni is None else f'{ocf_ni:.4f}',
             'altman_z': '' if z is None else f'{z:.4f}',
             'altman_z_note': znote or '',
             'piotroski_f': '' if pf is None else f'{pf}/{pn}',
@@ -444,7 +467,7 @@ def main():
         w.writerows(out)
     print(f"\n  OK {OK} · NG {NG}")
     print(f"  저장: {a.out}")
-    print("  ※ 아직 어떤 층도 이 값을 읽지 않습니다. 건전성 루브릭에 넣을지는 사람이 정합니다.")
+    print("  ※ 2026-09-26부터 tools/health_score.py(건전성 v2)가 이 값을 읽습니다 — 산식은 ops/ledgers/health_rubric.json.")
     return 1 if NG else 0
 
 
