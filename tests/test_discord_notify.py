@@ -105,8 +105,9 @@ def test_send_discord_message_reports_invalid_webhook(monkeypatch) -> None:
         send_discord_message(DiscordConfig(webhook_url="https://discord.invalid"), "hello")
 
 
-def test_main_prints_message_in_dry_run(monkeypatch) -> None:
-    export_path = Path("test-artifacts") / "discord-dashboard-export.json"
+def test_main_prints_message_in_dry_run(monkeypatch, tmp_path: Path) -> None:
+    # test-artifacts/는 .gitignore라 CI 체크아웃에 없다 — 2026-09-26 PR #20에서 이 시험을 CI에 걸자 터졌다
+    export_path = tmp_path / "discord-dashboard-export.json"
     export_path.write_text(json.dumps(build_sample_payload(), ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(
         "sys.argv",
@@ -123,8 +124,9 @@ def test_main_prints_message_in_dry_run(monkeypatch) -> None:
 
 def test_main_exits_with_operator_friendly_message_on_delivery_error(
     monkeypatch,
+    tmp_path: Path,
 ) -> None:
-    export_path = Path("test-artifacts") / "discord-dashboard-export-delivery-error.json"
+    export_path = tmp_path / "discord-dashboard-export-delivery-error.json"
     export_path.write_text(json.dumps(build_sample_payload(), ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr("sys.argv", ["discord_notify", "--dashboard-export", str(export_path)])
     monkeypatch.setenv("DISCORD_WEBHOOK_URL", "https://discord.invalid")
