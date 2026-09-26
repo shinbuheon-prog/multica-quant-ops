@@ -13,6 +13,7 @@ $files = @(
   # 파이프라인 입력 — 사람 소유 파일의 레포 사본 (목요일 Actions가 정본을 만들려면 최신이어야 한다)
   "ops/ledgers/judgment_scores.csv", "ops/ledgers/core_watch.csv",
   "ops/ledgers/deep_analysis_index.csv", "ops/ledgers/watchlist_priceonly.csv",
+  "ops/ledgers/rebuild_queue_state.csv",   # 재빌드대기 처리 이력(사람 소유) — 없으면 러너가 처리한 건을 다시 띄운다
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
   "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
   "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"
