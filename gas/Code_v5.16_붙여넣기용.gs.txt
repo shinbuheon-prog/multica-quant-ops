@@ -1,0 +1,116 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.16 — 파일 **맨 끝에** 붙이는 판 (2026-09-26 밤)
+   「연결상태」 탭에 GitHub 지표·관심종목(비공개 main · PAT) 두 줄을 더한다.
+
+   ★ 왜
+     v5.15부터 지표·관심종목은 GitHub(비공개 main)에서 받아 Drive 사본을 갈아 끼운다. 그런데 연결상태
+     탭은 Drive 사본의 나이만 본다(「Drive 지표 CSV = 정상 · 0일」). 사본은 시트가 스스로 갱신하니
+     항상 새것으로 보이고, 정작 **파이프라인이 push를 안 해 GitHub 쪽이 오래된 것**은 아무도 모른다.
+     v5.13 머리말의 규칙 그대로다 — 「새 외부 연결을 추가하는 사람은 반드시 connectionsSpec_에 한 줄을
+     더한다. 여기 없는 연결은 끊겨도 아무도 모른다.」
+
+   ★ 무엇을
+     · connectionsSpec_()를 다시 정의한다(나중 선언이 이긴다). 기존 5줄은 **한 글자도 바꾸지 않고**,
+       GITHUB_SYNC_CONFIG.FILES(v5.15 · 정책값 한 곳)에서 파생한 kind:'github' 두 줄을 뒤에 붙인다.
+     · checkConnections()를 다시 정의한다 — v5.13 원본을 그대로 옮기고 `kind === 'github'` 분기 하나만
+       더했다(PAT 헤더로 raw 파일을 받고, 최신데이터일은 GitHub API의 **마지막 커밋일**을 적는다).
+       원본과 달라진 곳은 그 분기와 이 주석뿐이다. (원본을 고치지 않고 덮어쓰는 건 v5.14·5.15의
+       runAll과 같은 관례다 — 위쪽 원본은 그대로 두십시오.)
+     · 판정은 기존 connStatusOf_ 그대로: 정상 = 받았고 커밋일이 MAX_AGE_DAYS 이내 · 지연 = 받았지만
+       커밋이 오래됨(= 파이프라인이 push를 안 함) · 끊김 = 못 받음(PAT 없음·만료·404).
+
+   ★ 붙이는 자리 — v5.15.1 블록의 runAll() 아래(파일 맨 끝). 붙이고 저장 → 「전체 순서대로 실행」
+     또는 실행 드롭다운에서 checkConnections ▶ → 연결상태 탭에 7줄(기존 5 + GitHub 지표·관심종목).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function connectionsSpec_() {
+  var base = [
+    { name: 'GitHub 가격(최신)', kind: 'url', url: GITHUB_PRICE_CSV_CONFIG.RAW_URL,
+      dateOf: function (rows, idx) { return maxColumn_(rows, idx, 'date'); } },
+    { name: 'GitHub 가격(이력)', kind: 'url', url: GITHUB_PRICE_CSV_CONFIG.HISTORY_URL,
+      dateOf: function (rows, idx) { return maxColumn_(rows, idx, 'timestamp'); } },
+    { name: 'Drive 지표 CSV',     kind: 'drive', id: CFG.EXPORT_FILE_ID,   fname: CFG.EXPORT_NAME },
+    { name: 'Drive 관심종목 CSV', kind: 'drive', id: CFG.WATCH_FILE_ID,    fname: CFG.WATCH_NAME },
+    { name: 'Drive 피드백 CSV',   kind: 'drive', id: CFG.FEEDBACK_FILE_ID, fname: CFG.FEEDBACK_NAME, optional: true }
+  ];
+  // v5.16 — 비공개 main의 두 파일. 목록은 v5.15의 GITHUB_SYNC_CONFIG.FILES가 정한다(여기 따로 적지 않는다).
+  for (var i = 0; i < GITHUB_SYNC_CONFIG.FILES.length; i++) {
+    var f = GITHUB_SYNC_CONFIG.FILES[i];
+    base.push({ name: 'GitHub ' + f.name + ' CSV(main·PAT)', kind: 'github', path: f.path,
+                where: GITHUB_SYNC_CONFIG.REPO + '@' + GITHUB_SYNC_CONFIG.BRANCH + '/' + f.path });
+  }
+  return base;
+}
+
+function checkConnections() {
+  var today = ymd_(new Date());
+  var props = PropertiesService.getDocumentProperties();
+  var spec = connectionsSpec_();
+  var out = [];
+  var pat = null, patRead = false;   // v5.16 — PAT은 한 번만 읽는다
+  for (var i = 0; i < spec.length; i++) {
+    var c = spec[i], ok = false, latest = '', note = '';
+    if (c.kind === 'url') {
+      try {
+        var resp = UrlFetchApp.fetch(c.url, { muteHttpExceptions: true });
+        var code = resp.getResponseCode();
+        if (code === 200) {
+          var rows = Utilities.parseCsv(resp.getContentText().replace(/^\uFEFF/, ''));
+          var idx = {};
+          (rows[0] || []).forEach(function (h, k) { idx[String(h).trim()] = k; });
+          ok = rows.length >= 2;
+          latest = ok ? c.dateOf(rows, idx) : '';
+          note = ok ? (rows.length - 1) + '행' : '본문 없음';
+        } else {
+          note = 'HTTP ' + code + (code === 404 ? ' (저장소가 비공개이거나 파일 경로가 바뀜)' : '');
+        }
+      } catch (e) {
+        note = String(e).slice(0, 120);
+      }
+    } else if (c.kind === 'github') {
+      // v5.16 — 비공개 main을 PAT로. 받았으면 행수, 최신데이터일은 그 파일의 마지막 커밋일(GitHub API).
+      if (!patRead) { pat = githubPat_(); patRead = true; }
+      if (!pat) {
+        note = 'GITHUB_PAT 없음 (스크립트 속성에 넣으면 켜집니다)';
+      } else {
+        var got = fetchGithubRaw_(c.path, pat);
+        if (!got.ok) {
+          note = got.reason;
+        } else {
+          var lines = got.text.split('\n').filter(function (l) { return l.trim() !== ''; });
+          ok = lines.length >= 2;
+          var cd = fetchGithubCommitDate_(c.path, pat);
+          latest = ok ? (isoDay_(cd) === '확인불가' ? '' : isoDay_(cd)) : '';
+          note = ok ? ((lines.length - 1) + '행' + (latest ? '' : ' · 커밋일 확인불가')) : '본문 없음';
+        }
+      }
+    } else {
+      var fi = driveFileInfo_(c.id, c.fname);
+      ok = fi.ok; latest = fi.latest || ''; note = fi.note || '';
+    }
+    var st = connStatusOf_(ok, latest, today, GITHUB_PRICE_CSV_CONFIG.MAX_AGE_DAYS);
+    if (c.optional && st.status === '끊김') { st = { status: '선택(없음)', ageDays: null }; }
+    var key = 'connFail:' + c.name;
+    var fails = (st.status === '끊김') ? (parseInt(props.getProperty(key) || '0', 10) + 1) : 0;
+    props.setProperty(key, String(fails));
+    out.push({ name: c.name, status: st.status, latest: latest, age: st.ageDays, fails: fails, note: note, where: c.url || c.where || c.fname });
+  }
+  var sh = sheet_(CFG.SHEET_CONN);
+  sh.clear();
+  var head = ['연결', '상태', '확인시각', '최신데이터일', '경과일', '연속끊김', '비고', '대상'];
+  var body = out.map(function (r) {
+    return [r.name, r.status, stamp_(new Date()), r.latest, r.age === null ? '' : r.age, r.fails, r.note, r.where];
+  });
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  sh.getRange(2, 1, body.length, head.length).setValues(body);
+  sh.setFrozenRows(1);
+  sh.getRange(body.length + 3, 1).setValue(
+    '※ 정상 = 받았고 데이터가 ' + GITHUB_PRICE_CSV_CONFIG.MAX_AGE_DAYS + '일 이내 · 지연 = 받았지만 오래됨(상류 Actions 실패·휴장 · GitHub 지표/관심종목은 파이프라인 push가 밀림) · ' +
+    '끊김 = 받지 못함(URL·권한·PAT·파일 이름 문제, 사람이 고쳐야 함). 연속끊김 ' + CFG.CONN_ALERT_AFTER + '회부터 경고 이메일에 실립니다. ' +
+    '새 외부 연결을 추가하면 connectionsSpec_()에 한 줄을 더하세요 -- 여기 없는 연결은 끊겨도 아무도 모릅니다.');
+  var bad = out.filter(function (r) { return r.status === '끊김' || r.status === '지연'; });
+  audit_('checkConnections', bad.length ? '주의' : 'OK',
+         out.map(function (r) { return r.name + '=' + r.status; }).join(' · '));
+  ss_().toast('연결상태: ' + (bad.length ? bad.map(function (r) { return r.name + ' ' + r.status; }).join(', ') : '전부 정상'));
+  return out;
+}
