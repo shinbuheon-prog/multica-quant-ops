@@ -1,0 +1,14 @@
+ticker,market,doc_type,period,filed,source_url,file,chars,fetched_on,status
+2802,JP,決算短信,,,https://data.swcms.net/file/ajinomoto-ir/dam/jcr:d77fb04b-348e-4918-80cf-557354c6ed39/140120260805509556.pdf,2802/2026-09-26_決算短信.txt.gz,14349,2026-09-26,ok
+4063,JP,決算短信,,,https://www.shinetsu.co.jp/wp-content/uploads/2026/07/20260724_con_E.pdf,4063/2026-09-26_決算短信.txt.gz,40483,2026-09-26,ok
+7203,JP,決算短信,,,https://global.toyota/pages/global_toyota/ir/financial-results/2027_1q_summary_jp.pdf,7203/2026-09-26_決算短信.txt.gz,21409,2026-09-26,ok
+7203,JP,決算説明,,,https://global.toyota/pages/global_toyota/ir/financial-results/2027_1q_presentation_jp.pdf,7203/2026-09-26_決算説明.txt.gz,9391,2026-09-26,ok
+AAOI,US,10-K,2025-12-31,2026-02-26,https://www.sec.gov/Archives/edgar/data/1158114/000143774926005875/aaoi20251231_10k.htm,AAOI/2026-02-26_10-K.txt.gz,421357,2026-09-26,ok
+AAOI,US,10-Q,2026-06-30,2026-08-06,https://www.sec.gov/Archives/edgar/data/1158114/000143774926026278/aaoi20260630_10q.htm,AAOI/2026-08-06_10-Q.txt.gz,183157,2026-09-26,ok
+AAOI,US,8-K-ER,2026-08-06,2026-08-06,https://www.sec.gov/Archives/edgar/data/1158114/000168316826006055/aaoi_ex9901.htm,AAOI/2026-08-06_8-K-ER.txt.gz,23078,2026-09-26,ok
+AAPL,US,10-K,2025-09-27,2025-10-31,https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm,AAPL/2025-10-31_10-K.txt.gz,235133,2026-09-26,ok
+AAPL,US,10-Q,2026-06-27,2026-07-31,https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm,AAPL/2026-07-31_10-Q.txt.gz,105147,2026-09-26,ok
+AAPL,US,8-K-ER,2026-07-30,2026-07-30,https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/a8-kex991q3202606272026.htm,AAPL/2026-07-30_8-K-ER.txt.gz,13033,2026-09-26,ok
+ABT,US,10-K,2025-12-31,2026-02-20,https://www.sec.gov/Archives/edgar/data/1800/000162828026010185/abt-20251231.htm,ABT/2026-02-20_10-K.txt.gz,393106,2026-09-26,ok
+ABT,US,10-Q,2026-06-30,2026-07-28,https://www.sec.gov/Archives/edgar/data/1800/000162828026050134/abt-20260630.htm,ABT/2026-07-28_10-Q.txt.gz,154348,2026-09-26,ok
+ABT,US,8-K-ER,2026-07-16,2026-07-16,https://www.sec.gov/Archives/edgar/data/1800/000162828026048377/abt-20260716.htm,ABT/2026-07-16_8-K-ER.txt.gz,4961,2026-09-26,ok
