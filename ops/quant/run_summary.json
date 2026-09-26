@@ -6,7 +6,7 @@
  "ran": 76,
  "skipped": 29,
  "steps": 105,
- "seconds": 25,
+ "seconds": 19,
  "layer_ok": {
   "s0_universe.py": 10,
   "s0b_prices.py": 7,
