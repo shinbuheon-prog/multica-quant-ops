@@ -40,7 +40,13 @@ os.makedirs(OUT, exist_ok=True)
 SHEET_CSV = '/home/claude/sheet_export.csv'
 WATCH_CSV = '/home/claude/watchlist_priceonly.csv'
 JUDGE_CSV = '/home/claude/judgment_scores.csv'
-LIGHT_VAL_JSON = f'{OUT}/light_valuation.json'
+# ★ 2026-09-21 — 입력은 detail_inputs/(보존 폴더)를 먼저 본다. pipeline/out은 산출물 폴더라
+#   컨테이너가 바뀌면 사라진다 — 실제로 사라져서 s9g가 칸을 조용히 비운 채 돌았다.
+#   (tools/restore_detail_inputs.py가 09-11판 화면에서 원래 모양으로 되살린 사본이 여기 있다)
+INPUTS = '/home/claude/detail_inputs'
+LIGHT_VAL_JSON = next((p for p in (f'{INPUTS}/light_valuation.json', f'{OUT}/light_valuation.json')
+                       if os.path.exists(p)), f'{OUT}/light_valuation.json')
+MANUAL_DCF_CSV = f'{INPUTS}/manual_dcf.csv'
 
 # ── Stage 2(2026-09-03) -- 적정가치 두 갈래를 종목마다 명확히 구분해 붙인다 ──
 #   detail_file이 있는 종목 = 종목당 수백 줄짜리 수작업 DCF 대시보드가 이미 있다(정밀도 우선).
@@ -51,6 +57,14 @@ if os.path.exists(JUDGE_CSV):
     with open(JUDGE_CSV, encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):
             _JUDGE_DETAIL[(r.get('ticker') or '').strip()] = (r.get('detail_file') or '').strip()
+# judgment_scores.csv 09-18 복원본에는 detail_file 열이 없다(사람 소유라 여기서 고치지 않는다).
+# 그 열이 비어 있는 종목만 detail_inputs/manual_dcf.csv로 채운다 — 사람 파일이 있으면 그쪽이 이긴다.
+if os.path.exists(MANUAL_DCF_CSV):
+    with open(MANUAL_DCF_CSV, encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f):
+            _t = (r.get('ticker') or '').strip()
+            if _t and not _JUDGE_DETAIL.get(_t):
+                _JUDGE_DETAIL[_t] = (r.get('detail_file') or '').strip()
 
 _LIGHT_VAL = {}
 if os.path.exists(LIGHT_VAL_JSON):
@@ -89,11 +103,11 @@ def workbook_valuation_of_(ticker):
         'target_price': d.get('target_price'),
         'currency': d.get('currency', '$'),
         'horizon_m': d.get('horizon_m'),
-        'workbook': d.get('workbook', ''),
+        'workbook': d.get('workbook') or d.get('source', ''),   # 9f 추출기는 'source'로 쓴다
         'price_ref_date': f.get('price_ref_date'),
         'price_ref': f.get('price_ref'),
         'age_days': f.get('age_days'),
-        'stage': f.get('stage', ''),
+        'stage': f.get('stage') or '신선',   # 9f는 신선을 빈 값으로 쓴다(extract_manifest 집계와 같은 규칙)
         'event': f.get('event', ''),
         # ★ 2026-09-09 코덱스 코드감사 warning 수정 — price_keys.json에 항목이 없으면(k가 None)
         #   "비교 가능함이 확인된 적 없음"이므로 True로 가정하지 않는다(s9f_valuation_signal.py의
@@ -207,7 +221,8 @@ if os.path.exists(WATCH_CSV):
 # ── 2b) 관심종목 중 개별 심층분석이 끝난 종목 덮어쓰기 (2026-09-03 추가) ──
 #   SEC 비대상이라 구조적으로 None이던 health_grade/score를, 실제로 DART/언론/증권사
 #   자료를 교차확인해 산출한 종목만 골라 실제 값으로 바꾼다. 나머지는 그대로 None(SEC 비대상)이다.
-MANIFEST_PATH = f'{OUT}/watchlist_researched_manifest.json'
+MANIFEST_PATH = next((p for p in (f'{INPUTS}/watchlist_researched_manifest.json', f'{OUT}/watchlist_researched_manifest.json')
+                      if os.path.exists(p)), f'{OUT}/watchlist_researched_manifest.json')
 n_researched = 0
 if os.path.exists(MANIFEST_PATH):
     manifest = json.load(open(MANIFEST_PATH, encoding='utf-8')).get('researched', {})
@@ -278,9 +293,12 @@ def chk(name, cond, detail=''):
 
 # ★ 2026-09-04: 신규10 8종목(scored) + 삼성중공업 010140(watchlist) 추가로 51/13/64 → 59/14/73.
 # ★ 2026-09-05: 아지노모토(2802)·하모닉드라이브시스템즈(6324) watchlist 추가로 14/73 → 16/75.
-# ★ 2026-09-07: 신규11 10종목(scored) 추가로 59/16/75 → 69/16/85.
-chk('scored 69종목, watchlist 16종목, 합계 85종목', n_scored == 69 and n_watch == 16 and n_scored + n_watch == 85,
-    f'실제 scored={n_scored} watch={n_watch}')
+# ★ 2026-09-26 — 종목 수를 상수(69)로 박지 않는다. 명단은 universe_members.csv 한 곳이고, 여기서는
+#   「0층이 그 명단을 하나도 흘리지 않았다」를 검사한다(명단이 늘면 검사도 같이 는다).
+_N_MEMBERS = sum(1 for r in csv.DictReader(open('/home/claude/universe_members.csv', encoding='utf-8-sig')) if (r.get('ticker') or '').strip())
+_N_WATCH = sum(1 for r in csv.DictReader(open(WATCH_CSV, encoding='utf-8-sig')) if (r.get('ticker') or '').strip()) if os.path.exists(WATCH_CSV) else 0
+chk('scored = 명단 파일 종목 수 · watchlist = watchlist_priceonly.csv 행 수 (둘 다 흘리지 않았다)',
+    n_scored == _N_MEMBERS and n_watch == _N_WATCH, f'실제 scored={n_scored}/{_N_MEMBERS} watch={n_watch}/{_N_WATCH}')
 chk('scored 종목엔 health_grade/score 필드가 존재(빈 값이라도 키는 있음)',
     all('health_grade' in v and 'score' in v for v in tickers.values() if v['type'] == 'scored'))
 chk('미분석 관심종목은 health_grade/score가 구조적으로 None(지어내지 않음) -- 심층분석 완료 종목은 예외',
@@ -293,7 +311,7 @@ chk('워치리스트 목표가 괴리율이 최소 1건 계산됨(입력 2개 �
 
 # Stage 2 -- valuation 필드 검증
 _scored_v = {t: v for t, v in tickers.items() if v['type'] == 'scored'}
-chk('scored 69종목 전부 valuation 필드를 갖는다', all('valuation' in v for v in _scored_v.values()))
+chk('scored 종목 전부 valuation 필드를 갖는다', all('valuation' in v for v in _scored_v.values()))
 _n_manual = sum(1 for v in _scored_v.values() if v['valuation']['method'] == 'manual_dcf')
 _n_formula = sum(1 for v in _scored_v.values() if v['valuation']['method'] == 'graham_formula')
 _n_unavail = sum(1 for v in _scored_v.values() if v['valuation']['method'] == 'unavailable')

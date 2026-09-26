@@ -29,6 +29,7 @@ BASE = '/home/claude'
 SANDBOX = '/tmp/mut_sandbox'
 COPY_DIRS = ['pipeline', 'filings', 'xbrl', 'prices_long', 'prices_av', 'prices_adj']
 COPY_FILES = ['panel_merged.csv', 'judgment_scores.csv', 'unscored_reasons.json',
+              'universe_members.csv',   # 2026-09-26 — 0층 명단이 코드 표에서 이 파일로 옮겨 왔다
               # 2026-09-11 — 9aj층(판정 성과표) 변이용. prediction_log.csv는 입력이고 valuation_manifest는 워크북 지평 각주용.
               'prediction_log.csv', 's9aj_judgment_scorecard.py', 'valuation_models/valuation_manifest.json']
 # ★ 2026-09-07 — 샌드박스에 score5_full.py만 복사하고 그게 import하는 모듈은 안 옮겼다.

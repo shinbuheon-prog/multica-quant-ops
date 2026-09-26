@@ -11,14 +11,26 @@ $files = @(
   "ops/fundamentals/sheet_export.csv",
   "ops/ledgers/watchlist_priceonly_export.csv",
   # 파이프라인 입력 — 사람 소유 파일의 레포 사본 (목요일 Actions가 정본을 만들려면 최신이어야 한다)
+  # ★ 이 사본들은 아래에서 바탕화면 06_데이터·대장 원본을 먼저 복사해 온다 — 사람은 06만 고치면 된다.
   "ops/ledgers/judgment_scores.csv", "ops/ledgers/core_watch.csv",
   "ops/ledgers/deep_analysis_index.csv", "ops/ledgers/watchlist_priceonly.csv",
   "ops/ledgers/rebuild_queue_state.csv",   # 재빌드대기 처리 이력(사람 소유) — 없으면 러너가 처리한 건을 다시 띄운다
+  "ops/ledgers/universe_members.csv",      # 유니버스 명단(사람 소유, 2026-09-26부터 0층이 이 파일을 읽는다)
+  "ops/ledgers/unscored_reasons.json",     # 미채점 사유(편입 직후 종목이 여기 없으면 4층·9층이 멈춘다)
+  "ops/ledgers/panel_merged.csv",          # 재무 패널(세션이 SEC 팩트에서 병합) — 없는 종목은 fin_* 공란
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
   "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
   "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"
 )
 $files += Get-ChildItem gas -Filter "Code_v*.gs.txt" | ForEach-Object { "gas/" + $_.Name }
+
+# 바탕화면 06_데이터·대장의 사람 소유 원본 → 레포 사본. 원본이 없으면 레포 사본을 그대로 둔다(지우지 않는다).
+$desk = "$env:USERPROFILE\Desktop\AI투자시스템\06_데이터·대장"
+foreach ($n in @("judgment_scores.csv","core_watch.csv","deep_analysis_index.csv","watchlist_priceonly.csv",
+                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv")) {
+  $src = Join-Path $desk $n
+  if (Test-Path $src) { Copy-Item $src ("ops/ledgers/" + $n) -Force }
+}
 $files = $files | Where-Object { Test-Path $_ }
 
 git add -- $files

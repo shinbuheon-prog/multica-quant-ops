@@ -84,3 +84,4 @@ XOM,B4,전력·에너지,sec,sheet_export.csv
 6674,B2,항공우주·방위·산업재,priceonly,watchlist_priceonly_export.csv
 6762,B2,항공우주·방위·산업재,priceonly,watchlist_priceonly_export.csv
 ARQQ,B1,테크·소프트웨어·반도체,priceonly,watchlist_priceonly_export.csv
+ISRG,B5,헬스케어·바이오·정밀계측,sec,2026-09-26 편입 — 섹터 heal은 기존 15종목 전부 B5라 같은 자리에 둠(사람이 바꾸면 그 값)
