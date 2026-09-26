@@ -1,0 +1,72 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.15.1 — 파일 **맨 끝에** 붙이는 판 (2026-09-26 저녁)
+   「관심종목 새로고침이 안 도는」 구멍을 막는다.
+
+   ★ 무엇이 잘못됐었나 (18:52 회차 실측)
+     v5.15의 runAll은 「이번 회차에 GitHub 사본이 바뀌었으면」 refreshWatchlist를 돌렸다.
+     그런데 바뀐 회차는 18:49의 수동 syncAllFromGithub였고, 18:52의 전체 실행은 「변화 없음」이라
+     건너뛰었다. 그래서 Drive 사본은 09-26본인데 「관심종목(가격전용)」 탭은 09-12본 그대로다.
+     질문이 틀렸다 — 「바뀌었나」가 아니라 「받아 둔 판이 시트에 반영됐나」를 물어야 한다.
+
+   ★ 어떻게 막나
+     refreshWatchlist가 성공하면 그때 반영한 판(커밋일시·행수)을 문서 속성 WATCHLIST_APPLIED에 적는다.
+     매 회차 runAll은 GitHub에서 받아 둔 판과 그 값을 대조해, 다르면 돌리고 같으면 건너뛴다.
+     수동 실행이 끼어들든, 실행이 중간에 죽든, 대조는 언제나 사실(적힌 값 vs 받은 값)로 한다.
+
+   ★ 붙이는 자리 — v5.15 블록의 runAll() 아래(파일 맨 끝). 이 runAll이 v5.15의 runAll을 덮어쓴다.
+   ★ 붙인 뒤 「전체 순서대로 실행」을 한 번 — 처음엔 적힌 값이 없으므로 반드시 refreshWatchlist가 돈다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+// ==V5151-PURE-START==
+
+/** 동기화 결과에서 「판」 문자열을 만든다. 커밋일시를 못 받았으면 행수만으로 — 그래도 판은 판이다. */
+function watchlistStamp_(res) {
+  if (!res || !res.ok) return null;
+  return (res.commitDate || '커밋일시없음') + '|' + res.rows + '행';
+}
+
+/**
+ * 돌려야 하는가. 받아 둔 판(stamp)이 없으면 false(GitHub이 안 됐으니 옛 사본으로 다시 돌릴 이유 없음),
+ * 적힌 값(applied)이 없거나 다르면 true.
+ */
+function watchlistNeedsRefresh_(stamp, applied) {
+  if (!stamp) return false;
+  return !applied || applied !== stamp;
+}
+
+// ==V5151-PURE-END==
+
+var WATCHLIST_APPLIED_KEY = 'WATCHLIST_APPLIED';
+
+function watchlistApplied_() {
+  return PropertiesService.getDocumentProperties().getProperty(WATCHLIST_APPLIED_KEY) || '';
+}
+
+/** refreshWatchlist를 돌리고, 성공했을 때만 반영한 판을 적는다. 실패하면 적지 않는다 — 다음 회차에 다시 시도. */
+function refreshWatchlistAndMark_(stamp) {
+  refreshWatchlist();                                   // 기존 함수 그대로 — 던지면 여기서 멈추고 아래는 안 적힌다
+  PropertiesService.getDocumentProperties().setProperty(WATCHLIST_APPLIED_KEY, stamp);
+  writeMeta_({ '관심종목 반영본': stamp, '관심종목 반영 시각': stamp_(new Date()) });
+  audit_('refreshWatchlist', 'OK', '반영본 ' + stamp);
+}
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  // v5.15.1 — 「받아 둔 판 ≠ 반영된 판」이면 돌린다. 회차·수동 실행과 무관하게 사실로 대조한다.
+  var stamp = watchlistStamp_(synced['관심종목']);
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}

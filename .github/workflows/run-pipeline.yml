@@ -39,6 +39,11 @@ jobs:
 
       # 층들이 BASE = '/home/claude'를 하드코딩하고 있다. 90여 개 파일의 경로를 건드리는 쪽이
       # 훨씬 위험하므로 러너에 그 자리를 만들어 준다.
+      # ★ 2026-09-26 — 종목 명단이 흩어진 네 곳(명단·수집 목록·관심종목 대장·도쿄 시세 목록)이 서로 맞는지 먼저 본다.
+      #   어긋나면 여기서 멈춘다 — 09-26에 ISRG(명단 누락)·7203/4063/6702(시세 목록 누락)가 조용히 빠졌던 자리.
+      - name: 종목 명단 네 곳이 서로 맞는지 본다
+        run: python3 tools/add_ticker.py --check --no-desk --repo .
+
       - name: /home/claude 자리 만들기
         run: sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
 
@@ -106,12 +111,21 @@ jobs:
           mkdir -p out
           # 시트로 나가는 것과 화면이 읽는 것만 가져온다. 중간 산출물은 레포에 담지 않는다.
           cp /home/claude/sheet_export.csv            out/ 2>/dev/null || true
+          # 관심종목(가격전용) 내보내기 — s9ag층 산출물. 시트가 받는 둘째 파일인데 여태 안 모았다(2026-09-26 A0 2/2).
+          cp /home/claude/watchlist_priceonly_export.csv out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/view_data.json out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/universe.csv   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/signals.json   out/ 2>/dev/null || true
           cp /home/claude/pipeline/out/ic_meta.json   out/ 2>/dev/null || true
           # 채점 드라이버 8벌이 낸 제안 (사람이 반영한다 — 자동 반영하지 않는다)
           cp /home/claude/ops/quant/judgment_scores_proposed_*.csv out/ 2>/dev/null || true
+          # ★ 2026-09-26 A0 2/2 — 9q층이 이번 실행을 append한 스냅샷 이력을 레포로 되돌린다.
+          #   러너는 매번 새 디스크라, 이 둘을 레포가 안 쌓으면 매 실행이 「첫 적재」가 되어
+          #   「최근변화」 열이 통째로 빈다(실행 #4 sheet_gap 실측: 빈 열 1개 = 최근변화).
+          #   9q층은 같은 run_date를 두 번 쌓지 않으므로 되돌려 커밋해도 중복이 안 생긴다.
+          mkdir -p ops/signals
+          cp /home/claude/signal_history.csv       ops/signals/ 2>/dev/null || true
+          cp /home/claude/local_change_events.csv  ops/signals/ 2>/dev/null || true
           ls -la out/
           test -s out/sheet_export.csv   # 시트가 없으면 이 실행은 의미가 없다
 
@@ -160,6 +174,7 @@ jobs:
           # ★ ops/fundamentals/sheet_export.csv 는 건드리지 않는다 (위 단계 참고).
           cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
           cp out/universe.csv     ops/quant/universe_generated.csv
+          if [ -f out/watchlist_priceonly_export.csv ]; then cp out/watchlist_priceonly_export.csv ops/quant/watchlist_priceonly_export_generated.csv; fi
           cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true
           for f in view_data.json signals.json ic_meta.json mcap.csv run_summary.json; do
             [ -f "out/$f" ] && cp "out/$f" "ops/quant/$f"
@@ -170,7 +185,7 @@ jobs:
           done
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ops/quant ops/metrics
+          git add ops/quant ops/metrics ops/signals
           if git diff --cached --quiet; then
             echo "바뀐 것이 없어 커밋하지 않습니다."
             exit 0

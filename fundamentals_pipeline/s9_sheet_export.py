@@ -238,7 +238,10 @@ GF_OVERRIDE = {}                     # 예: {'MUFG': 'NYSE:MUFG'}
 GF_UNVERIFIED = {'SPCX': '2026-06-12 상장 — 구글 파이낸스 수록 여부를 이 컨테이너에서 확인할 수 없다'}
 
 print("① 적재")
-chk("유니버스 69종목", len(U), 69)  # ★ 2026-09-04: 신규10 8종목 추가로 51→59
+# ★ 2026-09-26 — 종목 수를 상수(69)로 박지 않는다. 명단은 universe_members.csv 한 곳이고, 여기서는
+#   「0층이 그 명단을 하나도 흘리지 않았다」를 검사한다(명단이 늘면 검사도 같이 는다).
+_N_MEMBERS = sum(1 for r in csv.DictReader(open('/home/claude/universe_members.csv', encoding='utf-8-sig')) if (r.get('ticker') or '').strip())
+chk("유니버스 종목 수 = 명단 파일(universe_members.csv) 종목 수", len(U), _N_MEMBERS)
 # ★ 신규 5종목(2026-09-01 추가: ETN·LHX·LLY·OKLO·TWST)은 한동안 사람이 매긴 점수가 없었다.
 #   채점 전에는 시트에도 '미채점'으로 정직하게 내보냈다 — 없는 값을 0이나 다른 종목의
 #   점수로 지어내지 않는다 (s4_view.py와 같은 원칙).

@@ -1,0 +1,247 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.15 — 파일 **맨 끝에 통째로** 붙이는 판 (2026-09-26)
+   「지표·관심종목 CSV를 사람이 Drive에 올리는 단계」를 없앤다 — GitHub에서 시트가 직접 받는다.
+
+   ★ 붙이는 자리
+     Apps Script 편집기에서 Code.gs 맨 끝(v5.14 블록의 runAll() 아래)에 이 파일 전체를 붙이고
+     저장하십시오. 이 파일은 그 자체로 문법이 맞는 자바스크립트이고, 기존 함수 안으로 들어가는
+     조각이 없습니다. v5.14의 runAll()을 이 파일의 runAll()이 다시 덮어씁니다(나중 선언이 이깁니다).
+
+   ★ 저장 뒤 딱 한 번 할 일 — 스크립트 속성에 PAT 넣기 (값은 어디에도 적지 마십시오)
+     1) GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens
+        → Generate new token
+          · Repository access: Only select repositories → multica-quant-ops 하나만
+          · Permissions → Repository permissions → Contents: **Read-only** (다른 권한은 전부 No access)
+          · Expiration: 1년 (만료되면 연결상태·감사로그가 「주의」로 알려 줍니다)
+     2) Apps Script 편집기 → 왼쪽 톱니(프로젝트 설정) → 스크립트 속성 → 속성 추가
+          · 속성: GITHUB_PAT   · 값: 방금 만든 토큰
+     3) 실행 드롭다운에서 `syncAllFromGithub` 를 골라 ▶ 실행 → 감사로그에
+          「syncFromGithub_ · OK · 지표 69행 · 커밋 2026-09-26 …」 두 줄이 뜨면 끝입니다.
+        (PAT이 없으면 「주의 · GITHUB_PAT 없음」이 뜨고 Drive 사본을 그대로 씁니다 — 죽지 않습니다.)
+
+   ★ 메뉴에도 넣고 싶으시면 (선택 · 한 곳만 편집)
+     onOpen() 안에서 이 줄을 찾으십시오.
+         .addItem('① 지표 새로고침 (Drive CSV)', 'refreshMetrics')
+     그 **바로 위**에 한 줄을 넣으십시오.
+         .addItem('⓪ GitHub에서 지표·관심종목 받기 (Drive 사본 갱신)', 'syncAllFromGithub')
+
+   ── 왜 이렇게 만들었나 ────────────────────────────────────────────────
+     · ① 지표 새로고침(refreshMetrics)과 관심종목 새로고침(refreshWatchlist)은 Drive 파일을
+       읽습니다. 그 파일을 지금까지 **사람이** 올렸습니다(지표 09-21 · 관심종목 09-08에서 멈춤).
+     · 이 판은 그 두 함수를 한 글자도 안 고칩니다. 대신 **그 앞에** GitHub(비공개 main)에서 같은
+       파일을 받아 Drive 사본을 갈아 끼우는 단계를 둡니다. 검증(필수 열·행 수·티커 중복)은 기존
+       함수가 지금처럼 그대로 합니다 — 검증 코드를 두 벌 두지 않습니다.
+     · Drive에 쓰기 전에 머리글만 먼저 봅니다. 필수 열이 없으면 Drive 사본도 건드리지 않습니다.
+     · GitHub이 안 되면(PAT 없음·만료·404·네트워크) Drive 사본을 **그대로 둡니다.** 그러면 뒤이은
+       checkExportAge_ 가 「CSV가 n일 전 것」이라고 알립니다 — 실패가 가려지지 않습니다.
+     · 「최신데이터일」은 추측하지 않습니다 — GitHub API가 주는 그 파일의 마지막 커밋 일시를
+       그대로 적습니다. 못 받으면 「확인불가」라고 적습니다(0이나 오늘로 만들지 않습니다).
+     · 순수 계산은 아래 PURE 블록에 두고 node로 검증했습니다 (gas_v515_test.js).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ───────────────────────── ⓐ 설정 ─────────────────────────────────────────
+   가격(daily_prices.csv)은 v5.13부터 이미 공개 미러(multica-quant-prices)에서 받고 있습니다 —
+   그건 안 건드립니다. 여기서 받는 것은 **판단 열이 들어 있는** 두 파일이라 비공개 main + PAT입니다. */
+
+var GITHUB_SYNC_CONFIG = {
+  REPO:   'shinbuheon-prog/multica-quant-ops',
+  // ★ 파이프라인 결과가 실제로 push되는 브랜치 (2026-09-26 실측: git log가 이 브랜치에 커밋 · main은 PR로 따로 움직임).
+  //   나중에 main으로 합치면 이 한 줄만 'main'으로 바꾸십시오 — 다른 곳엔 브랜치 이름이 없습니다.
+  BRANCH: 'claude/youthful-allen-40vsc4',
+  // name: 감사로그·메타에 쓰는 이름 / path: 레포 안 경로 / driveName·driveId: 기존 CFG 항목 그대로 /
+  // need: Drive에 쓰기 전에 머리글에서 확인할 열 (기존 새로고침 함수의 REQUIRED와 같은 것)
+  FILES: [
+    { name: '지표',     path: 'ops/fundamentals/sheet_export.csv',
+      driveNameKey: 'EXPORT_NAME', driveIdKey: 'EXPORT_FILE_ID',
+      need: null /* null = 기존 REQUIRED_METRIC_COLS 를 그대로 쓴다 */, tickerCol: '티커' },
+    { name: '관심종목', path: 'ops/ledgers/watchlist_priceonly_export.csv',
+      driveNameKey: 'WATCH_NAME',  driveIdKey: 'WATCH_FILE_ID',
+      need: ['ticker', 'name', 'name_ko', 'exchange', 'gf_symbol', 'currency', 'basket_name', 'note'],
+      tickerCol: 'ticker' },
+  ],
+};
+
+
+/* ───────────────────────── ⓑ 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ── */
+// ==V515-PURE-START==
+
+/**
+ * GitHub에서 받은 CSV 본문을 Drive에 쓰기 전에 머리글만 봅니다.
+ * 돌려주는 값: { ok:true, rows:n, head:[...] } 또는 { ok:false, reason:'...' }.
+ * 행 수·중복·직사각형 검사는 기존 새로고침 함수가 합니다 — 여기서는 「필수 열이 있는가」만 봅니다.
+ * (없는 열을 여기서 못 잡으면 옛 Drive 사본이 지워진 뒤에 기존 함수가 죽습니다 — 그래서 먼저 봅니다.)
+ */
+function csvHeadCheck_(text, need, tickerCol) {
+  if (!text || !String(text).trim()) return { ok: false, reason: '본문이 비어 있음' };
+  var firstNl = text.indexOf('\n');
+  var headLine = firstNl < 0 ? text : text.slice(0, firstNl);
+  var head = headLine.replace(/\r$/, '').replace(/^﻿/, '').split(',').map(function (h) {
+    return String(h).trim().replace(/^"|"$/g, '');
+  });
+  var missing = [];
+  for (var i = 0; i < need.length; i++) if (head.indexOf(need[i]) < 0) missing.push(need[i]);
+  if (missing.length) return { ok: false, reason: '필수 열 없음: ' + missing.join(', ') };
+  if (tickerCol && head.indexOf(tickerCol) < 0) return { ok: false, reason: tickerCol + ' 열 없음' };
+  var lines = text.split('\n').filter(function (l) { return l.trim() !== ''; });
+  if (lines.length < 2) return { ok: false, reason: '데이터 행 없음' };
+  return { ok: true, rows: lines.length - 1, head: head };
+}
+
+/**
+ * GitHub commits API 응답(JSON 배열)에서 마지막 커밋 일시(ISO)를 꺼냅니다. 못 꺼내면 null.
+ * 형식: [{ commit: { committer: { date: '2026-09-26T05:12:33Z' } } }]
+ */
+function githubCommitDate_(json) {
+  try {
+    var arr = (typeof json === 'string') ? JSON.parse(json) : json;
+    if (!arr || !arr.length) return null;
+    var c = arr[0] && arr[0].commit;
+    var d = c && ((c.committer && c.committer.date) || (c.author && c.author.date));
+    return d ? String(d) : null;
+  } catch (e) { return null; }
+}
+
+/** ISO 일시를 'yyyy-MM-dd'로. 못 읽으면 '확인불가'. */
+function isoDay_(iso) {
+  if (!iso) return '확인불가';
+  var m = /^(\d{4}-\d{2}-\d{2})/.exec(String(iso));
+  return m ? m[1] : '확인불가';
+}
+
+/** 감사로그 한 줄 문구 — 한 곳에서만 만듭니다. */
+function syncNote_(name, res) {
+  if (res.ok) {
+    return name + ' ' + res.rows + '행 · 커밋 ' + isoDay_(res.commitDate) +
+      (res.changed ? ' · Drive 사본 갱신' : ' · Drive 사본과 같음(변화 없음)');
+  }
+  return name + ' — ' + res.reason + ' → Drive 사본 그대로(옛 것)';
+}
+
+// ==V515-PURE-END==
+
+
+/* ───────────────────────── ⓒ GitHub에서 받아 Drive 사본을 갈아 끼운다 ───────── */
+
+/** 스크립트 속성의 PAT. 없으면 null — 값을 로그에 절대 적지 않습니다. */
+function githubPat_() {
+  var pat = PropertiesService.getScriptProperties().getProperty('GITHUB_PAT');
+  return pat ? String(pat).trim() : null;
+}
+
+/** raw 파일 한 개를 받습니다. 절대 던지지 않습니다 — { ok, text } 또는 { ok:false, reason }. */
+function fetchGithubRaw_(path, pat) {
+  var url = 'https://raw.githubusercontent.com/' + GITHUB_SYNC_CONFIG.REPO + '/' +
+            GITHUB_SYNC_CONFIG.BRANCH + '/' + path;
+  var res;
+  try {
+    res = UrlFetchApp.fetch(url, { headers: { 'Authorization': 'token ' + pat }, muteHttpExceptions: true });
+  } catch (e) { return { ok: false, reason: 'fetch 실패: ' + e }; }
+  var code = res.getResponseCode();
+  if (code !== 200) {
+    var why = code === 404 ? 'HTTP 404 (경로가 없거나 PAT에 이 레포 권한이 없음)'
+            : code === 401 ? 'HTTP 401 (PAT 만료·무효)'
+            : 'HTTP ' + code;
+    return { ok: false, reason: why };
+  }
+  return { ok: true, text: res.getContentText('UTF-8').replace(/^﻿/, '') };
+}
+
+/** 그 경로의 마지막 커밋 일시(ISO). 못 받으면 null — 실패해도 동기화는 막지 않습니다. */
+function fetchGithubCommitDate_(path, pat) {
+  var url = 'https://api.github.com/repos/' + GITHUB_SYNC_CONFIG.REPO + '/commits?sha=' +
+            encodeURIComponent(GITHUB_SYNC_CONFIG.BRANCH) + '&path=' + encodeURIComponent(path) + '&per_page=1';
+  try {
+    var res = UrlFetchApp.fetch(url, {
+      headers: { 'Authorization': 'token ' + pat, 'Accept': 'application/vnd.github+json' },
+      muteHttpExceptions: true,
+    });
+    if (res.getResponseCode() !== 200) return null;
+    return githubCommitDate_(res.getContentText());
+  } catch (e) { return null; }
+}
+
+/** Drive 사본의 현재 본문(BOM 제거). 없으면 null. 같은 이름이 둘이면 null(쓰기 쪽이 멈춥니다). */
+function driveCsvText_(name, fileId) {
+  try {
+    if (fileId) return DriveApp.getFileById(fileId).getBlob().getDataAsString('UTF-8').replace(/^﻿/, '');
+    var it = DriveApp.getFilesByName(name), found = [];
+    while (it.hasNext()) found.push(it.next());
+    if (found.length !== 1) return null;
+    return found[0].getBlob().getDataAsString('UTF-8').replace(/^﻿/, '');
+  } catch (e) { return null; }
+}
+
+/**
+ * 파일 한 개: GitHub → 머리글 검사 → (내용이 달라졌을 때만) Drive 사본 갈아 끼우기.
+ * 돌려주는 값은 syncNote_ 가 문구로 만듭니다. 절대 던지지 않습니다.
+ */
+function syncFromGithub_(spec, pat) {
+  var got = fetchGithubRaw_(spec.path, pat);
+  if (!got.ok) return { ok: false, reason: got.reason };
+
+  var need = spec.need || REQUIRED_METRIC_COLS;   // 지표는 refreshMetrics와 같은 필수 열 목록
+  var chk = csvHeadCheck_(got.text, need, spec.tickerCol);
+  if (!chk.ok) return { ok: false, reason: chk.reason + ' (GitHub 파일이 이상함)' };
+
+  var driveName = CFG[spec.driveNameKey], driveId = CFG[spec.driveIdKey];
+  var before = driveCsvText_(driveName, driveId);
+  var changed = (before === null) || (before !== got.text);
+  if (changed) writeDriveCsv_(driveName, driveId, got.text);   // v5.14의 쓰기 함수 — 같은 규칙, 같은 곳
+
+  return { ok: true, rows: chk.rows, changed: changed, commitDate: fetchGithubCommitDate_(spec.path, pat) };
+}
+
+/**
+ * ⓪ GitHub에서 지표·관심종목 받기 — 메뉴·실행 드롭다운·runAll이 부릅니다.
+ * 돌려주는 값: { 지표: res, 관심종목: res } — runAll이 「관심종목이 바뀌었을 때만 새로고침」에 씁니다.
+ */
+function syncAllFromGithub() {
+  var out = {};
+  var pat = githubPat_();
+  var now = stamp_(new Date());
+  if (!pat) {
+    audit_('syncFromGithub_', '주의', 'GITHUB_PAT 없음 — GitHub 단계 건너뜀, Drive 사본 그대로 (스크립트 속성에 PAT을 넣으면 켜집니다)');
+    writeMeta_({ 'GitHub 동기화': now + ' · PAT 없음' });
+    for (var k = 0; k < GITHUB_SYNC_CONFIG.FILES.length; k++)
+      out[GITHUB_SYNC_CONFIG.FILES[k].name] = { ok: false, reason: 'PAT 없음' };
+    return out;
+  }
+  var meta = { 'GitHub 동기화': now };
+  for (var i = 0; i < GITHUB_SYNC_CONFIG.FILES.length; i++) {
+    var spec = GITHUB_SYNC_CONFIG.FILES[i], res;
+    try { res = syncFromGithub_(spec, pat); }
+    catch (e) { res = { ok: false, reason: String(e) }; }
+    out[spec.name] = res;
+    audit_('syncFromGithub_', res.ok ? 'OK' : '주의', syncNote_(spec.name, res));
+    meta['GitHub ' + spec.name + ' 커밋일'] = res.ok ? isoDay_(res.commitDate) : ('실패: ' + res.reason);
+  }
+  writeMeta_(meta);
+  ss_().toast('GitHub 동기화 — ' + Object.keys(out).map(function (n) { return n + (out[n].ok ? ' OK' : ' 실패'); }).join(' · '));
+  return out;
+}
+
+
+/* ───────────────────────── ⓓ 「전체 순서대로 실행」 — GitHub 단계를 맨 앞에 ──────
+   ★ v5.14의 runAll()을 덮어씁니다. 순서:
+       checkConnections → **syncAllFromGithub** → refreshMetrics → checkExportAge_ → refreshPrices
+       → rebuildPositions → computeValuation → exportPositions_ → (관심종목이 바뀌었으면 refreshWatchlist)
+       → runChecks → exportRunLog_
+     · sync는 refreshMetrics **앞** — 방금 받은 파일을 읽어야 합니다.
+     · refreshWatchlist는 GOOGLEFINANCE 조회가 길어서, GitHub 사본이 바뀐 회차에만 돌립니다.
+       (Drive 사본이 그대로면 결과도 그대로입니다 — 매번 돌릴 이유가 없습니다.)              */
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13 — 먼저 배관을 본다
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15 ⓪
+  refreshMetrics();
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14 ④
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14 ②③
+  if (synced['관심종목'] && synced['관심종목'].ok && synced['관심종목'].changed) {
+    try { refreshWatchlist(); } catch (e) { audit_('refreshWatchlist', 'NG', String(e)); }   // v5.15 — 바뀐 회차만
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14 ①
+}

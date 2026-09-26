@@ -57,7 +57,10 @@ for r in csv.DictReader(open(f'{OUT}/prices.csv')):
                                   float(r['volume']) if r['volume'] else None)
 
 print("① 입력")
-chk("유니버스 69종목", len(UNI), 69)  # ★ 2026-09-04: 신규10 8종목 추가로 51→59
+# ★ 2026-09-26 — 종목 수를 상수(69)로 박지 않는다. 명단은 universe_members.csv 한 곳이고, 여기서는
+#   「0층이 그 명단을 하나도 흘리지 않았다」를 검사한다(명단이 늘면 검사도 같이 는다).
+_N_MEMBERS = sum(1 for r in csv.DictReader(open('/home/claude/universe_members.csv', encoding='utf-8-sig')) if (r.get('ticker') or '').strip())
+chk("유니버스 종목 수 = 명단 파일(universe_members.csv) 종목 수", len(UNI), _N_MEMBERS)
 _np = sorted(set(UNI) - set(px))
 print(f"     가격 보유 {len(px)}/{len(UNI)} · 미보유 {' · '.join(_np) or '없음'}")
 chk("거래비용은 가격 보유 종목에만 산출된다", len(px) + len(_np), len(UNI))

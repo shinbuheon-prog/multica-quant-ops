@@ -7,7 +7,7 @@
 입력
   · /home/claude/panel_merged.csv                재무 패널 (fin_* 계산)
   · /home/claude/prices_long_history.csv         장기 수정주가 (px_* 계산)
-  · 아래 UNIVERSE 표                              종목 메타 (사람이 고른 것)
+  · /home/claude/universe_members.csv            종목 메타 — 사람이 고른 명단 (레포 ops/ledgers/, 11열)
 출력
   · out/universe.csv        18열, 종목당 1행
   · out/universe_meta.json  generated · survivorship · no_price · first_watch · price_gap_days
@@ -56,80 +56,25 @@ COLS = ['ticker', 'name', 'sector', 'cik', 'fye_month', 'watch_added', 'list_dat
         'exit_date', 'status', 'fin_first', 'fin_last', 'fin_quarters',
         'px_first', 'px_last', 'px_obs', 'px_source', 'periodic_filer', 'note']
 
-# ═════════════════════════════ 종목 메타 (사람이 고른 명단)
-# (ticker, name, sector, cik, fye_month, watch_added, list_date, exit_date, status,
-#  periodic_filer, note)
-UNIVERSE = [
-    ('AAOI', 'Applied Optoelectronics', 'infra', '0001158114', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('AAPL', 'Apple', 'soft', '0000320193', '9', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('ABT', 'Abbott Laboratories', 'heal', '0000001800', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('ALAB', 'Astera Labs', 'semi', '0001736297', '12', '2026-09-04', '2024-03-20', '', 'active', 'yes', 'IPO(나스닥) — 첫 10-Q 기간 2024-03-31. 이 시점 이전 구간은 SEC 공개기업으로 존재하지 않았음(패널에도 진짜 공개기업 분기 10개만 편입 — 지어낸 분기 없음)'),
-    ('AMZN', 'Amazon.com', 'soft', '0001018724', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('ANET', 'Arista Networks', 'infra', '0001596532', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('ATI', 'ATI Inc', 'aero', '0001018963', '12', '2026-08-29', '', '', 'active', 'yes', ''),
-    ('AVAV', 'AeroVironment', 'aero', '0001368622', '4', '2026-08-29', '', '', 'active', 'yes', ''),
-    ('AVGO', 'Broadcom', 'semi', '0001730168', '11', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('BE', 'Bloom Energy', 'power', '0001664703', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('BEAM', 'Beam Therapeutics', 'heal', '0001745999', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('BKR', 'Baker Hughes', 'power', '0001701605', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('BWXT', 'BWX Technologies', 'power', '0001486957', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('CCJ', 'Cameco', 'power', '0001009001', '12', '2026-09-07', '', '', 'active', 'no', '캐나다 발행인(MJDS) — 40-F/6-K만 제출. 40-F 2025-12-31 접수 2026-03-19 (0001193125-26-116229) 확인. 분기 실적은 6-K로 furnish된다. 금액도 CAD 보고라 환산하지 않았다 — MUFG(엔화)와 같은 처리.'),
-    ('COHR', 'Coherent', 'infra', '0000820318', '6', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('COIN', 'Coinbase Global', 'fin', '0001679788', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('CRCL', 'Circle Internet Group', 'fin', '0001876042', '12', '2026-09-03', '2025-06-05', '', 'active', 'yes', 'IPO(NYSE) — 첫 10-Q 기간 2025-06-30. 이 시점 이전 구간은 SEC 공개기업으로 존재하지 않았음(패널에도 진짜 공개기업 분기 5개만 편입 — 지어낸 분기 없음)'),
-    ('CRSP', 'CRISPR Therapeutics', 'heal', '0001674416', '12', '2026-08-27', '', '', 'active', 'yes', ''),
-    ('CRWD', 'CrowdStrike Holdings', 'soft', '0001535527', '1', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('ENPH', 'Enphase Energy', 'power', '0001463101', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('ETN', 'Eaton Corp plc', 'power', '0001551182', '12', '2026-09-01', '', '', 'active', 'yes', ''),
-    ('FORM', 'FormFactor', 'semi', '0001039399', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('GLW', 'Corning', 'infra', '0000024741', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('GOOGL', 'Alphabet Inc (Class A)', 'soft', '0001652044', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('HOOD', 'Robinhood Markets', 'fin', '0001783879', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('INSM', 'Insmed Incorporated', 'heal', '0001104506', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('IONQ', 'IonQ', 'infra', '0001824920', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('JNJ', 'Johnson & Johnson', 'heal', '0000200406', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('JPM', 'JPMorgan Chase & Co', 'fin', '0000019617', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('LEU', 'Centrus Energy', 'power', '0001065059', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('LHX', 'L3Harris Technologies', 'aero', '0000202058', '12', '2026-09-01', '', '', 'active', 'yes', ''),
-    ('LLY', 'Eli Lilly and Co', 'heal', '0000059478', '12', '2026-09-01', '', '', 'active', 'yes', ''),
-    ('MDT', 'Medtronic plc', 'heal', '0001613103', '4', '2026-08-29', '', '', 'active', 'yes', ''),
-    ('MP', 'MP Materials', 'aero', '0001801368', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('MRK', 'Merck & Co.', 'heal', '0000310158', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('MRVL', 'Marvell Technology', 'semi', '0001835632', '1', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('MSFT', 'Microsoft', 'soft', '0000789019', '6', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('MUFG', '미쓰비시UFJ FG', 'fin', '0000067088', '3', '2026-08-26', '', '', 'active', 'no', '외국민간발행인 — 20-F/6-K만 제출'),
-    ('NEE', 'NextEra Energy', 'power', '0000753308', '12', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('NRIX', 'Nurix Therapeutics', 'heal', '0001549595', '11', '2026-09-02', '', '', 'active', 'yes', ''),
-    ('NTRA', 'Natera', 'heal', '0001604821', '12', '2026-08-27', '', '', 'active', 'yes', ''),
-    ('NTSK', 'Netskope', 'soft', '0002063196', '1', '2026-09-07', '2025-09-18', '', 'active', 'yes', 'IPO(나스닥 GS, Class A) — 첫 정기보고는 2025-10-31 분기 10-Q(접수 2025-12-11). 정기보고서가 4건뿐이라 패널에도 진짜 4분기만 넣었다 — 상장 전 S-1 기간으로 채우지 않았다.'),
-    ('NVTS', 'Navitas Semiconductor', 'semi', '0001821769', '12', '2026-08-27', '', '', 'active', 'yes', ''),
-    ('OII', 'Oceaneering International', 'power', '0000073756', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('OKLO', 'Oklo Inc', 'power', '0001849056', '12', '2026-09-01', '', '', 'active', 'yes', ''),
-    ('ON', 'onsemi', 'semi', '0001097864', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('ORCL', 'Oracle', 'soft', '0001341439', '5', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('PANW', 'Palo Alto Networks', 'soft', '0001327567', '7', '2026-08-28', '', '', 'active', 'yes', ''),
-    ('PATH', 'UiPath', 'soft', '0001734722', '1', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('PFE', 'Pfizer', 'heal', '0000078003', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('PLTR', 'Palantir Technologies', 'soft', '0001321655', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('PLUG', 'Plug Power', 'power', '0001093691', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('PSNL', 'Personalis Inc', 'heal', '0001527753', '12', '2026-09-02', '', '', 'active', 'yes', ''),
-    ('PTC', 'PTC Inc.', 'soft', '0000857005', '9', '2026-08-29', '', '', 'active', 'yes', ''),
-    ('QBTS', 'D-Wave Quantum', 'infra', '0001907982', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('QCOM', 'QUALCOMM', 'semi', '0000804328', '9', '2026-08-29', '', '', 'active', 'yes', ''),
-    ('QS', 'QuantumScape', 'power', '0001811414', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('RGTI', 'Rigetti Computing', 'infra', '0001838359', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('RKLB', 'Rocket Lab USA', 'infra', '0001819994', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('RMBS', 'Rambus', 'semi', '0000917273', '12', '2026-08-27', '', '', 'active', 'yes', ''),
-    ('RVMD', 'Revolution Medicines', 'heal', '0001628171', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('SOFI', 'SoFi Technologies', 'fin', '0001818874', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('SPCX', 'Space Exploration Technologies', 'infra', '0001181412', '12', '2026-08-26', '2026-06-12', '', 'active', 'yes', 'IPO — 첫 10-Q 기간 2026-06-30, 접수 2026-08-04'),
-    ('TEM', 'Tempus AI', 'heal', '0001717115', '12', '2026-09-04', '', '', 'active', 'yes', ''),
-    ('TENB', 'Tenable Holdings', 'soft', '0001660280', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-    ('TSLA', 'Tesla Inc', 'power', '0001318605', '12', '2026-09-03', '', '', 'active', 'yes', ''),
-    ('TWST', 'Twist Bioscience', 'heal', '0001581280', '9', '2026-09-01', '', '', 'active', 'yes', ''),
-    ('VRT', 'Vertiv Holdings', 'infra', '0001674101', '12', '2026-08-26', '', '', 'active', 'yes', ''),
-    ('XOM', 'ExxonMobil', 'power', '0002115436', '12', '2026-09-07', '', '', 'active', 'yes', ''),
-]
+# ═════════════════════════════ 종목 메타 (사람이 고른 명단) — 파일에서 읽는다
+# ★ 2026-09-26 — 명단을 코드 표에서 파일로 옮겼다.
+#   09-18 복원 때 명단을 파이썬 표로 박아 두었더니, 09-26 ISRG 편입이 universe.csv·tickers.txt에는
+#   들어가고 **이 표에는 안 들어가** 시트·화면에 끝내 안 나타났다(같은 명단이 세 곳에 있었다).
+#   이제 명단은 `universe_members.csv` 한 곳(사람 소유 · 레포 ops/ledgers/ · 작업 공간 바로 아래)이고,
+#   여기서는 읽고 검사만 한다. 파일이 없으면 **멈춘다** — 코드 안에 예비 명단을 두지 않는다(두면 또 갈라진다).
+#   종목을 넣고 빼는 법: 그 CSV에 한 줄(퇴출은 status=exited·exit_date), 그리고 수집용 ops/tickers.txt에 한 줄.
+MEMBERS = f'{BASE}/universe_members.csv'
+MEMBER_COLS = ['ticker', 'name', 'sector', 'cik', 'fye_month', 'watch_added', 'list_date',
+               'exit_date', 'status', 'periodic_filer', 'note']
+if not os.path.exists(MEMBERS):
+    raise SystemExit(f"명단 파일이 없다: {MEMBERS} — 레포 ops/ledgers/universe_members.csv 가 작업 공간에 와야 한다")
+with open(MEMBERS, encoding='utf-8-sig', newline='') as _fh:
+    _rd = csv.DictReader(_fh)
+    if [c.strip() for c in (_rd.fieldnames or [])] != MEMBER_COLS:
+        raise SystemExit(f"명단 파일 머리글이 다르다: {_rd.fieldnames} (기대 {MEMBER_COLS})")
+    _members = [{k: (v or '').strip() for k, v in r.items()} for r in _rd]
+_members = [r for r in _members if r['ticker']]
+UNIVERSE = [tuple(r[c] for c in MEMBER_COLS) for r in _members]
 
 # ═════════════════════════════ 1. 재무 (panel_merged.csv)
 fin = defaultdict(list)
@@ -219,7 +164,13 @@ _nofin = [r['ticker'] for r in rows if r['fin_quarters'] == '0']
 if _nofin:
     print(f'  · 재무 없는 종목 {len(_nofin)}: ' + ' '.join(_nofin))
 
-chk('유니버스 종목 수가 메타 표와 같다', len(rows), len(UNIVERSE))
+chk('유니버스 종목 수가 명단 파일과 같다', len(rows), len(UNIVERSE))
+chk('명단 파일에 빈 필수값이 없다 (티커·이름·섹터·CIK·결산월·감시시작·status·periodic_filer)',
+    [r['ticker'] or '(빈 티커)' for r in _members
+     if not all(r[c] for c in ('ticker', 'name', 'sector', 'cik', 'fye_month', 'watch_added', 'status', 'periodic_filer'))], [])
+chk('명단 파일의 status는 active/exited 뿐이고 exited면 exit_date가 있다',
+    [r['ticker'] for r in _members if r['status'] not in ('active', 'exited') or (r['status'] == 'exited' and not r['exit_date'])], [])
+chk('명단 파일의 CIK는 10자리 숫자다 (SEC 조회 키)', [r['ticker'] for r in _members if not re.fullmatch(r'\d{10}', r['cik'])], [])
 chk('티커 중복이 없다', len({r['ticker'] for r in rows}), len(rows))
 chk('열 수가 18이다', len(COLS), 18)
 chk('survivorship 문장에 종목 수가 들어 있다', f'{len(rows)}종목 전부' in survivorship, True)

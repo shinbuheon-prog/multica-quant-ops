@@ -39,17 +39,30 @@ def chk(name, a, b):
 
 
 # ═════════════════════════════ 1. 이어받을 배정
-src = CUR if os.path.exists(CUR) else SEED
-if not os.path.exists(src):
+if not os.path.exists(CUR) and not os.path.exists(SEED):
     raise SystemExit(f'배정 목록이 없습니다 — {CUR} 도 {SEED} 도 없습니다. '
                      f'tools/rebuild_baskets.py로 씨앗을 먼저 만드십시오.')
-PREV = {r['ticker']: r for r in csv.DictReader(open(src, encoding='utf-8-sig'))}
-print(f"① 이어받기 — {os.path.basename(src)}에서 {len(PREV)}종목")
+# ★ 2026-09-26 — 씨앗을 **먼저** 깔고 지난 회차 산출물을 그 위에 얹는다(같은 종목은 지난 회차가 이긴다).
+#   전에는 「지난 회차가 있으면 씨앗을 아예 안 읽어」, 씨앗에 새 종목(ISRG)을 적어도 지난 회차가 남아 있는
+#   작업 공간에서는 영영 안 잡혔다(러너는 매번 새 디스크라 씨앗만 읽어 멀쩡했다 — 두 곳의 결과가 갈렸다).
+PREV = {}
+for src in (SEED, CUR):
+    if os.path.exists(src):
+        for r in csv.DictReader(open(src, encoding='utf-8-sig')):
+            PREV[r['ticker']] = r
+print(f"① 이어받기 — {os.path.basename(SEED)} 위에 {os.path.basename(CUR)}를 얹어 {len(PREV)}종목")
 
 U = [r['ticker'] for r in csv.DictReader(open(UNI, encoding='utf-8-sig'))]
 po_path = next((p for p in PO_CANDIDATES if os.path.exists(p)), None)
-PO = ([r['ticker'] for r in csv.DictReader(open(po_path, encoding='utf-8-sig'))]
-      if po_path else [])
+PO_ROWS = (list(csv.DictReader(open(po_path, encoding='utf-8-sig'))) if po_path else [])
+PO = [r['ticker'] for r in PO_ROWS]
+# ★ 2026-09-26 — 관심종목 대장(사람 소유)에는 basket·basket_name 열이 **이미 사람 손으로** 적혀 있다.
+#   배정 목록에 없는 가격전용 종목은 그 값을 이어받는다 — 여기서 만드는 게 아니라 사람이 적은 값을
+#   옮기는 것이다(09-26 편입 7203·6702·4063이 「배정 없음」으로 층을 멈춰 세운 자리).
+SEED_NAME = ({(r.get('basket') or '').strip(): (r.get('basket_name') or '').strip()
+             for r in csv.DictReader(open(SEED, encoding='utf-8-sig'))} if os.path.exists(SEED) else {})   # 코드→정식 이름(씨앗이 기준)
+PO_BASKET = {r['ticker']: (r.get('basket') or '').strip() for r in PO_ROWS}
+PO_BNAME = {r['ticker']: (r.get('basket_name') or '').strip() for r in PO_ROWS}
 print(f"     유니버스 {len(U)}종목 · 가격전용 {len(PO)}종목"
       + (f" ({os.path.basename(po_path)})" if po_path else " (대장 없음)"))
 chk("가격전용 대장을 읽었다", bool(po_path), True)
@@ -57,14 +70,22 @@ chk("유니버스와 가격전용이 겹치지 않는다", sorted(set(U) & set(P
 
 
 # ═════════════════════════════ 2. 배정 이어붙이기 — 만들지 않는다
-rows, missing = [], []
+rows, missing, inherited = [], [], []
 for t, grp in [(t, 'sec') for t in U] + [(t, 'priceonly') for t in PO]:
     p = PREV.get(t)
+    if (not p or not (p.get('basket') or '').strip()) and grp == 'priceonly' and PO_BASKET.get(t) and PO_BNAME.get(t):
+        # 코드(B1~B6)가 키다. 이름은 배정 목록에 이미 그 코드의 이름이 있으면 그것을 쓴다 — 대장에 손으로
+        # 적은 이름이 「항공우주·산업재」처럼 조금 다르면 목록이 두 이름으로 갈라지기 때문(그 검사가 아래 있다).
+        _canon = SEED_NAME.get(PO_BASKET[t], '')
+        p = {'basket': PO_BASKET[t], 'basket_name': (_canon or PO_BNAME[t]).strip()}   # 관심종목 대장에서 이어받음(사람이 적은 값)
+        inherited.append(t)
     if not p or not (p.get('basket') or '').strip():
         missing.append((t, grp))
         continue
-    rows.append(dict(ticker=t, basket=p['basket'].strip(),
-                     basket_name=(p.get('basket_name') or '').strip(), group=grp))
+    _bn = (p.get('basket_name') or '').strip()
+    if grp == 'priceonly' and SEED_NAME.get(p['basket'].strip()):
+        _bn = SEED_NAME[p['basket'].strip()]      # 가격전용 행의 이름은 씨앗의 정식 이름으로(대장 표기 차이를 흡수)
+    rows.append(dict(ticker=t, basket=p['basket'].strip(), basket_name=_bn, group=grp))
 gone = sorted(set(PREV) - set(U) - set(PO))
 
 print(f"\n② 배정 — {len(rows)}종목")
@@ -75,6 +96,8 @@ for c in sorted(dist):
     print(f"     {c} {nm:<22} {dist[c]:>3}종목")
 if gone:
     print(f"     · 목록에는 있으나 지금 유니버스·관심종목에 없는 종목 {len(gone)}: {' '.join(gone)}")
+if inherited:
+    print(f"     · 관심종목 대장의 바구니를 이어받은 가격전용 종목 {len(inherited)}: {' '.join(inherited)}")
 if missing:
     print(f"     · 배정이 없는 종목 {len(missing)}: "
           + ' '.join(f'{t}({g})' for t, g in missing))
