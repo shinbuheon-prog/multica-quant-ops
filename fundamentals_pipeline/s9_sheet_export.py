@@ -413,7 +413,18 @@ chk("현재가가 빈 종목은 시세 파일에 없는 종목과 정확히 같�
 # 신규 5종목은 위 ①에서 이미 확인한 대로 아직 사람이 매긴 점수가 없다 — 여기서도 같은 5종목만
 # 빈 값이어야 한다 (그 외 종목에 빈 점수가 생기면 그건 진짜 결함이다).
 chk("점수가 빈 행은 신규 5종목뿐", [r['ticker'] for r in rows if not r['score']], _noj)
-chk("모든 행에 신뢰도가 있다", [r['ticker'] for r in rows if not r['confidence']], [])
+# ★ 2026-09-26 — 이 검사는 **3층과 정반대를 주장하고 있었다.** 3층(s3_signals.py)은
+#   「신뢰도 점수를 지어내지 않았다 (네 축과 overall이 전부 비어 있다)」를 검사한다 —
+#   환산 곡선이 2026-09-18 컨테이너 초기화로 유실됐고, 사용자 결정대로 채우지 않고 비웠다.
+#   그런데 여기서는 「모든 행에 신뢰도가 있다」를 요구해 69종목 전부가 걸렸다.
+#   지켜야 하는 것은 「값이 있다」가 아니라 **「3층이 비운 것과 정확히 같다」**이다 —
+#   3층엔 값이 있는데 여기서 흘렸으면 그때 깨진다.
+_conf_blank = sorted(r['ticker'] for r in rows if not r['confidence'])
+chk("신뢰도 공란은 3층이 비운 종목과 정확히 같다 (있는 값을 흘리지도, 없는 값을 지어내지도 않는다)",
+    _conf_blank, sorted(t for t in U if S['signals'].get(t, {}).get('conf', {}).get('overall') is None))
+if _conf_blank:
+    print(f"     신뢰도 공란 {len(_conf_blank)}종목 — 3층 환산 곡선이 2026-09-18에 유실됐다. "
+          "공란은 미달이 아니다(core_gate.json 원칙 ②).")
 chk("모든 행에 매매기간성향 라벨이 있다 (판단보류도 라벨이다)",
     [r['ticker'] for r in rows if not r['horizon']], [])
 chk("모든 행에 매력도 등급이 있다", [r['ticker'] for r in rows if not r['attractiveness']], [])

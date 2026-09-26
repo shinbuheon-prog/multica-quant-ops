@@ -21,6 +21,19 @@ def _workspace(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def _surveyed_workspace(tmp_path: Path) -> Path:
+    """실물 원장에 「설명없음」 자산을 하나 더한 작업 공간 (실물에는 이제 없다)."""
+    root = _workspace(tmp_path)
+    ledger = root / "ops/ledgers/assets.jsonl"
+    row = {
+        "asset_id": "container:합성_설명없음.txt", "scope": "quant", "locus": "container", "kind": "doc",
+        "guide": {"topics": ["설명없음"], "summary": "레포 어디에도 설명이 없다", "not": "읽던 층도 유실", "by": "조사"},
+    }
+    with ledger.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return root
+
+
 def _run(*argv: str) -> int:
     return main(list(argv))
 
@@ -117,13 +130,14 @@ def test_show_prints_the_evidence_behind_a_meaning(capsys) -> None:  # type: ign
     assert "layer_graph.json" in out
 
 
-def test_show_marks_an_asset_the_repo_never_explained(capsys) -> None:  # type: ignore[no-untyped-def]
+def test_show_marks_an_asset_the_repo_never_explained(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     """「안 봤다」와 「보았는데 없더라」는 다르게 보여야 한다.
 
-    읽던 층까지 유실돼 레포가 정말로 답하지 못하는 것을 고른다 — sa_probe.csv는
-    2026-09-18 재조사에서 「쓰이지 않는 잔재」로 확정돼 더는 설명없음이 아니다.
+    실물 원장에는 2026-09-26부터 설명없음이 하나도 없다(마지막 셋을 사용자 결정으로 닫았다).
+    그래서 합성 작업 공간에 설명없음 자산 하나를 두고 본다 — 행동은 그대로 지킨다.
     """
-    _run("--root", str(REPO_ROOT), "show", "container:health5b.txt")
+    root = _surveyed_workspace(tmp_path)
+    _run("--root", str(root), "show", "container:합성_설명없음.txt")
 
     out = capsys.readouterr().out
     assert "설명없음" in out
@@ -140,15 +154,16 @@ def test_show_of_an_unknown_asset_exits_one(capsys) -> None:  # type: ignore[no-
     assert "맞는 자산이 없습니다" in capsys.readouterr().err
 
 
-def test_pending_separates_what_can_be_promoted_from_what_cannot(capsys) -> None:  # type: ignore[no-untyped-def]
+def test_pending_separates_what_can_be_promoted_from_what_cannot(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     """「promote 하면 되는 것」과 「기억을 꺼내야 하는 것」을 섞어 내면 안 된다."""
-    code = _run("--root", str(REPO_ROOT), "pending")
+    root = _surveyed_workspace(tmp_path)
+    code = _run("--root", str(root), "pending")
 
     out = capsys.readouterr().out
     assert code == 0
     assert "레포가 답하지 못하는 것" in out
     assert "docs/TAG_QUESTIONS.md" in out, "어디를 볼지 알려 준다"
-    assert "container:health5b.txt" in out
+    assert "container:합성_설명없음.txt" in out
 
 
 def test_pending_says_so_plainly_when_there_is_nothing(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]

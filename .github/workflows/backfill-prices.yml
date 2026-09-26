@@ -93,4 +93,16 @@ jobs:
           fi
           ROWS=$(( $(wc -l < ops/prices/prices_long_history.csv) - 1 ))
           git commit -m "prices: backfill long history (${ROWS} rows)"
-          git push
+          # ★ 2026-09-26 — 여기서 09-18부터 계속 죽고 있었다. 수집은 늘 성공했고
+          #   커밋도 만들어졌는데(110,443행 · 432행 추가) **push가 거절됐다**:
+          #     ! [rejected] ... (fetch first) — remote contains work that you do not have
+          #   이 브랜치에는 다른 작업(remind-routines·verify-*)도 밀어 넣는다. 받아 오지 않고
+          #   밀면 먼저 도착한 쪽이 이긴다. 받아서 다시 얹고, 그사이 또 움직였으면 다시 시도한다
+          #   (collect-quarterly.yml이 쓰는 것과 같은 모양).
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "push 거절 — 원격이 그사이 또 움직였습니다. 재시도 $i/3"
+            sleep 5
+          done
+          echo "::error::세 번 받아서 다시 얹었는데도 push가 거절됐습니다 — 사람이 봐야 합니다."
+          exit 1

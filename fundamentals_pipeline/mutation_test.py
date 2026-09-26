@@ -204,17 +204,43 @@ def build_sandbox():
     if os.path.exists(SANDBOX):
         shutil.rmtree(SANDBOX)
     os.makedirs(SANDBOX)
+    # ★ 2026-09-26 — 2026-09-18 초기화로 xbrl/·prices_adj/·prices_av/ 가 사라졌는데, 여기서
+    #   copytree가 FileNotFoundError로 죽어 회차 전체가 멈췄다. 없는 원천은 **이름을 불러
+    #   내고** 건너뛴다. 조용히 넘기면 「변이를 먹였는데 아무 검사도 안 깨졌다」가 원천이
+    #   없어서인지 검사가 무른 것인지 구별되지 않는다 — 그래서 반드시 화면에 적는다.
+    _no_src = []
     for d in COPY_DIRS:
-        shutil.copytree(f'{BASE}/{d}', f'{SANDBOX}/{d}')
+        if os.path.isdir(f'{BASE}/{d}'):
+            shutil.copytree(f'{BASE}/{d}', f'{SANDBOX}/{d}')
+        else:
+            _no_src.append(d + '/')
     for f_ in COPY_FILES:
+        if not os.path.exists(f'{BASE}/{f_}'):
+            _no_src.append(f_)
+            continue
         os.makedirs(os.path.dirname(f'{SANDBOX}/{f_}'), exist_ok=True)   # 하위 폴더 파일(valuation_models/…)도 복사되게
         shutil.copy(f'{BASE}/{f_}', f'{SANDBOX}/{f_}')
+    if _no_src:
+        print(f"     ⚠ 원천 {len(_no_src)}개가 없어 샌드박스에 못 넣었습니다: {' · '.join(_no_src)}")
+        print("       (2026-09-18 유실) 그 원천을 건드리는 변이는 이번 회차에 시험되지 않습니다 —")
+        print("       「안 깨졌다」가 검사가 튼튼해서가 아닐 수 있다는 뜻입니다.")
     _scripts = ['score5_full.py', 'score8_full.py', 'build_ops.py']
     for f_ in _scripts:
         if os.path.exists(f'{BASE}/{f_}'):
             shutil.copy(f'{BASE}/{f_}', f'{SANDBOX}/{f_}')
     for m in local_imports([f'{BASE}/{f_}' for f_ in _scripts]):
-        shutil.copy(f'{BASE}/{m}.py', f'{SANDBOX}/{m}.py')
+        if os.path.exists(f'{BASE}/{m}.py'):
+            shutil.copy(f'{BASE}/{m}.py', f'{SANDBOX}/{m}.py')
+    # ★ 2026-09-26 — score*_full.py는 2026-09-19에 **껍데기**가 되었고 산식은 tools/rubric_score.py
+    #   한 곳으로 옮겨 갔다. local_imports는 평평한 /home/claude/*.py만 따라가므로 tools/ 밑의
+    #   엔진을 못 옮겼고, 샌드박스 기준선이 「score5_full.py 실패」로 죽었다 — 2026-09-07에
+    #   scored_target.py로 겪은 것과 **같은 사고가 폴더 한 겹 아래에서 되풀이된 것**이다.
+    if os.path.isdir(f'{BASE}/tools'):
+        shutil.copytree(f'{BASE}/tools', f'{SANDBOX}/tools', dirs_exist_ok=True)
+    # 엔진이 데이터로 읽는 배치 목록도 같이 옮긴다 — 산식과 배치가 갈라지면 기준선이 죽는다.
+    if os.path.isdir(f'{BASE}/ops/quant'):
+        os.makedirs(f'{SANDBOX}/ops', exist_ok=True)
+        shutil.copytree(f'{BASE}/ops/quant', f'{SANDBOX}/ops/quant', dirs_exist_ok=True)
     # ★ 절대경로를 샌드박스로 바꿔치기한다. 이게 없으면 변이가 **진짜 산출물을 덮어쓴다.**
     n = 0
     for p in glob.glob(f'{SANDBOX}/**/*.py', recursive=True):

@@ -103,6 +103,15 @@ OPEN_ITEMS = {
     'MUFG': ['50일선 대조가 유일하게 어긋난다 (계산 21.7916 vs 게재 21.75, 차이 +0.0416) — ADR 환산 때문으로 추정하나 확인 못 함'],
 }
 
+# ★ 2026-09-26 — 원천이 없어 **채점을 보류**한 종목. 유니버스에는 남기고 패널에서만 빠진다.
+#   사람이 「68로 간다」고 정한 결과이지, 종목이 사라진 것이 아니다. 그래서 개수를 상수로
+#   박지 않고 이 사전을 진실값으로 쓴다 — 다음에 또 어떤 종목이 원천 없이 빠지면
+#   여기 이름이 없으므로 검사가 그 종목의 이름을 불러 낸다.
+NO_SOURCE = {
+    'CCJ': '캐나다 기업(40-F 계열) — SEC XBRL 수집기(ops/facts)가 담지 않는다. '
+           '잃어버린 xbrl/ 원천에는 있었다.',
+}
+
 CLUSTER = {
     'A': ['BE','BWXT','COHR','GLW','IONQ','LEU','MRVL','NVTS','ON','PLUG','QS','RMBS','VRT'],
     'B': ['COIN','CRSP','HOOD'], 'C': ['JNJ','MRK'],
@@ -152,12 +161,16 @@ if os.path.exists(_CL):
         #   갈아 끼우면 그 종목들이 CLUSTER_OF에서 사라져 화면에 'undefined' 배지가 뜬다 —
         #   실제로 그렇게 됐다. 계산 결과를 쓰되, 빠진 종목은 다시 '미분류(X)'로 되돌린다.
         _u2 = sorted(set(MYSEC) - set(CLUSTER_OF))
-        if _u2:
-            CLUSTER.setdefault('X', [])
-            CLUSTER['X'] = sorted(set(CLUSTER['X']) | set(_u2))
-            for _t in _u2:
-                CLUSTER_OF[_t] = 'X'
-            CLUSTER_INFO['X'] = ('미분류', len(CLUSTER['X']), None)
+        # ★ 2026-09-21 — X(미분류)는 **비어 있어도 항상 낸다.** 화면이 ['A','B','C','S','X']를
+        #   고정으로 돌며 OPS.cluster[k].forEach를 부른다. 가격 이력이 69종목 전부 갖춰지자
+        #   미분류가 0종목이 됐고, 그러자 X 키가 아예 안 나와서 「데이터 검수」 탭 전체가
+        #   스크립트 오류로 멈췄다. 좋은 소식(전 종목 군집 판정)이 화면을 깨뜨린 것이다.
+        #   「미분류 0종목」이 정확한 상태다 — 키를 없애는 게 아니라 비워 둔다.
+        CLUSTER.setdefault('X', [])
+        CLUSTER['X'] = sorted(set(CLUSTER['X']) | set(_u2))
+        for _t in _u2:
+            CLUSTER_OF[_t] = 'X'
+        CLUSTER_INFO['X'] = ('미분류', len(CLUSTER['X']), None)
         _unassigned = _u2
         print(f"     군집: 9n층 계산 결과 사용 — {len(CLUSTER_INFO)}개 분류 · "
               f"미분류 {len(_u2)}종목(시세가 없어 상관을 못 잰 종목)")
@@ -169,6 +182,8 @@ PM = list(csv.DictReader(open('/home/claude/pipeline/out/panel_pit.csv', encodin
 #   파일이 없으면 예전 문구 그대로 — 층이 아직 안 돌았다고 값을 지어내지 않는다.
 _YR = '/home/claude/pipeline/out/ytd_reconcile.json'
 YTD = json.load(open(_YR, encoding='utf-8')) if os.path.exists(_YR) else {}
+_AUTO_KNOWN = {'SEC XBRL 자동', 'Alpha Vantage 정규화',
+               'SEC XBRL 2회 대조', 'SEC XBRL 2회 대조(연간-9M 차분)'}
 YTD_TYPED = YTD.get('typed', {})       # '?' 행을 갈랐거나, 못 갈랐다면 막힌 이유
 YTD_DERIV = YTD.get('derived', {})     # 원문(XBRL)에서 만들어 낸 분기값
 YTD_PANEL = YTD.get('panel_derived', {})  # 패널 행끼리 차분해 만들어 낸 분기값
@@ -200,10 +215,25 @@ print("     period_type 분포:", dict(ptc))
 #   대조할 대상이 없으므로 이 검사는 건너뛴다(없는 것을 통과시키지도, 실패시키지도 않는다).
 print(f"     미확정('?') {ptc.get('?', 0)}행")
 if YTD_TYPED:
-    chk("'?'로 남은 행은 전부 9o층이 「무엇이 없어서 못 갈랐는지」를 갖고 있다",
-        sorted(f"{r['ticker']}|{r['period_end']}" for r in PM if r['period_type'] == '?'
-               if not YTD_TYPED.get(f"{r['ticker']}|{r['period_end']}", {}).get('blocked_by')),
-        [])
+    # ★ 2026-09-26 — 이 검사는 「막힌 이유(blocked_by)」만 설명으로 인정했다. 그런데 9o층은
+    #   세 행을 **이미 갈랐다** — IONQ 2026-06-30, SPCX 2025·2026-06-30 모두 verdict='분기'이고
+    #   근거에 SEC 접수번호가 붙어 있다. 판정이 있는데 「설명 없음」으로 세는 건 틀렸다.
+    #   불변식은 **「설명되지 않은 '?'는 없다」**이고, 판정도 설명이다.
+    _q_unexplained, _q_typed = [], []
+    for _r in PM:
+        if _r['period_type'] != '?': continue
+        _k = f"{_r['ticker']}|{_r['period_end']}"
+        _v = YTD_TYPED.get(_k, {})
+        if _v.get('verdict'):    _q_typed.append(f"{_k} → {_v['verdict']}")
+        elif _v.get('blocked_by'): pass
+        else: _q_unexplained.append(_k)
+    chk("'?'로 남은 행은 전부 설명이 있다 (9o가 갈랐거나, 왜 못 갈랐는지가 적혀 있다)",
+        sorted(_q_unexplained), [])
+    # 갈랐는데 패널이 아직 '?'인 행은 **열린 항목**이다. 조용히 통과시키지 않고 이름을 적는다.
+    if _q_typed:
+        print(f"     9o가 갈랐으나 패널이 아직 '?'인 행 {len(_q_typed)}건 — "
+              + " · ".join(sorted(_q_typed)))
+        print("       (패널 반영은 1층 몫이다. 여기서 원점수를 고쳐 쓰지 않는다.)")
 
 # ═══════════════════════════════ ① 결산 주기
 def median(v):
@@ -262,7 +292,14 @@ for tk, rows in by.items():
                      no_dl_why=NO_10Q.get(tk, ''))
 
 print("\n① 결산 주기")
-chk("종목 69개", len(EVENT), 69)  # ★ 2026-09-04: 신규10 8종목 추가로 51→59
+# ★ 2026-09-26 — 여기에 「종목 69개」가 박혀 있었다. CCJ가 원천 없이 빠지자 깨졌는데,
+#   깨진 건 데이터가 아니라 **상수**였다. 개수는 종목이 늘고 줄 때마다 바뀌므로 불변식이
+#   아니다. 실제로 지켜야 하는 것은 **「패널에 없는 종목은 전부 보류 사유가 적혀 있다」**이다.
+chk("패널 종목 = 유니버스 − 채점 보류", sorted(EVENT), sorted(set(MYSEC) - set(NO_SOURCE)))
+chk("패널에 없는 종목은 전부 보류 사유가 적혀 있다 (조용히 사라지지 않는다)",
+    sorted(t for t in set(MYSEC) - set(EVENT) if not NO_SOURCE.get(t)), [])
+print(f"     유니버스 {len(MYSEC)} · 패널 {len(EVENT)} · 채점 보류 "
+      f"{', '.join(sorted(set(MYSEC) - set(EVENT))) or '없음'}")
 chk("주기 중앙값이 전부 분기 범위", all(75 <= v['cadence'] <= 105 for v in EVENT.values()), True)
 chk("월말 결산 종목의 다음 분기말이 9/30 (9/29 아님)", EVENT['GLW']['next_end'].isoformat(), '2026-09-30')
 chk("BKR도 9/30", EVENT['BKR']['next_end'].isoformat(), '2026-09-30')
@@ -383,7 +420,15 @@ print("\n② 가격")
 #   레지스트리에 「비상장」이라 적어 둔 것이 틀렸고, 이번에 가격 시계열도 확보했다.
 _np = sorted(set(EVENT) - set(PRICE))
 print(f"     가격 보유 {len(PRICE)}/{len(EVENT)} · 미보유 {' · '.join(_np) or '없음'}")
-chk("가격 보유 + 미보유 = 유니버스", len(PRICE) + len(_np), len(EVENT))
+# ★ 2026-09-26 — 이 합은 PRICE가 패널의 부분집합일 때만 성립한다. CCJ는 채점은 보류됐어도
+#   가격은 계속 들어와서 69 vs 68이 됐다. 합을 느슨하게 하는 대신 **패널 밖 가격을 이름으로
+#   불러 내고**, 합은 패널 안에서만 센다.
+_px_extra = sorted(set(PRICE) - set(EVENT))
+if _px_extra:
+    print(f"     패널 밖 가격 {len(_px_extra)}종목: {' · '.join(_px_extra)} (채점만 보류, 시세는 계속 받는다)")
+chk("패널 밖 가격은 전부 채점 보류 종목이다",
+    [t for t in _px_extra if t not in NO_SOURCE], [])
+chk("가격 보유 + 미보유 = 패널", len(set(PRICE) & set(EVENT)) + len(_np), len(EVENT))
 _wa2 = {r['ticker']: r['watch_added'] for r in _UNI}
 chk("가격 없는 종목은 전부 최근 편입분",
     sorted(t for t in _np if _wa2[t] != max(_wa2.values())), [])
@@ -528,7 +573,19 @@ chk("자동 + 수기 = 전체 행", _auto + _man, len(PM))
 #   끼워 넣지 않는다 — 실제로 자동수집이 아니므로). 그래서 84건이 아니라 103건(84+19)이 새 하한이다.
 # ★ 2026-09-07: 신규 10종목 76행도 전부 사람이 원문을 읽어 옮긴 값이라 수기로 집계된다
 #   (103 + 76 = 179). 자동수집이 아닌 것을 자동 목록에 끼워 넣지 않는다는 원칙 그대로.
-chk("수기 판독은 179건이다 (103 + 신규10 76행)", _man, 179)
+# ★ 2026-09-26 — 179가 103으로 줄어 깨졌다. **행이 사라진 게 아니라 좋아진 것이다**:
+#   신규10 종목의 76행이 이번 회차에 SEC XBRL로 다시 수집돼 수기에서 자동으로 옮겨 갔다
+#   (ENPH·MP·SOFI·AVGO·ABT·PATH·TENB 각 10행 등, 전부 provenance='SEC XBRL 자동').
+#   그래서 건수는 불변식이 아니다. 지켜야 하는 것은 **「수기 출처는 알려진 셋뿐이고,
+#   수기는 늘지 않는다」**이다 — 새 수집이 수기로 잡히면 첫 줄이 그 출처 이름을 불러 낸다.
+_MAN_KNOWN = {'수기검증(원문 판독)',
+              'Oceaneering IR 실적발표(SEC Form 8-K Ex-99.1) 교차확인',
+              'Circle 10-Q/10-K(SEC EDGAR) + 공식 IR 실적발표 교차확인'}
+_man_src = sorted({r.get('provenance', '') for r in PM
+                   if r.get('provenance', '') not in _AUTO_KNOWN})
+chk("수기 출처는 알려진 셋뿐이다 (새 출처가 수기로 잡히면 이름이 나온다)",
+    [x for x in _man_src if x not in _MAN_KNOWN], [])
+chk("수기 판독은 늘지 않는다 (신규 수집은 전부 자동이어야 한다 · 상한 179)", _man <= 179, True)
 print(f"     자동 {_auto}건 · 수기 {_man}건")
 chk("검수 화면의 「최신 분기」는 전부 Q행이다",
     sorted(t for t, v in DATA.items() if v['latest_type'] != 'Q'), [])
@@ -633,7 +690,17 @@ gap12 = QUEUE[0]['score'] - QUEUE[1]['score']
 band = QUEUE[1]['score'] - QUEUE[10]['score']
 chk("하드 이벤트는 컷에 반드시 포함", all(q['t'] in cut for q in QUEUE if q['E'] >= 25), True)
 chk("군집 배정 — 유니버스 전종목 빠짐없이 (undefined 배지 방지)", len(CLUSTER_OF), len(MYSEC))
-chk("군집 A 13종목", len(CLUSTER['A']), 13)
+# ★ 2026-09-26 — 「군집 A 13종목」은 2026-08-28 손목록의 개수였다. 지금 군집은 9n층이
+#   수익률 상관에서 계산하고(clusters.json · status ok), 그 결과 A는 11종목이다.
+#   계산본이 있는데 옛 손목록 개수로 검사하면 **계산을 틀렸다고 우기는 꼴**이다.
+#   개수 대신 구조를 본다 — 모든 종목이 정확히 한 군집에 들어가고, 빈 군집이 없다.
+chk("종목이 정확히 한 군집에만 들어간다",
+    sum(len(v) for v in CLUSTER.values()), len(CLUSTER_OF))
+# X(미분류)만은 비어 있는 것이 **좋은 상태**다 — 상관을 못 잰 종목이 하나도 없다는 뜻이다.
+#   나머지 군집이 비면 배지만 있고 종목이 없는 것이라 오류다.
+chk("빈 군집이 없다 (미분류 X는 비어 있는 것이 정상)",
+    sorted(k for k, v in CLUSTER.items() if not v and k != 'X'), [])
+print("     군집 크기: " + " · ".join(f"{k} {len(CLUSTER[k])}" for k in sorted(CLUSTER)))
 # ★ 2026-09-07 — 예전엔 미분류 종목을 **손목록으로 박아** 두고 배치마다 이름을 덧붙였다.
 #   목록은 종목이 늘 때마다 길어지고, 늘어난 이유를 아무도 다시 확인하지 않는다.
 #   규칙을 사실로 바꾼다: **미분류는 9n층이 상관을 잴 수 없었던 종목(=시세가 없는 종목)과

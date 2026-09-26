@@ -133,14 +133,17 @@ def q_finished_goal(P):
 
 
 QUESTIONS = [
+    # ★ 2026-09-26 — 이 두 질문이 「자리는 있는데 답이 안 나온다」로 계속 걸렸다. 자리를
+    #   {BASE}/data_queue.json 으로 적어 두었는데, 그 파일을 만드는 9v층은 {OUT}에 쓴다.
+    #   질문이 빈 자리를 보고 있었던 것이다 — 답이 없는 게 아니라 **엉뚱한 곳을 봤다**.
     dict(id='remaining', 질문='남은 태스크가 없을까?',
          물은사람='사용자 (2026-09-07)',
-         자리=[f'{BASE}/data_queue.json', f'{BASE}/unused_outputs.json',
+         자리=[f'{OUT}/data_queue.json', f'{BASE}/unused_outputs.json',
                f'{OUT}/human_loop.json', f'{BASE}/external_runs.json'],
          답=q_remaining),
     dict(id='this-week', 질문='이번 주에 뭘 먼저 봐야 하나?',
          물은사람='매주 반복되는 질문 (운영 매뉴얼의 첫 항목)',
-         자리=[f'{BASE}/data_queue.json', f'{OUT}/rebuild_queue_latest.json'],
+         자리=[f'{OUT}/data_queue.json', f'{OUT}/rebuild_queue_latest.json'],
          답=q_this_week),
     dict(id='why-score', 질문='이 종목 점수가 왜 이렇게 나왔나?',
          물은사람='RVMD 2항목 6.3점을 발견한 계기 (2026-09-07)',

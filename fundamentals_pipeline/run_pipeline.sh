@@ -10,6 +10,42 @@ set -euo pipefail   # ★ pipefail이 없으면 `| tail`이 실패를 삼킨다
 cd /home/claude
 LOG=/home/claude/pipeline/out/run.log; : > "$LOG"
 exec > >(tee -a "$LOG") 2>&1
+
+# ★ 2026-09-26 — 2026-09-18 컨테이너 초기화로 이 스크립트가 부르는 103개 중 **29개가
+#   사라졌다**(화면 조립부 8 · 개별 심층분석 계산기 20 · duckdb 1). 사본이 바탕화면
+#   05_파이프라인코드에도 레포 fundamentals_pipeline에도 없다.
+#   없는 파일 하나에 `set -e`가 회차 전체를 세우면, 그 뒤 40여 층은 **한 번도 못 돈다** —
+#   유실 하나가 나머지를 전부 가린다. 그래서 **대장에 이름이 적힌 것만** 건너뛰고,
+#   목록 밖의 스크립트가 없으면 예전처럼 그 자리에서 멈춘다. 건너뛴 것은 매번 화면에
+#   찍고 끝에 모아서 다시 말한다 — 조용히 넘어가지 않는다.
+_LOST_JSON=/home/claude/pipeline_lost_steps.json
+_SKIPPED=()
+python3() {
+  if [[ "$1" == -* || -f "$1" ]]; then command python3 "$@"; return; fi
+  if command python3 - "$1" "$_LOST_JSON" <<'PYEOF' >/dev/null 2>&1
+import json, sys
+tgt, led = sys.argv[1], sys.argv[2]
+d = json.load(open(led, encoding='utf-8'))
+names = {n for k, v in d.items() if not k.startswith('_') for n in v}
+sys.exit(0 if tgt in names else 1)
+PYEOF
+  then
+    echo "  ⚠ 건너뜀 — $1 이 없습니다 (2026-09-18 유실 · pipeline_lost_steps.json에 기록)"
+    _SKIPPED+=("$1")
+    return 0
+  fi
+  echo "  ✗ $1 이 없는데 유실 대장에도 없습니다 — 새로 사라진 것입니다."
+  return 1
+}
+_skipped_summary() {
+  if [ ${#_SKIPPED[@]} -gt 0 ]; then
+    echo
+    echo "════ 이번 회차에 건너뛴 단계 ${#_SKIPPED[@]}개 (전부 2026-09-18 유실) ════"
+    printf '  · %s\n' "${_SKIPPED[@]}"
+    echo "  되찾으면 pipeline_lost_steps.json에서 지우십시오 — 그래야 다시 돕니다."
+  fi
+}
+trap _skipped_summary EXIT
 echo "════ 0층 유니버스 (진입·퇴출) ════";       python3 pipeline/s0_universe.py  | tail -3
 echo "════ 0b층 가격 펼치기 (한 파일 → 종목별) ════"; python3 pipeline/s0b_prices.py | tail -3
 echo "════ 1층 정규화 (공시일·수정주가) ════";   python3 pipeline/s1_normalize.py | tail -3
@@ -49,9 +85,12 @@ echo "════ 바구니 (75종목 · B1 17개 + B2 13개 + B3 15개 + B4 10
 #   실제 Drive 업로드가 루트 사본을 읽는데, 그게 basket_build.py 실행 뒤에도 안 갱신돼
 #   9/1 이전(구 가격·국내5종목 빠짐) 스냅샷에 머물러 있었다. 여기서 즉시 동기화한다.
 echo "════ 바구니 산출물 루트 동기화 (gas_sim.js·Drive 업로드가 읽는 자리) ════"
-cp pipeline/out/watchlist_priceonly.csv watchlist_priceonly.csv
+# ★ 2026-09-26 — 여기에 `cp pipeline/out/watchlist_priceonly.csv .` 이 있었고 매 회차 죽었다.
+#   basket_build가 그 파일을 「읽기만 했습니다 — 사람 소유」라고 스스로 말한다. 즉 out/에
+#   만들어지지 않는다. 만들어졌다면 오히려 **사람 소유 파일을 덮어쓰는 것**이라 더 나쁘다.
+#   동기화할 것은 파이프라인이 만든 baskets.csv 하나뿐이다.
 cp pipeline/out/baskets.csv baskets.csv
-echo "watchlist_priceonly.csv $(wc -l < watchlist_priceonly.csv)줄 · baskets.csv $(wc -l < baskets.csv)줄 동기화 완료"
+echo "baskets.csv $(wc -l < baskets.csv)줄 동기화 완료 · watchlist_priceonly.csv는 사람 소유라 건드리지 않습니다($(wc -l < watchlist_priceonly.csv)줄)"
 echo "════ 9b층 사용자 피드백 수집 ════";        python3 s9b_feedback.py | tail -6
 echo "════ 9d층 공시 신호 (자동 감지 결과 반영, 재채점되면 자동 해제) ════"; python3 s9d_filing_alert.py | tail -6
 echo "════ 9f층 밸류에이션 반증가능출력 (74개 워크북 Summary → 매니페스트 + 신선도) ════"; python3 valuation_models/extract_manifest.py

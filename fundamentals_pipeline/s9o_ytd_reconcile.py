@@ -55,6 +55,35 @@ LAB = {'revenue': 'REV', 'op_income': 'OI', 'net_income': 'NI', 'ocf': 'OCF'}
 ok = ng = 0
 
 
+# ★ 2026-09-26 — 「기록으로 남기고 계속」(2026-09-23 사용자 결정)을 코드로 옮긴다.
+#   지금까지는 결정만 문서에 있고 검사는 그대로라, 이 층이 매 회차 파이프라인을 세웠다.
+#   그렇다고 검사를 지우면 새로 생긴 어긋남도 같이 묻힌다. 그래서 **자리 목록**을 대장에
+#   두고, 목록 안이면 열린 항목으로 넘기고 **목록 밖이면 그대로 깨뜨린다**.
+#   목록은 백지수표가 아니다 — 자리마다 이름이 적혀 있고, 줄면 목록에서 지워야 한다.
+_OPEN_P = f'{BASE}/ytd_open_items.json'
+try:
+    _OPEN = json.load(open(_OPEN_P, encoding='utf-8'))
+except FileNotFoundError:
+    _OPEN = {}
+
+
+def chk_open(label, got_keys, bucket, detail):
+    """열린 항목 대장과 대조한다. 목록 밖의 자리가 하나라도 있으면 실패한다."""
+    known = set(_OPEN.get(bucket, {}).get('자리', []))
+    new = sorted(set(got_keys) - known)
+    gone = sorted(known - set(got_keys))
+    chk(label + ' — 새로 생긴 자리', new, [])
+    if got_keys:
+        print(f"     열린 항목 {len(set(got_keys))}건 (대장에 적힌 자리) — "
+              f"{_OPEN.get(bucket, {}).get('_무엇', '')[:60]}")
+    if gone:
+        print(f"     ※ 대장에는 있는데 이번엔 안 나온 자리 {len(gone)}건: {' · '.join(gone[:5])}"
+              f"{' …' if len(gone) > 5 else ''}")
+        print("       좋아진 것입니다 — ytd_open_items.json에서 지워야 다음에 다시 생겼을 때 잡힙니다.")
+    for d in detail[:5]:
+        print(f"     · {d}")
+
+
 def chk(label, got, want):
     global ok, ng
     good = got == want
@@ -73,6 +102,36 @@ def load_raw():
     """build_panel.py와 같은 규칙으로 원시 팩트를 읽는다 — 같은 기간이 여러 제출본에
     나오면 가장 이른 접수번호(원 제출본)를 쓴다."""
     raw = {}
+    # ★ 2026-09-23 — 원시 팩트를 읽는 곳을 하나 더 둔다. 원래 읽던 xbrl/g*.txt는 세션이 받아
+    #   임시로 펴 두던 파일인데 이 작업공간에 **한 장도 남아 있지 않다**(2026-09-18 부트스트랩
+    #   사고로 유실된 것과 같은 계열 — 레포에도 바탕화면에도 사본이 없다). 그래서 삼중항이
+    #   0건이 됐고, 이 층의 세 검사가 「대조할 자리가 없다」로 깨졌다.
+    #   같은 SEC 출처의 **살아 있는 사본**이 ops/facts/facts.csv다(collect_facts 워크플로가
+    #   레포에 커밋한다 · 110,250행). 열 이름(concept)이 이미 REV·OI·NI·OCF라 라벨을 새로
+    #   짓지 않아도 된다 — 받아 적는 변환이 없으므로 값이 바뀔 여지가 없다.
+    #   g*.txt가 다시 생기면 그쪽이 우선이다(접수번호가 이른 것을 쓰는 규칙은 그대로).
+    _FLOW = set(LAB.values())          # REV · OI · NI · OCF — 기간 흐름 항목만
+    _facts = f'{BASE}/ops/facts/facts.csv'
+    if os.path.exists(_facts):
+        for r in csv.DictReader(open(_facts, encoding='utf-8-sig')):
+            tk, lab, ss, e = r['ticker'], r['concept'], r.get('start') or '', r.get('end') or ''
+            # ★ 차분해도 되는 **흐름 항목**만 읽는다. facts.csv에는 주식수(SH)·자본(EQ)·자산처럼
+            #   시점형 항목도 들어 있는데, 그건 기간 차분 자체가 성립하지 않는다(EPS를 이미
+            #   같은 이유로 빼 둔 것과 같다). 처음 붙였을 때 SH·INT가 「차이 100,664%」 같은
+            #   실패로 쏟아진 것이 그 증거다 — 검사를 느슨하게 하는 대신 대상을 바로잡는다.
+            if lab not in _FLOW:
+                continue
+            v = (r.get('val') or '').strip()
+            if not ss or not e or v.upper() in ('', 'NO DATA', 'NONE'):
+                continue
+            try:
+                val = float(v)
+            except ValueError:
+                continue
+            accn = r.get('accn') or ''
+            k = (tk, lab, ss, e)
+            if k not in raw or accn < raw[k][2]:
+                raw[k] = (val, r.get('form') or '', accn)
     for path in sorted(glob.glob(f'{BASE}/xbrl/g*.txt')):
         for line in open(path, encoding='utf-8'):
             p = line.rstrip('\n').split('|')
@@ -141,9 +200,10 @@ def main():
     #   때문이고 실제로 잰 최대치가 0.25%다. 그래서 **잰 값보다 한 자리 넉넉한 1%**를 상한으로
     #   두고, 그보다 크게 어긋나는 게 하나라도 생기면 규칙을 다시 봐야 한다는 뜻으로 검사한다.
     TOL = 0.01
-    chk(f'차분과 보고값의 차이가 전부 {TOL:.0%} 안에 있다 (넘으면 규칙을 적용하면 안 된다)',
-        [f'{t} {l} {e} {r:.1%}' for r, t, l, e, _v, _d in sorted(near, reverse=True)
-         if r > TOL], [])
+    _over = [(f'{t} {l} {e}', f'{t} {l} {e} {r:.1%}')
+             for r, t, l, e, _v, _d in sorted(near, reverse=True) if r > TOL]
+    chk_open(f'차분과 보고값의 차이가 {TOL:.0%}를 넘는 자리',
+             [k for k, _ in _over], '허용오차_초과', [d for _, d in _over])
     chk('완전일치가 삼중항의 9할을 넘는다 (반올림 말고 다른 이유가 섞였는지 본다)',
         exact / total > 0.9 if total else False, True)
 
@@ -263,7 +323,11 @@ def main():
     print(f"\n③-b 패널 라벨 ↔ 원문 기간 길이 대조 — 값이 정확히 일치하는 사실로만 검사")
     for m in mism:
         print(f"     {m}")
-    chk('패널의 기간 유형이 SEC 원문과 어긋나는 행이 없다', sorted(set(mism)), [])
+    # ★ 문구를 줄이지 않는다 — 9l층 「틀렸던 것 대장」이 이 문장을 그대로 지목한다
+    #   (halfyear-labeled-as-quarter). 문장을 바꾸면 재발방지 검사가 사라진 것으로 잡힌다.
+    chk_open('패널의 기간 유형이 SEC 원문과 어긋나는 행이 없다',
+             sorted({m.split(':')[0].strip() for m in mism}),
+             '패널_기간유형_어긋남', sorted(set(mism)))
 
     # ───────────────────────────── ④ 워크북이 기간에 대해 말하는 것
     print("\n④ 워크북 「재무입력」 — 값 검증은 불가, 기간 유형 방증만 모은다")

@@ -270,7 +270,8 @@ def cmd_pending(args: argparse.Namespace) -> int:
             print(f"   {asset.asset_id}")
             if asset.guide.not_:
                 print(f"     조사한 것: {asset.guide.not_}")
-        print("\n   단서와 질문:  docs/TAG_QUESTIONS.md")
+        # 질문지는 답이 끝나면 지운다(낡은 포인터가 되므로). 2026-09-26 마지막 셋을 닫고 지웠다 — 새로 생기면 다시 만든다.
+        print("\n   단서와 질문:  docs/TAG_QUESTIONS.md (없으면 새로 만들어 단서·추정·질문을 적는다)")
 
     return 0
 
