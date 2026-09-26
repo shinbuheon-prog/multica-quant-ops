@@ -1,0 +1,82 @@
+{
+ "_설명": "재무건전성 v2 루브릭 — 정책값 한 곳. tools/health_score.py 가 ops/metrics/derived.csv 의 비율에 이 표를 적용해 건전성점수v2·등급v2를 만든다. 사람이 매긴 v1(judgment_scores.csv health_points)은 건드리지 않는다 — 시트에 나란히 놓고 사람이 비교한 뒤 source 를 바꾼다.",
+ "version": "v2.0",
+ "made_on": "2026-09-26",
+ "why": "09-18 사고로 v1 산식이 유실됐다. 살아남은 사람 점수 62개는 derived.csv 비율로 재현되지 않는다(ETN 27점·ORCL 28점·LLY 45점 등은 현재 비율로 설명이 안 된다 — 당시 원문 스냅샷과 세부 기준으로 매긴 값). 그래서 복원이 아니라 명시적 v2를 만든다.",
+ "source": "v1",
+ "_source_설명": "투자점수(rubric_score.py)의 재무건전성 항목이 어느 판을 읽는가. v1 = 사람이 매긴 health_points(지금). v2 = 이 표로 계산한 값. 바꾸는 것은 사람의 결정이고, 바꾸면 투자점수가 움직인다.",
+ "items": {
+  "유동성": {
+   "metric": "current_ratio",
+   "low": 0.8,
+   "high": 2.0,
+   "invert": false,
+   "points": 20,
+   "읽는_법": "유동자산÷유동부채. 0.8 이하 0점, 2.0 이상 20점, 사이는 직선"
+  },
+  "레버리지": {
+   "metric": "debt_to_equity",
+   "low": 0.5,
+   "high": 3.0,
+   "invert": true,
+   "points": 20,
+   "읽는_법": "총부채÷자기자본. 0.5 이하 20점, 3.0 이상 0점. 자본잠식(음수)은 0점"
+  },
+  "이자감당": {
+   "metric": "interest_coverage",
+   "low": 1.0,
+   "high": 8.0,
+   "invert": false,
+   "points": 20,
+   "읽는_법": "영업이익 TTM÷이자비용 TTM. 1배 이하 0점, 8배 이상 20점. 이자비용이 없어 비면 산출불가(항목수에서 뺀다)"
+  },
+  "지급능력": {
+   "metric": "altman_z",
+   "low": 1.81,
+   "high": 2.99,
+   "invert": false,
+   "points": 20,
+   "읽는_법": "Altman Z(상장 제조업 판). 1.81 이하(위험) 0점, 2.99 이상(안전) 20점 — 표준 구간 그대로"
+  },
+  "현금창출": {
+   "metric": "ocf_margin",
+   "low": 0.0,
+   "high": 0.2,
+   "invert": false,
+   "points": 20,
+   "읽는_법": "영업현금흐름 TTM÷매출 TTM. 0 이하 0점, 20% 이상 20점"
+  }
+ },
+ "min_items": 3,
+ "_min_items_설명": "5항목 중 3개 이상 잰 종목만 100점 환산(잰 항목 합÷잰 항목 만점×100). 2개 이하면 산출불가 — 관심종목 계산기(hanwha 2/5)와 같은 규칙.",
+ "grades": [
+  [
+   "A",
+   85
+  ],
+  [
+   "B",
+   70
+  ],
+  [
+   "C",
+   55
+  ],
+  [
+   "D",
+   40
+  ],
+  [
+   "F",
+   0
+  ]
+ ],
+ "_grades_설명": "v1의 등급↔점수 실측 경계(A 85~100 · B 70~84 · C 56~67 · D 40~52 · F ≤38)에 맞춘 것.",
+ "not_applicable": {
+  "_설명": "산업기업 루브릭이 안 맞는 업종 — 사람이 적는다(judgment_scores.csv score_basis 의 bank/reserve 표기 + unscored_reasons.json 의 은행 구조 사유를 그대로 옮김). 파이프라인은 여기 있는 종목을 자동 판정하지 않고 「모델 비적용」으로 비운다.",
+  "JPM": "은행 — score_basis rubric_1of5_bank_not_applicable",
+  "MUFG": "은행 — score_basis rubric_1of5_bank_not_applicable",
+  "CRCL": "준비금 구조 — score_basis rubric_1of5_reserve_structure_not_applicable",
+  "SOFI": "은행지주 · 비분류 대차대조표(ASC 942) — unscored_reasons.json 사유"
+ }
+}

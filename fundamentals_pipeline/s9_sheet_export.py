@@ -128,6 +128,10 @@ _LS = f'{OUT}/local_signals.json'
 LS = json.load(open(_LS, encoding='utf-8')) if os.path.exists(_LS) else {}
 LS_W, LS_C, LS_P = (LS.get('weekly_watch', {}), LS.get('recent_change', {}),
                     LS.get('prediction_check', {}))
+# 건전성 v2(2026-09-26 A6) — tools/health_score.py 산출물. 러너는 층 돌리기 전에 만들어 /home/claude/에 둔다.
+#   없으면 세 열이 빈다(지어내지 않는다). v1(judgment_scores.csv)은 여기서 손대지 않는다.
+_HV2 = '/home/claude/health_generated.csv'
+HV2 = ({r['ticker']: r for r in csv.DictReader(open(_HV2, encoding='utf-8-sig'))} if os.path.exists(_HV2) else {})
 # 밸류에이션 반증가능출력 4개 필드(9f층, 2026-09-04) — 읽기전용. 5개 밸류에이션 파일럿
 # 워크북(valuation_models/*.xlsx)의 Summary 탭에서 사람이 만든 목표주가·투자기간·논지·
 # 킬 기준을 그대로 옮긴다. 해제 없음(예측정확도와 같은 원칙 — 검증된 정적 자산이라 신선도로
@@ -301,7 +305,10 @@ COLS = [
 
     # ── 3단: 사람 손 — 재채점/워크북 편집/사람 소유 파일/외부 자료 수동 갱신
     ('verdict', '판정'), ('score', '투자점수'), ('attractiveness', '매력도'),
-    ('health_grade', '건전성등급'), ('health_points', '건전성점수'), ('key_multiple', '핵심배수'),
+    ('health_grade', '건전성등급'), ('health_points', '건전성점수'),
+    # 2026-09-26 A6 — 건전성 v2(tools/health_score.py · 정책 health_rubric.json). v1(사람) 옆에 나란히. 투자점수는 rubric의 source가 정한다.
+    ('health_v2', '건전성v2'), ('health_v2_grade', '건전성v2등급'), ('health_v2_basis', '건전성v2근거'),
+    ('key_multiple', '핵심배수'),
     ('scored_on', '채점일'),
     ('val_target', '목표주가'), ('val_horizon', '투자기간'),
     ('val_thesis', '논지'), ('val_kills', '킬기준'),
@@ -325,6 +332,9 @@ for t in sorted(U):
         'price': f'{PX[t]:.4f}' if t in PX else '', 'price_date': PXD.get(t, ''),
         'score': j['judgment_score'], 'verdict': j['verdict'],
         'health_grade': j['health_grade'], 'health_points': j['health_points'],
+        'health_v2': (HV2.get(t) or {}).get('health_v2', ''),
+        'health_v2_grade': (HV2.get(t) or {}).get('grade_v2', ''),
+        'health_v2_basis': (' · '.join(x for x in ((HV2.get(t) or {}).get('note', ''), (HV2.get(t) or {}).get('basis', '')) if x)),
         # ★ 2026-09-18 — 3층의 「신뢰도」 환산 곡선이 컨테이너 초기화로 유실됐다.
         #   지어내지 않고 비우기로 했으므로(사용자 결정) overall이 None일 수 있다.
         #   공란은 미달이 아니다 — core_gate.json 원칙 ②와 같은 취급이다.

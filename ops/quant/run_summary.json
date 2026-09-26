@@ -1,12 +1,12 @@
 {
  "measured_on": "2026-09-26",
- "ok": 604,
+ "ok": 597,
  "ng": 20,
- "died": 13,
+ "died": 14,
  "ran": 76,
  "skipped": 29,
  "steps": 105,
- "seconds": 26,
+ "seconds": 24,
  "layer_ok": {
   "s0_universe.py": 13,
   "s0b_prices.py": 7,
@@ -38,7 +38,6 @@
   "s9_sheet_export.py": 32,
   "s9ac_core_screen.py": 7,
   "s9m_tag_stall.py": 3,
-  "s9k_decision_boundary.py": 7,
   "s9s_doc_guard.py": 2,
   "s9l_ledgers.py": 9,
   "s9v_data_queue.py": 6,
@@ -58,6 +57,7 @@
  },
  "died_layers": [
   "extract_manifest.py",
+  "s9k_decision_boundary.py",
   "mutation_test.py",
   "gas_verify.js",
   "gas_sim.js",
