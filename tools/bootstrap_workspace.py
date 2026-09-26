@@ -39,7 +39,10 @@ import sys
 
 CODE_ROOT = 'fundamentals_pipeline'
 # 평평하게 — 파이프라인이 `/home/claude/<이름>`으로 읽는 것들
-FLAT_DIRS = ['ops/ledgers', 'ops/prices', 'ops/fundamentals', 'ops/ark', 'ops/quant']
+FLAT_DIRS = ['ops/ledgers', 'ops/prices', 'ops/fundamentals', 'ops/ark', 'ops/quant',
+             'ops/signals']   # 9q층의 스냅샷 이력(signal_history · local_change_events) — 2026-09-26 A0 2/2:
+                              #   이 둘이 없으면 매 실행이 「첫 적재」라 「최근변화」 열이 통째로 빈다. 러너가 돌고 나면
+                              #   run-pipeline.yml이 append된 파일을 ops/signals/ 로 되돌려 커밋한다(이력을 레포가 쌓는다).
 # 구조 그대로 — 코드가 `ops/…/…`라고 적어 둔 것들
 #   `s0b_prices.py`는 ops/filings/filings.txt를, 수집기는 ops/facts/facts.csv를 그 경로로 읽는다.
 #   여기를 평평하게 펴면 「없다」고 조용히 건너뛴다 — 오류가 아니라 침묵이라 더 위험하다.
@@ -159,13 +162,17 @@ def self_test():
         open(os.path.join(repo, 'tools', 'sheet_gap.py'), 'w').write('# 안 옮긴다\n')
         os.makedirs(os.path.join(repo, 'ops', 'valuation'))
         open(os.path.join(repo, 'ops', 'valuation', 'valuation_manifest.json'), 'w').write('{}')
+        os.makedirs(os.path.join(repo, 'ops', 'signals'))
+        open(os.path.join(repo, 'ops', 'signals', 'signal_history.csv'), 'w').write('run_date,ticker\n')
 
         jobs = plan(repo, home)
         dsts = sorted(os.path.relpath(d, home).replace('\\', '/') for _, d in jobs)
         chk('코드는 구조를 지키고 데이터는 평평하게 온다', dsts,
             ['daily_prices.csv', 'ops/filings/filings.txt', 'panel_merged.csv',
              'pipeline/s0_universe.py', 'rubric_score.py', 'run_pipeline.sh',
-             'valuation_models/valuation_manifest.json'])
+             'signal_history.csv', 'valuation_models/valuation_manifest.json'])
+        chk('9q층 스냅샷 이력은 HOME 바로 아래로 온다 (없으면 「최근변화」가 매번 첫 적재로 빈다)',
+            'signal_history.csv' in dsts, True)
         chk('밸류에이션 JSON은 valuation_models/ 로 이름을 바꿔 온다 (9f층이 그 경로로 읽는다)',
             'valuation_models/valuation_manifest.json' in dsts, True)
         chk('rubric_score.py 가 작업 공간에 같이 온다 (없으면 채점 층 8개가 통째로 안 돈다)',
@@ -179,14 +186,14 @@ def self_test():
             any('README.md' in d for _, d in jobs), False)
 
         made, skipped = apply(jobs, force=False)
-        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (7, 0))
+        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (8, 0))
         chk('사람 파일이 HOME 바로 아래에 온다',
             os.path.exists(os.path.join(home, 'panel_merged.csv')), True)
 
         # 두 번째 — 이미 있는 것을 말없이 덮지 않는다
         open(os.path.join(home, 'panel_merged.csv'), 'w').write('사람이 고친 값\n')
         made2, skipped2 = apply(plan(repo, home), force=False)
-        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 7))
+        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 8))
         chk('사람이 고친 값이 그대로다',
             open(os.path.join(home, 'panel_merged.csv')).read(), '사람이 고친 값\n')
         apply(plan(repo, home), force=True)
