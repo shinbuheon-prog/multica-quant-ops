@@ -1,0 +1,691 @@
+{
+ "generated_from": "sheet_export.csv + kill_status.csv",
+ "n_flags": 8,
+ "tickers": {
+  "AAOI": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "AAPL": {
+   "n": 3,
+   "on": [
+    "킬",
+    "코어",
+    "논지"
+   ],
+   "kill": "미발동",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ABT": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ALAB": {
+   "n": 3,
+   "on": [
+    "돌파",
+    "코어",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "AMZN": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "판정불가",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ANET": {
+   "n": 3,
+   "on": [
+    "킬",
+    "코어",
+    "논지"
+   ],
+   "kill": "미발동",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ATI": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "AVAV": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "AVGO": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "BE": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "BEAM": {
+   "n": 3,
+   "on": [
+    "여력",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "BKR": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "BWXT": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "CCJ": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "COHR": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "판정불가",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "COIN": {
+   "n": 4,
+   "on": [
+    "킬",
+    "돌파",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미발동",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "CRCL": {
+   "n": 3,
+   "on": [
+    "돌파",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "CRSP": {
+   "n": 3,
+   "on": [
+    "여력",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "CRWD": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ENPH": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ETN": {
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "FORM": {
+   "n": 1,
+   "on": [
+    "코어"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "GLW": {
+   "n": 3,
+   "on": [
+    "돌파",
+    "코어",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "GOOGL": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "HOOD": {
+   "n": 3,
+   "on": [
+    "ARK",
+    "코어",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "INSM": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "IONQ": {
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ISRG": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "JNJ": {
+   "n": 2,
+   "on": [
+    "코어",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "JPM": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "LEU": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "LHX": {
+   "n": 3,
+   "on": [
+    "여력",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "LLY": {
+   "n": 3,
+   "on": [
+    "돌파",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MDT": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MP": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MRK": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MRVL": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MSFT": {
+   "n": 2,
+   "on": [
+    "코어",
+    "논지"
+   ],
+   "kill": "판정불가",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "MUFG": {
+   "n": 2,
+   "on": [
+    "코어",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "NEE": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "NRIX": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "NTRA": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "코어"
+   ],
+   "kill": "판정불가",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "NTSK": {
+   "n": 0,
+   "on": [],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "NVTS": {
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "OII": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "OKLO": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ON": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "ORCL": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PANW": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PATH": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PFE": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PLTR": {
+   "n": 3,
+   "on": [
+    "ARK",
+    "코어",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PLUG": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PSNL": {
+   "n": 3,
+   "on": [
+    "여력",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "PTC": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "QBTS": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "QCOM": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "QS": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "RGTI": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "RKLB": {
+   "n": 3,
+   "on": [
+    "돌파",
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "RMBS": {
+   "n": 2,
+   "on": [
+    "돌파",
+    "코어"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "RVMD": {
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "SOFI": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "SPCX": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "TEM": {
+   "n": 1,
+   "on": [
+    "ARK"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "TENB": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "정성",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "TSLA": {
+   "n": 2,
+   "on": [
+    "ARK",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "TWST": {
+   "n": 1,
+   "on": [
+    "ARK"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "VRT": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  },
+  "XOM": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": []
+  }
+ }
+}
