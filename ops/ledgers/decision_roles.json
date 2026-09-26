@@ -146,6 +146,18 @@
    "출처": "judgment_scores.csv",
    "사람열": "health_points"
   },
+  "건전성v2": {
+   "역할": "R",
+   "출처": "tools/health_score.py — ops/metrics/derived.csv 비율 × ops/ledgers/health_rubric.json(정책). 사람 v1(건전성점수)과 별개 · 2026-09-26"
+  },
+  "건전성v2등급": {
+   "역할": "R",
+   "출처": "건전성v2 → health_rubric.json grades 경계"
+  },
+  "건전성v2근거": {
+   "역할": "R",
+   "출처": "항목별 점수와 비율(되짚기용 텍스트) — health_score.py"
+  },
   "거래비용bp": {
    "역할": "R",
    "출처": "costs.csv · 거래대금에서 계산"
