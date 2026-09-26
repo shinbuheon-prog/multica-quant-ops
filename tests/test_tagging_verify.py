@@ -23,6 +23,8 @@ def _vocab() -> Vocab:
 
 
 def _asset(path: str = "a.md", *, meaning: str = "", cls: str = "그래프밖", **kwargs: object) -> Asset:
+    if meaning:
+        kwargs.setdefault("authored_by", "세션")  # 의미가 있으면 적은이도 있어야 검사 ④를 지난다
     return Asset(
         asset_id=f"repo:{path}",
         scope=Scope.QUANT,

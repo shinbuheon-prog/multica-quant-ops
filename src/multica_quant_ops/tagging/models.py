@@ -68,6 +68,8 @@ AFFILIATION_BY_SCOPE = {
     Scope.UNKNOWN: "미정",
 }
 AFFILIATIONS = ("회사", "개인", "미정")
+# 누가 적었나 — HumanLabels.authored_by의 값. 어휘에는 「적은이_사람」처럼 접두를 붙여 선언한다.
+AUTHORS = ("사람", "세션")
 
 
 class Locus(str, Enum):
@@ -193,6 +195,15 @@ class HumanLabels:
     비면 `to_json`이 키를 아예 안 쓴다 — 기존 자산 줄을 바이트 그대로 두려는 것이다
     (`RuleLabels.members`와 같은 이유).
     """
+    authored_by: str = ""
+    """이 H를 누가 적었나 — 사람 · 세션 (2026-09-26 추가).
+
+    H 블록은 「사람 판단」 칸이지만, 실제로는 세션(Claude)이 파일 머리글·코드를 근거로 옮겨 적은
+    것이 대부분이다. 그 둘을 가르지 않으면 원칙 ①(H·R·G를 섞지 않는다)이 이름뿐이 된다.
+    · 세션 — 옮겨 적었다. 근거가 있지만 사람이 확인하지 않았다(씨앗 도구가 쓰는 유일한 값)
+    · 사람 — 사람이 적었거나 `tag confirm`으로 확인했다
+    비면 키를 안 쓴다(affiliation과 같은 이유). 의미가 있는데 비어 있으면 검사 ④가 잡는다.
+    """
 
     def is_empty(self) -> bool:
         return self == HumanLabels()
@@ -207,6 +218,7 @@ class HumanLabels:
             "evidence": self.evidence,
             "authored_on": self.authored_on,
             **({"affiliation": self.affiliation} if self.affiliation else {}),
+            **({"authored_by": self.authored_by} if self.authored_by else {}),
         }
 
     @classmethod
@@ -220,6 +232,7 @@ class HumanLabels:
             evidence=_as_str(payload.get("evidence")),
             authored_on=_as_str(payload.get("authored_on")),
             affiliation=_as_str(payload.get("affiliation")),
+            authored_by=_as_str(payload.get("authored_by")),
         )
 
 

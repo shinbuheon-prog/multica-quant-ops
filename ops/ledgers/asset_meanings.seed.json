@@ -19,7 +19,9 @@
    "아닌것": "레포가 돌리는 코드가 아니다. 사람이 시트에 붙여 넣어야 도는 배포본이다",
    "소유자": "사람",
    "근거": "fundamentals_pipeline/gas/Code.gs 머리글 + 온톨로지.md",
-   "경로": "fundamentals_pipeline/gas/Code.gs"
+   "경로": "fundamentals_pipeline/gas/Code.gs",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "abb_ABBN_detail.json",
@@ -27,7 +29,9 @@
    "의미": "관심종목 ABBN ABB(스위스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#abb_ABBN_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#abb_ABBN_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ajinomoto_2802_detail.json",
@@ -35,7 +39,9 @@
    "의미": "관심종목 2802 아지노모토(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#ajinomoto_2802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#ajinomoto_2802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ark_holdings_20260611.json",
@@ -44,7 +50,9 @@
    "아닌것": "최신본이 아니다. 최신은 ark_holdings_20260904.json이다",
    "소유자": "외부",
    "근거": "ops/ledgers/폴더안내.md",
-   "경로": "ops/ark/ark_holdings_20260611.json"
+   "경로": "ops/ark/ark_holdings_20260611.json",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ark_holdings_20260904.json",
@@ -52,7 +60,9 @@
    "의미": "ARK 편입 종목 09/04 기준 파싱 원본. 시트 「ARK편입수」가 읽는 최신 파일",
    "아닌것": "실시간 조회가 아니다. 날짜가 박힌 스냅샷이고 30일 SLA가 붙어 있다",
    "소유자": "외부",
-   "근거": "ops/ledgers/폴더안내.md + sla.json#ark_holdings"
+   "근거": "ops/ledgers/폴더안내.md + sla.json#ark_holdings",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "arqit_ARQQ_detail.json",
@@ -60,7 +70,9 @@
    "의미": "관심종목 ARQQ 아킷퀀텀의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#arqit_ARQQ_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#arqit_ARQQ_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "av_dividend_coverage.csv",
@@ -68,7 +80,9 @@
    "의미": "배당 유무를 확인한 종목 목록 — 「배당 없음」과 「안 알아봄」을 가르는 파일",
    "아닌것": "배당 금액이 아니다. 확인 여부 쪽이고, 그 구분이 이 파일의 존재 이유다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/폴더안내.md#06표 + constraints_ledger.json#9"
+   "근거": "ops/ledgers/폴더안내.md#06표 + constraints_ledger.json#9",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "av_dividends.csv",
@@ -76,7 +90,9 @@
    "의미": "수정주가 검산용 Alpha Vantage 배당 기록. 배당락일 기준이고 2026-04-01 이후만 담는다 — 원종가를 가진 구간이 그만큼이라서다",
    "아닌것": "배당이 없는 종목 목록이 아니다. 여기 이름이 없으면 「배당이 없다」가 아니라 「아직 안 받아 왔다」이고, 둘을 섞으면 대조군이 대조군이 아니게 된다(실제로 BWXT·GLW·VRT를 그렇게 잘못 셌다)",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/av_dividends.csv#머리글(SOURCE·NOTE 7줄) + fundamentals_pipeline/s9p_adj_verify.py#docstring"
+   "근거": "ops/ledgers/av_dividends.csv#머리글(SOURCE·NOTE 7줄) + fundamentals_pipeline/s9p_adj_verify.py#docstring",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "av_overview_stage2.json",
@@ -84,7 +100,9 @@
    "의미": "Alpha Vantage 원천 스냅샷. Stage 2 공식형 적정가치가 이걸 읽는다",
    "아닌것": "적정가치 결과가 아니다. 그 입력인 원천 스냅샷이다",
    "소유자": "외부",
-   "근거": "fundamentals_pipeline/verify_pipeline.py#712 + layer_graph.json#light_valuation_calc.py.label"
+   "근거": "fundamentals_pipeline/verify_pipeline.py#712 + layer_graph.json#light_valuation_calc.py.label",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "budgets.json",
@@ -92,7 +110,9 @@
    "의미": "비용 한도 대장. 한도와 함께 「넘기면」과 「끊기면」 두 칸을 적는다",
    "아닌것": "실제 사용량이 아니다. 정책 쪽이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1517"
+   "근거": "ops/ledgers/온톨로지.md#1517",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "change_events.csv",
@@ -100,7 +120,9 @@
    "의미": "등급변경·50일선돌파·200일선돌파·급변을 append로 쌓는 표C",
    "아닌것": "주간 스냅샷이 아니다 — 그건 ticker_status.csv이고 매주 통째로 덮어쓴다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#40"
+   "근거": "ops/ledgers/온톨로지.md#40",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "consensus_latest.csv",
@@ -108,7 +130,9 @@
    "의미": "세션이 consensus_collect.py로 넣은 최신 애널리스트 컨센서스",
    "아닌것": "자동 갱신물이 아니다. 세션이 넣을 때만 갱신된다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#58"
+   "근거": "ops/ledgers/온톨로지.md#58",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_ledger.json",
@@ -116,7 +140,9 @@
    "의미": "못 하는 일 / 아직 안 한 일 / 끝난 일 대장 (FIXED·GOAL·DONE)",
    "아닌것": "틀렸던 것 대장이 아니다 — 그건 defect_ledger.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#655 + 폴더안내.md"
+   "근거": "ops/ledgers/온톨로지.md#655 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "core_gate.json",
@@ -124,7 +150,9 @@
    "의미": "코어 게이트 정책 한 곳. core_gate.py가 이 선언으로 판정한다",
    "아닌것": "후보를 고르지 않는다. 통과했는지만 적는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#46,1564"
+   "근거": "ops/ledgers/온톨로지.md#46,1564",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "core_watch.csv",
@@ -132,7 +160,9 @@
    "의미": "사람이 적은 코어(집중모니터링) 편입 상태",
    "아닌것": "판정이 아니다. 파이프라인은 옮기기만 하고 게이트 밖 종목을 넣어도 막지 않는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#47"
+   "근거": "ops/ledgers/온톨로지.md#47",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "decision_roles.json",
@@ -140,7 +170,9 @@
    "의미": "지표 시트 45열이 각각 H(사람 판단)·R(규칙)·G(가이드) 중 무엇인지의 선언",
    "아닌것": "값이 아니다 — 값은 sheet_export.csv에 있고 이건 그 값의 성질이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/decision_roles.json#_원칙"
+   "근거": "ops/ledgers/decision_roles.json#_원칙",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "deep_analysis_index.csv",
@@ -148,7 +180,9 @@
    "의미": "심층분석 색인 (사람 소유·append 전용). ticker·analyzed_on·skill_score·skill_verdict·file·note",
    "아닌것": "덮어쓰는 표가 아니다. 아래로만 쌓고 옛 행은 지우지 않는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md + 온톨로지.md#49,1652"
+   "근거": "ops/ledgers/폴더안내.md + 온톨로지.md#49,1652",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "defect_ledger.json",
@@ -156,7 +190,9 @@
    "의미": "틀렸던 것 대장. 무엇이 틀렸고 지금 그걸 막는 검사가 무엇인지",
    "아닌것": "못 하는 일 목록이 아니다 — 그건 constraints_ledger.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md"
+   "근거": "ops/ledgers/폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "drive_manifest.json",
@@ -164,7 +200,9 @@
    "의미": "Drive 무결성 매니페스트 — 해시 기준값만 남기고 업로드는 하지 않는다",
    "아닌것": "업로드 기록이 아니다. 업로드했다는 사실은 drive_sync_state.json이 적는다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_drive_manifest.py.label + s9t_drive_sync.py#51"
+   "근거": "layer_graph.json#build_drive_manifest.py.label + s9t_drive_sync.py#51",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "drive_sync_state.json",
@@ -172,7 +210,9 @@
    "의미": "Drive 업로드 동기화 상태. 확인한 사실만 적는다",
    "아닌것": "업로드 실행 기록이 아니다. 「일치」와 「확인 안 함」을 일부러 갈라 둔 파일이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#168,207"
+   "근거": "ops/ledgers/온톨로지.md#168,207",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "external_runs.json",
@@ -180,7 +220,9 @@
    "의미": "외부 실행(Actions 등) 기록. 상태는 세션이 조회해 적고 도착은 검사가 파일에서 확인한다",
    "아닌것": "자동 수집물이 아니다. 상태 칸은 사람이 적는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1274"
+   "근거": "ops/ledgers/온톨로지.md#1274",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "feedback_export.csv",
@@ -188,7 +230,9 @@
    "의미": "GAS exportFeedback_()가 「피드백」 시트를 통째로 내보낸 CSV",
    "아닌것": "증분이 아니다. 매번 시트 전체를 다시 내보낸 것이다",
    "소유자": "외부",
-   "근거": "fundamentals_pipeline/s9b_feedback.py#4,16,20 + gas/Code.gs#266"
+   "근거": "fundamentals_pipeline/s9b_feedback.py#4,16,20 + gas/Code.gs#266",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "filing_alerts.csv",
@@ -196,7 +240,9 @@
    "의미": "관심종목 공시 자동 감지가 「정밀분석 필요」로 판단한 공시만 남긴 표",
    "아닌것": "공시 전량이 아니다. 접수일 레지스트리는 filings.txt 쪽이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#37"
+   "근거": "ops/ledgers/온톨로지.md#37",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "furukawa_5801_detail.json",
@@ -204,7 +250,9 @@
    "의미": "관심종목 5801 후루카와전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#furukawa_5801_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#furukawa_5801_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "github_sheet_export_source.gs",
@@ -213,7 +261,9 @@
    "아닌것": "Code.gs 전체가 아니다. 시트가 읽는 경로만 바꾼 조각이다",
    "소유자": "사람",
    "근거": "ops/ledgers/constraints_ledger.json#11 + 온톨로지.md#846",
-   "경로": "gas/cowork_sheet_bridge/github_sheet_export_source.gs"
+   "경로": "gas/cowork_sheet_bridge/github_sheet_export_source.gs",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "gsyuasa_6674_detail.json",
@@ -221,7 +271,9 @@
    "의미": "관심종목 6674 GS유아사(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#gsyuasa_6674_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#gsyuasa_6674_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hanwha_012450_detail.json",
@@ -229,7 +281,9 @@
    "의미": "관심종목 012450 한화에어로스페이스의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hanwha_012450_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hanwha_012450_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hd_009540_detail.json",
@@ -237,7 +291,9 @@
    "의미": "관심종목 009540 HD한국조선해양의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hd_009540_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hd_009540_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hds_6324_detail.json",
@@ -245,7 +301,9 @@
    "의미": "관심종목 6324 하모닉드라이브시스템즈(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hds_6324_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hds_6324_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "health5b.txt",
@@ -269,7 +327,9 @@
    "의미": "관심종목 307950 현대오토에버의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hyundaiautoever_307950_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hyundaiautoever_307950_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ipsen_IPSEY_detail.json",
@@ -277,7 +337,9 @@
    "의미": "관심종목 IPSEY 입센(프랑스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#ipsen_IPSEY_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#ipsen_IPSEY_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores.csv",
@@ -286,7 +348,9 @@
    "아닌것": "자동 계산물이 아니다. 어떤 수집기도 다시 만들지 못하고, 이것 하나가 층 검사 170↔452를 갈랐다",
    "소유자": "사람",
    "근거": "ops/ledgers/온톨로지.md#1121,1717 + tools/rebuild_judgment_scores.py#22-26 + ops/ledgers/judgment_scores_복원경위.md",
-   "경로": "ops/ledgers/judgment_scores.csv"
+   "경로": "ops/ledgers/judgment_scores.csv",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores_복원경위.md",
@@ -295,7 +359,9 @@
    "아닌것": "채점 결과가 아니다. 점수는 judgment_scores.csv에 있고 이것은 그 파일을 인용하기 전에 읽어야 할 경위서다. analyst_upside_pct가 비어 있는 것은 실수가 아니라 결정이라는 사실이 여기에만 적혀 있다",
    "소유자": "사람",
    "근거": "파일 자체 머리글 — 「이 파일을 인용하기 전에 이 문서를 먼저 읽으십시오」",
-   "경로": "ops/ledgers/judgment_scores_복원경위.md"
+   "경로": "ops/ledgers/judgment_scores_복원경위.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores_복원본_20260918.csv",
@@ -303,7 +369,9 @@
    "의미": "2026-09-18 사고 뒤 되살린 채점 원장 후보본. 제자리에 앉히는 일은 사람이 한다",
    "아닌것": "원장 자체가 아니다. judgment_scores.csv로 이름을 바꿔 앉힐지는 사람이 정한다",
    "소유자": "사람",
-   "근거": "tools/rebuild_judgment_scores.py#13-14 + docs/고도화현황점검_20260918.md#139"
+   "근거": "tools/rebuild_judgment_scores.py#13-14 + docs/고도화현황점검_20260918.md#139",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "layer_graph.json",
@@ -311,7 +379,9 @@
    "의미": "94개 층의 읽기·쓰기 지도. 무엇이 무엇에서 나오는지의 유일한 근거",
    "아닌것": "실행 순서표가 아니다 — 순서는 run_pipeline.sh가 정한다",
    "소유자": "파이프라인",
-   "근거": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다"
+   "근거": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "light_valuation.json",
@@ -319,7 +389,9 @@
    "의미": "detail_file이 없는 전 종목의 그레이엄 넘버 공식형 적정가치. 대상은 매번 동적으로 뽑는다",
    "아닌것": "수작업 DCF가 아니다. 성장률·할인율 가정이 없는 공식형이고 고정 22종목도 아니다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#25-27"
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#25-27",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "macro_series.csv",
@@ -327,7 +399,9 @@
    "의미": "AV 6종 + FRED 2종(주택허가·미시간심리) 최근 26개월 사본. source·fetched_on 포함",
    "아닌것": "국면 판정이 아니다. LEI 카드는 표시만 하고 판정하지 않는다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#1622 + sla.json#macro_fetch"
+   "근거": "ops/ledgers/온톨로지.md#1622 + sla.json#macro_fetch",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "mitsubishielectric_6503_detail.json",
@@ -335,7 +409,9 @@
    "의미": "관심종목 6503 미쓰비시전기(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#mitsubishielectric_6503_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#mitsubishielectric_6503_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "nabtesco_6268_detail.json",
@@ -343,7 +419,9 @@
    "의미": "관심종목 6268 나브테스코(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#nabtesco_6268_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#nabtesco_6268_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "nbim_exclusion_snapshot_20260908.json",
@@ -351,7 +429,9 @@
    "의미": "NBIM 배제 목록을 이 시스템이 nbim.no에서 조회해 만든 날짜 스냅샷",
    "아닌것": "사람이 적은 것이 아니다. 85개 티커 전수 대조로 BWXT·LHX 2건을 확인했다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#38 + sla.json#nbim_exclusion"
+   "근거": "ops/ledgers/온톨로지.md#38 + sla.json#nbim_exclusion",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "oxford_OXIG_detail.json",
@@ -359,7 +439,9 @@
    "의미": "관심종목 OXIG 옥스포드인스트루먼츠(영국)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#oxford_OXIG_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#oxford_OXIG_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_crosssum.json",
@@ -367,7 +449,9 @@
    "의미": "공시 원문이 스스로 밝힌 누계. 패널 셀에는 안 들어가고 분기 전기(轉記) 검산에만 쓴다",
    "아닌것": "패널 값이 아니다. 분기를 잘못 옮겨 적으면 합이 안 맞는 것을 잡는 대조용이다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/verify_pipeline.py#1393"
+   "근거": "fundamentals_pipeline/verify_pipeline.py#1393",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged.csv",
@@ -375,7 +459,9 @@
    "의미": "분기 재무 원본 패널. 사람이 공시 원문을 읽고 넣은 값을 포함한다",
    "아닌것": "정규화본이 아니다. 1층이 이걸 읽어 panel_pit.csv를 만든다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md#06표"
+   "근거": "ops/ledgers/폴더안내.md#06표",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged_보강본_20260918.csv",
@@ -383,7 +469,9 @@
    "의미": "SEC 팩트 재수집분으로 보강한 분기 재무 패널 — 8종목 70행, provenance 전부 「SEC XBRL 자동」",
    "아닌것": "원본 패널이 아니다. 원본은 panel_merged.csv(688행)이고 이건 그 위에 덧댈 보강분이다",
    "소유자": "파이프라인",
-   "근거": "파일의 note 열(70행 전부 「SEC companyfacts 최초 공시값 (tools/fill_panel_from_facts.py)」) + provenance 열"
+   "근거": "파일의 note 열(70행 전부 「SEC companyfacts 최초 공시값 (tools/fill_panel_from_facts.py)」) + provenance 열",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "portfolio-dashboard_v1_backup.html",
@@ -391,7 +479,9 @@
    "의미": "통합 대시보드의 진짜 원본 템플릿. s4_view가 「4층 화면 주입」마다 여기에 주입한다",
    "아닌것": "백업본이 아니다. 이름은 backup이지만 이게 원본이고, 여기를 고쳐야 파이프라인 재실행 후에도 남는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#595"
+   "근거": "ops/ledgers/온톨로지.md#595",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "posco_022100_detail.json",
@@ -399,7 +489,9 @@
    "의미": "관심종목 022100 포스코DX의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#posco_022100_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#posco_022100_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "prediction_accuracy.csv",
@@ -407,7 +499,9 @@
    "의미": "90거래일 뒤 실현수익률과 대조한 예측 정확도",
    "아닌것": "과정이 옳았는가가 아니다. 판정이 실제로 맞았는가라는 다른 축이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#36,993"
+   "근거": "ops/ledgers/온톨로지.md#36,993",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "price_keys.json",
@@ -415,7 +509,9 @@
    "의미": "워크북 74종목의 가격키 — 어느 시세 피드를 어느 통화로 읽어야 하는가",
    "아닌것": "시세가 아니다. 시세를 어디서 읽을지의 지정이고, 통화 불일치 판정의 근거다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py#3 + 온톨로지.md#296"
+   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py#3 + 온톨로지.md#296",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_backtest.html",
@@ -423,7 +519,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션12 백테스트 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_backtest_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_backtest_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_extra.html",
@@ -431,7 +529,9 @@
    "의미": "운영큐 섹션 꼬리에 붙는 블록. 「다음에 할 일」 상자를 정확히 하나 갖고, 섹션 7~12가 그 상자 앞에 끼워진다",
    "아닌것": "번호가 붙은 섹션이 아니다. 섹션들을 받아 담는 그릇 쪽이고, 앵커가 하나가 아니면 빌드가 멈춘다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#1135-1155 (_anchor='<div class=\"pend\">' · assert count==1)"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1135-1155 (_anchor='<div class=\"pend\">' · assert count==1)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "quant_hardening.html",
@@ -439,7 +539,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션9 강화 3건 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_hardening_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_hardening_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_hero.html",
@@ -447,7 +549,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭 맨 앞의 히어로 카드",
    "아닌것": "섹션이 아니다. 경고 상자 앞, 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_ic.html",
@@ -455,7 +559,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션7 IC 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_ic_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_ic_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_leverage_ref.html",
@@ -463,7 +569,9 @@
    "의미": "도입부에 붙는 레버리지 참고 블록",
    "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_price.html",
@@ -471,7 +579,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션11 시세 시계 분리 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_price_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_price_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_score5.html",
@@ -479,7 +589,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8 신규5 채점 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_score5_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_score5_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_score5b.html",
@@ -487,7 +599,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8b 신규5b 채점 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_score5b_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_score5b_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_sheet.html",
@@ -495,7 +609,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션10 GAS 시트 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_sheet_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_sheet_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_tripod.html",
@@ -503,7 +619,9 @@
    "의미": "히어로 카드 옆에 붙는 삼각대 도입 블록",
    "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "rebuild_queue_state.csv",
@@ -511,7 +629,9 @@
    "의미": "재빌드 대기 큐에서 사람이 처리했다고 적은 상태",
    "아닌것": "대기 목록 자체가 아니다. 처리 표시 쪽이고, 적힌 건은 큐에서 빠진다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#42,1327"
+   "근거": "ops/ledgers/온톨로지.md#42,1327",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "resonac_4004_detail.json",
@@ -519,7 +639,9 @@
    "의미": "관심종목 4004 레조낙 홀딩스(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#resonac_4004_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#resonac_4004_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "review_report8.json",
@@ -535,7 +657,9 @@
    "의미": "시세 시계 분리(v2.1) 당시의 검토 기록",
    "아닌것": "미연결 산출물이 아니다. 그때의 판단 근거를 남긴 감사기록이라 하류 소비자가 없는 게 맞다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/unused_outputs.json#review_v21.json.사유"
+   "근거": "ops/ledgers/unused_outputs.json#review_v21.json.사유",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "robostar_090360_detail.json",
@@ -543,7 +667,9 @@
    "의미": "관심종목 090360 로보스타의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#robostar_090360_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#robostar_090360_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "routines.json",
@@ -551,7 +677,9 @@
    "의미": "운영 루틴 정책 — 무엇·언제·누가·허용 경과일",
    "아닌것": "실행 이력이 아니다. 마지막으로 한 날은 일부러 안 적고 실물 파일에서 계산한다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1634 + 폴더안내.md"
+   "근거": "ops/ledgers/온톨로지.md#1634 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "run_baseline.json",
@@ -559,7 +687,9 @@
    "의미": "직전 실행의 기준선. 9u층이 「지난 실행 대비 줄어든 것」을 이걸로 드러낸다",
    "아닌것": "다시 만들 수 있는 값이 아니다. 재실행하면 오늘 값으로 덮여 사고 이전 기준선이 영영 사라진다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#s9u_run_delta.py.label + ops/ledgers/온톨로지.md#1261"
+   "근거": "layer_graph.json#s9u_run_delta.py.label + ops/ledgers/온톨로지.md#1261",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "run_pipeline.sh",
@@ -568,7 +698,9 @@
    "아닌것": "층 지도가 아니다. 지도는 layer_graph.json이고 이건 실행 순서다",
    "소유자": "파이프라인",
    "근거": "ops/ledgers/온톨로지.md (7회 언급)",
-   "경로": "fundamentals_pipeline/run_pipeline.sh"
+   "경로": "fundamentals_pipeline/run_pipeline.sh",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "s1_normalize.py",
@@ -577,7 +709,9 @@
    "아닌것": "원본 패널이 아니다. panel_merged.csv를 읽어 panel_pit.csv를 만드는 쪽이다",
    "소유자": "파이프라인",
    "근거": "layer_graph.json#s1_normalize.py.label",
-   "경로": "fundamentals_pipeline/pipeline/s1_normalize.py"
+   "경로": "fundamentals_pipeline/pipeline/s1_normalize.py",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sa_probe.csv",
@@ -585,7 +719,9 @@
    "의미": "쓰이지 않는 잔재. 실물은 「probe,ok / 1,2」 두 줄이 전부이고 지금 이것을 읽는 층도 코드도 없다",
    "아닌것": "검사가 읽는 내부 파일이 아니다 — 폴더안내.md가 그렇게 묶어 두었지만 2026-09-18 확인 시점에 읽는 곳이 0건이다",
    "소유자": "사람",
-   "근거": "실물 13바이트 + layer_graph.json 읽는층 0 + 레포 전체 grep 0건 (2026-09-18 확인)"
+   "근거": "실물 13바이트 + layer_graph.json 읽는층 0 + 레포 전체 grep 0건 (2026-09-18 확인)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "samsungheavy_010140_detail.json",
@@ -593,7 +729,9 @@
    "의미": "관심종목 010140 삼성중공업의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#samsungheavy_010140_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#samsungheavy_010140_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score5_full.json",
@@ -601,7 +739,9 @@
    "의미": "신규5 정식 채점 (5항목) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score5_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score5_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score5b_full.json",
@@ -609,7 +749,9 @@
    "의미": "신규5b 정식 채점 (ETN·LHX·LLY·OKLO·TWST) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score5b_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score5b_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score6_full.json",
@@ -617,7 +759,9 @@
    "의미": "신규6 정식 채점 (NRIX·PSNL) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score6_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score6_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sla.json",
@@ -625,7 +769,9 @@
    "의미": "항목별 허용 경과일. 「며칠째」가 괜찮은 건지 판단하는 유일한 기준",
    "아닌것": "신선도 값이 아니다 — 값은 매 실행 재고, 이건 넘으면 안 되는 선이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/폴더안내.md"
+   "근거": "ops/ledgers/폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "snapshot_history.csv",
@@ -633,7 +779,9 @@
    "의미": "관심종목 주간 스냅샷의 누적 이력(표A). 대시보드 「0. 주간관측 트렌드」가 최근 8주를 읽는다",
    "아닌것": "주간 현황이 아니다. 매주 통째로 덮어쓰는 것은 ticker_status.csv이고 이건 아래로 쌓는 쪽이다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#470-486 (열 date·n_tickers·below_ma50·below_ma200·grade_a~f·avg_upside_pct·note를 그대로 읽는다)"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#470-486 (열 date·n_tickers·below_ma50·below_ma200·grade_a~f·avg_upside_pct·note를 그대로 읽는다)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "strategy_allocation_applied.csv",
@@ -641,7 +789,9 @@
    "의미": "실제로 적용된 전략 배분 (v4 = v3 숫자 + 시세 미확보 표시)",
    "아닌것": "제안 배분이 아니다. 적용된 쪽이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md + constraints_ledger.json#15"
+   "근거": "ops/ledgers/폴더안내.md + constraints_ledger.json#15",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sumitomo_5802_detail.json",
@@ -649,7 +799,9 @@
    "의미": "관심종목 5802 스미토모 전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#sumitomo_5802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#sumitomo_5802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "tdk_6762_detail.json",
@@ -657,7 +809,9 @@
    "의미": "관심종목 6762 TDK(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#tdk_6762_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#tdk_6762_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "terms.json",
@@ -665,7 +819,9 @@
    "의미": "기계가 읽는 이름 사전. 지표 시트 45열의 정의·소유자·원천·헷갈리는 짝",
    "아닌것": "산문 설명이 아니다 — 그건 온톨로지.md이고, 이건 검사가 읽는 쪽이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/terms.json#_규칙"
+   "근거": "ops/ledgers/terms.json#_규칙",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ticker_status.csv",
@@ -673,7 +829,9 @@
    "의미": "관심종목 주간 스냅샷(표B). 매주 통째로 덮어쓴다",
    "아닌것": "이력이 아니다. 누적은 snapshot_history.csv가 한다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#39"
+   "근거": "ops/ledgers/온톨로지.md#39",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "unified45.html",
@@ -681,7 +839,9 @@
    "의미": "85종목 통합표 셸 — build_ops_dash가 __ALLROWS_JSON__을 치환해 채운다",
    "아닌것": "45종목 표가 아니다. 변수명 unified45는 최초 도입 당시 이름을 그대로 쓰는 식별자일 뿐 화면에 안 나온다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#1377,1455"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1377,1455",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "unused_outputs.json",
@@ -689,7 +849,9 @@
    "의미": "만들어 놓고 아무도 안 읽는 산출물과 그 사유 (기준선·감사기록·미연결)",
    "아닌것": "결함 목록이 아니다. 미연결이 곧 일감이라는 뜻이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/unused_outputs.json#_설명 + 폴더안내.md"
+   "근거": "ops/ledgers/unused_outputs.json#_설명 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "valuation_freshness.json",
@@ -697,7 +859,9 @@
    "의미": "워크북 Summary!A2의 「기준: YYYY-MM-DD 종가」 한 줄을 파싱한 신선도",
    "아닌것": "값을 지우는 판정이 아니다. 낡았다는 사실을 표시만 한다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#55,251"
+   "근거": "ops/ledgers/온톨로지.md#55,251",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "valuation_manifest.json",
@@ -705,7 +869,9 @@
    "의미": "밸류에이션 워크북 Summary 탭에서 뽑은 종목별 매니페스트 (rubric_version 포함)",
    "아닌것": "워크북 자체가 아니다. extract_manifest.py가 xlsx에서 읽어 만든 색인이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#230,243"
+   "근거": "ops/ledgers/온톨로지.md#230,243",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "vintage_복원본_20260918.csv",
@@ -713,7 +879,9 @@
    "의미": "살아남은 화면에 박혀 있던 vintage 23행을 동결한 답지",
    "아닌것": "재계산본이 아니다. 화면에 남아 있던 증거를 그대로 굳힌 것이라 대조 기준으로 쓴다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py#11,189"
+   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py#11,189",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "watchlist_priceonly_export.csv",
@@ -721,7 +889,9 @@
    "의미": "가격만 보는 관심종목 내보내기(9ag층 산출물). 원본 15열 + 병합 2열",
    "아닌것": "채점 대상이 아니다. GAS refreshWatchlist()가 별도 시트로 뿌린다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#50,1656,1669"
+   "근거": "ops/ledgers/온톨로지.md#50,1656,1669",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "watchlist_researched_manifest.json",
@@ -729,7 +899,9 @@
    "의미": "심층분석이 끝난 관심종목 명부 — 티커별 detail_file·researched_on·method",
    "아닌것": "분석 결과가 아니다. 어느 종목이 끝났고 파일이 어디 있는지를 가리키는 색인이다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#205-217"
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#205-217",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "workbook_exclusions.json",
@@ -737,7 +909,9 @@
    "의미": "밸류에이션 워크북을 만들지 않은 종목과 그 사유·다시 볼 조건",
    "아닌것": "누락이 아니다. 의도된 축소이고 조건이 붙어 있다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#893,1018"
+   "근거": "ops/ledgers/온톨로지.md#893,1018",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "온톨로지.md",
@@ -745,7 +919,9 @@
    "의미": "이 시스템의 점수·라벨 필드 사전. 새 필드를 만들 때 코드보다 먼저 갱신한다",
    "아닌것": "자산 라벨 사전이 아니다 — 그건 tag_vocab.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#필드-사전"
+   "근거": "ops/ledgers/온톨로지.md#필드-사전",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "폴더안내.md",
@@ -753,7 +929,9 @@
    "의미": "기기 대장 폴더 안내 — 어느 폴더에 무엇이 있고 언제 열어 보는가",
    "아닌것": "용어 사전이 아니다. 그건 온톨로지.md다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md 자체"
+   "근거": "ops/ledgers/폴더안내.md 자체",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "grouping.py",
@@ -762,7 +940,9 @@
    "아닌것": "같은 내용인지 보는 것이 아니다. 구글 Docs는 지문을 주지 않아 바이트로 못 비교하고, 이 모듈은 이름만 본다 — 그래서 결과는 「같은 것으로 보인다」이지 「같다」가 아니다",
    "소유자": "파이프라인",
    "근거": "2026-09-21 Drive 실측(파일 133 → 묶음 67) + tests/test_tagging_grouping.py의 실측 제목 21벌",
-   "경로": "src/multica_quant_ops/tagging/grouping.py"
+   "경로": "src/multica_quant_ops/tagging/grouping.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "imported.py",
@@ -771,7 +951,9 @@
    "아닌것": "desk·stream·biz 세 벌이 아니다. 셋 다 「바깥이 내보내고 레포가 받는다」로 계약이 같아 한 벌로 합쳤다(2026-09-21)",
    "소유자": "파이프라인",
    "근거": "src/multica_quant_ops/tagging/scanners/imported.py 머리글 + docs/TAG_ARCHITECTURE.md",
-   "경로": "src/multica_quant_ops/tagging/scanners/imported.py"
+   "경로": "src/multica_quant_ops/tagging/scanners/imported.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "drive_scan_import.py",
@@ -780,7 +962,9 @@
    "아닌것": "Drive를 직접 읽는 도구가 아니다 — 파이썬은 MCP를 못 부른다. 세션이 읽어 넘긴 것을 받아 적는 쪽이다",
    "소유자": "파이프라인",
    "근거": "CLAUDE.md 고객정보 규칙 + tests/test_drive_scan_export.py",
-   "경로": "tools/drive_scan_import.py"
+   "경로": "tools/drive_scan_import.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "drive.json",
@@ -789,7 +973,9 @@
    "아닌것": "백업이 아니다. 내용은 한 글자도 담지 않고, 고객 자료는 담기 전에 떨궈져 있다. 손으로 고치지 않고 다시 내보내 통째로 간다",
    "소유자": "세션",
    "근거": "tools/drive_scan_import.py의 _질의·_제외 머리글",
-   "경로": "ops/ledgers/scans/drive.json"
+   "경로": "ops/ledgers/scans/drive.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_tagging_grouping.py",
@@ -798,7 +984,9 @@
    "아닌것": "scans/drive.json을 읽지 않는다 — 다시 내보내면 통째로 바뀌는 입력이라 거기 값을 박으면 재생성이 시험을 깬다",
    "소유자": "파이프라인",
    "근거": "tests/test_tagging_grouping.py 머리글",
-   "경로": "tests/test_tagging_grouping.py"
+   "경로": "tests/test_tagging_grouping.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_tagging_imported.py",
@@ -807,7 +995,9 @@
    "아닌것": "묶는 규칙 자체의 시험이 아니다 — 그건 test_tagging_grouping.py다",
    "소유자": "파이프라인",
    "근거": "tests/test_tagging_imported.py 머리글",
-   "경로": "tests/test_tagging_imported.py"
+   "경로": "tests/test_tagging_imported.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_drive_scan_export.py",
@@ -816,7 +1006,9 @@
    "아닌것": "고객사 이름을 적지 않는다. 적으면 막으려던 것을 레포에 넣는 꼴이다",
    "소유자": "파이프라인",
    "근거": "tests/test_drive_scan_export.py 머리글 + CLAUDE.md 고객정보 규칙",
-   "경로": "tests/test_drive_scan_export.py"
+   "경로": "tests/test_drive_scan_export.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "merge_routines.py",
@@ -825,7 +1017,9 @@
    "아닌것": "루틴을 고치는 도구가 아니다. 더하기만 하고 같은 id가 있으면 거부한다 — 고치는 것은 사람이 기기에서 한다",
    "소유자": "파이프라인",
    "근거": "tools/merge_routines.py 머리글 + tests/test_merge_routines.py가 9ae 소스에서 필수 키를 캐내 대조한다",
-   "경로": "tools/merge_routines.py"
+   "경로": "tools/merge_routines.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "add-routines.ps1",
@@ -834,7 +1028,9 @@
    "아닌것": "레포에서 돌릴 것이 아니다. routines.json은 사본이라 기기가 원본이고, 레포 쪽에서 고치면 다음 백업과 방향이 부딪힌다",
    "소유자": "사람",
    "근거": "ops/README.md 12번 + ops/ledgers/README.md 「사본 파일은 레포 쪽에서 고치지 않는다」",
-   "경로": "ops/add-routines.ps1"
+   "경로": "ops/add-routines.ps1",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines.백오피스제안.json",
@@ -843,7 +1039,9 @@
    "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. MANIFEST에 행이 없어 백업이 건드리지 않는다",
    "소유자": "사람",
    "근거": "캘린더 실측(2026-09-01~21 26건) + Drive 실측(이용내역서 38건 9/10 일괄) + 스킬 cmkr-monthly-activity·cold-email-coffeechat",
-   "경로": "ops/ledgers/routines.백오피스제안.json"
+   "경로": "ops/ledgers/routines.백오피스제안.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_merge_routines.py",
@@ -852,7 +1050,9 @@
    "아닌것": "9ae층 자체의 시험이 아니다. 층은 자기 자체검사를 갖고 있고, 이 시험은 층에 들어가기 전에 막는 쪽이다",
    "소유자": "파이프라인",
    "근거": "tests/test_merge_routines.py 머리글",
-   "경로": "tests/test_merge_routines.py"
+   "경로": "tests/test_merge_routines.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "slack_notify.py",
@@ -861,7 +1061,9 @@
    "아닌것": "상태를 계산하지 않는다. 두 벌로 만들면 어긋나고, 어긋난 쪽이 알림이면 사람은 틀린 것을 믿는다. 또 받기 전용이 아니라 **보내기 전용**이다 — 받으려면 상시 엔드포인트가 필요하고 그건 「컨테이너는 보관하는 자리가 아니다」와 부딪힌다",
    "소유자": "파이프라인",
    "근거": "src/multica_quant_ops/slack_notify.py 머리글 + docs/SLACK_INTEGRATION.md. 커넥터를 안 쓰는 이유는 create_trigger가 「이 조직에서 connectors를 쓸 수 없다」고 거부한 실측(2026-09-21)",
-   "경로": "src/multica_quant_ops/slack_notify.py"
+   "경로": "src/multica_quant_ops/slack_notify.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "remind-routines.yml",
@@ -870,7 +1072,9 @@
    "아닌것": "fundamentals_pipeline을 고치지 않는다. routines.json을 층 옆에 복사해 부르기만 한다. 그리고 Secret이 없어도 빨갛게 끝나지 않는다 — 알림이 없는 것과 파이프라인이 깨진 것은 다르다",
    "소유자": "파이프라인",
    "근거": ".github/workflows/remind-routines.yml 머리글 + docs/SLACK_INTEGRATION.md",
-   "경로": ".github/workflows/remind-routines.yml"
+   "경로": ".github/workflows/remind-routines.yml",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SLACK_INTEGRATION.md",
@@ -879,7 +1083,9 @@
    "아닌것": "투자 파이프라인 알림 안내가 아니다. 그건 TELEGRAM_INTEGRATION.md·DISCORD_INTEGRATION.md이고 이쪽은 업무 루틴이다",
    "소유자": "사람",
    "근거": "docs/SLACK_INTEGRATION.md",
-   "경로": "docs/SLACK_INTEGRATION.md"
+   "경로": "docs/SLACK_INTEGRATION.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_slack_notify.py",
@@ -888,7 +1094,9 @@
    "아닌것": "실제로 Slack에 보내 보는 시험이 아니다. Webhook URL은 비밀값이라 CI에 둘 수 없다",
    "소유자": "파이프라인",
    "근거": "tests/test_slack_notify.py 머리글 — 「할 일 있음」을 「밀렸습니다」로 뭉쳐 냈던 거짓말을 고정물로 박았다",
-   "경로": "tests/test_slack_notify.py"
+   "경로": "tests/test_slack_notify.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "check_project_skills.py",
@@ -897,7 +1105,9 @@
    "아닌것": "스킬을 설치하거나 고치지 않는다. 「레포 뼈대」와 「계정 설치본」을 갈라 세므로 뼈대만 있는 것을 설치됐다고 하지 않는다",
    "소유자": "세션",
    "근거": "tools/check_project_skills.py 머리글 + tests/test_check_project_skills.py",
-   "경로": "tools/check_project_skills.py"
+   "경로": "tools/check_project_skills.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_check_project_skills.py",
@@ -906,7 +1116,9 @@
    "아닌것": "실제 계정 스킬을 읽지 않는다. 합성 이름만 쓰고 고객 데이터는 한 줄도 없다",
    "소유자": "세션",
    "근거": "tests/test_check_project_skills.py 머리글",
-   "경로": "tests/test_check_project_skills.py"
+   "경로": "tests/test_check_project_skills.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "영업원장_구조검수_20260921.md",
@@ -915,7 +1127,9 @@
    "아닌것": "지침 자체가 아니다. 반영은 사용자가 프로젝트에서 한다. 영업 원장의 사본도 아니다 — 가리키기만 한다",
    "소유자": "세션",
    "근거": "docs/영업원장_구조검수_20260921.md",
-   "경로": "docs/영업원장_구조검수_20260921.md"
+   "경로": "docs/영업원장_구조검수_20260921.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SKILL.md",
@@ -924,7 +1138,9 @@
    "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 비로소 돈다. 고객 데이터는 한 줄도 없다",
    "소유자": "사람",
    "근거": "skills/cmkr-quick-log/SKILL.md + ops/ledgers/routines.백오피스제안.json#quick-log",
-   "경로": "skills/cmkr-quick-log/SKILL.md"
+   "경로": "skills/cmkr-quick-log/SKILL.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SKILL.md",
@@ -933,7 +1149,9 @@
    "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 한다. 고객 데이터는 한 줄도 없다",
    "소유자": "사람",
    "근거": "skills/cmkr-followup-radar/SKILL.md + ops/ledgers/routines.백오피스제안.json#followup-radar",
-   "경로": "skills/cmkr-followup-radar/SKILL.md"
+   "경로": "skills/cmkr-followup-radar/SKILL.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_skill_frontmatter.py",
@@ -942,7 +1160,9 @@
    "아닌것": "스킬 내용의 품질을 보는 것이 아니다. 고객사 이름을 적지 않고 **모양**(메일·전화·법인표기)으로만 잡는다",
    "소유자": "세션",
    "근거": "계정 스킬 writing-skills의 「SKILL.md Structure」·「SDO」 절 + docs/ClaudeCode_30분_핵심팁_적용.md",
-   "경로": "tests/test_skill_frontmatter.py"
+   "경로": "tests/test_skill_frontmatter.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines.축보강제안.json",
@@ -951,7 +1171,9 @@
    "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. 사람이 이미 적은 칸은 덮지 않는다",
    "소유자": "세션",
    "근거": "각 루틴의 무엇·근거·누가 칸 + .github/workflows의 cron 실측",
-   "경로": "ops/ledgers/routines.축보강제안.json"
+   "경로": "ops/ledgers/routines.축보강제안.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines_floor.json",
@@ -960,7 +1182,9 @@
    "아닌것": "정답 목록이 아니다 — 더하는 것은 자유다. 정말 그만둔 루틴은 사람이 빼고 왜인지 적는다",
    "소유자": "사람",
    "근거": "2026-09-21 기기 사고 — Cowork 세션이 원장을 다시 쓰며 tag-refresh를 흘렸다",
-   "경로": "ops/routines_floor.json"
+   "경로": "ops/routines_floor.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged_교체전_20260919.csv",
@@ -979,7 +1203,9 @@
    "아닌것": "로드맵이 아니다. TAG_ROADMAP.md가 무엇을 할지를 적는 자리이고 이 문서는 잰 날의 상태와 그렇게 이어야 하는 이유를 적는다. 표의 숫자는 2026-09-22 main 9028b6f 시점의 것이라 시간이 지나면 낡는다 — 각 절에 다시 재는 명령을 같이 적어 두었다",
    "소유자": "세션",
    "근거": "문서 자체 머리글 — 「잰 날 2026-09-22 · 잰 자리 웹 세션(main 9028b6f)」",
-   "경로": "docs/개인데이터태깅_현황과설계_20260922.md"
+   "경로": "docs/개인데이터태깅_현황과설계_20260922.md",
+   "적은날": "2026-09-22",
+   "적은이": "세션"
   },
   {
    "파일": "통합레포_검수와운영설계_20260922.md",
@@ -988,7 +1214,9 @@
    "아닌것": "레포를 만들지 말라는 영구 결정이 아니다. 두 번째 영역의 자산이 실제로 원장에 들어오는 날의 개명 조건과, 그때 드는 비용(URL 8곳·패키지 이름은 무관)을 같이 적어 두었다. 회사 데이터 선을 어디까지로 할지는 이 문서가 정하지 않는다 — 12절의 사람 질문이다",
    "소유자": "세션",
    "근거": "문서 자체 머리글 — 「잰 날 2026-09-22 · 레포 shinbuheon-prog/multica-quant-ops 7c66a8a」",
-   "경로": "docs/통합레포_검수와운영설계_20260922.md"
+   "경로": "docs/통합레포_검수와운영설계_20260922.md",
+   "적은날": "2026-09-22",
+   "적은이": "세션"
   },
   {
    "파일": "test_routine_calendar_sources.py",
@@ -997,7 +1225,9 @@
    "아닌것": "9ae의 날짜 계산(next_due)이나 상태 문턱(허용_경과일) 시험이 아니다 — 그쪽은 9ae 자체 검사 9건이 본다. 이 파일은 **출처가 가리키는 자리가 실물과 맞는가**만 센다. 오늘 날짜나 오늘 집계를 박지 않는다 — 그러면 성공하는 순간 깨지는 시험이 된다",
    "소유자": "세션",
    "근거": "파일 머리글 — 「2026-09-23 아침 알림 네 줄이 사실과 달랐다」와 그 넷의 표",
-   "경로": "tests/test_routine_calendar_sources.py"
+   "경로": "tests/test_routine_calendar_sources.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_defect_ledger.py",
@@ -1006,7 +1236,9 @@
    "아닌것": "결함을 자동으로 찾아 주는 도구가 아니다. 결함을 적는 것은 사람이고 이 도구는 **적어 둔 것이 사실인가**만 센다. 「결함이 며칠째 안 들어왔나」도 세지 않는다 — 날짜로 조르면 사람이 빈 줄을 채우고, 그게 대장을 쓰레기로 만드는 가장 빠른 길이다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「처음 대조해 보니 둘이 어긋나 있었다」와 그 둘의 표",
-   "경로": "tools/check_defect_ledger.py"
+   "경로": "tools/check_defect_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_defect_ledger.py",
@@ -1015,7 +1247,9 @@
    "아닌것": "결함 내용이 옳은지 판단하지 않는다. 대장이 **지금 하는 주장이 실물과 맞는가**만 센다. 도구를 경로로 불러오는 것도 성질이다 — 이 레포는 tools/를 패키지로 두지 않아, from tools…로 쓰면 pytest를 부르는 자리에 따라 깨진다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「이 시험이 세지 않는 것」 절",
-   "경로": "tests/test_defect_ledger.py"
+   "경로": "tests/test_defect_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "defect_floor.json",
@@ -1024,7 +1258,9 @@
    "아닌것": "결함 총수의 바닥이 아니다. 결함이 느는 것은 정상이고(찾으면 적는다) 여기서 세는 것은 **그중 막지 못하는 것**뿐이다. tag_floor·verify_floor와 같은 래칫이라 내릴 때도 이유를 남긴다",
    "소유자": "세션",
    "근거": "파일의 _왜·_어떻게 쟀나 칸과 「안막힘 4건이 무엇인가」 표",
-   "경로": "ops/defect_floor.json"
+   "경로": "ops/defect_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_pinned_dates.py",
@@ -1033,7 +1269,9 @@
    "아닌것": "코드의 날짜 리터럴을 다 막는 린트가 아니다. 전체에는 362개가 있고 대부분 주석의 「잰 날」이나 원장의 measured_on처럼 있어야 할 것이다. 인자 자리의 날짜도 안 센다 — 그건 입력이지 기대값이 아니다. 좁히지 않으면 거짓 경보에 묻혀 아무도 안 본다",
    "소유자": "세션",
    "근거": "결함 대장 check-pinned-a-date-the-data-outgrew — 「데이터가 좋아졌는데 검사가 실패했다」",
-   "경로": "tools/check_pinned_dates.py"
+   "경로": "tools/check_pinned_dates.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_pinned_dates.py",
@@ -1042,7 +1280,9 @@
    "아닌것": "지금 박힌 7건을 고치는 것이 아니다. **새로 박는 것**만 막는다. 그 7건은 fundamentals_pipeline(부분 복구본) 안이고 기대값을 원천 유도로 바꾸는 것은 따로 할 일이다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「왜 0이 아니라 바닥인가」 절",
-   "경로": "tests/test_pinned_dates.py"
+   "경로": "tests/test_pinned_dates.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "pinned_date_floor.json",
@@ -1051,7 +1291,9 @@
    "아닌것": "코드의 날짜 리터럴 총수가 아니다. chk()의 **기대값 자리**만 센다. 허용을 줄 번호로 적지 않는 것도 성질이다 — 위아래가 바뀌면 바로 낡는다. 파일과 검사 이름으로 적는다",
    "소유자": "세션",
    "근거": "파일의 _왜·_0을 요구하지 않는 이유 칸과 「세는 7건이 무엇인가」",
-   "경로": "ops/pinned_date_floor.json"
+   "경로": "ops/pinned_date_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_ledger_fields.py",
@@ -1060,7 +1302,9 @@
    "아닌것": "라벨의 **값**을 보는 검사가 아니다 — 그건 검사 ①이 한다. 이 도구는 **이름**만 본다. 둘을 갈라 둔 이유가 온톨로지.md가 적은 부활 신호다 — 값만 선언하고 이름을 안 적으면 「이 문서 없이 만들어진 필드」가 조용히 는다",
    "소유자": "세션",
    "근거": "온톨로지.md 803행 — 「이 판단이 바뀔 만한 신호가 보이면(예: 이 문서 없이 만들어진 필드가 발견된다거나) 재검토하십시오」",
-   "경로": "tools/check_ledger_fields.py"
+   "경로": "tools/check_ledger_fields.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_ledger_fields.py",
@@ -1069,7 +1313,9 @@
    "아닌것": "상시 온톨로지 에이전트가 아니다. 레포는 그것을 「하지 않기로 한 것」에 올려 뒀고(운영 비용만 늘린다), 이 시험은 그 문서가 든 대안 1번(「가벼운 용어 정합성 체크」)의 모양이다. 판단은 그대로 두고 신호에만 답한다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「왜 양방향인가」 절",
-   "경로": "tests/test_ledger_fields.py"
+   "경로": "tests/test_ledger_fields.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_constraints_ledger.py",
@@ -1078,7 +1324,9 @@
    "아닌것": "칸이 비었는지만 보는 검사가 아니다. 이 대장은 **칸이 다 채워져 있어도 값이 낡는다** — 2026-09-18 백필 뒤 16일간 GOAL 하나가 이미 해소돼 있었는데 아무도 몰랐다. 그리고 값이 좋아진 것을 실패로 세지 않는다(나빠진 쪽만 NG)",
    "소유자": "도구",
    "근거": "tools/check_constraints_ledger.py 머리글 + ops/constraints_floor.json",
-   "경로": "tools/check_constraints_ledger.py"
+   "경로": "tools/check_constraints_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_constraints_ledger.py",
@@ -1087,7 +1335,9 @@
    "아닌것": "「관측일이 며칠째 안 바뀌었나」는 안 센다. 낡지 않은 항목도 있고(outcome-axis는 2027년까지 구조적으로 그대로), 날짜로 조르면 사람이 관측일만 갱신한다",
    "소유자": "도구",
    "근거": "tests/test_constraints_ledger.py 머리글",
-   "경로": "tests/test_constraints_ledger.py"
+   "경로": "tests/test_constraints_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_floor.json",
@@ -1096,7 +1346,9 @@
    "아닌것": "목표가 아니다. 0을 요구하면 상시 빨강이 되고 상시 빨강은 아무도 안 본다 — 더 나빠지는 것만 막고, 고치면 내린다. tag_floor·verify_floor·defect_floor와 같은 방식이다",
    "소유자": "사람",
    "근거": "ops/constraints_floor.json의 _왜 · _왜 ④는 한쪽만 NG인가",
-   "경로": "ops/constraints_floor.json"
+   "경로": "ops/constraints_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_staleness.json",
@@ -1105,7 +1357,9 @@
    "아닌것": "NG 목록이 아니다 — 여기 실리는 것은 **값이 좋아진 쪽**이라 CI를 막지 않는다. 나빠진 쪽은 검사가 바로 NG로 막는다. 그리고 사람이 적는 파일이 아니다(--write가 찍는다)",
    "소유자": "도구",
    "근거": "ops/ledgers/constraints_staleness.json의 _설명 + ops/ledgers/routines.json의 constraints-refresh",
-   "경로": "ops/ledgers/constraints_staleness.json"
+   "경로": "ops/ledgers/constraints_staleness.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "개인데이터태깅_팀공유가이드_20260923.md",
@@ -1114,7 +1368,9 @@
    "아닌것": "설계 근거 문서가 아니다 — 그건 docs/TAG_ARCHITECTURE.md와 개인데이터태깅_현황과설계_20260922.md다. 이 문서는 레포 밖의 사람에게 설명하는 자리이고, Claude Tag(슬랙의 @Claude)와 이 프로젝트가 다른 물건임을 먼저 갈라 둔다",
    "소유자": "사람",
    "근거": "docs/개인데이터태깅_팀공유가이드_20260923.md 머리글 + 0절",
-   "경로": "docs/개인데이터태깅_팀공유가이드_20260923.md"
+   "경로": "docs/개인데이터태깅_팀공유가이드_20260923.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "개인데이터태깅_정본.html",
@@ -1123,7 +1379,9 @@
    "아닌것": "설명 원문이 아니다 — 숫자가 갈라지면 docs/개인데이터태깅_팀공유가이드_20260923.md가 맞다. 프롬프트 넷의 원본도 아니다 — 그건 share/팀공유_도메인날리지/튜닝프롬프트/01~04이고, tools/check_share_prompts.py가 둘을 맞댄다",
    "소유자": "사람",
    "근거": "share/개인데이터태깅_정본.html 푸터 + share/팀공유_도메인날리지/README.md 「공유 정본은 페이지 쪽이다」 절",
-   "경로": "share/개인데이터태깅_정본.html"
+   "경로": "share/개인데이터태깅_정본.html",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_share_prompts.py",
@@ -1132,7 +1390,9 @@
    "아닌것": "페이지의 숫자를 검산하지 않는다 — 504·199·133 같은 값이 실물과 갈라지는 것을 잡는 검사는 아직 없다. 프롬프트 본문만 본다",
    "소유자": "사람",
    "근거": "tools/check_share_prompts.py 머리글 「왜 필요한가 (2026-09-23 신설)」",
-   "경로": "tools/check_share_prompts.py"
+   "경로": "tools/check_share_prompts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_share_prompts.py",
@@ -1141,7 +1401,9 @@
    "아닌것": "도구를 대신하는 자리가 아니다. 갈라진 줄 번호를 짚어 주는 것은 도구 쪽이고, 이 시험은 갈라졌다는 것만 빨갛게 만든다",
    "소유자": "사람",
    "근거": "tests/test_share_prompts.py 머리글",
-   "경로": "tests/test_share_prompts.py"
+   "경로": "tests/test_share_prompts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "core_universe.csv",
@@ -1150,7 +1412,9 @@
    "아닌것": "사람이 손으로 관리하는 core_watch.csv가 아니다. 이쪽은 sheet_export.csv에서 뽑아 만든 것이고 source_sha로 어느 판에서 나왔는지 말한다. 만드는 코드가 레포에 아직 없어 누가 굽는지는 이 원장이 모른다",
    "소유자": "사람",
    "근거": "ops/quarterly/core_universe.csv 머리행 12열 + 커밋 3413544 「sheet_export 최신화 (09-04→09-17) · 코어 명단 20→22」",
-   "경로": "ops/quarterly/core_universe.csv"
+   "경로": "ops/quarterly/core_universe.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/shoot_share_page.py",
@@ -1159,7 +1423,9 @@
    "근거": "tools/shoot_share_page.py 머리글 「왜 iframe 안에서 찍나」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "shoot_share_page.py"
+   "파일": "shoot_share_page.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_desktop.png",
@@ -1169,7 +1435,9 @@
    "sensitivity": "비공개",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v6_desktop.png"
+   "파일": "2026-09-23_v6_desktop.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_phone.png",
@@ -1178,7 +1446,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v6_phone.png"
+   "파일": "2026-09-23_v6_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_phone_open.png",
@@ -1187,7 +1457,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v6_phone_open.png"
+   "파일": "2026-09-23_v6_phone_open.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_probe.json",
@@ -1196,7 +1468,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v6_probe.json"
+   "파일": "2026-09-23_v6_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/tagging/stats.py",
@@ -1205,7 +1479,9 @@
    "근거": "src/multica_quant_ops/tagging/stats.py 머리글 「왜 따로 세나」「이름을 내지 않는다」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "stats.py"
+   "파일": "stats.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_tagging_stats.py",
@@ -1214,7 +1490,9 @@
    "근거": "tests/test_tagging_stats.py 머리글 + test_제안_파일의_포인터도_센다 docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_tagging_stats.py"
+   "파일": "test_tagging_stats.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/check_share_numbers.py",
@@ -1223,7 +1501,9 @@
    "근거": "tools/check_share_numbers.py 머리글 「왜 필요한가」「낡음은 NG가 아니다」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "check_share_numbers.py"
+   "파일": "check_share_numbers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_share_numbers.py",
@@ -1232,7 +1512,9 @@
    "근거": "tests/test_share_numbers.py 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_share_numbers.py"
+   "파일": "test_share_numbers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v7_phone.png",
@@ -1241,7 +1523,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v7 --compare 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v7_phone.png"
+   "파일": "2026-09-23_v7_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v7_probe.json",
@@ -1250,7 +1534,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v7 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v7_probe.json"
+   "파일": "2026-09-23_v7_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v8_phone.png",
@@ -1259,7 +1545,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v8 --compare 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v8_phone.png"
+   "파일": "2026-09-23_v8_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v8_probe.json",
@@ -1268,7 +1556,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v8 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v8_probe.json"
+   "파일": "2026-09-23_v8_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/tagging/share_page.py",
@@ -1277,7 +1567,9 @@
    "근거": "src/multica_quant_ops/tagging/share_page.py 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "share_page.py"
+   "파일": "share_page.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/scan-desk.ps1",
@@ -1286,7 +1578,9 @@
    "근거": "ops/scan-desk.ps1 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "scan-desk.ps1"
+   "파일": "scan-desk.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_scan_desk_script.py",
@@ -1295,7 +1589,9 @@
    "근거": "tests/test_scan_desk_script.py 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_scan_desk_script.py"
+   "파일": "test_scan_desk_script.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v10_phone.png",
@@ -1304,7 +1600,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v10 --compare 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v10_phone.png"
+   "파일": "2026-09-23_v10_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v10_probe.json",
@@ -1313,7 +1611,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v10 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v10_probe.json"
+   "파일": "2026-09-23_v10_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/ledgers/scans/biz_counts.json",
@@ -1322,7 +1622,9 @@
    "근거": "src/multica_quant_ops/tagging/stats.py BIZ_KEYS 주석 · docs/TAG_ARCHITECTURE.md 「영업 개수 요약」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "biz_counts.json"
+   "파일": "biz_counts.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_tagging_biz_counts.py",
@@ -1331,7 +1633,9 @@
    "근거": "tests/test_tagging_biz_counts.py 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_tagging_biz_counts.py"
+   "파일": "test_tagging_biz_counts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v12_phone.png",
@@ -1340,7 +1644,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v12 --compare 2026-09-23_v6 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v12_phone.png"
+   "파일": "2026-09-23_v12_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v12_probe.json",
@@ -1349,7 +1655,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v12 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v12_probe.json"
+   "파일": "2026-09-23_v12_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/__init__.py",
@@ -1358,7 +1666,9 @@
    "근거": "src/multica_quant_ops/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/__init__.py",
@@ -1367,7 +1677,9 @@
    "근거": "src/multica_quant_ops/agents/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/backtest_agent.py",
@@ -1376,7 +1688,9 @@
    "근거": "src/multica_quant_ops/agents/backtest_agent.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "backtest_agent.py"
+   "파일": "backtest_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/data_agent.py",
@@ -1385,7 +1699,9 @@
    "근거": "src/multica_quant_ops/agents/data_agent.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "data_agent.py"
+   "파일": "data_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/ops_agent.py",
@@ -1394,7 +1710,9 @@
    "근거": "src/multica_quant_ops/agents/ops_agent.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ops_agent.py"
+   "파일": "ops_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/registry.py",
@@ -1403,7 +1721,9 @@
    "근거": "src/multica_quant_ops/agents/registry.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "registry.py"
+   "파일": "registry.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/agents/signal_agent.py",
@@ -1412,7 +1732,9 @@
    "근거": "src/multica_quant_ops/agents/signal_agent.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "signal_agent.py"
+   "파일": "signal_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/api/__init__.py",
@@ -1421,7 +1743,9 @@
    "근거": "src/multica_quant_ops/api/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/api/http.py",
@@ -1430,7 +1754,9 @@
    "근거": "src/multica_quant_ops/api/http.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "http.py"
+   "파일": "http.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/api/service.py",
@@ -1439,7 +1765,9 @@
    "근거": "src/multica_quant_ops/api/service.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "service.py"
+   "파일": "service.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/audit.py",
@@ -1448,7 +1776,9 @@
    "근거": "src/multica_quant_ops/audit.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "audit.py"
+   "파일": "audit.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/backtest/__init__.py",
@@ -1457,7 +1787,9 @@
    "근거": "src/multica_quant_ops/backtest/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/backtest/engine.py",
@@ -1466,7 +1798,9 @@
    "근거": "src/multica_quant_ops/backtest/engine.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "engine.py"
+   "파일": "engine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/cli.py",
@@ -1475,7 +1809,9 @@
    "근거": "src/multica_quant_ops/cli.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "cli.py"
+   "파일": "cli.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/dashboard_export.py",
@@ -1484,7 +1820,9 @@
    "근거": "src/multica_quant_ops/dashboard_export.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "dashboard_export.py"
+   "파일": "dashboard_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/__init__.py",
@@ -1493,7 +1831,9 @@
    "근거": "src/multica_quant_ops/data/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/__init__.py",
@@ -1502,7 +1842,9 @@
    "근거": "src/multica_quant_ops/data/providers/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/alphavantage.py",
@@ -1511,7 +1853,9 @@
    "근거": "src/multica_quant_ops/data/providers/alphavantage.py MultiKeyAlphaVantageProvider docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "alphavantage.py"
+   "파일": "alphavantage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/base.py",
@@ -1520,7 +1864,9 @@
    "근거": "src/multica_quant_ops/data/providers/base.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "base.py"
+   "파일": "base.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/usage.py",
@@ -1529,7 +1875,9 @@
    "근거": "src/multica_quant_ops/data/providers/usage.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "usage.py"
+   "파일": "usage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/quality.py",
@@ -1538,7 +1886,9 @@
    "근거": "src/multica_quant_ops/data/quality.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "quality.py"
+   "파일": "quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/discord_notify.py",
@@ -1547,7 +1897,9 @@
    "근거": "src/multica_quant_ops/discord_notify.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "discord_notify.py"
+   "파일": "discord_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/execution/__init__.py",
@@ -1556,7 +1908,9 @@
    "근거": "src/multica_quant_ops/execution/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/execution/paper.py",
@@ -1565,7 +1919,9 @@
    "근거": "src/multica_quant_ops/execution/paper.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "paper.py"
+   "파일": "paper.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/execution/safety.py",
@@ -1574,7 +1930,9 @@
    "근거": "src/multica_quant_ops/execution/safety.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "safety.py"
+   "파일": "safety.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/models.py",
@@ -1583,7 +1941,9 @@
    "근거": "src/multica_quant_ops/models.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "models.py"
+   "파일": "models.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/orchestrator/__init__.py",
@@ -1592,7 +1952,9 @@
    "근거": "src/multica_quant_ops/orchestrator/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/orchestrator/board.py",
@@ -1601,7 +1963,9 @@
    "근거": "src/multica_quant_ops/orchestrator/board.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "board.py"
+   "파일": "board.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/orchestrator/daily_workflow.py",
@@ -1610,7 +1974,9 @@
    "근거": "src/multica_quant_ops/orchestrator/daily_workflow.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "daily_workflow.py"
+   "파일": "daily_workflow.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/orchestrator/state_machine.py",
@@ -1619,7 +1985,9 @@
    "근거": "src/multica_quant_ops/orchestrator/state_machine.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "state_machine.py"
+   "파일": "state_machine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/reporting/__init__.py",
@@ -1628,7 +1996,9 @@
    "근거": "src/multica_quant_ops/reporting/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/reporting/daily_report.py",
@@ -1637,7 +2007,9 @@
    "근거": "src/multica_quant_ops/reporting/daily_report.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "daily_report.py"
+   "파일": "daily_report.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/reporting/incident_summary.py",
@@ -1646,7 +2018,9 @@
    "근거": "src/multica_quant_ops/reporting/incident_summary.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "incident_summary.py"
+   "파일": "incident_summary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/reporting/korean_operator.py",
@@ -1655,7 +2029,9 @@
    "근거": "src/multica_quant_ops/reporting/korean_operator.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "korean_operator.py"
+   "파일": "korean_operator.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/same_day.py",
@@ -1664,7 +2040,9 @@
    "근거": "src/multica_quant_ops/same_day.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "same_day.py"
+   "파일": "same_day.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/same_day_batch.py",
@@ -1673,7 +2051,9 @@
    "근거": "src/multica_quant_ops/same_day_batch.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "same_day_batch.py"
+   "파일": "same_day_batch.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/scheduler.py",
@@ -1682,7 +2062,9 @@
    "근거": "src/multica_quant_ops/scheduler.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "scheduler.py"
+   "파일": "scheduler.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/strategies/__init__.py",
@@ -1691,7 +2073,9 @@
    "근거": "src/multica_quant_ops/strategies/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/strategies/base.py",
@@ -1700,7 +2084,9 @@
    "근거": "src/multica_quant_ops/strategies/base.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "base.py"
+   "파일": "base.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/strategies/momentum.py",
@@ -1709,7 +2095,9 @@
    "근거": "src/multica_quant_ops/strategies/momentum.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "momentum.py"
+   "파일": "momentum.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/strategies/signals.py",
@@ -1718,7 +2106,9 @@
    "근거": "src/multica_quant_ops/strategies/signals.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "signals.py"
+   "파일": "signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/telegram_notify.py",
@@ -1727,7 +2117,9 @@
    "근거": "src/multica_quant_ops/telegram_notify.py의 정의(클래스·함수)",
    "블록": "H",
    "소유자": "사람",
-   "파일": "telegram_notify.py"
+   "파일": "telegram_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/stooq.py",
@@ -1736,7 +2128,9 @@
    "근거": "src/multica_quant_ops/data/providers/stooq.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "stooq.py"
+   "파일": "stooq.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/providers/yahoo.py",
@@ -1745,7 +2139,9 @@
    "근거": "src/multica_quant_ops/data/providers/yahoo.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "yahoo.py"
+   "파일": "yahoo.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/data/refresh_daily_prices.py",
@@ -1754,7 +2150,9 @@
    "근거": "src/multica_quant_ops/data/refresh_daily_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "refresh_daily_prices.py"
+   "파일": "refresh_daily_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/__init__.py",
@@ -1763,7 +2161,9 @@
    "근거": "src/multica_quant_ops/fundamentals/__init__.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "__init__.py"
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/consistency.py",
@@ -1772,7 +2172,9 @@
    "근거": "src/multica_quant_ops/fundamentals/consistency.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "consistency.py"
+   "파일": "consistency.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/doctor.py",
@@ -1781,7 +2183,9 @@
    "근거": "src/multica_quant_ops/fundamentals/doctor.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "doctor.py"
+   "파일": "doctor.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/filing_alert.py",
@@ -1790,7 +2194,9 @@
    "근거": "src/multica_quant_ops/fundamentals/filing_alert.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "filing_alert.py"
+   "파일": "filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/notify.py",
@@ -1799,7 +2205,9 @@
    "근거": "src/multica_quant_ops/fundamentals/notify.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "notify.py"
+   "파일": "notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/snapshot.py",
@@ -1808,7 +2216,9 @@
    "근거": "src/multica_quant_ops/fundamentals/snapshot.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "snapshot.py"
+   "파일": "snapshot.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "src/multica_quant_ops/fundamentals/universe.py",
@@ -1817,7 +2227,9 @@
    "근거": "src/multica_quant_ops/fundamentals/universe.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "universe.py"
+   "파일": "universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v13_phone.png",
@@ -1826,7 +2238,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v13 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v13_phone.png"
+   "파일": "2026-09-23_v13_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v13_probe.json",
@@ -1835,7 +2249,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v13 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v13_probe.json"
+   "파일": "2026-09-23_v13_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/ISSUE_TEMPLATE/bug_report.md",
@@ -1844,7 +2260,9 @@
    "근거": ".github/ISSUE_TEMPLATE/bug_report.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "bug_report.md"
+   "파일": "bug_report.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/ISSUE_TEMPLATE/feature_request.md",
@@ -1853,7 +2271,9 @@
    "근거": ".github/ISSUE_TEMPLATE/feature_request.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "feature_request.md"
+   "파일": "feature_request.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/ISSUE_TEMPLATE/ticker_candidate.md",
@@ -1862,7 +2282,9 @@
    "근거": ".github/ISSUE_TEMPLATE/ticker_candidate.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ticker_candidate.md"
+   "파일": "ticker_candidate.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/pull_request_template.md",
@@ -1871,7 +2293,9 @@
    "근거": ".github/pull_request_template.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "pull_request_template.md"
+   "파일": "pull_request_template.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/backfill-prices.yml",
@@ -1880,7 +2304,9 @@
    "근거": ".github/workflows/backfill-prices.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "backfill-prices.yml"
+   "파일": "backfill-prices.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/collect-facts.yml",
@@ -1889,7 +2315,9 @@
    "근거": ".github/workflows/collect-facts.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect-facts.yml"
+   "파일": "collect-facts.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/collect-filings.yml",
@@ -1898,7 +2326,9 @@
    "근거": ".github/workflows/collect-filings.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect-filings.yml"
+   "파일": "collect-filings.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/collect-metrics.yml",
@@ -1907,7 +2337,9 @@
    "근거": ".github/workflows/collect-metrics.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect-metrics.yml"
+   "파일": "collect-metrics.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/notify-filing-alerts.yml",
@@ -1916,7 +2348,9 @@
    "근거": ".github/workflows/notify-filing-alerts.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "notify-filing-alerts.yml"
+   "파일": "notify-filing-alerts.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/refresh-daily-prices.yml",
@@ -1925,7 +2359,9 @@
    "근거": ".github/workflows/refresh-daily-prices.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "refresh-daily-prices.yml"
+   "파일": "refresh-daily-prices.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/run-pipeline.yml",
@@ -1934,7 +2370,9 @@
    "근거": ".github/workflows/run-pipeline.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "run-pipeline.yml"
+   "파일": "run-pipeline.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".github/workflows/verify-pipeline.yml",
@@ -1943,7 +2381,9 @@
    "근거": ".github/workflows/verify-pipeline.yml 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "verify-pipeline.yml"
+   "파일": "verify-pipeline.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/ALPHAVANTAGE_FREE_MODE.md",
@@ -1952,7 +2392,9 @@
    "근거": "docs/ALPHAVANTAGE_FREE_MODE.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ALPHAVANTAGE_FREE_MODE.md"
+   "파일": "ALPHAVANTAGE_FREE_MODE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/ARCHITECTURE.md",
@@ -1961,7 +2403,9 @@
    "근거": "docs/ARCHITECTURE.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ARCHITECTURE.md"
+   "파일": "ARCHITECTURE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/ARK_GAS_활용매뉴얼.md",
@@ -1970,7 +2414,9 @@
    "근거": "docs/ARK_GAS_활용매뉴얼.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ARK_GAS_활용매뉴얼.md"
+   "파일": "ARK_GAS_활용매뉴얼.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/CODEX_TEAM_DASHBOARD_DESIGN.md",
@@ -1979,7 +2425,9 @@
    "근거": "docs/CODEX_TEAM_DASHBOARD_DESIGN.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "CODEX_TEAM_DASHBOARD_DESIGN.md"
+   "파일": "CODEX_TEAM_DASHBOARD_DESIGN.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/ClaudeFS제안_이어서할태스크_20260918.md",
@@ -1988,7 +2436,9 @@
    "근거": "docs/ClaudeFS제안_이어서할태스크_20260918.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ClaudeFS제안_이어서할태스크_20260918.md"
+   "파일": "ClaudeFS제안_이어서할태스크_20260918.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/DAILY_SCENARIO_EXAMPLE.md",
@@ -1997,7 +2447,9 @@
    "근거": "docs/DAILY_SCENARIO_EXAMPLE.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "DAILY_SCENARIO_EXAMPLE.md"
+   "파일": "DAILY_SCENARIO_EXAMPLE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/DISCORD_INTEGRATION.md",
@@ -2006,7 +2458,9 @@
    "근거": "docs/DISCORD_INTEGRATION.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "DISCORD_INTEGRATION.md"
+   "파일": "DISCORD_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/FAQ.md",
@@ -2015,7 +2469,9 @@
    "근거": "docs/FAQ.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "FAQ.md"
+   "파일": "FAQ.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/FUNDAMENTALS_INTEGRATION.md",
@@ -2024,7 +2480,9 @@
    "근거": "docs/FUNDAMENTALS_INTEGRATION.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "FUNDAMENTALS_INTEGRATION.md"
+   "파일": "FUNDAMENTALS_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/GAS_DASHBOARD.md",
@@ -2033,7 +2491,9 @@
    "근거": "docs/GAS_DASHBOARD.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "GAS_DASHBOARD.md"
+   "파일": "GAS_DASHBOARD.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/OPERATIONS.md",
@@ -2042,7 +2502,9 @@
    "근거": "docs/OPERATIONS.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "OPERATIONS.md"
+   "파일": "OPERATIONS.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/OPERATIONS_CHECKLIST.md",
@@ -2051,7 +2513,9 @@
    "근거": "docs/OPERATIONS_CHECKLIST.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "OPERATIONS_CHECKLIST.md"
+   "파일": "OPERATIONS_CHECKLIST.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/PRD.md",
@@ -2060,7 +2524,9 @@
    "근거": "docs/PRD.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "PRD.md"
+   "파일": "PRD.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/RELEASE_v0.1.0.md",
@@ -2069,7 +2535,9 @@
    "근거": "docs/RELEASE_v0.1.0.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "RELEASE_v0.1.0.md"
+   "파일": "RELEASE_v0.1.0.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/RESTART_FLOW.md",
@@ -2078,7 +2546,9 @@
    "근거": "docs/RESTART_FLOW.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "RESTART_FLOW.md"
+   "파일": "RESTART_FLOW.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/ROADMAP.md",
@@ -2087,7 +2557,9 @@
    "근거": "docs/ROADMAP.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ROADMAP.md"
+   "파일": "ROADMAP.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/SAFETY_POLICY.md",
@@ -2096,7 +2568,9 @@
    "근거": "docs/SAFETY_POLICY.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "SAFETY_POLICY.md"
+   "파일": "SAFETY_POLICY.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/SOLUTION_OVERVIEW.md",
@@ -2105,7 +2579,9 @@
    "근거": "docs/SOLUTION_OVERVIEW.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "SOLUTION_OVERVIEW.md"
+   "파일": "SOLUTION_OVERVIEW.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/TELEGRAM_INTEGRATION.md",
@@ -2114,7 +2590,9 @@
    "근거": "docs/TELEGRAM_INTEGRATION.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "TELEGRAM_INTEGRATION.md"
+   "파일": "TELEGRAM_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/TUTORIAL_START_HERE.md",
@@ -2123,7 +2601,9 @@
    "근거": "docs/TUTORIAL_START_HERE.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "TUTORIAL_START_HERE.md"
+   "파일": "TUTORIAL_START_HERE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/USE_CASES.md",
@@ -2132,7 +2612,9 @@
    "근거": "docs/USE_CASES.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "USE_CASES.md"
+   "파일": "USE_CASES.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/WORKFLOWS.md",
@@ -2141,7 +2623,9 @@
    "근거": "docs/WORKFLOWS.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "WORKFLOWS.md"
+   "파일": "WORKFLOWS.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/고도화현황점검_20260918.md",
@@ -2150,7 +2634,9 @@
    "근거": "docs/고도화현황점검_20260918.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "고도화현황점검_20260918.md"
+   "파일": "고도화현황점검_20260918.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/고도화현황점검_20260919.md",
@@ -2159,7 +2645,9 @@
    "근거": "docs/고도화현황점검_20260919.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "고도화현황점검_20260919.md"
+   "파일": "고도화현황점검_20260919.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/conftest.py",
@@ -2168,7 +2656,9 @@
    "근거": "tests/conftest.py 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "conftest.py"
+   "파일": "conftest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_alphavantage_provider.py",
@@ -2177,7 +2667,9 @@
    "근거": "tests/test_alphavantage_provider.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_alphavantage_provider.py"
+   "파일": "test_alphavantage_provider.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_api.py",
@@ -2186,7 +2678,9 @@
    "근거": "tests/test_api.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_api.py"
+   "파일": "test_api.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_ark_holdings_build.py",
@@ -2195,7 +2689,9 @@
    "근거": "tests/test_ark_holdings_build.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_ark_holdings_build.py"
+   "파일": "test_ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_backtest_agent.py",
@@ -2204,7 +2700,9 @@
    "근거": "tests/test_backtest_agent.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_backtest_agent.py"
+   "파일": "test_backtest_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_board.py",
@@ -2213,7 +2711,9 @@
    "근거": "tests/test_board.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_board.py"
+   "파일": "test_board.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_cli.py",
@@ -2222,7 +2722,9 @@
    "근거": "tests/test_cli.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_cli.py"
+   "파일": "test_cli.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_daily_report.py",
@@ -2231,7 +2733,9 @@
    "근거": "tests/test_daily_report.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_daily_report.py"
+   "파일": "test_daily_report.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_daily_workflow.py",
@@ -2240,7 +2744,9 @@
    "근거": "tests/test_daily_workflow.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_daily_workflow.py"
+   "파일": "test_daily_workflow.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_dashboard_export.py",
@@ -2249,7 +2755,9 @@
    "근거": "tests/test_dashboard_export.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_dashboard_export.py"
+   "파일": "test_dashboard_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_data_quality.py",
@@ -2258,7 +2766,9 @@
    "근거": "tests/test_data_quality.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_data_quality.py"
+   "파일": "test_data_quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_discord_notify.py",
@@ -2267,7 +2777,9 @@
    "근거": "tests/test_discord_notify.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_discord_notify.py"
+   "파일": "test_discord_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_consistency.py",
@@ -2276,7 +2788,9 @@
    "근거": "tests/test_fundamentals_consistency.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_consistency.py"
+   "파일": "test_fundamentals_consistency.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_doctor.py",
@@ -2285,7 +2799,9 @@
    "근거": "tests/test_fundamentals_doctor.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_doctor.py"
+   "파일": "test_fundamentals_doctor.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_filing_alert.py",
@@ -2294,7 +2810,9 @@
    "근거": "tests/test_fundamentals_filing_alert.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_filing_alert.py"
+   "파일": "test_fundamentals_filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_notify.py",
@@ -2303,7 +2821,9 @@
    "근거": "tests/test_fundamentals_notify.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_notify.py"
+   "파일": "test_fundamentals_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_quality.py",
@@ -2312,7 +2832,9 @@
    "근거": "tests/test_fundamentals_quality.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_quality.py"
+   "파일": "test_fundamentals_quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_snapshot.py",
@@ -2321,7 +2843,9 @@
    "근거": "tests/test_fundamentals_snapshot.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_snapshot.py"
+   "파일": "test_fundamentals_snapshot.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_fundamentals_universe.py",
@@ -2330,7 +2854,9 @@
    "근거": "tests/test_fundamentals_universe.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_fundamentals_universe.py"
+   "파일": "test_fundamentals_universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_http_api.py",
@@ -2339,7 +2865,9 @@
    "근거": "tests/test_http_api.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_http_api.py"
+   "파일": "test_http_api.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_incident_summary.py",
@@ -2348,7 +2876,9 @@
    "근거": "tests/test_incident_summary.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_incident_summary.py"
+   "파일": "test_incident_summary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_models.py",
@@ -2357,7 +2887,9 @@
    "근거": "tests/test_models.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_models.py"
+   "파일": "test_models.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_ops_ticker_universe_sync.py",
@@ -2366,7 +2898,9 @@
    "근거": "tests/test_ops_ticker_universe_sync.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_ops_ticker_universe_sync.py"
+   "파일": "test_ops_ticker_universe_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_paper_execution.py",
@@ -2375,7 +2909,9 @@
    "근거": "tests/test_paper_execution.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_paper_execution.py"
+   "파일": "test_paper_execution.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_refresh_daily_prices.py",
@@ -2384,7 +2920,9 @@
    "근거": "tests/test_refresh_daily_prices.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_refresh_daily_prices.py"
+   "파일": "test_refresh_daily_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_same_day.py",
@@ -2393,7 +2931,9 @@
    "근거": "tests/test_same_day.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_same_day.py"
+   "파일": "test_same_day.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_same_day_batch.py",
@@ -2402,7 +2942,9 @@
    "근거": "tests/test_same_day_batch.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_same_day_batch.py"
+   "파일": "test_same_day_batch.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_scheduler.py",
@@ -2411,7 +2953,9 @@
    "근거": "tests/test_scheduler.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_scheduler.py"
+   "파일": "test_scheduler.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_signal_agent.py",
@@ -2420,7 +2964,9 @@
    "근거": "tests/test_signal_agent.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_signal_agent.py"
+   "파일": "test_signal_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_state_machine.py",
@@ -2429,7 +2975,9 @@
    "근거": "tests/test_state_machine.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_state_machine.py"
+   "파일": "test_state_machine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_stooq_provider.py",
@@ -2438,7 +2986,9 @@
    "근거": "tests/test_stooq_provider.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_stooq_provider.py"
+   "파일": "test_stooq_provider.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_telegram_notify.py",
@@ -2447,7 +2997,9 @@
    "근거": "tests/test_telegram_notify.py의 시험 함수 이름",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_telegram_notify.py"
+   "파일": "test_telegram_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tests/test_yahoo_and_history.py",
@@ -2456,7 +3008,9 @@
    "근거": "tests/test_yahoo_and_history.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "test_yahoo_and_history.py"
+   "파일": "test_yahoo_and_history.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/ark/ark_gas_template.gs",
@@ -2465,7 +3019,9 @@
    "근거": "tools/ark/ark_gas_template.gs 머리 주석",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ark_gas_template.gs"
+   "파일": "ark_gas_template.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/ark/ark_holdings_build.py",
@@ -2474,7 +3030,9 @@
    "근거": "tools/ark/ark_holdings_build.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ark_holdings_build.py"
+   "파일": "ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/backfill_prices.py",
@@ -2483,7 +3041,9 @@
    "근거": "tools/backfill_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "backfill_prices.py"
+   "파일": "backfill_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/bootstrap_workspace.py",
@@ -2492,7 +3052,9 @@
    "근거": "tools/bootstrap_workspace.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "bootstrap_workspace.py"
+   "파일": "bootstrap_workspace.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/collect_facts.py",
@@ -2501,7 +3063,9 @@
    "근거": "tools/collect_facts.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect_facts.py"
+   "파일": "collect_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/collect_filings.py",
@@ -2510,7 +3074,9 @@
    "근거": "tools/collect_filings.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect_filings.py"
+   "파일": "collect_filings.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/collect_metrics.py",
@@ -2519,7 +3085,9 @@
    "근거": "tools/collect_metrics.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "collect_metrics.py"
+   "파일": "collect_metrics.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/derive_metrics.py",
@@ -2528,7 +3096,9 @@
    "근거": "tools/derive_metrics.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "derive_metrics.py"
+   "파일": "derive_metrics.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/fill_panel_from_facts.py",
@@ -2537,7 +3107,9 @@
    "근거": "tools/fill_panel_from_facts.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "fill_panel_from_facts.py"
+   "파일": "fill_panel_from_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/ledger_backup.py",
@@ -2546,7 +3118,9 @@
    "근거": "tools/ledger_backup.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ledger_backup.py"
+   "파일": "ledger_backup.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/panel_apply.py",
@@ -2555,7 +3129,9 @@
    "근거": "tools/panel_apply.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "panel_apply.py"
+   "파일": "panel_apply.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/rebuild_baskets.py",
@@ -2564,7 +3140,9 @@
    "근거": "tools/rebuild_baskets.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rebuild_baskets.py"
+   "파일": "rebuild_baskets.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/rebuild_judgment_scores.py",
@@ -2573,7 +3151,9 @@
    "근거": "tools/rebuild_judgment_scores.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rebuild_judgment_scores.py"
+   "파일": "rebuild_judgment_scores.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/rebuild_vintage.py",
@@ -2582,7 +3162,9 @@
    "근거": "tools/rebuild_vintage.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rebuild_vintage.py"
+   "파일": "rebuild_vintage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/rubric_recover.py",
@@ -2591,7 +3173,9 @@
    "근거": "tools/rubric_recover.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rubric_recover.py"
+   "파일": "rubric_recover.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/rubric_score.py",
@@ -2600,7 +3184,9 @@
    "근거": "tools/rubric_score.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rubric_score.py"
+   "파일": "rubric_score.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/run_restored.py",
@@ -2609,7 +3195,9 @@
    "근거": "tools/run_restored.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "run_restored.py"
+   "파일": "run_restored.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "tools/sheet_gap.py",
@@ -2618,7 +3206,9 @@
    "근거": "tools/sheet_gap.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "sheet_gap.py"
+   "파일": "sheet_gap.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v14_phone.png",
@@ -2627,7 +3217,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v14 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v14_phone.png"
+   "파일": "2026-09-23_v14_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v14_probe.json",
@@ -2636,7 +3228,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v14 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v14_probe.json"
+   "파일": "2026-09-23_v14_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/README.md",
@@ -2645,7 +3239,9 @@
    "근거": "fundamentals_pipeline/README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/ark_gas_template.gs",
@@ -2654,7 +3250,9 @@
    "근거": "fundamentals_pipeline/ark_gas_template.gs 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ark_gas_template.gs"
+   "파일": "ark_gas_template.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/ark_holdings_build.py",
@@ -2663,7 +3261,9 @@
    "근거": "fundamentals_pipeline/ark_holdings_build.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ark_holdings_build.py"
+   "파일": "ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/audit_automation.py",
@@ -2672,7 +3272,9 @@
    "근거": "fundamentals_pipeline/audit_automation.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "audit_automation.py"
+   "파일": "audit_automation.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/av_collect.py",
@@ -2681,7 +3283,9 @@
    "근거": "fundamentals_pipeline/av_collect.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "av_collect.py"
+   "파일": "av_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/basket_build.py",
@@ -2690,7 +3294,9 @@
    "근거": "fundamentals_pipeline/basket_build.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "basket_build.py"
+   "파일": "basket_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/baskets_seed.csv",
@@ -2699,7 +3305,9 @@
    "근거": "fundamentals_pipeline/baskets_seed.csv 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "baskets_seed.csv"
+   "파일": "baskets_seed.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_core_watch_tab.py",
@@ -2708,7 +3316,9 @@
    "근거": "fundamentals_pipeline/build_core_watch_tab.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_core_watch_tab.py"
+   "파일": "build_core_watch_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_deep_card.py",
@@ -2717,7 +3327,9 @@
    "근거": "fundamentals_pipeline/build_deep_card.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_deep_card.py"
+   "파일": "build_deep_card.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_drive_manifest.py",
@@ -2726,7 +3338,9 @@
    "근거": "fundamentals_pipeline/build_drive_manifest.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_drive_manifest.py"
+   "파일": "build_drive_manifest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_macro_card.py",
@@ -2735,7 +3349,9 @@
    "근거": "fundamentals_pipeline/build_macro_card.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_macro_card.py"
+   "파일": "build_macro_card.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_ops.py",
@@ -2744,7 +3360,9 @@
    "근거": "fundamentals_pipeline/build_ops.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_ops.py"
+   "파일": "build_ops.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_ops_dash.py",
@@ -2753,7 +3371,9 @@
    "근거": "fundamentals_pipeline/build_ops_dash.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_ops_dash.py"
+   "파일": "build_ops_dash.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_ops_index_tab.py",
@@ -2762,7 +3382,9 @@
    "근거": "fundamentals_pipeline/build_ops_index_tab.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_ops_index_tab.py"
+   "파일": "build_ops_index_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_ops_v2.py",
@@ -2771,7 +3393,9 @@
    "근거": "fundamentals_pipeline/build_ops_v2.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_ops_v2.py"
+   "파일": "build_ops_v2.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_routine_tab.py",
@@ -2780,7 +3404,9 @@
    "근거": "fundamentals_pipeline/build_routine_tab.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_routine_tab.py"
+   "파일": "build_routine_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/build_ticker_detail_dash.py",
@@ -2789,7 +3415,9 @@
    "근거": "fundamentals_pipeline/build_ticker_detail_dash.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_ticker_detail_dash.py"
+   "파일": "build_ticker_detail_dash.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/consensus_collect.py",
@@ -2798,7 +3426,9 @@
    "근거": "fundamentals_pipeline/consensus_collect.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "consensus_collect.py"
+   "파일": "consensus_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/core_gate.py",
@@ -2807,7 +3437,9 @@
    "근거": "fundamentals_pipeline/core_gate.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "core_gate.py"
+   "파일": "core_gate.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/deep_chart_render.py",
@@ -2816,7 +3448,9 @@
    "근거": "fundamentals_pipeline/deep_chart_render.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "deep_chart_render.py"
+   "파일": "deep_chart_render.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/final_check.py",
@@ -2825,7 +3459,9 @@
    "근거": "fundamentals_pipeline/final_check.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "final_check.py"
+   "파일": "final_check.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/gas_sim.js",
@@ -2834,7 +3470,9 @@
    "근거": "fundamentals_pipeline/gas_sim.js 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "gas_sim.js"
+   "파일": "gas_sim.js",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/gas_verify.js",
@@ -2843,7 +3481,9 @@
    "근거": "fundamentals_pipeline/gas_verify.js 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "gas_verify.js"
+   "파일": "gas_verify.js",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/hold_rule.py",
@@ -2852,7 +3492,9 @@
    "근거": "fundamentals_pipeline/hold_rule.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "hold_rule.py"
+   "파일": "hold_rule.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/human_csv.py",
@@ -2861,7 +3503,9 @@
    "근거": "fundamentals_pipeline/human_csv.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "human_csv.py"
+   "파일": "human_csv.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/macro_collect.py",
@@ -2870,7 +3514,9 @@
    "근거": "fundamentals_pipeline/macro_collect.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "macro_collect.py"
+   "파일": "macro_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/mutation_test.py",
@@ -2879,7 +3525,9 @@
    "근거": "fundamentals_pipeline/mutation_test.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "mutation_test.py"
+   "파일": "mutation_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/factorlib.py",
@@ -2888,7 +3536,9 @@
    "근거": "fundamentals_pipeline/pipeline/factorlib.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "factorlib.py"
+   "파일": "factorlib.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s0_universe.py",
@@ -2897,7 +3547,9 @@
    "근거": "fundamentals_pipeline/pipeline/s0_universe.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s0_universe.py"
+   "파일": "s0_universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s0b_prices.py",
@@ -2906,7 +3558,9 @@
    "근거": "fundamentals_pipeline/pipeline/s0b_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s0b_prices.py"
+   "파일": "s0b_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s1b_vintage.py",
@@ -2915,7 +3569,9 @@
    "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s1b_vintage.py"
+   "파일": "s1b_vintage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s2_factors.py",
@@ -2924,7 +3580,9 @@
    "근거": "fundamentals_pipeline/pipeline/s2_factors.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s2_factors.py"
+   "파일": "s2_factors.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s2b_panel.py",
@@ -2933,7 +3591,9 @@
    "근거": "fundamentals_pipeline/pipeline/s2b_panel.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s2b_panel.py"
+   "파일": "s2b_panel.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s3_signals.py",
@@ -2942,7 +3602,9 @@
    "근거": "fundamentals_pipeline/pipeline/s3_signals.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s3_signals.py"
+   "파일": "s3_signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s3b_horizon.py",
@@ -2951,7 +3613,9 @@
    "근거": "fundamentals_pipeline/pipeline/s3b_horizon.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s3b_horizon.py"
+   "파일": "s3b_horizon.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s4_view.py",
@@ -2960,7 +3624,9 @@
    "근거": "fundamentals_pipeline/pipeline/s4_view.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s4_view.py"
+   "파일": "s4_view.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s5_costs.py",
@@ -2969,7 +3635,9 @@
    "근거": "fundamentals_pipeline/pipeline/s5_costs.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s5_costs.py"
+   "파일": "s5_costs.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s6_ic.py",
@@ -2978,7 +3646,9 @@
    "근거": "fundamentals_pipeline/pipeline/s6_ic.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s6_ic.py"
+   "파일": "s6_ic.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s6b_bench.py",
@@ -2987,7 +3657,9 @@
    "근거": "fundamentals_pipeline/pipeline/s6b_bench.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s6b_bench.py"
+   "파일": "s6b_bench.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/pipeline/s7_backtest.py",
@@ -2996,7 +3668,9 @@
    "근거": "fundamentals_pipeline/pipeline/s7_backtest.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s7_backtest.py"
+   "파일": "s7_backtest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/regen_artifact_body.py",
@@ -3005,7 +3679,9 @@
    "근거": "fundamentals_pipeline/regen_artifact_body.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "regen_artifact_body.py"
+   "파일": "regen_artifact_body.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/reproducibility_test.py",
@@ -3014,7 +3690,9 @@
    "근거": "fundamentals_pipeline/reproducibility_test.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "reproducibility_test.py"
+   "파일": "reproducibility_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/rubric.py",
@@ -3023,7 +3701,9 @@
    "근거": "fundamentals_pipeline/rubric.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rubric.py"
+   "파일": "rubric.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/rubric_edge_test.py",
@@ -3032,7 +3712,9 @@
    "근거": "fundamentals_pipeline/rubric_edge_test.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rubric_edge_test.py"
+   "파일": "rubric_edge_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/rubric_sensitivity.py",
@@ -3041,7 +3723,9 @@
    "근거": "fundamentals_pipeline/rubric_sensitivity.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "rubric_sensitivity.py"
+   "파일": "rubric_sensitivity.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s0_prices_av_sync.py",
@@ -3050,7 +3734,9 @@
    "근거": "fundamentals_pipeline/s0_prices_av_sync.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s0_prices_av_sync.py"
+   "파일": "s0_prices_av_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9_sheet_export.py",
@@ -3059,7 +3745,9 @@
    "근거": "fundamentals_pipeline/s9_sheet_export.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9_sheet_export.py"
+   "파일": "s9_sheet_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ab_golden_questions.py",
@@ -3068,7 +3756,9 @@
    "근거": "fundamentals_pipeline/s9ab_golden_questions.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ab_golden_questions.py"
+   "파일": "s9ab_golden_questions.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ac_core_screen.py",
@@ -3077,7 +3767,9 @@
    "근거": "fundamentals_pipeline/s9ac_core_screen.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ac_core_screen.py"
+   "파일": "s9ac_core_screen.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ad_macro_regime.py",
@@ -3086,7 +3778,9 @@
    "근거": "fundamentals_pipeline/s9ad_macro_regime.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ad_macro_regime.py"
+   "파일": "s9ad_macro_regime.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ae_routine_calendar.py",
@@ -3095,7 +3789,9 @@
    "근거": "fundamentals_pipeline/s9ae_routine_calendar.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ae_routine_calendar.py"
+   "파일": "s9ae_routine_calendar.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9af_deep_index.py",
@@ -3104,7 +3800,9 @@
    "근거": "fundamentals_pipeline/s9af_deep_index.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9af_deep_index.py"
+   "파일": "s9af_deep_index.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ag_watchlist_deep.py",
@@ -3113,7 +3811,9 @@
    "근거": "fundamentals_pipeline/s9ag_watchlist_deep.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ag_watchlist_deep.py"
+   "파일": "s9ag_watchlist_deep.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ah_deep_chart.py",
@@ -3122,7 +3822,9 @@
    "근거": "fundamentals_pipeline/s9ah_deep_chart.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ah_deep_chart.py"
+   "파일": "s9ah_deep_chart.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9ai_nbim_esg.py",
@@ -3131,7 +3833,9 @@
    "근거": "fundamentals_pipeline/s9ai_nbim_esg.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9ai_nbim_esg.py"
+   "파일": "s9ai_nbim_esg.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9aj_judgment_scorecard.py",
@@ -3140,7 +3844,9 @@
    "근거": "fundamentals_pipeline/s9aj_judgment_scorecard.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9aj_judgment_scorecard.py"
+   "파일": "s9aj_judgment_scorecard.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9b_feedback.py",
@@ -3149,7 +3855,9 @@
    "근거": "fundamentals_pipeline/s9b_feedback.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9b_feedback.py"
+   "파일": "s9b_feedback.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9c_predict_log.py",
@@ -3158,7 +3866,9 @@
    "근거": "fundamentals_pipeline/s9c_predict_log.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9c_predict_log.py"
+   "파일": "s9c_predict_log.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9d_filing_alert.py",
@@ -3167,7 +3877,9 @@
    "근거": "fundamentals_pipeline/s9d_filing_alert.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9d_filing_alert.py"
+   "파일": "s9d_filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9e_snapshot_signal.py",
@@ -3176,7 +3888,9 @@
    "근거": "fundamentals_pipeline/s9e_snapshot_signal.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9e_snapshot_signal.py"
+   "파일": "s9e_snapshot_signal.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9f_valuation_signal.py",
@@ -3185,7 +3899,9 @@
    "근거": "fundamentals_pipeline/s9f_valuation_signal.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9f_valuation_signal.py"
+   "파일": "s9f_valuation_signal.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9g_ticker_detail.py",
@@ -3194,7 +3910,9 @@
    "근거": "fundamentals_pipeline/s9g_ticker_detail.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9g_ticker_detail.py"
+   "파일": "s9g_ticker_detail.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9i_rebuild_queue.py",
@@ -3203,7 +3921,9 @@
    "근거": "fundamentals_pipeline/s9i_rebuild_queue.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9i_rebuild_queue.py"
+   "파일": "s9i_rebuild_queue.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9j_dash_readability.py",
@@ -3212,7 +3932,9 @@
    "근거": "fundamentals_pipeline/s9j_dash_readability.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9j_dash_readability.py"
+   "파일": "s9j_dash_readability.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9k_decision_boundary.py",
@@ -3221,7 +3943,9 @@
    "근거": "fundamentals_pipeline/s9k_decision_boundary.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9k_decision_boundary.py"
+   "파일": "s9k_decision_boundary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9l_ledgers.py",
@@ -3230,7 +3954,9 @@
    "근거": "fundamentals_pipeline/s9l_ledgers.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9l_ledgers.py"
+   "파일": "s9l_ledgers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9m_tag_stall.py",
@@ -3239,7 +3965,9 @@
    "근거": "fundamentals_pipeline/s9m_tag_stall.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9m_tag_stall.py"
+   "파일": "s9m_tag_stall.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9n_clusters.py",
@@ -3248,7 +3976,9 @@
    "근거": "fundamentals_pipeline/s9n_clusters.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9n_clusters.py"
+   "파일": "s9n_clusters.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9o_ytd_reconcile.py",
@@ -3257,7 +3987,9 @@
    "근거": "fundamentals_pipeline/s9o_ytd_reconcile.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9o_ytd_reconcile.py"
+   "파일": "s9o_ytd_reconcile.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9p_adj_verify.py",
@@ -3266,7 +3998,9 @@
    "근거": "fundamentals_pipeline/s9p_adj_verify.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9p_adj_verify.py"
+   "파일": "s9p_adj_verify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9q_local_signals.py",
@@ -3275,7 +4009,9 @@
    "근거": "fundamentals_pipeline/s9q_local_signals.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9q_local_signals.py"
+   "파일": "s9q_local_signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9r_headline_facts.py",
@@ -3284,7 +4020,9 @@
    "근거": "fundamentals_pipeline/s9r_headline_facts.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9r_headline_facts.py"
+   "파일": "s9r_headline_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9s_doc_guard.py",
@@ -3293,7 +4031,9 @@
    "근거": "fundamentals_pipeline/s9s_doc_guard.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9s_doc_guard.py"
+   "파일": "s9s_doc_guard.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9t_drive_sync.py",
@@ -3302,7 +4042,9 @@
    "근거": "fundamentals_pipeline/s9t_drive_sync.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9t_drive_sync.py"
+   "파일": "s9t_drive_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9u_run_delta.py",
@@ -3311,7 +4053,9 @@
    "근거": "fundamentals_pipeline/s9u_run_delta.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9u_run_delta.py"
+   "파일": "s9u_run_delta.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9v_data_queue.py",
@@ -3320,7 +4064,9 @@
    "근거": "fundamentals_pipeline/s9v_data_queue.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9v_data_queue.py"
+   "파일": "s9v_data_queue.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9w_score_history.py",
@@ -3329,7 +4075,9 @@
    "근거": "fundamentals_pipeline/s9w_score_history.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9w_score_history.py"
+   "파일": "s9w_score_history.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9x_score_evidence.py",
@@ -3338,7 +4086,9 @@
    "근거": "fundamentals_pipeline/s9x_score_evidence.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9x_score_evidence.py"
+   "파일": "s9x_score_evidence.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9y_layer_graph.py",
@@ -3347,7 +4097,9 @@
    "근거": "fundamentals_pipeline/s9y_layer_graph.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9y_layer_graph.py"
+   "파일": "s9y_layer_graph.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/s9z_human_loop.py",
@@ -3356,7 +4108,9 @@
    "근거": "fundamentals_pipeline/s9z_human_loop.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "s9z_human_loop.py"
+   "파일": "s9z_human_loop.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/sa_ingest_unpack.py",
@@ -3365,7 +4119,9 @@
    "근거": "fundamentals_pipeline/sa_ingest_unpack.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "sa_ingest_unpack.py"
+   "파일": "sa_ingest_unpack.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score_dump.py",
@@ -3374,7 +4130,9 @@
    "근거": "fundamentals_pipeline/score_dump.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score_dump.py"
+   "파일": "score_dump.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/scored_target.py",
@@ -3383,7 +4141,9 @@
    "근거": "fundamentals_pipeline/scored_target.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "scored_target.py"
+   "파일": "scored_target.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/stamp_checks.py",
@@ -3392,7 +4152,9 @@
    "근거": "fundamentals_pipeline/stamp_checks.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "stamp_checks.py"
+   "파일": "stamp_checks.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/valuation_models/build_price_keys.py",
@@ -3401,7 +4163,9 @@
    "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "build_price_keys.py"
+   "파일": "build_price_keys.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/valuation_models/extract_manifest.py",
@@ -3410,7 +4174,9 @@
    "근거": "fundamentals_pipeline/valuation_models/extract_manifest.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "extract_manifest.py"
+   "파일": "extract_manifest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/verify_pipeline.py",
@@ -3419,7 +4185,9 @@
    "근거": "fundamentals_pipeline/verify_pipeline.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "verify_pipeline.py"
+   "파일": "verify_pipeline.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/watch_collect.py",
@@ -3428,7 +4196,9 @@
    "근거": "fundamentals_pipeline/watch_collect.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "watch_collect.py"
+   "파일": "watch_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score5_full.py",
@@ -3437,7 +4207,9 @@
    "근거": "fundamentals_pipeline/score5_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score5_full.py"
+   "파일": "score5_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score5b_full.py",
@@ -3446,7 +4218,9 @@
    "근거": "fundamentals_pipeline/score5b_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score5b_full.py"
+   "파일": "score5b_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score6_full.py",
@@ -3455,7 +4229,9 @@
    "근거": "fundamentals_pipeline/score6_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score6_full.py"
+   "파일": "score6_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score7_full.py",
@@ -3464,7 +4240,9 @@
    "근거": "fundamentals_pipeline/score7_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score7_full.py"
+   "파일": "score7_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score8_full.py",
@@ -3473,7 +4251,9 @@
    "근거": "fundamentals_pipeline/score8_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score8_full.py"
+   "파일": "score8_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score9_full.py",
@@ -3482,7 +4262,9 @@
    "근거": "fundamentals_pipeline/score9_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score9_full.py"
+   "파일": "score9_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score10_full.py",
@@ -3491,7 +4273,9 @@
    "근거": "fundamentals_pipeline/score10_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score10_full.py"
+   "파일": "score10_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "fundamentals_pipeline/score11_full.py",
@@ -3500,7 +4284,9 @@
    "근거": "fundamentals_pipeline/score11_full.py docstring",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score11_full.py"
+   "파일": "score11_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_phone.png",
@@ -3509,7 +4295,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v15_phone.png"
+   "파일": "2026-09-23_v15_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_probe.json",
@@ -3518,7 +4306,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v15_probe.json"
+   "파일": "2026-09-23_v15_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".gitattributes",
@@ -3527,7 +4317,9 @@
    "근거": ".gitattributes 머리 주석 · CLAUDE.md",
    "블록": "H",
    "소유자": "사람",
-   "파일": ".gitattributes"
+   "파일": ".gitattributes",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": ".gitignore",
@@ -3536,7 +4328,9 @@
    "근거": ".gitignore 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": ".gitignore"
+   "파일": ".gitignore",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "CHANGELOG.md",
@@ -3545,7 +4339,9 @@
    "근거": "CHANGELOG.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "CHANGELOG.md"
+   "파일": "CHANGELOG.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "README.md",
@@ -3554,7 +4350,9 @@
    "근거": "README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "code_review.md",
@@ -3563,7 +4361,9 @@
    "근거": "code_review.md 머리글 · AGENTS.md Review rules",
    "블록": "H",
    "소유자": "사람",
-   "파일": "code_review.md"
+   "파일": "code_review.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "examples/sample_request.json",
@@ -3572,7 +4372,9 @@
    "근거": "examples/sample_request.json 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "sample_request.json"
+   "파일": "sample_request.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "gas/ark/ark_portfolio_builder_v2.gs",
@@ -3581,7 +4383,9 @@
    "근거": "gas/ark/ark_portfolio_builder_v2.gs 머리 주석",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ark_portfolio_builder_v2.gs"
+   "파일": "ark_portfolio_builder_v2.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "gas/cowork_sheet_bridge/README.md",
@@ -3590,7 +4394,9 @@
    "근거": "gas/cowork_sheet_bridge/README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "gas/cowork_sheet_bridge/github_price_source.gs",
@@ -3599,7 +4405,9 @@
    "근거": "gas/cowork_sheet_bridge/github_price_source.gs 머리 주석 · 같은 폴더 README",
    "블록": "H",
    "소유자": "사람",
-   "파일": "github_price_source.gs"
+   "파일": "github_price_source.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "gas/quant_ops_dashboard/Code.gs",
@@ -3608,7 +4416,9 @@
    "근거": "gas/quant_ops_dashboard/Code.gs 머리 주석 · 원장 rule.consumers",
    "블록": "H",
    "소유자": "사람",
-   "파일": "Code.gs"
+   "파일": "Code.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "gas/quant_ops_dashboard/README.md",
@@ -3617,7 +4427,9 @@
    "근거": "gas/quant_ops_dashboard/README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/README.md",
@@ -3626,7 +4438,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/ark/ARK_유니버스대조_20260907.md",
@@ -3635,7 +4449,9 @@
    "근거": "ops/ark/ARK_유니버스대조_20260907.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "ARK_유니버스대조_20260907.md"
+   "파일": "ARK_유니버스대조_20260907.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/bootstrap-session.ps1",
@@ -3644,7 +4460,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "bootstrap-session.ps1"
+   "파일": "bootstrap-session.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/export-dashboard.ps1",
@@ -3653,7 +4471,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "export-dashboard.ps1"
+   "파일": "export-dashboard.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/filings/filings.txt",
@@ -3661,8 +4481,10 @@
    "아닌것": "재무 값이 아니다. tools/collect_filings.py(collect-filings.yml)가 채운다",
    "근거": "ops/filings/filings.txt 머리 주석 · tools/collect_filings.py",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "filings.txt"
+   "소유자": "도구",
+   "파일": "filings.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/fundamentals/filing_alert_latest.json",
@@ -3670,8 +4492,10 @@
    "아닌것": "알림 이력이 아니다 — 재채점되면 사라지는 최신 상태다",
    "근거": "원장 rule.producers(s9d_filing_alert.py) · .github/workflows/notify-filing-alerts.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "filing_alert_latest.json"
+   "소유자": "파이프라인",
+   "파일": "filing_alert_latest.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/ledgers/README.md",
@@ -3680,7 +4504,9 @@
    "근거": "ops/ledgers/README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/metrics/README.md",
@@ -3689,7 +4515,9 @@
    "근거": "ops/metrics/README.md 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "README.md"
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/metrics/derived.csv",
@@ -3697,8 +4525,10 @@
    "아닌것": "벤더에서 산 값이 아니다",
    "근거": "tools/derive_metrics.py docstring · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "derived.csv"
+   "소유자": "도구",
+   "파일": "derived.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/metrics/metrics.csv",
@@ -3706,8 +4536,10 @@
    "아닌것": "전 종목을 덮지 않는다 — FMP 무료는 종목 제한이 있다고 derive_metrics가 적었다",
    "근거": "tools/collect_metrics.py · tools/derive_metrics.py",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "metrics.csv"
+   "소유자": "도구",
+   "파일": "metrics.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/metrics/probe_20260918.json",
@@ -3715,8 +4547,10 @@
    "아닌것": "수집 결과가 아니다 — 첫 실행의 탐침이다",
    "근거": "tools/collect_metrics.py docstring(--probe)",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "probe_20260918.json"
+   "소유자": "도구",
+   "파일": "probe_20260918.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/notify-discord.ps1",
@@ -3725,7 +4559,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "notify-discord.ps1"
+   "파일": "notify-discord.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/notify-telegram.ps1",
@@ -3734,7 +4570,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "notify-telegram.ps1"
+   "파일": "notify-telegram.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prepare-multi-ticker.ps1",
@@ -3743,7 +4581,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "prepare-multi-ticker.ps1"
+   "파일": "prepare-multi-ticker.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prepare-same-day-request.ps1",
@@ -3752,7 +4592,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "prepare-same-day-request.ps1"
+   "파일": "prepare-same-day-request.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/alphavantage_usage.json",
@@ -3760,8 +4602,10 @@
    "아닌것": "키가 아니다",
    "근거": "src/multica_quant_ops/data/providers/usage.py · .github/workflows/refresh-daily-prices.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "alphavantage_usage.json"
+   "소유자": "도구",
+   "파일": "alphavantage_usage.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/alphavantage_usage_2.json",
@@ -3769,8 +4613,10 @@
    "아닌것": "키가 아니다",
    "근거": ".github/workflows/refresh-daily-prices.yml 주석",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "alphavantage_usage_2.json"
+   "소유자": "도구",
+   "파일": "alphavantage_usage_2.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/alphavantage_usage_3.json",
@@ -3778,8 +4624,10 @@
    "아닌것": "키가 아니다",
    "근거": ".github/workflows/refresh-daily-prices.yml 주석",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "alphavantage_usage_3.json"
+   "소유자": "도구",
+   "파일": "alphavantage_usage_3.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/prices_av_backup.csv",
@@ -3787,8 +4635,10 @@
    "아닌것": "수정주가 이력이 아니다(prices_long_history.csv)",
    "근거": "fundamentals_pipeline/s0_prices_av_sync.py · .github/workflows/refresh-daily-prices.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "prices_av_backup.csv"
+   "소유자": "도구",
+   "파일": "prices_av_backup.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/prices_long_history.csv",
@@ -3796,8 +4646,10 @@
    "아닌것": "일일 스냅숏이 아니다. 컨테이너에만 두지 않으려고 레포에 둔 것이다",
    "근거": "tools/backfill_prices.py · fundamentals_pipeline/pipeline/s0b_prices.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "prices_long_history.csv"
+   "소유자": "도구",
+   "파일": "prices_long_history.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/prices/refresh_cursor.txt",
@@ -3805,8 +4657,10 @@
    "아닌것": "종목 수가 아니다",
    "근거": "src/multica_quant_ops/data/refresh_daily_prices.py select_ticker_batch",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "refresh_cursor.txt"
+   "소유자": "도구",
+   "파일": "refresh_cursor.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/drive_targets.json",
@@ -3815,7 +4669,9 @@
    "근거": "ops/quant/drive_targets.json note",
    "블록": "H",
    "소유자": "사람",
-   "파일": "drive_targets.json"
+   "파일": "drive_targets.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/ic_meta.json",
@@ -3823,8 +4679,10 @@
    "아닌것": "팩터가 작동한다는 증거가 아니다",
    "근거": "원장 rule.producers · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "ic_meta.json"
+   "소유자": "파이프라인",
+   "파일": "ic_meta.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/mcap.csv",
@@ -3832,8 +4690,10 @@
    "아닌것": "거래소 공시 시총이 아니다 — 가격 × 역산 주식수다",
    "근거": "tools/derive_metrics.py · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "mcap.csv"
+   "소유자": "도구",
+   "파일": "mcap.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/quant_summary.json",
@@ -3841,8 +4701,10 @@
    "아닌것": "이 레포의 어떤 코드도 이 값을 다시 계산하지 않는다고 스스로 적었다. 2026-09-08 생성분이다",
    "근거": "ops/quant/quant_summary.json _설명",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "quant_summary.json"
+   "소유자": "파이프라인",
+   "파일": "quant_summary.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/rubric_laws.json",
@@ -3850,8 +4712,10 @@
    "아닌것": "사람이 새로 정한 규칙이 아니다 — 역산한 것이다",
    "근거": "tools/rubric_recover.py · tools/rubric_score.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "rubric_laws.json"
+   "소유자": "도구",
+   "파일": "rubric_laws.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/run_summary.json",
@@ -3859,8 +4723,10 @@
    "아닌것": "층 산출물이 아니다 — 집계다",
    "근거": "tools/run_restored.py · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "run_summary.json"
+   "소유자": "도구",
+   "파일": "run_summary.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/score_batches.json",
@@ -3869,7 +4735,9 @@
    "근거": "ops/quant/score_batches.json note",
    "블록": "H",
    "소유자": "사람",
-   "파일": "score_batches.json"
+   "파일": "score_batches.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/sheet_export_generated.csv",
@@ -3877,8 +4745,10 @@
    "아닌것": "정답지가 아니다 — tools/sheet_gap.py가 원본을 대신할 수 있는지 잰다",
    "근거": "tools/sheet_gap.py docstring · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "sheet_export_generated.csv"
+   "소유자": "파이프라인",
+   "파일": "sheet_export_generated.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/signals.json",
@@ -3886,8 +4756,10 @@
    "아닌것": "매수·매도 신호가 아니다",
    "근거": "원장 rule.producers · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "signals.json"
+   "소유자": "파이프라인",
+   "파일": "signals.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/universe_generated.csv",
@@ -3895,8 +4767,10 @@
    "아닌것": "정답지가 아니다",
    "근거": "fundamentals_pipeline/pipeline/s0_universe.py · .github/workflows/run-pipeline.yml",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "universe_generated.csv"
+   "소유자": "파이프라인",
+   "파일": "universe_generated.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/view_data.json",
@@ -3904,8 +4778,10 @@
    "아닌것": "화면이 아니다",
    "근거": "fundamentals_pipeline/pipeline/s4_view.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "view_data.json"
+   "소유자": "파이프라인",
+   "파일": "view_data.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/requests/daily-paper-request.json",
@@ -3914,7 +4790,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "daily-paper-request.json"
+   "파일": "daily-paper-request.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/run-daily.ps1",
@@ -3923,7 +4801,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "run-daily.ps1"
+   "파일": "run-daily.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/run-incident-summary.ps1",
@@ -3932,7 +4812,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "run-incident-summary.ps1"
+   "파일": "run-incident-summary.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/set-discord-webhook.ps1",
@@ -3941,7 +4823,9 @@
    "근거": "ops/set-discord-webhook.ps1 본문 · ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "set-discord-webhook.ps1"
+   "파일": "set-discord-webhook.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/show-alpha-vantage-usage.ps1",
@@ -3950,7 +4834,9 @@
    "근거": "ops/show-alpha-vantage-usage.ps1 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "show-alpha-vantage-usage.ps1"
+   "파일": "show-alpha-vantage-usage.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/show-status.ps1",
@@ -3959,7 +4845,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "show-status.ps1"
+   "파일": "show-status.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/start-http-api.ps1",
@@ -3968,7 +4856,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "start-http-api.ps1"
+   "파일": "start-http-api.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/start-scheduler.ps1",
@@ -3977,7 +4867,9 @@
    "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
    "블록": "H",
    "소유자": "사람",
-   "파일": "start-scheduler.ps1"
+   "파일": "start-scheduler.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/tickers.txt",
@@ -3986,7 +4878,9 @@
    "근거": "ops/tickers.txt 머리 주석 · tests/test_ops_ticker_universe_sync.py",
    "블록": "H",
    "소유자": "사람",
-   "파일": "tickers.txt"
+   "파일": "tickers.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/tickers_jp.txt",
@@ -3995,7 +4889,9 @@
    "근거": "ops/tickers_jp.txt 머리 주석",
    "블록": "H",
    "소유자": "사람",
-   "파일": "tickers_jp.txt"
+   "파일": "tickers_jp.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "prompts/first-build.md",
@@ -4004,7 +4900,9 @@
    "근거": "prompts/first-build.md 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "first-build.md"
+   "파일": "first-build.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "pyproject.toml",
@@ -4013,7 +4911,9 @@
    "근거": "pyproject.toml 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "pyproject.toml"
+   "파일": "pyproject.toml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "requirements-dev.txt",
@@ -4022,7 +4922,9 @@
    "근거": "requirements-dev.txt 본문",
    "블록": "H",
    "소유자": "사람",
-   "파일": "requirements-dev.txt"
+   "파일": "requirements-dev.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "skills/stock-deep-analysis/SKILL.md",
@@ -4031,7 +4933,9 @@
    "근거": "skills/stock-deep-analysis/SKILL.md 앞머리 · CLAUDE.md 스킬 절",
    "블록": "H",
    "소유자": "사람",
-   "파일": "SKILL.md"
+   "파일": "SKILL.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_5.csv",
@@ -4039,8 +4943,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_5.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_5.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_5b.csv",
@@ -4048,8 +4954,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_5b.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_5b.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_6.csv",
@@ -4057,8 +4965,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_6.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_6.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_7.csv",
@@ -4066,8 +4976,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_7.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_7.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_8.csv",
@@ -4075,8 +4987,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_8.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_8.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_9.csv",
@@ -4084,8 +4998,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_9.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_9.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_10.csv",
@@ -4093,8 +5009,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_10.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_10.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/quant/judgment_scores_proposed_11.csv",
@@ -4102,8 +5020,10 @@
    "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
    "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
    "블록": "H",
-   "소유자": "사람",
-   "파일": "judgment_scores_proposed_11.csv"
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_11.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v16_phone.png",
@@ -4112,7 +5032,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v16 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v16_phone.png"
+   "파일": "2026-09-23_v16_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v16_probe.json",
@@ -4121,7 +5043,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v16 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v16_probe.json"
+   "파일": "2026-09-23_v16_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "ops/ledgers/scans/drive.등록제안.추천.json",
@@ -4130,7 +5054,9 @@
    "근거": "파일 자체의 _설명·_원칙·_어떻게_갈랐나",
    "블록": "H",
    "소유자": "사람",
-   "파일": "drive.등록제안.추천.json"
+   "파일": "drive.등록제안.추천.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/개인데이터태깅_사람답_20260923.md",
@@ -4139,7 +5065,9 @@
    "근거": "문서 자체 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "개인데이터태깅_사람답_20260923.md"
+   "파일": "개인데이터태깅_사람답_20260923.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v17_phone.png",
@@ -4148,7 +5076,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v17 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v17_phone.png"
+   "파일": "2026-09-23_v17_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/mockups/개인데이터태깅/2026-09-23_v17_probe.json",
@@ -4157,7 +5087,9 @@
    "근거": "tools/shoot_share_page.py --label 2026-09-23_v17 의 출력",
    "블록": "H",
    "소유자": "사람",
-   "파일": "2026-09-23_v17_probe.json"
+   "파일": "2026-09-23_v17_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "경로": "docs/개인데이터태깅_서비스기획_20260926.md",
@@ -4166,16 +5098,64 @@
    "근거": "문서 자체 머리글",
    "블록": "H",
    "소유자": "사람",
-   "파일": "개인데이터태깅_서비스기획_20260926.md"
+   "파일": "개인데이터태깅_서비스기획_20260926.md",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
   },
   {
    "경로": "docs/개인데이터태깅_운영매뉴얼_20260926.md",
    "의미": "개인 데이터 태깅 운영 매뉴얼 — 실측으로 확인한 놓치는 포인트 9개(AI 쪽이 원장을 안 읽음 · 민감도가 기본값 · 라벨 출처 기록 부정확 등), 우선순위를 매긴 추가 기능 8개(P1 AI 게이트 · 라벨 출처 정확화), 역할 분담과 매일·파일 바꾼 날·매주·매월·분기 절차, 하지 말 것, 명령 모음",
-   "아닌것": "기획서가 아니다(서비스기획_20260926.md). 기능 목록은 제안이지 구현된 것이 아니다. 날짜가 박힌 점검이라 숫자는 낡는다",
+   "아닌것": "기획서가 아니다(서비스기획_20260926.md). P1 두 개(AI 게이트 · 라벨 출처)는 09-26에 구현했고 나머지 기능은 제안이다. 날짜가 박힌 점검이라 숫자는 낡는다",
    "근거": "문서 자체 머리글",
    "소유자": "세션",
    "블록": "H",
-   "파일": "개인데이터태깅_운영매뉴얼_20260926.md"
+   "파일": "개인데이터태깅_운영매뉴얼_20260926.md",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/tagging/gate.py",
+   "의미": "AI 게이트 판정 — 경로·자산 id를 받아 원장의 소속·민감도와 이름의 차단 낱말로 허용·주의·차단을 낸다. 용도는 읽기(read)와 내보내기(share, 공개만 허용), 폴더는 가장 나쁜 판정, 종료코드 0·1·2",
+   "아닌것": "막는 장치가 아니다 — 판정만 내고 멈추는 것은 부르는 쪽(CLAUDE.md 규칙)이다. 파일 내용을 읽지 않고 민감도를 추측하지 않는다",
+   "근거": "모듈 docstring · CLAUDE.md 「AI 게이트」 절",
+   "소유자": "파이프라인",
+   "블록": "H",
+   "파일": "gate.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/backfill_label_provenance.py",
+   "의미": "사람 라벨의 적은 날·적은이를 git 이력에서 되채우는 한 번 쓰는 이관 도구 — assets.jsonl을 바꾼 커밋을 오래된 것부터 훑어 지금의 의미가 처음 나타난 커밋의 서울 날짜와 세션 여부를 적고, 씨앗 표의 같은 행에도 적는다",
+   "아닌것": "매번 도는 도구가 아니다. 이미 적은이가 있는 자산(사람이 확인한 것)은 덮지 않고, 이력에서 못 찾은 것은 지어내지 않고 비워 둔다",
+   "근거": "모듈 docstring",
+   "소유자": "도구",
+   "블록": "H",
+   "파일": "backfill_label_provenance.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_gate.py",
+   "의미": "AI 게이트 시험 — 회사·기밀·차단 낱말은 차단, 원장 밖·미정·민감도 빈칸은 주의, 내보내기는 공개만 허용, 폴더는 가장 나쁜 판정, 종료코드, 차단 낱말 목록이 드라이브 도구·기기 스캔 스크립트와 같은지",
+   "아닌것": "실제 고객사 이름을 쓰지 않는다 — 합성 이름만 쓴다. 실물 원장은 레포 코드 한 파일만 본다",
+   "근거": "모듈 docstring",
+   "소유자": "세션",
+   "블록": "H",
+   "파일": "test_tagging_gate.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_provenance.py",
+   "의미": "라벨 출처 시험 — 적은이가 없는 의미를 검사 ④가 잡는지, 씨앗 도구가 세션만 쓰고 사람 행을 거부하는지, 행의 적은날을 쓰는지, tag confirm이 --yes 없이는 안 쓰는지, promote가 사람을 쓰는지, 되채우기 도구의 세션 판정과 서울 날짜",
+   "아닌것": "사람이 실제로 확인했는지는 시험하지 않는다 — 그건 사람이 confirm을 부를 때만 생긴다",
+   "근거": "모듈 docstring",
+   "소유자": "세션",
+   "블록": "H",
+   "파일": "test_tagging_provenance.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

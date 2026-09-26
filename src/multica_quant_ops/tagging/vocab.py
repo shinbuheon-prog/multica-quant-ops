@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 # 어휘 사전이 반드시 채워야 하는 갈래. 하나라도 비면 스캔 결과를 검증할 수 없다.
-REQUIRED_CATEGORIES = ("scope", "locus", "kind", "class", "sensitivity", "소속")
+REQUIRED_CATEGORIES = ("scope", "locus", "kind", "class", "sensitivity", "소속", "적은이")
 
 
 class VocabError(ValueError):

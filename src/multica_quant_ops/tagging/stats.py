@@ -77,6 +77,10 @@ def asset_stats(assets: Sequence[Asset]) -> dict[str, Any]:
         "kind": dict(sorted(Counter(a.kind.value for a in assets).items())),
         "sensitivity": dict(sorted(Counter(_sensitivity(a) for a in assets).items())),
         "affiliation": dict(sorted(Counter(affiliation_of(a) for a in assets).items())),
+        # 의미가 있는 것만 센다 — 누가 적었나(사람이 확인했나)는 의미가 있어야 묻는 말이다
+        "authored_by": dict(sorted(Counter(
+            a.human.authored_by or "빈칸" for a in assets if a.human.meaning.strip()
+        ).items())),
     }
 
 
@@ -224,6 +228,7 @@ def render(stats: dict[str, Any]) -> str:
         f"  locus     {dist(a['locus'])}",
         f"  민감도     {dist(a['sensitivity'])}",
         f"  소속      {dist(a['affiliation'])}",
+        f"  적은이    {dist(a['authored_by'])}  (사람 = 사람이 적었거나 tag confirm으로 확인)",
         f"  kind      {dist(a['kind'])}",
         f"루틴 {r['total']}개 · 업무 {dist(r['domain'])} · 호출 {dist(r['invocation'])}",
         f"  영업·백오피스 {r['work_count']}개 — 주당 {r['weekly_minutes']}분 ≈ {r['weekly_hours']}시간"

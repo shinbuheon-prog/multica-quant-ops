@@ -7,7 +7,7 @@
 | ① 어휘 미선언 | `tag_vocab.json`에 없는 값이 라벨에 들어오는 것 |
 | ② 헷갈리는 짝 한쪽만 선언 | 반대쪽에서 볼 때 안 보이는 충돌 (terms.json 규칙 ②) |
 | ③ 「무엇이 아닌가」 누락 | 정의가 반쪽인 어휘 (terms.json 규칙 ④) |
-| ④ G→H 오염 | 가이드가 사람 판단을 갈아 끼우는 것 |
+| ④ G→H 오염 | 가이드가 사람 판단을 갈아 끼우는 것 · 사람 라벨에 적은이(사람·세션)가 빠지는 것 |
 | ⑤ 레지스트리 누락 | git이 추적하는데 라벨이 없는 파일 |
 | ⑥ 기준선 하회 | 어제보다 나빠졌는데 아무도 모르는 것 |
 | ⑦ 회사 자료 · 기밀 | 회사 것이나 「기밀」이 원장에 들어오는 것, 주인을 모르는 바깥 자료가 민감도 없이 들어오는 것 |
@@ -26,7 +26,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from multica_quant_ops.tagging.models import AFFILIATIONS, UNCLASSIFIED, Asset, Locus, affiliation_of
+from multica_quant_ops.tagging.models import (
+    AFFILIATIONS,
+    AUTHORS,
+    UNCLASSIFIED,
+    Asset,
+    Locus,
+    affiliation_of,
+)
 from multica_quant_ops.tagging.registry import human_blocks, merge
 from multica_quant_ops.tagging.vocab import Vocab
 
@@ -128,6 +135,9 @@ def _check_vocabulary(assets: Iterable[Asset], vocab: Vocab) -> list[Finding]:
         chosen = asset.human.affiliation.strip()
         if chosen and (chosen not in AFFILIATIONS or vocab.unknown_value("소속", f"소속_{chosen}")):
             findings.append(Finding("①어휘", asset.asset_id, f"소속={chosen} 가 사전에 없습니다"))
+        author = asset.human.authored_by.strip()
+        if author and (author not in AUTHORS or vocab.unknown_value("적은이", f"적은이_{author}")):
+            findings.append(Finding("①어휘", asset.asset_id, f"적은이={author} 가 사전에 없습니다"))
     return findings
 
 
@@ -172,6 +182,24 @@ def human_boundary(existing: Sequence[Asset], scanned: Sequence[Asset]) -> list[
         if after.get(asset_id) != value:
             findings.append(Finding("④경계", asset_id, "겹친 뒤 사람 라벨이 바뀌었습니다"))
     return findings
+
+
+def _check_provenance(assets: Iterable[Asset]) -> list[Finding]:
+    """④-c 사람 라벨에 **누가 적었나**가 붙어 있는가 (2026-09-26).
+
+    H 블록 대부분은 세션이 근거를 달아 옮겨 적은 것이다. 적은이가 비면 「사람 판단」과
+    「옮겨 적기」가 한 칸에 섞여, 원칙 ①이 이름만 남는다. 의미가 있는데 적은이가 빈 줄을 잡는다.
+    값이 사전에 있는지는 ①이 본다.
+
+    이 검사가 **못 잡는 것**도 적어 둔다 — 세션이 적은이를 「사람」이라고 **거짓으로** 적는 것.
+    그 통로는 두 곳을 막아 좁혔다: 씨앗 도구는 「세션」만 쓰고(`seed_asset_meanings.py`),
+    「사람」은 `tag confirm`만 쓴다. `tag confirm`을 세션이 부르지 않는 것은 CLAUDE.md 규칙이다.
+    """
+    return [
+        Finding("④출처", asset.asset_id, "의미는 있는데 누가 적었는지(적은이)가 비어 있습니다")
+        for asset in assets
+        if asset.human.meaning.strip() and not asset.human.authored_by.strip()
+    ]
 
 
 def _check_coverage(assets: Sequence[Asset], tracked: Sequence[str] | None) -> list[Finding]:
@@ -248,6 +276,7 @@ def verify(
     findings.extend(_check_negative(vocab))
     if scanned is not None:
         findings.extend(human_boundary(assets, scanned))
+    findings.extend(_check_provenance(assets))
     findings.extend(_check_coverage(assets, tracked))
     findings.extend(_check_floor(total, total - meaningful, floor))
     findings.extend(_check_company(assets))
