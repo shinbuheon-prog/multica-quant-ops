@@ -53,6 +53,25 @@ class Scope(str, Enum):
     UNKNOWN = "미정"
 
 
+# 소속 — 이 자산이 **회사 것인가 개인 것인가** (2026-09-23 신설).
+#
+# 이 레포는 개인 계정 소유라 회사 통제가 닿지 않는다(docs/통합레포_검수와운영설계_20260922.md 6절).
+# 그래서 회사 자료는 원장에 들이지 않고 개수만 둔다. 그 선을 기계가 지키려면 먼저 「회사 것」을
+# 가를 수 있어야 한다. scope는 주제라 N:M이지만(견적서 하나가 제안이면서 청구다), 소속은 1:1이다.
+#
+# **계산하고, 사람이 뒤집는다.** 대부분은 scope로 정해진다. 틀린 것만 human.affiliation에 적는다.
+AFFILIATION_BY_SCOPE = {
+    Scope.QUANT: "개인",    # AI투자시스템 — 개인 투자
+    Scope.DESK: "개인",     # 기기의 바탕화면 폴더 — 개인 투자 워크북
+    Scope.BIZ: "회사",      # 영업 원장·메일·캘린더
+    Scope.STREAM: "미정",   # Drive — 개인 파일과 회사 파일이 섞여 있다
+    Scope.UNKNOWN: "미정",
+}
+AFFILIATIONS = ("회사", "개인", "미정")
+# 누가 적었나 — HumanLabels.authored_by의 값. 어휘에는 「적은이_사람」처럼 접두를 붙여 선언한다.
+AUTHORS = ("사람", "세션")
+
+
 class Locus(str, Enum):
     """있는 자리. 「사라지면 어떻게 되는가」를 묻는다 — 스코프와 다른 축이다."""
 
@@ -169,6 +188,22 @@ class HumanLabels:
     terms: tuple[str, ...] = ()
     evidence: str = ""
     authored_on: str = ""
+    affiliation: str = ""
+    """소속을 사람이 뒤집을 때만 적는다 — 회사 · 개인 · 미정 (2026-09-23 추가).
+
+    소속은 기본으로 `scope`에서 **계산**한다(`affiliation_of`). 계산이 틀린 자산만 여기 적는다.
+    비면 `to_json`이 키를 아예 안 쓴다 — 기존 자산 줄을 바이트 그대로 두려는 것이다
+    (`RuleLabels.members`와 같은 이유).
+    """
+    authored_by: str = ""
+    """이 H를 누가 적었나 — 사람 · 세션 (2026-09-26 추가).
+
+    H 블록은 「사람 판단」 칸이지만, 실제로는 세션(Claude)이 파일 머리글·코드를 근거로 옮겨 적은
+    것이 대부분이다. 그 둘을 가르지 않으면 원칙 ①(H·R·G를 섞지 않는다)이 이름뿐이 된다.
+    · 세션 — 옮겨 적었다. 근거가 있지만 사람이 확인하지 않았다(씨앗 도구가 쓰는 유일한 값)
+    · 사람 — 사람이 적었거나 `tag confirm`으로 확인했다
+    비면 키를 안 쓴다(affiliation과 같은 이유). 의미가 있는데 비어 있으면 검사 ④가 잡는다.
+    """
 
     def is_empty(self) -> bool:
         return self == HumanLabels()
@@ -182,6 +217,8 @@ class HumanLabels:
             "terms": list(self.terms),
             "evidence": self.evidence,
             "authored_on": self.authored_on,
+            **({"affiliation": self.affiliation} if self.affiliation else {}),
+            **({"authored_by": self.authored_by} if self.authored_by else {}),
         }
 
     @classmethod
@@ -194,6 +231,8 @@ class HumanLabels:
             terms=_as_tuple(payload.get("terms"), where="human.terms"),
             evidence=_as_str(payload.get("evidence")),
             authored_on=_as_str(payload.get("authored_on")),
+            affiliation=_as_str(payload.get("affiliation")),
+            authored_by=_as_str(payload.get("authored_by")),
         )
 
 
@@ -285,3 +324,8 @@ class Asset:
 
     def with_rule(self, rule: RuleLabels) -> "Asset":
         return replace(self, rule=rule)
+
+
+def affiliation_of(asset: "Asset") -> str:
+    """사람이 적은 소속이 있으면 그것, 없으면 scope에서 계산한 것."""
+    return asset.human.affiliation.strip() or AFFILIATION_BY_SCOPE[asset.scope]

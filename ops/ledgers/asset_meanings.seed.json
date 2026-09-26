@@ -19,7 +19,9 @@
    "아닌것": "레포가 돌리는 코드가 아니다. 사람이 시트에 붙여 넣어야 도는 배포본이다",
    "소유자": "사람",
    "근거": "fundamentals_pipeline/gas/Code.gs 머리글 + 온톨로지.md",
-   "경로": "fundamentals_pipeline/gas/Code.gs"
+   "경로": "fundamentals_pipeline/gas/Code.gs",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "abb_ABBN_detail.json",
@@ -27,7 +29,9 @@
    "의미": "관심종목 ABBN ABB(스위스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#abb_ABBN_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#abb_ABBN_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ajinomoto_2802_detail.json",
@@ -35,7 +39,9 @@
    "의미": "관심종목 2802 아지노모토(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#ajinomoto_2802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#ajinomoto_2802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ark_holdings_20260611.json",
@@ -44,7 +50,9 @@
    "아닌것": "최신본이 아니다. 최신은 ark_holdings_20260904.json이다",
    "소유자": "외부",
    "근거": "ops/ledgers/폴더안내.md",
-   "경로": "ops/ark/ark_holdings_20260611.json"
+   "경로": "ops/ark/ark_holdings_20260611.json",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ark_holdings_20260904.json",
@@ -52,7 +60,9 @@
    "의미": "ARK 편입 종목 09/04 기준 파싱 원본. 시트 「ARK편입수」가 읽는 최신 파일",
    "아닌것": "실시간 조회가 아니다. 날짜가 박힌 스냅샷이고 30일 SLA가 붙어 있다",
    "소유자": "외부",
-   "근거": "ops/ledgers/폴더안내.md + sla.json#ark_holdings"
+   "근거": "ops/ledgers/폴더안내.md + sla.json#ark_holdings",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "arqit_ARQQ_detail.json",
@@ -60,7 +70,9 @@
    "의미": "관심종목 ARQQ 아킷퀀텀의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#arqit_ARQQ_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#arqit_ARQQ_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "av_dividend_coverage.csv",
@@ -68,7 +80,9 @@
    "의미": "배당 유무를 확인한 종목 목록 — 「배당 없음」과 「안 알아봄」을 가르는 파일",
    "아닌것": "배당 금액이 아니다. 확인 여부 쪽이고, 그 구분이 이 파일의 존재 이유다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/폴더안내.md#06표 + constraints_ledger.json#9"
+   "근거": "ops/ledgers/폴더안내.md#06표 + constraints_ledger.json#9",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "av_dividends.csv",
@@ -76,7 +90,9 @@
    "의미": "수정주가 검산용 Alpha Vantage 배당 기록. 배당락일 기준이고 2026-04-01 이후만 담는다 — 원종가를 가진 구간이 그만큼이라서다",
    "아닌것": "배당이 없는 종목 목록이 아니다. 여기 이름이 없으면 「배당이 없다」가 아니라 「아직 안 받아 왔다」이고, 둘을 섞으면 대조군이 대조군이 아니게 된다(실제로 BWXT·GLW·VRT를 그렇게 잘못 셌다)",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/av_dividends.csv#머리글(SOURCE·NOTE 7줄) + fundamentals_pipeline/s9p_adj_verify.py#docstring"
+   "근거": "ops/ledgers/av_dividends.csv#머리글(SOURCE·NOTE 7줄) + fundamentals_pipeline/s9p_adj_verify.py#docstring",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "av_overview_stage2.json",
@@ -84,7 +100,9 @@
    "의미": "Alpha Vantage 원천 스냅샷. Stage 2 공식형 적정가치가 이걸 읽는다",
    "아닌것": "적정가치 결과가 아니다. 그 입력인 원천 스냅샷이다",
    "소유자": "외부",
-   "근거": "fundamentals_pipeline/verify_pipeline.py#712 + layer_graph.json#light_valuation_calc.py.label"
+   "근거": "fundamentals_pipeline/verify_pipeline.py#712 + layer_graph.json#light_valuation_calc.py.label",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "budgets.json",
@@ -92,7 +110,9 @@
    "의미": "비용 한도 대장. 한도와 함께 「넘기면」과 「끊기면」 두 칸을 적는다",
    "아닌것": "실제 사용량이 아니다. 정책 쪽이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1517"
+   "근거": "ops/ledgers/온톨로지.md#1517",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "change_events.csv",
@@ -100,7 +120,9 @@
    "의미": "등급변경·50일선돌파·200일선돌파·급변을 append로 쌓는 표C",
    "아닌것": "주간 스냅샷이 아니다 — 그건 ticker_status.csv이고 매주 통째로 덮어쓴다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#40"
+   "근거": "ops/ledgers/온톨로지.md#40",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "consensus_latest.csv",
@@ -108,7 +130,9 @@
    "의미": "세션이 consensus_collect.py로 넣은 최신 애널리스트 컨센서스",
    "아닌것": "자동 갱신물이 아니다. 세션이 넣을 때만 갱신된다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#58"
+   "근거": "ops/ledgers/온톨로지.md#58",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_ledger.json",
@@ -116,7 +140,9 @@
    "의미": "못 하는 일 / 아직 안 한 일 / 끝난 일 대장 (FIXED·GOAL·DONE)",
    "아닌것": "틀렸던 것 대장이 아니다 — 그건 defect_ledger.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#655 + 폴더안내.md"
+   "근거": "ops/ledgers/온톨로지.md#655 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "core_gate.json",
@@ -124,7 +150,9 @@
    "의미": "코어 게이트 정책 한 곳. core_gate.py가 이 선언으로 판정한다",
    "아닌것": "후보를 고르지 않는다. 통과했는지만 적는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#46,1564"
+   "근거": "ops/ledgers/온톨로지.md#46,1564",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "core_watch.csv",
@@ -132,7 +160,9 @@
    "의미": "사람이 적은 코어(집중모니터링) 편입 상태",
    "아닌것": "판정이 아니다. 파이프라인은 옮기기만 하고 게이트 밖 종목을 넣어도 막지 않는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#47"
+   "근거": "ops/ledgers/온톨로지.md#47",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "decision_roles.json",
@@ -140,7 +170,9 @@
    "의미": "지표 시트 45열이 각각 H(사람 판단)·R(규칙)·G(가이드) 중 무엇인지의 선언",
    "아닌것": "값이 아니다 — 값은 sheet_export.csv에 있고 이건 그 값의 성질이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/decision_roles.json#_원칙"
+   "근거": "ops/ledgers/decision_roles.json#_원칙",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "deep_analysis_index.csv",
@@ -148,7 +180,9 @@
    "의미": "심층분석 색인 (사람 소유·append 전용). ticker·analyzed_on·skill_score·skill_verdict·file·note",
    "아닌것": "덮어쓰는 표가 아니다. 아래로만 쌓고 옛 행은 지우지 않는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md + 온톨로지.md#49,1652"
+   "근거": "ops/ledgers/폴더안내.md + 온톨로지.md#49,1652",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "defect_ledger.json",
@@ -156,7 +190,9 @@
    "의미": "틀렸던 것 대장. 무엇이 틀렸고 지금 그걸 막는 검사가 무엇인지",
    "아닌것": "못 하는 일 목록이 아니다 — 그건 constraints_ledger.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md"
+   "근거": "ops/ledgers/폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "drive_manifest.json",
@@ -164,7 +200,9 @@
    "의미": "Drive 무결성 매니페스트 — 해시 기준값만 남기고 업로드는 하지 않는다",
    "아닌것": "업로드 기록이 아니다. 업로드했다는 사실은 drive_sync_state.json이 적는다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_drive_manifest.py.label + s9t_drive_sync.py#51"
+   "근거": "layer_graph.json#build_drive_manifest.py.label + s9t_drive_sync.py#51",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "drive_sync_state.json",
@@ -172,7 +210,9 @@
    "의미": "Drive 업로드 동기화 상태. 확인한 사실만 적는다",
    "아닌것": "업로드 실행 기록이 아니다. 「일치」와 「확인 안 함」을 일부러 갈라 둔 파일이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#168,207"
+   "근거": "ops/ledgers/온톨로지.md#168,207",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "external_runs.json",
@@ -180,7 +220,9 @@
    "의미": "외부 실행(Actions 등) 기록. 상태는 세션이 조회해 적고 도착은 검사가 파일에서 확인한다",
    "아닌것": "자동 수집물이 아니다. 상태 칸은 사람이 적는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1274"
+   "근거": "ops/ledgers/온톨로지.md#1274",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "feedback_export.csv",
@@ -188,7 +230,9 @@
    "의미": "GAS exportFeedback_()가 「피드백」 시트를 통째로 내보낸 CSV",
    "아닌것": "증분이 아니다. 매번 시트 전체를 다시 내보낸 것이다",
    "소유자": "외부",
-   "근거": "fundamentals_pipeline/s9b_feedback.py#4,16,20 + gas/Code.gs#266"
+   "근거": "fundamentals_pipeline/s9b_feedback.py#4,16,20 + gas/Code.gs#266",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "filing_alerts.csv",
@@ -196,7 +240,9 @@
    "의미": "관심종목 공시 자동 감지가 「정밀분석 필요」로 판단한 공시만 남긴 표",
    "아닌것": "공시 전량이 아니다. 접수일 레지스트리는 filings.txt 쪽이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#37"
+   "근거": "ops/ledgers/온톨로지.md#37",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "furukawa_5801_detail.json",
@@ -204,7 +250,9 @@
    "의미": "관심종목 5801 후루카와전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#furukawa_5801_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#furukawa_5801_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "github_sheet_export_source.gs",
@@ -213,7 +261,9 @@
    "아닌것": "Code.gs 전체가 아니다. 시트가 읽는 경로만 바꾼 조각이다",
    "소유자": "사람",
    "근거": "ops/ledgers/constraints_ledger.json#11 + 온톨로지.md#846",
-   "경로": "gas/cowork_sheet_bridge/github_sheet_export_source.gs"
+   "경로": "gas/cowork_sheet_bridge/github_sheet_export_source.gs",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "gsyuasa_6674_detail.json",
@@ -221,7 +271,9 @@
    "의미": "관심종목 6674 GS유아사(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#gsyuasa_6674_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#gsyuasa_6674_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hanwha_012450_detail.json",
@@ -229,7 +281,9 @@
    "의미": "관심종목 012450 한화에어로스페이스의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hanwha_012450_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hanwha_012450_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hd_009540_detail.json",
@@ -237,7 +291,9 @@
    "의미": "관심종목 009540 HD한국조선해양의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hd_009540_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hd_009540_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "hds_6324_detail.json",
@@ -245,7 +301,9 @@
    "의미": "관심종목 6324 하모닉드라이브시스템즈(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hds_6324_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hds_6324_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "health5b.txt",
@@ -269,7 +327,9 @@
    "의미": "관심종목 307950 현대오토에버의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#hyundaiautoever_307950_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#hyundaiautoever_307950_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ipsen_IPSEY_detail.json",
@@ -277,7 +337,9 @@
    "의미": "관심종목 IPSEY 입센(프랑스)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#ipsen_IPSEY_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#ipsen_IPSEY_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores.csv",
@@ -286,7 +348,9 @@
    "아닌것": "자동 계산물이 아니다. 어떤 수집기도 다시 만들지 못하고, 이것 하나가 층 검사 170↔452를 갈랐다",
    "소유자": "사람",
    "근거": "ops/ledgers/온톨로지.md#1121,1717 + tools/rebuild_judgment_scores.py#22-26 + ops/ledgers/judgment_scores_복원경위.md",
-   "경로": "ops/ledgers/judgment_scores.csv"
+   "경로": "ops/ledgers/judgment_scores.csv",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores_복원경위.md",
@@ -295,7 +359,9 @@
    "아닌것": "채점 결과가 아니다. 점수는 judgment_scores.csv에 있고 이것은 그 파일을 인용하기 전에 읽어야 할 경위서다. analyst_upside_pct가 비어 있는 것은 실수가 아니라 결정이라는 사실이 여기에만 적혀 있다",
    "소유자": "사람",
    "근거": "파일 자체 머리글 — 「이 파일을 인용하기 전에 이 문서를 먼저 읽으십시오」",
-   "경로": "ops/ledgers/judgment_scores_복원경위.md"
+   "경로": "ops/ledgers/judgment_scores_복원경위.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "judgment_scores_복원본_20260918.csv",
@@ -303,7 +369,9 @@
    "의미": "2026-09-18 사고 뒤 되살린 채점 원장 후보본. 제자리에 앉히는 일은 사람이 한다",
    "아닌것": "원장 자체가 아니다. judgment_scores.csv로 이름을 바꿔 앉힐지는 사람이 정한다",
    "소유자": "사람",
-   "근거": "tools/rebuild_judgment_scores.py#13-14 + docs/고도화현황점검_20260918.md#139"
+   "근거": "tools/rebuild_judgment_scores.py#13-14 + docs/고도화현황점검_20260918.md#139",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "layer_graph.json",
@@ -311,7 +379,9 @@
    "의미": "94개 층의 읽기·쓰기 지도. 무엇이 무엇에서 나오는지의 유일한 근거",
    "아닌것": "실행 순서표가 아니다 — 순서는 run_pipeline.sh가 정한다",
    "소유자": "파이프라인",
-   "근거": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다"
+   "근거": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "light_valuation.json",
@@ -319,7 +389,9 @@
    "의미": "detail_file이 없는 전 종목의 그레이엄 넘버 공식형 적정가치. 대상은 매번 동적으로 뽑는다",
    "아닌것": "수작업 DCF가 아니다. 성장률·할인율 가정이 없는 공식형이고 고정 22종목도 아니다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#25-27"
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#25-27",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "macro_series.csv",
@@ -327,7 +399,9 @@
    "의미": "AV 6종 + FRED 2종(주택허가·미시간심리) 최근 26개월 사본. source·fetched_on 포함",
    "아닌것": "국면 판정이 아니다. LEI 카드는 표시만 하고 판정하지 않는다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#1622 + sla.json#macro_fetch"
+   "근거": "ops/ledgers/온톨로지.md#1622 + sla.json#macro_fetch",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "mitsubishielectric_6503_detail.json",
@@ -335,7 +409,9 @@
    "의미": "관심종목 6503 미쓰비시전기(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#mitsubishielectric_6503_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#mitsubishielectric_6503_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "nabtesco_6268_detail.json",
@@ -343,7 +419,9 @@
    "의미": "관심종목 6268 나브테스코(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#nabtesco_6268_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#nabtesco_6268_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "nbim_exclusion_snapshot_20260908.json",
@@ -351,7 +429,9 @@
    "의미": "NBIM 배제 목록을 이 시스템이 nbim.no에서 조회해 만든 날짜 스냅샷",
    "아닌것": "사람이 적은 것이 아니다. 85개 티커 전수 대조로 BWXT·LHX 2건을 확인했다",
    "소유자": "외부",
-   "근거": "ops/ledgers/온톨로지.md#38 + sla.json#nbim_exclusion"
+   "근거": "ops/ledgers/온톨로지.md#38 + sla.json#nbim_exclusion",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "oxford_OXIG_detail.json",
@@ -359,7 +439,9 @@
    "의미": "관심종목 OXIG 옥스포드인스트루먼츠(영국)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#oxford_OXIG_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#oxford_OXIG_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_crosssum.json",
@@ -367,7 +449,9 @@
    "의미": "공시 원문이 스스로 밝힌 누계. 패널 셀에는 안 들어가고 분기 전기(轉記) 검산에만 쓴다",
    "아닌것": "패널 값이 아니다. 분기를 잘못 옮겨 적으면 합이 안 맞는 것을 잡는 대조용이다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/verify_pipeline.py#1393"
+   "근거": "fundamentals_pipeline/verify_pipeline.py#1393",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged.csv",
@@ -375,7 +459,9 @@
    "의미": "분기 재무 원본 패널. 사람이 공시 원문을 읽고 넣은 값을 포함한다",
    "아닌것": "정규화본이 아니다. 1층이 이걸 읽어 panel_pit.csv를 만든다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md#06표"
+   "근거": "ops/ledgers/폴더안내.md#06표",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged_보강본_20260918.csv",
@@ -383,7 +469,9 @@
    "의미": "SEC 팩트 재수집분으로 보강한 분기 재무 패널 — 8종목 70행, provenance 전부 「SEC XBRL 자동」",
    "아닌것": "원본 패널이 아니다. 원본은 panel_merged.csv(688행)이고 이건 그 위에 덧댈 보강분이다",
    "소유자": "파이프라인",
-   "근거": "파일의 note 열(70행 전부 「SEC companyfacts 최초 공시값 (tools/fill_panel_from_facts.py)」) + provenance 열"
+   "근거": "파일의 note 열(70행 전부 「SEC companyfacts 최초 공시값 (tools/fill_panel_from_facts.py)」) + provenance 열",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "portfolio-dashboard_v1_backup.html",
@@ -391,7 +479,9 @@
    "의미": "통합 대시보드의 진짜 원본 템플릿. s4_view가 「4층 화면 주입」마다 여기에 주입한다",
    "아닌것": "백업본이 아니다. 이름은 backup이지만 이게 원본이고, 여기를 고쳐야 파이프라인 재실행 후에도 남는다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#595"
+   "근거": "ops/ledgers/온톨로지.md#595",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "posco_022100_detail.json",
@@ -399,7 +489,9 @@
    "의미": "관심종목 022100 포스코DX의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#posco_022100_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#posco_022100_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "prediction_accuracy.csv",
@@ -407,7 +499,9 @@
    "의미": "90거래일 뒤 실현수익률과 대조한 예측 정확도",
    "아닌것": "과정이 옳았는가가 아니다. 판정이 실제로 맞았는가라는 다른 축이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#36,993"
+   "근거": "ops/ledgers/온톨로지.md#36,993",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "price_keys.json",
@@ -415,7 +509,9 @@
    "의미": "워크북 74종목의 가격키 — 어느 시세 피드를 어느 통화로 읽어야 하는가",
    "아닌것": "시세가 아니다. 시세를 어디서 읽을지의 지정이고, 통화 불일치 판정의 근거다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py#3 + 온톨로지.md#296"
+   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py#3 + 온톨로지.md#296",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_backtest.html",
@@ -423,7 +519,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션12 백테스트 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_backtest_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_backtest_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_extra.html",
@@ -431,7 +529,9 @@
    "의미": "운영큐 섹션 꼬리에 붙는 블록. 「다음에 할 일」 상자를 정확히 하나 갖고, 섹션 7~12가 그 상자 앞에 끼워진다",
    "아닌것": "번호가 붙은 섹션이 아니다. 섹션들을 받아 담는 그릇 쪽이고, 앵커가 하나가 아니면 빌드가 멈춘다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#1135-1155 (_anchor='<div class=\"pend\">' · assert count==1)"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1135-1155 (_anchor='<div class=\"pend\">' · assert count==1)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "quant_hardening.html",
@@ -439,7 +539,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션9 강화 3건 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_hardening_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_hardening_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_hero.html",
@@ -447,7 +549,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭 맨 앞의 히어로 카드",
    "아닌것": "섹션이 아니다. 경고 상자 앞, 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_ic.html",
@@ -455,7 +559,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션7 IC 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_ic_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_ic_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_leverage_ref.html",
@@ -463,7 +569,9 @@
    "의미": "도입부에 붙는 레버리지 참고 블록",
    "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_price.html",
@@ -471,7 +579,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션11 시세 시계 분리 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_price_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_price_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_score5.html",
@@ -479,7 +589,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8 신규5 채점 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_score5_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_score5_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_score5b.html",
@@ -487,7 +599,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션8b 신규5b 채점 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_score5b_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_score5b_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_sheet.html",
@@ -495,7 +609,9 @@
    "의미": "운영 대시보드 「퀀트 기반」 탭의 섹션10 GAS 시트 조각",
    "아닌것": "대시보드 전체가 아니다. build_ops_dash.py가 거대한 문자열 리터럴 안에서 편집하다 모지바케 751건을 낸 뒤, 그 사고가 구조적으로 불가능하도록 파일로 뺀 조각이다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#build_sheet_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131"
+   "근거": "layer_graph.json#build_sheet_section.py.label + fundamentals_pipeline/build_ops_dash.py#1131",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "quant_tripod.html",
@@ -503,7 +619,9 @@
    "의미": "히어로 카드 옆에 붙는 삼각대 도입 블록",
    "아닌것": "섹션이 아니다. 섹션 번호가 없는 도입부다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#503"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#503",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "rebuild_queue_state.csv",
@@ -511,7 +629,9 @@
    "의미": "재빌드 대기 큐에서 사람이 처리했다고 적은 상태",
    "아닌것": "대기 목록 자체가 아니다. 처리 표시 쪽이고, 적힌 건은 큐에서 빠진다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#42,1327"
+   "근거": "ops/ledgers/온톨로지.md#42,1327",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "resonac_4004_detail.json",
@@ -519,7 +639,9 @@
    "의미": "관심종목 4004 레조낙 홀딩스(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#resonac_4004_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#resonac_4004_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "review_report8.json",
@@ -535,7 +657,9 @@
    "의미": "시세 시계 분리(v2.1) 당시의 검토 기록",
    "아닌것": "미연결 산출물이 아니다. 그때의 판단 근거를 남긴 감사기록이라 하류 소비자가 없는 게 맞다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/unused_outputs.json#review_v21.json.사유"
+   "근거": "ops/ledgers/unused_outputs.json#review_v21.json.사유",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "robostar_090360_detail.json",
@@ -543,7 +667,9 @@
    "의미": "관심종목 090360 로보스타의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#robostar_090360_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#robostar_090360_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "routines.json",
@@ -551,7 +677,9 @@
    "의미": "운영 루틴 정책 — 무엇·언제·누가·허용 경과일",
    "아닌것": "실행 이력이 아니다. 마지막으로 한 날은 일부러 안 적고 실물 파일에서 계산한다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#1634 + 폴더안내.md"
+   "근거": "ops/ledgers/온톨로지.md#1634 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "run_baseline.json",
@@ -559,7 +687,9 @@
    "의미": "직전 실행의 기준선. 9u층이 「지난 실행 대비 줄어든 것」을 이걸로 드러낸다",
    "아닌것": "다시 만들 수 있는 값이 아니다. 재실행하면 오늘 값으로 덮여 사고 이전 기준선이 영영 사라진다",
    "소유자": "파이프라인",
-   "근거": "layer_graph.json#s9u_run_delta.py.label + ops/ledgers/온톨로지.md#1261"
+   "근거": "layer_graph.json#s9u_run_delta.py.label + ops/ledgers/온톨로지.md#1261",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "run_pipeline.sh",
@@ -568,7 +698,9 @@
    "아닌것": "층 지도가 아니다. 지도는 layer_graph.json이고 이건 실행 순서다",
    "소유자": "파이프라인",
    "근거": "ops/ledgers/온톨로지.md (7회 언급)",
-   "경로": "fundamentals_pipeline/run_pipeline.sh"
+   "경로": "fundamentals_pipeline/run_pipeline.sh",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "s1_normalize.py",
@@ -577,7 +709,9 @@
    "아닌것": "원본 패널이 아니다. panel_merged.csv를 읽어 panel_pit.csv를 만드는 쪽이다",
    "소유자": "파이프라인",
    "근거": "layer_graph.json#s1_normalize.py.label",
-   "경로": "fundamentals_pipeline/pipeline/s1_normalize.py"
+   "경로": "fundamentals_pipeline/pipeline/s1_normalize.py",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sa_probe.csv",
@@ -585,7 +719,9 @@
    "의미": "쓰이지 않는 잔재. 실물은 「probe,ok / 1,2」 두 줄이 전부이고 지금 이것을 읽는 층도 코드도 없다",
    "아닌것": "검사가 읽는 내부 파일이 아니다 — 폴더안내.md가 그렇게 묶어 두었지만 2026-09-18 확인 시점에 읽는 곳이 0건이다",
    "소유자": "사람",
-   "근거": "실물 13바이트 + layer_graph.json 읽는층 0 + 레포 전체 grep 0건 (2026-09-18 확인)"
+   "근거": "실물 13바이트 + layer_graph.json 읽는층 0 + 레포 전체 grep 0건 (2026-09-18 확인)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "samsungheavy_010140_detail.json",
@@ -593,7 +729,9 @@
    "의미": "관심종목 010140 삼성중공업의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#samsungheavy_010140_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#samsungheavy_010140_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score5_full.json",
@@ -601,7 +739,9 @@
    "의미": "신규5 정식 채점 (5항목) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score5_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score5_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score5b_full.json",
@@ -609,7 +749,9 @@
    "의미": "신규5b 정식 채점 (ETN·LHX·LLY·OKLO·TWST) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score5b_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score5b_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "score6_full.json",
@@ -617,7 +759,9 @@
    "의미": "신규6 정식 채점 (NRIX·PSNL) 의 전체 덤프 — 같은 실행이 judgment_scores.csv에 요약을 쓰고 그 근거 전량을 여기 남긴다",
    "아닌것": "요약이 아니다. 시트로 가는 요약은 judgment_scores.csv이고 이건 그 근거 쪽이다",
    "소유자": "사람",
-   "근거": "layer_graph.json#score6_full.py.label(+reads/writes 구조)"
+   "근거": "layer_graph.json#score6_full.py.label(+reads/writes 구조)",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sla.json",
@@ -625,7 +769,9 @@
    "의미": "항목별 허용 경과일. 「며칠째」가 괜찮은 건지 판단하는 유일한 기준",
    "아닌것": "신선도 값이 아니다 — 값은 매 실행 재고, 이건 넘으면 안 되는 선이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/폴더안내.md"
+   "근거": "ops/ledgers/폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "snapshot_history.csv",
@@ -633,7 +779,9 @@
    "의미": "관심종목 주간 스냅샷의 누적 이력(표A). 대시보드 「0. 주간관측 트렌드」가 최근 8주를 읽는다",
    "아닌것": "주간 현황이 아니다. 매주 통째로 덮어쓰는 것은 ticker_status.csv이고 이건 아래로 쌓는 쪽이다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#470-486 (열 date·n_tickers·below_ma50·below_ma200·grade_a~f·avg_upside_pct·note를 그대로 읽는다)"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#470-486 (열 date·n_tickers·below_ma50·below_ma200·grade_a~f·avg_upside_pct·note를 그대로 읽는다)",
+   "적은날": "2026-09-19",
+   "적은이": "세션"
   },
   {
    "파일": "strategy_allocation_applied.csv",
@@ -641,7 +789,9 @@
    "의미": "실제로 적용된 전략 배분 (v4 = v3 숫자 + 시세 미확보 표시)",
    "아닌것": "제안 배분이 아니다. 적용된 쪽이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md + constraints_ledger.json#15"
+   "근거": "ops/ledgers/폴더안내.md + constraints_ledger.json#15",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "sumitomo_5802_detail.json",
@@ -649,7 +799,9 @@
    "의미": "관심종목 5802 스미토모 전기공업(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#sumitomo_5802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#sumitomo_5802_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "tdk_6762_detail.json",
@@ -657,7 +809,9 @@
    "의미": "관심종목 6762 TDK(일본)의 수작업 DCF 심층분석 산출물 — 건전성등급·5항목 점수·FCF·적정가치",
    "아닌것": "SEC 채점 결과가 아니다. SEC 비대상 종목이라 DART·언론·증권사 자료를 교차확인해 따로 산출한 값이고, 같은 숫자처럼 섞으면 안 된다",
    "소유자": "사람",
-   "근거": "layer_graph.json#tdk_6762_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b"
+   "근거": "layer_graph.json#tdk_6762_calc.py.label + fundamentals_pipeline/s9g_ticker_detail.py#2b",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "terms.json",
@@ -665,7 +819,9 @@
    "의미": "기계가 읽는 이름 사전. 지표 시트 45열의 정의·소유자·원천·헷갈리는 짝",
    "아닌것": "산문 설명이 아니다 — 그건 온톨로지.md이고, 이건 검사가 읽는 쪽이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/terms.json#_규칙"
+   "근거": "ops/ledgers/terms.json#_규칙",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "ticker_status.csv",
@@ -673,7 +829,9 @@
    "의미": "관심종목 주간 스냅샷(표B). 매주 통째로 덮어쓴다",
    "아닌것": "이력이 아니다. 누적은 snapshot_history.csv가 한다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#39"
+   "근거": "ops/ledgers/온톨로지.md#39",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "unified45.html",
@@ -681,7 +839,9 @@
    "의미": "85종목 통합표 셸 — build_ops_dash가 __ALLROWS_JSON__을 치환해 채운다",
    "아닌것": "45종목 표가 아니다. 변수명 unified45는 최초 도입 당시 이름을 그대로 쓰는 식별자일 뿐 화면에 안 나온다",
    "소유자": "파이프라인",
-   "근거": "fundamentals_pipeline/build_ops_dash.py#1377,1455"
+   "근거": "fundamentals_pipeline/build_ops_dash.py#1377,1455",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "unused_outputs.json",
@@ -689,7 +849,9 @@
    "의미": "만들어 놓고 아무도 안 읽는 산출물과 그 사유 (기준선·감사기록·미연결)",
    "아닌것": "결함 목록이 아니다. 미연결이 곧 일감이라는 뜻이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/unused_outputs.json#_설명 + 폴더안내.md"
+   "근거": "ops/ledgers/unused_outputs.json#_설명 + 폴더안내.md",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "valuation_freshness.json",
@@ -697,7 +859,9 @@
    "의미": "워크북 Summary!A2의 「기준: YYYY-MM-DD 종가」 한 줄을 파싱한 신선도",
    "아닌것": "값을 지우는 판정이 아니다. 낡았다는 사실을 표시만 한다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#55,251"
+   "근거": "ops/ledgers/온톨로지.md#55,251",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "valuation_manifest.json",
@@ -705,7 +869,9 @@
    "의미": "밸류에이션 워크북 Summary 탭에서 뽑은 종목별 매니페스트 (rubric_version 포함)",
    "아닌것": "워크북 자체가 아니다. extract_manifest.py가 xlsx에서 읽어 만든 색인이다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#230,243"
+   "근거": "ops/ledgers/온톨로지.md#230,243",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "vintage_복원본_20260918.csv",
@@ -713,7 +879,9 @@
    "의미": "살아남은 화면에 박혀 있던 vintage 23행을 동결한 답지",
    "아닌것": "재계산본이 아니다. 화면에 남아 있던 증거를 그대로 굳힌 것이라 대조 기준으로 쓴다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py#11,189"
+   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py#11,189",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "watchlist_priceonly_export.csv",
@@ -721,7 +889,9 @@
    "의미": "가격만 보는 관심종목 내보내기(9ag층 산출물). 원본 15열 + 병합 2열",
    "아닌것": "채점 대상이 아니다. GAS refreshWatchlist()가 별도 시트로 뿌린다",
    "소유자": "파이프라인",
-   "근거": "ops/ledgers/온톨로지.md#50,1656,1669"
+   "근거": "ops/ledgers/온톨로지.md#50,1656,1669",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "watchlist_researched_manifest.json",
@@ -729,7 +899,9 @@
    "의미": "심층분석이 끝난 관심종목 명부 — 티커별 detail_file·researched_on·method",
    "아닌것": "분석 결과가 아니다. 어느 종목이 끝났고 파일이 어디 있는지를 가리키는 색인이다",
    "소유자": "사람",
-   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#205-217"
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#205-217",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "workbook_exclusions.json",
@@ -737,7 +909,9 @@
    "의미": "밸류에이션 워크북을 만들지 않은 종목과 그 사유·다시 볼 조건",
    "아닌것": "누락이 아니다. 의도된 축소이고 조건이 붙어 있다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#893,1018"
+   "근거": "ops/ledgers/온톨로지.md#893,1018",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "온톨로지.md",
@@ -745,7 +919,9 @@
    "의미": "이 시스템의 점수·라벨 필드 사전. 새 필드를 만들 때 코드보다 먼저 갱신한다",
    "아닌것": "자산 라벨 사전이 아니다 — 그건 tag_vocab.json이다",
    "소유자": "사람",
-   "근거": "ops/ledgers/온톨로지.md#필드-사전"
+   "근거": "ops/ledgers/온톨로지.md#필드-사전",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "폴더안내.md",
@@ -753,7 +929,9 @@
    "의미": "기기 대장 폴더 안내 — 어느 폴더에 무엇이 있고 언제 열어 보는가",
    "아닌것": "용어 사전이 아니다. 그건 온톨로지.md다",
    "소유자": "사람",
-   "근거": "ops/ledgers/폴더안내.md 자체"
+   "근거": "ops/ledgers/폴더안내.md 자체",
+   "적은날": "2026-09-18",
+   "적은이": "세션"
   },
   {
    "파일": "grouping.py",
@@ -762,7 +940,9 @@
    "아닌것": "같은 내용인지 보는 것이 아니다. 구글 Docs는 지문을 주지 않아 바이트로 못 비교하고, 이 모듈은 이름만 본다 — 그래서 결과는 「같은 것으로 보인다」이지 「같다」가 아니다",
    "소유자": "파이프라인",
    "근거": "2026-09-21 Drive 실측(파일 133 → 묶음 67) + tests/test_tagging_grouping.py의 실측 제목 21벌",
-   "경로": "src/multica_quant_ops/tagging/grouping.py"
+   "경로": "src/multica_quant_ops/tagging/grouping.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "imported.py",
@@ -771,7 +951,9 @@
    "아닌것": "desk·stream·biz 세 벌이 아니다. 셋 다 「바깥이 내보내고 레포가 받는다」로 계약이 같아 한 벌로 합쳤다(2026-09-21)",
    "소유자": "파이프라인",
    "근거": "src/multica_quant_ops/tagging/scanners/imported.py 머리글 + docs/TAG_ARCHITECTURE.md",
-   "경로": "src/multica_quant_ops/tagging/scanners/imported.py"
+   "경로": "src/multica_quant_ops/tagging/scanners/imported.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "drive_scan_import.py",
@@ -780,7 +962,9 @@
    "아닌것": "Drive를 직접 읽는 도구가 아니다 — 파이썬은 MCP를 못 부른다. 세션이 읽어 넘긴 것을 받아 적는 쪽이다",
    "소유자": "파이프라인",
    "근거": "CLAUDE.md 고객정보 규칙 + tests/test_drive_scan_export.py",
-   "경로": "tools/drive_scan_import.py"
+   "경로": "tools/drive_scan_import.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "drive.json",
@@ -789,7 +973,9 @@
    "아닌것": "백업이 아니다. 내용은 한 글자도 담지 않고, 고객 자료는 담기 전에 떨궈져 있다. 손으로 고치지 않고 다시 내보내 통째로 간다",
    "소유자": "세션",
    "근거": "tools/drive_scan_import.py의 _질의·_제외 머리글",
-   "경로": "ops/ledgers/scans/drive.json"
+   "경로": "ops/ledgers/scans/drive.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_tagging_grouping.py",
@@ -798,7 +984,9 @@
    "아닌것": "scans/drive.json을 읽지 않는다 — 다시 내보내면 통째로 바뀌는 입력이라 거기 값을 박으면 재생성이 시험을 깬다",
    "소유자": "파이프라인",
    "근거": "tests/test_tagging_grouping.py 머리글",
-   "경로": "tests/test_tagging_grouping.py"
+   "경로": "tests/test_tagging_grouping.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_tagging_imported.py",
@@ -807,7 +995,9 @@
    "아닌것": "묶는 규칙 자체의 시험이 아니다 — 그건 test_tagging_grouping.py다",
    "소유자": "파이프라인",
    "근거": "tests/test_tagging_imported.py 머리글",
-   "경로": "tests/test_tagging_imported.py"
+   "경로": "tests/test_tagging_imported.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_drive_scan_export.py",
@@ -816,7 +1006,9 @@
    "아닌것": "고객사 이름을 적지 않는다. 적으면 막으려던 것을 레포에 넣는 꼴이다",
    "소유자": "파이프라인",
    "근거": "tests/test_drive_scan_export.py 머리글 + CLAUDE.md 고객정보 규칙",
-   "경로": "tests/test_drive_scan_export.py"
+   "경로": "tests/test_drive_scan_export.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "merge_routines.py",
@@ -825,7 +1017,9 @@
    "아닌것": "루틴을 고치는 도구가 아니다. 더하기만 하고 같은 id가 있으면 거부한다 — 고치는 것은 사람이 기기에서 한다",
    "소유자": "파이프라인",
    "근거": "tools/merge_routines.py 머리글 + tests/test_merge_routines.py가 9ae 소스에서 필수 키를 캐내 대조한다",
-   "경로": "tools/merge_routines.py"
+   "경로": "tools/merge_routines.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "add-routines.ps1",
@@ -834,7 +1028,9 @@
    "아닌것": "레포에서 돌릴 것이 아니다. routines.json은 사본이라 기기가 원본이고, 레포 쪽에서 고치면 다음 백업과 방향이 부딪힌다",
    "소유자": "사람",
    "근거": "ops/README.md 12번 + ops/ledgers/README.md 「사본 파일은 레포 쪽에서 고치지 않는다」",
-   "경로": "ops/add-routines.ps1"
+   "경로": "ops/add-routines.ps1",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines.백오피스제안.json",
@@ -843,7 +1039,9 @@
    "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. MANIFEST에 행이 없어 백업이 건드리지 않는다",
    "소유자": "사람",
    "근거": "캘린더 실측(2026-09-01~21 26건) + Drive 실측(이용내역서 38건 9/10 일괄) + 스킬 cmkr-monthly-activity·cold-email-coffeechat",
-   "경로": "ops/ledgers/routines.백오피스제안.json"
+   "경로": "ops/ledgers/routines.백오피스제안.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_merge_routines.py",
@@ -852,7 +1050,9 @@
    "아닌것": "9ae층 자체의 시험이 아니다. 층은 자기 자체검사를 갖고 있고, 이 시험은 층에 들어가기 전에 막는 쪽이다",
    "소유자": "파이프라인",
    "근거": "tests/test_merge_routines.py 머리글",
-   "경로": "tests/test_merge_routines.py"
+   "경로": "tests/test_merge_routines.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "slack_notify.py",
@@ -861,7 +1061,9 @@
    "아닌것": "상태를 계산하지 않는다. 두 벌로 만들면 어긋나고, 어긋난 쪽이 알림이면 사람은 틀린 것을 믿는다. 또 받기 전용이 아니라 **보내기 전용**이다 — 받으려면 상시 엔드포인트가 필요하고 그건 「컨테이너는 보관하는 자리가 아니다」와 부딪힌다",
    "소유자": "파이프라인",
    "근거": "src/multica_quant_ops/slack_notify.py 머리글 + docs/SLACK_INTEGRATION.md. 커넥터를 안 쓰는 이유는 create_trigger가 「이 조직에서 connectors를 쓸 수 없다」고 거부한 실측(2026-09-21)",
-   "경로": "src/multica_quant_ops/slack_notify.py"
+   "경로": "src/multica_quant_ops/slack_notify.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "remind-routines.yml",
@@ -870,7 +1072,9 @@
    "아닌것": "fundamentals_pipeline을 고치지 않는다. routines.json을 층 옆에 복사해 부르기만 한다. 그리고 Secret이 없어도 빨갛게 끝나지 않는다 — 알림이 없는 것과 파이프라인이 깨진 것은 다르다",
    "소유자": "파이프라인",
    "근거": ".github/workflows/remind-routines.yml 머리글 + docs/SLACK_INTEGRATION.md",
-   "경로": ".github/workflows/remind-routines.yml"
+   "경로": ".github/workflows/remind-routines.yml",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SLACK_INTEGRATION.md",
@@ -879,7 +1083,9 @@
    "아닌것": "투자 파이프라인 알림 안내가 아니다. 그건 TELEGRAM_INTEGRATION.md·DISCORD_INTEGRATION.md이고 이쪽은 업무 루틴이다",
    "소유자": "사람",
    "근거": "docs/SLACK_INTEGRATION.md",
-   "경로": "docs/SLACK_INTEGRATION.md"
+   "경로": "docs/SLACK_INTEGRATION.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_slack_notify.py",
@@ -888,7 +1094,9 @@
    "아닌것": "실제로 Slack에 보내 보는 시험이 아니다. Webhook URL은 비밀값이라 CI에 둘 수 없다",
    "소유자": "파이프라인",
    "근거": "tests/test_slack_notify.py 머리글 — 「할 일 있음」을 「밀렸습니다」로 뭉쳐 냈던 거짓말을 고정물로 박았다",
-   "경로": "tests/test_slack_notify.py"
+   "경로": "tests/test_slack_notify.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "check_project_skills.py",
@@ -897,7 +1105,9 @@
    "아닌것": "스킬을 설치하거나 고치지 않는다. 「레포 뼈대」와 「계정 설치본」을 갈라 세므로 뼈대만 있는 것을 설치됐다고 하지 않는다",
    "소유자": "세션",
    "근거": "tools/check_project_skills.py 머리글 + tests/test_check_project_skills.py",
-   "경로": "tools/check_project_skills.py"
+   "경로": "tools/check_project_skills.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_check_project_skills.py",
@@ -906,7 +1116,9 @@
    "아닌것": "실제 계정 스킬을 읽지 않는다. 합성 이름만 쓰고 고객 데이터는 한 줄도 없다",
    "소유자": "세션",
    "근거": "tests/test_check_project_skills.py 머리글",
-   "경로": "tests/test_check_project_skills.py"
+   "경로": "tests/test_check_project_skills.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "영업원장_구조검수_20260921.md",
@@ -915,7 +1127,9 @@
    "아닌것": "지침 자체가 아니다. 반영은 사용자가 프로젝트에서 한다. 영업 원장의 사본도 아니다 — 가리키기만 한다",
    "소유자": "세션",
    "근거": "docs/영업원장_구조검수_20260921.md",
-   "경로": "docs/영업원장_구조검수_20260921.md"
+   "경로": "docs/영업원장_구조검수_20260921.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SKILL.md",
@@ -924,7 +1138,9 @@
    "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 비로소 돈다. 고객 데이터는 한 줄도 없다",
    "소유자": "사람",
    "근거": "skills/cmkr-quick-log/SKILL.md + ops/ledgers/routines.백오피스제안.json#quick-log",
-   "경로": "skills/cmkr-quick-log/SKILL.md"
+   "경로": "skills/cmkr-quick-log/SKILL.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "SKILL.md",
@@ -933,7 +1149,9 @@
    "아닌것": "돌아가는 스킬이 아니다. Cowork 프로젝트에 넣고 사람이 내용을 채워야 한다. 고객 데이터는 한 줄도 없다",
    "소유자": "사람",
    "근거": "skills/cmkr-followup-radar/SKILL.md + ops/ledgers/routines.백오피스제안.json#followup-radar",
-   "경로": "skills/cmkr-followup-radar/SKILL.md"
+   "경로": "skills/cmkr-followup-radar/SKILL.md",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "test_skill_frontmatter.py",
@@ -942,7 +1160,9 @@
    "아닌것": "스킬 내용의 품질을 보는 것이 아니다. 고객사 이름을 적지 않고 **모양**(메일·전화·법인표기)으로만 잡는다",
    "소유자": "세션",
    "근거": "계정 스킬 writing-skills의 「SKILL.md Structure」·「SDO」 절 + docs/ClaudeCode_30분_핵심팁_적용.md",
-   "경로": "tests/test_skill_frontmatter.py"
+   "경로": "tests/test_skill_frontmatter.py",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines.축보강제안.json",
@@ -951,7 +1171,9 @@
    "아닌것": "원장이 아니다. 합치기 전에는 9ae가 읽지 않고, 합치는 것은 기기에서 add-routines.ps1이 한다. 사람이 이미 적은 칸은 덮지 않는다",
    "소유자": "세션",
    "근거": "각 루틴의 무엇·근거·누가 칸 + .github/workflows의 cron 실측",
-   "경로": "ops/ledgers/routines.축보강제안.json"
+   "경로": "ops/ledgers/routines.축보강제안.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "routines_floor.json",
@@ -960,17 +1182,19 @@
    "아닌것": "정답 목록이 아니다 — 더하는 것은 자유다. 정말 그만둔 루틴은 사람이 빼고 왜인지 적는다",
    "소유자": "사람",
    "근거": "2026-09-21 기기 사고 — Cowork 세션이 원장을 다시 쓰며 tag-refresh를 흘렸다",
-   "경로": "ops/routines_floor.json"
+   "경로": "ops/routines_floor.json",
+   "적은날": "2026-09-21",
+   "적은이": "세션"
   },
   {
    "파일": "panel_merged_교체전_20260919.csv",
    "블록": "설명없음",
-   "근거": "기기에만 있는 사람 소유 파일 — 레포는 내용을 못 본다. 이름이 「교체 전」이라 말하지만 무엇을 무엇으로 교체했는지는 원문을 아는 사람만 안다"
+   "근거": "기기에만 있는 사람 소유 파일 — 레포는 내용을 못 본다. 이름이 「교체 전」이라 말하지만 무엇을 무엇으로 교체했는지는 원문을 아는 사람만 안다 · 단서(2026-09-23): tools/panel_apply.py 사용법의 --out 기본 이름이 panel_merged_합본_제안.csv이고 같은 날(09-19) 생긴 도구다. 그 출력과 원본 교체 직전 사본일 가능성이 높지만 파일에 적힌 곳이 없어 확정하지 않는다 — 사람이 답하면 적는다"
   },
   {
    "파일": "panel_merged_합본_제안_20260919.csv",
    "블록": "설명없음",
-   "근거": "같음 — 「합본 제안」이 어느 두 판을 합친 제안인지 레포에 적힌 곳이 없다"
+   "근거": "같음 — 「합본 제안」이 어느 두 판을 합친 제안인지 레포에 적힌 곳이 없다 · 단서(2026-09-23): tools/panel_apply.py 사용법의 --out 기본 이름이 panel_merged_합본_제안.csv이고 같은 날(09-19) 생긴 도구다. 그 출력과 원본 교체 직전 사본일 가능성이 높지만 파일에 적힌 곳이 없어 확정하지 않는다 — 사람이 답하면 적는다"
   },
   {
    "파일": "개인데이터태깅_현황과설계_20260922.md",
@@ -979,7 +1203,9 @@
    "아닌것": "로드맵이 아니다. TAG_ROADMAP.md가 무엇을 할지를 적는 자리이고 이 문서는 잰 날의 상태와 그렇게 이어야 하는 이유를 적는다. 표의 숫자는 2026-09-22 main 9028b6f 시점의 것이라 시간이 지나면 낡는다 — 각 절에 다시 재는 명령을 같이 적어 두었다",
    "소유자": "세션",
    "근거": "문서 자체 머리글 — 「잰 날 2026-09-22 · 잰 자리 웹 세션(main 9028b6f)」",
-   "경로": "docs/개인데이터태깅_현황과설계_20260922.md"
+   "경로": "docs/개인데이터태깅_현황과설계_20260922.md",
+   "적은날": "2026-09-22",
+   "적은이": "세션"
   },
   {
    "파일": "통합레포_검수와운영설계_20260922.md",
@@ -988,7 +1214,9 @@
    "아닌것": "레포를 만들지 말라는 영구 결정이 아니다. 두 번째 영역의 자산이 실제로 원장에 들어오는 날의 개명 조건과, 그때 드는 비용(URL 8곳·패키지 이름은 무관)을 같이 적어 두었다. 회사 데이터 선을 어디까지로 할지는 이 문서가 정하지 않는다 — 12절의 사람 질문이다",
    "소유자": "세션",
    "근거": "문서 자체 머리글 — 「잰 날 2026-09-22 · 레포 shinbuheon-prog/multica-quant-ops 7c66a8a」",
-   "경로": "docs/통합레포_검수와운영설계_20260922.md"
+   "경로": "docs/통합레포_검수와운영설계_20260922.md",
+   "적은날": "2026-09-22",
+   "적은이": "세션"
   },
   {
    "파일": "test_routine_calendar_sources.py",
@@ -997,7 +1225,9 @@
    "아닌것": "9ae의 날짜 계산(next_due)이나 상태 문턱(허용_경과일) 시험이 아니다 — 그쪽은 9ae 자체 검사 9건이 본다. 이 파일은 **출처가 가리키는 자리가 실물과 맞는가**만 센다. 오늘 날짜나 오늘 집계를 박지 않는다 — 그러면 성공하는 순간 깨지는 시험이 된다",
    "소유자": "세션",
    "근거": "파일 머리글 — 「2026-09-23 아침 알림 네 줄이 사실과 달랐다」와 그 넷의 표",
-   "경로": "tests/test_routine_calendar_sources.py"
+   "경로": "tests/test_routine_calendar_sources.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_defect_ledger.py",
@@ -1006,7 +1236,9 @@
    "아닌것": "결함을 자동으로 찾아 주는 도구가 아니다. 결함을 적는 것은 사람이고 이 도구는 **적어 둔 것이 사실인가**만 센다. 「결함이 며칠째 안 들어왔나」도 세지 않는다 — 날짜로 조르면 사람이 빈 줄을 채우고, 그게 대장을 쓰레기로 만드는 가장 빠른 길이다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「처음 대조해 보니 둘이 어긋나 있었다」와 그 둘의 표",
-   "경로": "tools/check_defect_ledger.py"
+   "경로": "tools/check_defect_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_defect_ledger.py",
@@ -1015,7 +1247,9 @@
    "아닌것": "결함 내용이 옳은지 판단하지 않는다. 대장이 **지금 하는 주장이 실물과 맞는가**만 센다. 도구를 경로로 불러오는 것도 성질이다 — 이 레포는 tools/를 패키지로 두지 않아, from tools…로 쓰면 pytest를 부르는 자리에 따라 깨진다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「이 시험이 세지 않는 것」 절",
-   "경로": "tests/test_defect_ledger.py"
+   "경로": "tests/test_defect_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "defect_floor.json",
@@ -1024,7 +1258,9 @@
    "아닌것": "결함 총수의 바닥이 아니다. 결함이 느는 것은 정상이고(찾으면 적는다) 여기서 세는 것은 **그중 막지 못하는 것**뿐이다. tag_floor·verify_floor와 같은 래칫이라 내릴 때도 이유를 남긴다",
    "소유자": "세션",
    "근거": "파일의 _왜·_어떻게 쟀나 칸과 「안막힘 4건이 무엇인가」 표",
-   "경로": "ops/defect_floor.json"
+   "경로": "ops/defect_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_pinned_dates.py",
@@ -1033,7 +1269,9 @@
    "아닌것": "코드의 날짜 리터럴을 다 막는 린트가 아니다. 전체에는 362개가 있고 대부분 주석의 「잰 날」이나 원장의 measured_on처럼 있어야 할 것이다. 인자 자리의 날짜도 안 센다 — 그건 입력이지 기대값이 아니다. 좁히지 않으면 거짓 경보에 묻혀 아무도 안 본다",
    "소유자": "세션",
    "근거": "결함 대장 check-pinned-a-date-the-data-outgrew — 「데이터가 좋아졌는데 검사가 실패했다」",
-   "경로": "tools/check_pinned_dates.py"
+   "경로": "tools/check_pinned_dates.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_pinned_dates.py",
@@ -1042,7 +1280,9 @@
    "아닌것": "지금 박힌 7건을 고치는 것이 아니다. **새로 박는 것**만 막는다. 그 7건은 fundamentals_pipeline(부분 복구본) 안이고 기대값을 원천 유도로 바꾸는 것은 따로 할 일이다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「왜 0이 아니라 바닥인가」 절",
-   "경로": "tests/test_pinned_dates.py"
+   "경로": "tests/test_pinned_dates.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "pinned_date_floor.json",
@@ -1051,7 +1291,9 @@
    "아닌것": "코드의 날짜 리터럴 총수가 아니다. chk()의 **기대값 자리**만 센다. 허용을 줄 번호로 적지 않는 것도 성질이다 — 위아래가 바뀌면 바로 낡는다. 파일과 검사 이름으로 적는다",
    "소유자": "세션",
    "근거": "파일의 _왜·_0을 요구하지 않는 이유 칸과 「세는 7건이 무엇인가」",
-   "경로": "ops/pinned_date_floor.json"
+   "경로": "ops/pinned_date_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_ledger_fields.py",
@@ -1060,7 +1302,9 @@
    "아닌것": "라벨의 **값**을 보는 검사가 아니다 — 그건 검사 ①이 한다. 이 도구는 **이름**만 본다. 둘을 갈라 둔 이유가 온톨로지.md가 적은 부활 신호다 — 값만 선언하고 이름을 안 적으면 「이 문서 없이 만들어진 필드」가 조용히 는다",
    "소유자": "세션",
    "근거": "온톨로지.md 803행 — 「이 판단이 바뀔 만한 신호가 보이면(예: 이 문서 없이 만들어진 필드가 발견된다거나) 재검토하십시오」",
-   "경로": "tools/check_ledger_fields.py"
+   "경로": "tools/check_ledger_fields.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_ledger_fields.py",
@@ -1069,7 +1313,9 @@
    "아닌것": "상시 온톨로지 에이전트가 아니다. 레포는 그것을 「하지 않기로 한 것」에 올려 뒀고(운영 비용만 늘린다), 이 시험은 그 문서가 든 대안 1번(「가벼운 용어 정합성 체크」)의 모양이다. 판단은 그대로 두고 신호에만 답한다",
    "소유자": "세션",
    "근거": "파일 문서화 문자열 — 「왜 양방향인가」 절",
-   "경로": "tests/test_ledger_fields.py"
+   "경로": "tests/test_ledger_fields.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "check_constraints_ledger.py",
@@ -1078,7 +1324,9 @@
    "아닌것": "칸이 비었는지만 보는 검사가 아니다. 이 대장은 **칸이 다 채워져 있어도 값이 낡는다** — 2026-09-18 백필 뒤 16일간 GOAL 하나가 이미 해소돼 있었는데 아무도 몰랐다. 그리고 값이 좋아진 것을 실패로 세지 않는다(나빠진 쪽만 NG)",
    "소유자": "도구",
    "근거": "tools/check_constraints_ledger.py 머리글 + ops/constraints_floor.json",
-   "경로": "tools/check_constraints_ledger.py"
+   "경로": "tools/check_constraints_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "test_constraints_ledger.py",
@@ -1087,7 +1335,9 @@
    "아닌것": "「관측일이 며칠째 안 바뀌었나」는 안 센다. 낡지 않은 항목도 있고(outcome-axis는 2027년까지 구조적으로 그대로), 날짜로 조르면 사람이 관측일만 갱신한다",
    "소유자": "도구",
    "근거": "tests/test_constraints_ledger.py 머리글",
-   "경로": "tests/test_constraints_ledger.py"
+   "경로": "tests/test_constraints_ledger.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_floor.json",
@@ -1096,7 +1346,9 @@
    "아닌것": "목표가 아니다. 0을 요구하면 상시 빨강이 되고 상시 빨강은 아무도 안 본다 — 더 나빠지는 것만 막고, 고치면 내린다. tag_floor·verify_floor·defect_floor와 같은 방식이다",
    "소유자": "사람",
    "근거": "ops/constraints_floor.json의 _왜 · _왜 ④는 한쪽만 NG인가",
-   "경로": "ops/constraints_floor.json"
+   "경로": "ops/constraints_floor.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "constraints_staleness.json",
@@ -1105,7 +1357,9 @@
    "아닌것": "NG 목록이 아니다 — 여기 실리는 것은 **값이 좋아진 쪽**이라 CI를 막지 않는다. 나빠진 쪽은 검사가 바로 NG로 막는다. 그리고 사람이 적는 파일이 아니다(--write가 찍는다)",
    "소유자": "도구",
    "근거": "ops/ledgers/constraints_staleness.json의 _설명 + ops/ledgers/routines.json의 constraints-refresh",
-   "경로": "ops/ledgers/constraints_staleness.json"
+   "경로": "ops/ledgers/constraints_staleness.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
   },
   {
    "파일": "개인데이터태깅_팀공유가이드_20260923.md",
@@ -1114,8 +1368,3795 @@
    "아닌것": "설계 근거 문서가 아니다 — 그건 docs/TAG_ARCHITECTURE.md와 개인데이터태깅_현황과설계_20260922.md다. 이 문서는 레포 밖의 사람에게 설명하는 자리이고, Claude Tag(슬랙의 @Claude)와 이 프로젝트가 다른 물건임을 먼저 갈라 둔다",
    "소유자": "사람",
    "근거": "docs/개인데이터태깅_팀공유가이드_20260923.md 머리글 + 0절",
-   "경로": "docs/개인데이터태깅_팀공유가이드_20260923.md"
+   "경로": "docs/개인데이터태깅_팀공유가이드_20260923.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "파일": "개인데이터태깅_정본.html",
+   "블록": "H",
+   "의미": "팀에 공유하는 정본 페이지의 소스. claude.ai/artifact/HnVoxuQuEdVUD8f4SF4hBB로 발행한다. 표지(문제) → 왜 만들었나 → 무엇을 만들었나 → 팀원이 할 일(프롬프트 여섯) → 기대효과 → 엔터프라이즈 대조 → 지금 숫자 → 공백 순서이고, 이 레포를 못 보는 동료가 링크 하나로 읽는 자리다",
+   "아닌것": "설명 원문이 아니다 — 숫자가 갈라지면 docs/개인데이터태깅_팀공유가이드_20260923.md가 맞다. 프롬프트 넷의 원본도 아니다 — 그건 share/팀공유_도메인날리지/튜닝프롬프트/01~04이고, tools/check_share_prompts.py가 둘을 맞댄다",
+   "소유자": "사람",
+   "근거": "share/개인데이터태깅_정본.html 푸터 + share/팀공유_도메인날리지/README.md 「공유 정본은 페이지 쪽이다」 절",
+   "경로": "share/개인데이터태깅_정본.html",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "파일": "check_share_prompts.py",
+   "블록": "H",
+   "의미": "정본 페이지에 실린 프롬프트가 레포 원본(share/팀공유_도메인날리지/튜닝프롬프트/0*.md)과 글자까지 같은지 맞댄다. 페이지의 <pre class=\"cmd ask\" data-원본=\"…\">를 뽑아 대조하고, data-원본이 없는 것은 페이지가 원본인 것으로 세어 보여만 준다",
+   "아닌것": "페이지의 숫자를 검산하지 않는다 — 504·199·133 같은 값이 실물과 갈라지는 것을 잡는 검사는 아직 없다. 프롬프트 본문만 본다",
+   "소유자": "사람",
+   "근거": "tools/check_share_prompts.py 머리글 「왜 필요한가 (2026-09-23 신설)」",
+   "경로": "tools/check_share_prompts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "파일": "test_share_prompts.py",
+   "블록": "H",
+   "의미": "tools/check_share_prompts.py와 같은 대조를 pytest에서 돌린다. 계산은 도구에서 가져다 쓰고 여기서 다시 적지 않는다 — verify-tags.yml이 이미 pytest를 돌리므로 CI에 자동으로 붙는다",
+   "아닌것": "도구를 대신하는 자리가 아니다. 갈라진 줄 번호를 짚어 주는 것은 도구 쪽이고, 이 시험은 갈라졌다는 것만 빨갛게 만든다",
+   "소유자": "사람",
+   "근거": "tests/test_share_prompts.py 머리글",
+   "경로": "tests/test_share_prompts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "파일": "core_universe.csv",
+   "블록": "H",
+   "의미": "코어 명단 — 종목마다 gate(통과/대기와 그 사유) · score · attractiveness · health · core_state(편입/대기) · picked_on을 담은 22행. source·source_sha 열이 스스로 출처를 적어 둔다 — sheet_export.csv의 특정 지문에서 뽑은 것이다",
+   "아닌것": "사람이 손으로 관리하는 core_watch.csv가 아니다. 이쪽은 sheet_export.csv에서 뽑아 만든 것이고 source_sha로 어느 판에서 나왔는지 말한다. 만드는 코드가 레포에 아직 없어 누가 굽는지는 이 원장이 모른다",
+   "소유자": "사람",
+   "근거": "ops/quarterly/core_universe.csv 머리행 12열 + 커밋 3413544 「sheet_export 최신화 (09-04→09-17) · 코어 명단 20→22」",
+   "경로": "ops/quarterly/core_universe.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/shoot_share_page.py",
+   "의미": "공유 정본 페이지를 1280폭·390폭 iframe 안에서 찍어 목업 기준선 PNG와 폭별 넘침 측정(probe.json)을 낸다. --compare로 두 판을 나란히 붙인 비교 이미지도 낸다",
+   "아닌것": "페이지를 고치지 않는다. 찍고 재기만 한다. 창 폭을 줄여 찍는 방식이 아니다 — 그건 레이아웃 뷰포트가 485px로 잡혀 스크린샷만 잘리므로 iframe으로 폭을 박는다",
+   "근거": "tools/shoot_share_page.py 머리글 「왜 iframe 안에서 찍나」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "shoot_share_page.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_desktop.png",
+   "의미": "정본 페이지 발행 6판을 1280폭으로 찍은 목업 기준선 — 접이 상자를 닫은 페이지 전체",
+   "아닌것": "지금 페이지가 아니다. 6판 그대로의 기준선이라, 이후 판은 이것과 나란히 놓고 달라진 곳을 본다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
+   "sensitivity": "비공개",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v6_desktop.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_phone.png",
+   "의미": "정본 페이지 발행 6판을 390폭(폰) iframe으로 찍은 목업 기준선 — 접이 상자를 닫은 페이지 전체",
+   "아닌것": "지금 페이지가 아니다. 제목의 「매주 2시간」·「이 넷은」처럼 6판에 남아 있던 낡은 문구까지 그대로 담은 기준선이다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v6_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_phone_open.png",
+   "의미": "정본 페이지 발행 6판을 390폭으로, 프롬프트 접이 상자를 전부 편 상태로 찍은 목업 기준선",
+   "아닌것": "사람이 보는 기본 모양이 아니다. 기본은 접힌 판이고, 이건 펼쳤을 때 넘침이 없는지 보려고 찍은 것이다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v6_phone_open.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v6_probe.json",
+   "의미": "6판을 폭별로 잰 값 — clientWidth·scrollWidth·상자 밖 넘침 수·본문 높이·절 수. 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v6_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/tagging/stats.py",
+   "의미": "자산 원장·루틴 원장·바닥·영업 개수 요약을 개수와 분포로만 센다 — 자산 총수·의미·빈칸, scope·locus·kind·민감도 분포, 루틴 수·업무·호출 분포·주당 시간, 포인터 미해소. 공유 페이지·디스코드·가이드의 숫자 원천이다",
+   "아닌것": "검사가 아니다. 무엇이 틀렸는지 판정하지 않고 세기만 한다(판정은 verify). 이름을 내지 않는다 — 자산 id·파일명·루틴 이름은 출력에 하나도 없다",
+   "근거": "src/multica_quant_ops/tagging/stats.py 머리글 「왜 따로 세나」「이름을 내지 않는다」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "stats.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_stats.py",
+   "의미": "stats의 분포 합이 총수와 같은지, 포인터 셈이 check_ledger_fields와 같은지, 제안 파일 포인터도 세는지, 주당 시간 곱셈, 출력에 자산 id가 없는지를 시험한다",
+   "아닌것": "숫자의 정답을 박아 두지 않는다 — 자산이 늘어도 깨지지 않게 불변식만 본다(성공하면 깨지는 시험 금지)",
+   "근거": "tests/test_tagging_stats.py 머리글 + test_제안_파일의_포인터도_센다 docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_tagging_stats.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/check_share_numbers.py",
+   "의미": "공유 정본 페이지의 data-measure 표식 숫자를 tagging.stats와 맞댄다. 모르는 키·표식 부족은 NG, 값이 낡은 것은 「낡음」으로만 알리고 --strict(발행 직전)에서 NG. --write면 원장 값으로 페이지를 고쳐 쓴다",
+   "아닌것": "숫자를 세는 곳이 아니다 — 세는 것은 stats이고 이것은 맞대기만 한다. 값이 낡았다고 CI를 빨갛게 만들지 않는다(자산이 느는 것은 진전이라 성공하면 깨지는 시험이 된다)",
+   "근거": "tools/check_share_numbers.py 머리글 「왜 필요한가」「낡음은 NG가 아니다」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "check_share_numbers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_share_numbers.py",
+   "의미": "공유 정본 페이지의 숫자 표식이 충분하고 전부 원장에 있는 키인지, 고쳐 쓰기가 낡은 값을 다 없애는지, 낡음은 기본 NG가 아니고 --strict에서만 NG인지를 시험한다",
+   "아닌것": "페이지 숫자가 지금 원장과 같은지는 보지 않는다 — 그걸 CI에 걸면 파일 하나 더할 때마다 빨개진다",
+   "근거": "tests/test_share_numbers.py 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_share_numbers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v7_phone.png",
+   "의미": "정본 페이지 발행 7판을 390폭(폰) iframe으로 찍은 페이지 전체. 6판 기준선과 나란히 놓고 달라진 것을 보는 자리 — 제목 「매주 3시간 가까이」, 「이 다섯은」, 한국어 낱말 단위 줄바꿈, 원장에서 뽑아 쓴 숫자",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 두고, 데스크톱·펼친 판·나란히 비교본은 세션 밖에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v7 --compare 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v7_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v7_probe.json",
+   "의미": "7판을 폭별로 잰 값 — 세 폭 모두 넘침 0. 본문 전체에 keep-all을 걸고도 넘침이 없음을 확인한 기록",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v7 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v7_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v8_phone.png",
+   "의미": "정본 페이지 발행 8판을 390폭으로 찍은 페이지 전체 — 검사 7(회사 자료·기밀)과 소속 축이 서고, 다음 순서 3·5단계가 완료로 바뀐 판. 목업 검토에서 숫자 표식 span이 블록으로 쪼개지던 버그(7판부터)를 잡아 고쳤다",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v8 --compare 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v8_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v8_probe.json",
+   "의미": "8판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v8 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v8_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/tagging/share_page.py",
+   "의미": "공유 정본 페이지의 data-measure 숫자 표식을 원장 값과 맞대는 판정 한 벌 — 모르는 키·표식 부족은 NG, 값이 다르면 낡음, 고쳐 쓰기. tools/check_share_numbers.py와 아침 알림(tagging.cli stats --digest --page)이 같이 쓴다",
+   "아닌것": "도구가 아니다 — 명령줄은 tools/check_share_numbers.py다. 숫자를 세지 않는다 — 세는 것은 stats다",
+   "근거": "src/multica_quant_ops/tagging/share_page.py 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "share_page.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/scan-desk.ps1",
+   "의미": "기기(Desktop\\AI투자시스템)의 파일 목록을 메타데이터만(상대경로·이름·확장자·바이트·만든날·고친날·부모) ops/ledgers/scans/desk.json으로 내보내는 PowerShell 스크립트. 이름에 차단 낱말이 든 파일은 이름 없이 사유별 개수만 남긴다",
+   "아닌것": "파일 내용을 읽지 않는다. 원장에 쓰지 않는다 — 원장과의 차는 tag outside --source desk가 낸다. 커밋하지 않는다",
+   "근거": "ops/scan-desk.ps1 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "scan-desk.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_scan_desk_script.py",
+   "의미": "scan-desk.ps1을 돌리지 않고 볼 수 있는 약속을 센다 — 차단 낱말이 drive_scan_import.BLOCKED_WORDS와 같은 목록인지, 행의 키가 load_scan 계약과 같은지, 떨군 파일의 이름을 남기지 않는지, 파일 내용을 읽지 않는지",
+   "아닌것": "스크립트가 실제로 도는지는 모른다 — 리눅스 CI라 PowerShell을 못 돌린다. 기기에서 첫 실행이 필요하다",
+   "근거": "tests/test_scan_desk_script.py 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_scan_desk_script.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v10_phone.png",
+   "의미": "정본 페이지 발행 10판을 390폭으로 찍은 페이지 전체 — 기기 스캔 스크립트(ops/scan-desk.ps1)가 서서 다음 순서 1단계가 「첫 실행이 남았다」로, 자리별 표의 기기 워크북 내보내기가 「있다 — 첫 실행 전」으로 바뀐 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다. 9판은 레포에 두지 않았다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v10 --compare 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v10_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v10_probe.json",
+   "의미": "10판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v10 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v10_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/ledgers/scans/biz_counts.json",
+   "의미": "회사 영업 자료를 원장에 들이지 않고 개수만 둔 요약 — 잰 날과 정해진 세 갈래(Drive 차단 폴더 파일 · 30일 보낸 메일 스레드 · 30일 CMKR 팔로우업 일정)의 정수. 사람이 커넥터로 세어 적고, stats·아침 알림·공유 페이지가 읽는다",
+   "아닌것": "이름·제목·주소·id 목록이 아니다 — 문자열은 키와 날짜뿐이다. 해시도 아니다(소금 없는 해시는 이름 사전으로 되돌려진다). 자동으로 갱신되지 않는다",
+   "근거": "src/multica_quant_ops/tagging/stats.py BIZ_KEYS 주석 · docs/TAG_ARCHITECTURE.md 「영업 개수 요약」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "biz_counts.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_biz_counts.py",
+   "의미": "영업 개수 요약에 이름이 들어갈 자리가 없는지 모양으로 막는 시험 — 맨 위 키는 잰날·개수뿐, 갈래는 BIZ_KEYS 안, 값은 0 이상의 정수",
+   "아닌것": "값이 맞는지는 모른다 — 세는 것은 사람과 커넥터다. 고객사 이름을 하나도 적지 않는다",
+   "근거": "tests/test_tagging_biz_counts.py 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_tagging_biz_counts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v12_phone.png",
+   "의미": "정본 페이지 발행 12판을 390폭으로 찍은 페이지 전체 — 영업 개수 요약(Drive·메일·일정, 개수만)이 타일·자리별 표·다음 순서 4·6단계에 들어가 4·6단계가 완료로 바뀐 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v12 --compare 2026-09-23_v6 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v12_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v12_probe.json",
+   "의미": "12판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v12 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v12_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/__init__.py",
+   "의미": "퀀트 운영 플랫폼 본체 패키지의 표식 — docstring 「Core package for Multica Quant Ops.」 한 줄뿐",
+   "아닌것": "기능이 없다. 재무분석 파이프라인(fundamentals_pipeline/)이 아니다",
+   "근거": "src/multica_quant_ops/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/__init__.py",
+   "의미": "에이전트 서비스 묶음(데이터·신호·백테스트·운영)의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/agents/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/backtest_agent.py",
+   "의미": "BacktestAgentService — 보드에 백테스트 태스크를 만들고, 집어 간(CLAIMED) 태스크만 RUNNING으로 옮겨 backtest.engine.run_backtest를 돌린 결과를 BacktestRun으로 돌려준다",
+   "아닌것": "전략을 담지 않는다 — 전략은 strategies/에서 주입된다. 주문을 내지 않는다",
+   "근거": "src/multica_quant_ops/agents/backtest_agent.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "backtest_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/data_agent.py",
+   "의미": "DataAgentService — 시세 품질 검사 태스크를 만들고, 집어 간 태스크에서 data.quality.evaluate_snapshot으로 시세 신선도·값을 검사해 DataCheckRun을 낸다",
+   "아닌것": "시세를 받아 오지 않는다 — 스냅숏은 호출자가 준다",
+   "근거": "src/multica_quant_ops/agents/data_agent.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "data_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/ops_agent.py",
+   "의미": "OpsAgentService — 모의(paper) 주문 제안 태스크를 돌린다. 신호·데이터 품질·백테스트 결과와 ExecutionSafetyPolicy를 받아 execution.paper로 PaperOrderProposal을 만들거나 막힌 이유를 적는다",
+   "아닌것": "실주문을 내지 않는다 — 제안만 만든다. 실거래(LIVE_EXECUTION)는 safety가 V1에서 막는다",
+   "근거": "src/multica_quant_ops/agents/ops_agent.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ops_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/registry.py",
+   "의미": "AgentRegistry — 에이전트 프로필(AgentProfile)을 이름으로 등록·조회·나열한다. 같은 이름 중복 등록은 오류",
+   "아닌것": "권한을 판정하지 않는다 — 실거래 가능 여부는 AgentProfile.can_execute_live_orders와 safety가 본다",
+   "근거": "src/multica_quant_ops/agents/registry.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "registry.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/agents/signal_agent.py",
+   "의미": "SignalAgentService — 신호 생성 태스크를 돌린다. 데이터 품질이 하류를 막으면(blocks_downstream) 오류로 멈추고, 아니면 주입된 전략으로 Signal을 만든다",
+   "아닌것": "전략 계산을 스스로 하지 않는다 — strategies/가 한다",
+   "근거": "src/multica_quant_ops/agents/signal_agent.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "signal_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/api/__init__.py",
+   "의미": "JSON API 계층의 패키지 표식 — 「JSON API surface for Multica Quant Ops.」",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/api/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/api/http.py",
+   "의미": "표준 라이브러리 http.server로 WorkflowAPI를 감싼 로컬 HTTP 서버 — 기본 127.0.0.1:8000, main()으로 띄운다",
+   "아닌것": "인증·외부 공개용이 아니다. 주문 API가 아니다",
+   "근거": "src/multica_quant_ops/api/http.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "http.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/api/service.py",
+   "의미": "WorkflowAPI와 페이로드 변환 — JSON 요청을 DailyWorkflowRequest로 만들고(build_request_from_payload), 결과를 사고 요약과 함께 JSON으로 되돌린다(build_workflow_payload·to_jsonable)",
+   "아닌것": "HTTP를 다루지 않는다 — 그건 api/http.py다",
+   "근거": "src/multica_quant_ops/api/service.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "service.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/audit.py",
+   "의미": "AuditEvent — 태스크 상태 전이 한 번의 기록(태스크 제목·행위자·이전/다음 상태·이유)",
+   "아닌것": "저장하지 않는다 — 데이터 모양만 정의한다",
+   "근거": "src/multica_quant_ops/audit.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "audit.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/backtest/__init__.py",
+   "의미": "백테스트 도메인의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/backtest/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/backtest/engine.py",
+   "의미": "run_backtest — 가격 창을 한 칸씩 늘리며 전략 신호를 받아, LONG일 때만 다음 칸 수익을 누적해 총수익·승률을 내고 BacktestCriteria(최소 수익·최소 승률)를 넘으면 모의거래 승인으로 표시한다",
+   "아닌것": "비용·슬리피지·공매도를 모델링하지 않는다. 실거래 승인이 아니다",
+   "근거": "src/multica_quant_ops/backtest/engine.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "engine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/cli.py",
+   "의미": "일일 워크플로 명령줄 — 기본 에이전트·보드·안전정책을 조립하고(build_default_workflow), 샘플 또는 파일 요청을 돌려 보고서를 쓴다",
+   "아닌것": "스케줄러가 아니다(scheduler.py). 주문을 내지 않는다",
+   "근거": "src/multica_quant_ops/cli.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "cli.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/dashboard_export.py",
+   "의미": "ops/runtime·incidents·reports 폴더의 산출물(배치 브리프·단일 브리프·사용량·사고 요약·일일 보고)을 모아 종목별 최신 행과 모의거래 준비 수를 담은 대시보드용 JSON을 만든다(build_dashboard_export)",
+   "아닌것": "대시보드 화면이 아니다 — 화면은 GAS 쪽이다. 새 값을 계산하지 않고 모은다",
+   "근거": "src/multica_quant_ops/dashboard_export.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "dashboard_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/__init__.py",
+   "의미": "시세 품질 검사와 어댑터의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/data/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/__init__.py",
+   "의미": "시세 공급자 연동의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/data/providers/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/alphavantage.py",
+   "의미": "Alpha Vantage 시세 공급자 — 단일 키(AlphaVantageMarketDataProvider)와, 무료 키 여러 개를 순서대로 쓰다 하루 한도에 닿으면 다음 키로 넘기는 MultiKeyAlphaVantageProvider. 파일 기반 사용량 추적과 함께 쓴다",
+   "아닌것": "키를 담지 않는다 — 키는 환경변수·Secrets다. 키당 한도가 독립인지는 이 코드가 확인할 수 없다고 스스로 적었다",
+   "근거": "src/multica_quant_ops/data/providers/alphavantage.py MultiKeyAlphaVantageProvider docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "alphavantage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/base.py",
+   "의미": "시세 공급자 공통 계약 — MarketQuote 모양과 MarketDataProvider 프로토콜(fetch_quote·fetch_daily_closes)",
+   "아닌것": "구현이 없다",
+   "근거": "src/multica_quant_ops/data/providers/base.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "base.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/usage.py",
+   "의미": "공급자 호출 사용량을 날짜별로 파일에 적는 추적기(FileBackedUsageTracker)와 하루 한도·속도 제한 오류 타입",
+   "아닌것": "네트워크를 부르지 않는다",
+   "근거": "src/multica_quant_ops/data/providers/usage.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "usage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/quality.py",
+   "의미": "데이터 품질 판정 — 시세 스냅숏의 나이·값 검사(evaluate_snapshot), 재무 지표의 기간 대비 비정상 급변 검출(evaluate_fundamentals_change), 자본 롤포워드 대조(evaluate_equity_rollforward)",
+   "아닌것": "데이터를 받아 오지 않는다. 채점하지 않는다",
+   "근거": "src/multica_quant_ops/data/quality.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/discord_notify.py",
+   "의미": "Discord Webhook 발신 — 대시보드 페이로드를 메시지로 만들고(build_discord_message) 보낸다. 오류 본문·네트워크 오류를 사람이 읽을 말로 바꾼다. routine_notify·fundamentals.notify가 재사용한다",
+   "아닌것": "웹후크 URL을 담지 않는다 — Secrets다. Slack 발신은 slack_notify.py다",
+   "근거": "src/multica_quant_ops/discord_notify.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "discord_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/execution/__init__.py",
+   "의미": "실행 안전장치의 패키지 표식 — 「Execution safety controls.」",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/execution/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/execution/paper.py",
+   "의미": "build_paper_order_proposal — 안전정책·데이터 품질·백테스트 승인을 모두 통과하고 신호가 LONG일 때만 모의 매수 제안(PaperOrderProposal)을 만든다",
+   "아닌것": "주문을 보내지 않는다 — 제안 객체만 만든다. V1은 LONG 진입만",
+   "근거": "src/multica_quant_ops/execution/paper.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "paper.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/execution/safety.py",
+   "의미": "ExecutionSafetyPolicy — 킬스위치·모의거래 켜짐·실거래 금지(V1)·미국 정규장(09:30~16:00 뉴욕) 여부를 판정해 허용되지 않으면 오류로 막는다",
+   "아닌것": "브로커와 연결되지 않는다. 실거래를 켜는 길이 없다",
+   "근거": "src/multica_quant_ops/execution/safety.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "safety.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/models.py",
+   "의미": "본체 공통 모델 — TaskStatus(todo~failed)·TaskKind(research~live_execution)·AgentProfile·Task",
+   "아닌것": "동작이 없다 — 모양만 정의한다",
+   "근거": "src/multica_quant_ops/models.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "models.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/orchestrator/__init__.py",
+   "의미": "태스크 오케스트레이션의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/orchestrator/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/orchestrator/board.py",
+   "의미": "InMemoryTaskBoard — 메모리 위 태스크 보드. 태스크 생성·조회·상태 전이와 감사 기록을 쥐고, 전이는 state_machine과 안전정책을 거친다",
+   "아닌것": "저장하지 않는다 — 프로세스가 끝나면 사라진다",
+   "근거": "src/multica_quant_ops/orchestrator/board.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "board.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/orchestrator/daily_workflow.py",
+   "의미": "DailyWorkflowService — 데이터 검사 → 신호 → 백테스트 → 모의 주문 제안을 한 번에 돌리고, 어느 단계에서 막혔는지(blocked_stage)를 결과에 담는다",
+   "아닌것": "실주문을 내지 않는다. 스케줄을 갖지 않는다",
+   "근거": "src/multica_quant_ops/orchestrator/daily_workflow.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "daily_workflow.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/orchestrator/state_machine.py",
+   "의미": "태스크 상태 전이 규칙 — 허용 전이표(ALLOWED_TRANSITIONS)와 transition_task. RUNNING으로 갈 때 안전정책을 확인하고 AuditEvent를 만든다",
+   "아닌것": "보드가 아니다 — 태스크를 쥐지 않는다",
+   "근거": "src/multica_quant_ops/orchestrator/state_machine.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "state_machine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/reporting/__init__.py",
+   "의미": "운영자용 요약 도우미의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/reporting/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/reporting/daily_report.py",
+   "의미": "build_daily_report — 일일 워크플로 결과를 영어 텍스트 보고서(막힌 단계·품질·신호·백테스트·제안)로 만든다",
+   "아닌것": "한국어 보고서가 아니다(korean_operator.py)",
+   "근거": "src/multica_quant_ops/reporting/daily_report.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "daily_report.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/reporting/incident_summary.py",
+   "의미": "사고 요약 — 워크플로가 막혔는지 판정해 단계·헤드라인·세부를 IncidentSummary로 만들고 텍스트로 그린다",
+   "아닌것": "알림을 보내지 않는다",
+   "근거": "src/multica_quant_ops/reporting/incident_summary.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "incident_summary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/reporting/korean_operator.py",
+   "의미": "한국어 운영자 보고 — 당일 준비 브리프와 배치 요약을 한국어로 그린다(신호 방향을 상승·하락·중립으로 옮긴다)",
+   "아닌것": "판정하지 않는다 — 이미 나온 브리프를 옮긴다",
+   "근거": "src/multica_quant_ops/reporting/korean_operator.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "korean_operator.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/same_day.py",
+   "의미": "당일 모의거래 준비 — Alpha Vantage 시세로 당일 요청을 만들고 워크플로를 돌려 PaperTradingPrepBrief(JSON)를 낸다",
+   "아닌것": "주문을 내지 않는다. 여러 종목은 same_day_batch.py다",
+   "근거": "src/multica_quant_ops/same_day.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "same_day.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/same_day_batch.py",
+   "의미": "same_day를 종목 여럿에 돌리는 배치 명령 — 출력 폴더에 종목별 브리프와 한국어 배치 요약을 쓰고, 사용량 파일로 하루 호출 한도(기본 25)를 지킨다",
+   "아닌것": "주문을 내지 않는다",
+   "근거": "src/multica_quant_ops/same_day_batch.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "same_day_batch.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/scheduler.py",
+   "의미": "일일 워크플로 스케줄러 — 정한 시각(기본 09:30 뉴욕)에 요청 파일로 워크플로를 돌려 보고서를 쓰고, 실행 뒤 대시보드 내보내기 같은 후속 작업을 한다(run_once·run_forever)",
+   "아닌것": "GitHub Actions 예약이 아니다 — 이 프로세스가 스스로 기다린다",
+   "근거": "src/multica_quant_ops/scheduler.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "scheduler.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/strategies/__init__.py",
+   "의미": "매매 전략 인터페이스와 구현의 패키지 표식",
+   "아닌것": "기능이 없다",
+   "근거": "src/multica_quant_ops/strategies/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/strategies/base.py",
+   "의미": "SignalStrategy 추상 클래스 — generate_signal(symbol, prices) 하나를 약속한다",
+   "아닌것": "구현이 없다",
+   "근거": "src/multica_quant_ops/strategies/base.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "base.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/strategies/momentum.py",
+   "의미": "SimpleMomentumStrategy — 창의 처음과 끝 가격을 비교해 오르면 LONG, 아니면 FLAT. 신뢰도는 수익률(최대 1)",
+   "아닌것": "운용 전략이 아니다 — 파이프라인을 돌려 보기 위한 가장 단순한 본보기다",
+   "근거": "src/multica_quant_ops/strategies/momentum.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "momentum.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/strategies/signals.py",
+   "의미": "신호 모양 — SignalDirection(LONG·FLAT)과 Signal(종목·방향·신뢰도·근거)",
+   "아닌것": "동작이 없다. SHORT이 없다",
+   "근거": "src/multica_quant_ops/strategies/signals.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/telegram_notify.py",
+   "의미": "Telegram 봇 발신 — 대시보드 페이로드의 전체 상태를 분류하고(classify_overall_status) 메시지를 만들어 보낸다. discord_notify가 이 분류 함수를 빌려 쓴다",
+   "아닌것": "봇 토큰을 담지 않는다 — Secrets다",
+   "근거": "src/multica_quant_ops/telegram_notify.py의 정의(클래스·함수)",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "telegram_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/stooq.py",
+   "의미": "Stooq 일봉 CSV 공급자 — 수십 종목 종가를 매일 새로 받는, Alpha Vantage 무료 한도로는 못 하는 대량 갱신용으로 만들었다",
+   "아닌것": "지금 믿을 경로가 아니다 — 2026-09부터 평범한 요청은 모든 종목에 404이고 브라우저 흉내로도 안 풀렸다고 docstring이 적었다. 당일 준비 흐름의 공급자는 Alpha Vantage다",
+   "근거": "src/multica_quant_ops/data/providers/stooq.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "stooq.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/providers/yahoo.py",
+   "의미": "yfinance로 Yahoo 일봉을 받는 공급자 — Alpha Vantage 무료판이 안 주는 도쿄 상장 관심종목 9개(.T 심볼)를 위해 2026-09-12에 만들었다",
+   "아닌것": "공식 API가 아니다 — 브라우저가 쓰는 엔드포인트를 긁으므로 해마다 몇 번 깨진다고 스스로 적었다. 세션 프록시에서는 막혀 Actions에서만 돈다",
+   "근거": "src/multica_quant_ops/data/providers/yahoo.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "yahoo.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/data/refresh_daily_prices.py",
+   "의미": "전 종목 일일 종가 일괄 갱신 — Cowork 세션이 열렸는지와 무관하게 하루 한 번 돌아(refresh-daily-prices.yml) 가격 낡음을 막는다. 종목 하나가 실패해도 전체를 깨지 않고 이전 행을 stale=true로 넘긴다",
+   "아닌것": "채점하지 않는다. 당일 준비 흐름(same_day)이 아니다",
+   "근거": "src/multica_quant_ops/data/refresh_daily_prices.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "refresh_daily_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/__init__.py",
+   "의미": "Cowork 재무분석 파이프라인 산출물을 타입으로 읽는 얇은 어댑터 패키지 — 채점 파이프라인을 다시 구현하지 않는다는 Phase 6 결정을 docstring이 적었다",
+   "아닌것": "채점·섹터 분류·루브릭 점수를 계산하지 않는다 — 두 벌이 되면 손으로 맞춰야 하기 때문이다",
+   "근거": "src/multica_quant_ops/fundamentals/__init__.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "__init__.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/consistency.py",
+   "의미": "universe.csv와 sheet_export.csv 사이 교차 검사와 sheet_export 필드 모양 검사 — 유니버스에 없는 채점 종목, 두 파일 사이 섹터 어긋남, 범위를 벗어난 점수·등급을 잡는다",
+   "아닌것": "점수를 다시 계산하지 않는다. 판단이 맞는지는 보지 않는다 — 망가지거나 덜 된 내보내기만 잡는다",
+   "근거": "src/multica_quant_ops/fundamentals/consistency.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "consistency.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/doctor.py",
+   "의미": "Doctor 역할 — 어댑터가 보는 입력(universe.csv·sheet_export.csv·filing_alert_latest.json)의 결정적 건강 검사. 동기화 깨짐·스냅숏 낡음·공시 알림 파싱 실패 같은 무음 실패를 탐지한다",
+   "아닌것": "채점 로직을 검사하지 않는다. 걸렸다고 점수가 틀렸다는 뜻이 아니다 — 볼 것이 있다는 뜻이다",
+   "근거": "src/multica_quant_ops/fundamentals/doctor.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "doctor.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/filing_alert.py",
+   "의미": "파이프라인 9d층(s9d_filing_alert.py)이 만든 filing_alert_latest.json을 읽고 Discord·Telegram 알림 문장을 만든다",
+   "아닌것": "재채점되면 사라지는 정리 로직을 다시 돌리지 않는다 — 이미 정리된 결과만 읽는다",
+   "근거": "src/multica_quant_ops/fundamentals/filing_alert.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/notify.py",
+   "의미": "공시 알림을 Discord·Telegram으로 보내는 명령 — discord_notify·telegram_notify의 발신 코드를 재사용하고, 살아 있는 알림이 없으면 아무것도 안 보내고 0으로 끝난다",
+   "아닌것": "HTTP 발신을 따로 구현하지 않는다. 알림을 만들지 않는다 — filing_alert.py가 만든다",
+   "근거": "src/multica_quant_ops/fundamentals/notify.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/snapshot.py",
+   "의미": "sheet_export.csv(종목당 한 줄 현재 상태 내보내기) 로더 — 한국어 열 이름을 정본으로 두고 영어 속성으로 노출한다. 공시 알림·주간 관찰 같은 신호 열은 모양만 검사한다",
+   "아닌것": "신호 열을 다시 계산하지 않는다 — 파이프라인 소유의 읽기 전용 값이다",
+   "근거": "src/multica_quant_ops/fundamentals/snapshot.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "snapshot.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/fundamentals/universe.py",
+   "의미": "universe.csv(생존 편향 기록부) 로더 — 종목별 관찰 시작일·제외일·이력 길이를 읽어 과거 시점의 유니버스를 가를 수 있게 한다",
+   "아닌것": "생존 편향 논의를 복제하지 않는다 — 그 설명은 파이프라인 s0_universe.py docstring에 있다",
+   "근거": "src/multica_quant_ops/fundamentals/universe.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v13_phone.png",
+   "의미": "정본 페이지 발행 13판을 390폭으로 찍은 페이지 전체 — 본체 코드 52개에 의미를 적어 빈칸과 바닥이 305에서 253으로 내려간 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v13 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v13_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v13_probe.json",
+   "의미": "13판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v13 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v13_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/ISSUE_TEMPLATE/bug_report.md",
+   "의미": "GitHub 이슈 양식 — 결함·회귀 보고([Bug], 라벨 bug)",
+   "아닌것": "결함 목록이 아니다 — 빈 양식이다",
+   "근거": ".github/ISSUE_TEMPLATE/bug_report.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "bug_report.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "의미": "GitHub 이슈 양식 — 새 기능·워크플로 개선 제안([Feature], 라벨 enhancement)",
+   "아닌것": "제안 목록이 아니다 — 빈 양식이다",
+   "근거": ".github/ISSUE_TEMPLATE/feature_request.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "feature_request.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/ISSUE_TEMPLATE/ticker_candidate.md",
+   "의미": "GitHub 이슈 양식 — Scout(리서치 세션)가 발굴한 종목을 채점 유니버스에 편입할지 사람이 승인하는 게이트([편입 제안], 라벨 ticker-candidate)",
+   "아닌것": "편입 결정이 아니다 — 사람이 승인하기 전의 제안 양식이다",
+   "근거": ".github/ISSUE_TEMPLATE/ticker_candidate.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ticker_candidate.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/pull_request_template.md",
+   "의미": "PR 본문 양식 — Summary · What Changed · Verification 절",
+   "아닌것": "변경 기록이 아니다 — 빈 양식이다",
+   "근거": ".github/pull_request_template.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "pull_request_template.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/backfill-prices.yml",
+   "의미": "장기 가격 이력 백필 워크플로 — 손으로만 돌린다. Cowork 컨테이너 초기화로 잃은 파이프라인 가격 저장소(59종목 × 500~1000거래일)를 다시 채운다(2026-09-18 신설)",
+   "아닌것": "예약 실행이 아니다. 일일 종가 갱신은 refresh-daily-prices.yml이다",
+   "근거": ".github/workflows/backfill-prices.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "backfill-prices.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/collect-facts.yml",
+   "의미": "SEC 접수번호별 원시 팩트 수집 워크플로 — 손으로만 돌린다. 1b층(vintage)이 같은 분기 값이 나중에 바뀌었는지 보도록 접수번호마다 값을 모은다(2026-09-18 신설)",
+   "아닌것": "공시 접수일 레지스트리가 아니다(collect-filings.yml). SEC는 세션 프록시에서 막혀 여기서만 된다",
+   "근거": ".github/workflows/collect-facts.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect-facts.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/collect-filings.yml",
+   "의미": "공시 접수일 레지스트리 수집 워크플로 — 손으로만 돌린다. 1층이 재무 숫자마다 「언제 알려졌는지」를 붙이는 근거를 모은다(2026-09-18 신설)",
+   "아닌것": "팩트 값을 모으지 않는다(collect-facts.yml)",
+   "근거": ".github/workflows/collect-filings.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect-filings.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/collect-metrics.yml",
+   "의미": "지표 수집 워크플로 — 웹 스크래핑 대신 API로 받아 온다. 커넥터 대신 Actions에 둔 이유(키가 제3자 서버로 가는지)를 머리글이 적었다(2026-09-18 신설)",
+   "아닌것": "키를 담지 않는다 — Secrets다",
+   "근거": ".github/workflows/collect-metrics.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect-metrics.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/notify-filing-alerts.yml",
+   "의미": "공시 알림 워크플로 — main의 ops/fundamentals/filing_alert_latest.json이 바뀌면 fundamentals.notify로 Discord/Telegram에 알린다",
+   "아닌것": "알림을 새로 판정하지 않는다 — 파이프라인이 낸 결과만 보낸다",
+   "근거": ".github/workflows/notify-filing-alerts.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "notify-filing-alerts.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/refresh-daily-prices.yml",
+   "의미": "일일 종가 갱신 워크플로 — Cowork 세션과 무관하게 GitHub에서 ops/tickers.txt 전 종목을 갱신해 커밋한다. 가격 낡음 공백을 닫는 자리",
+   "아닌것": "당일 모의거래 준비가 아니다. 장기 이력 백필이 아니다(backfill-prices.yml)",
+   "근거": ".github/workflows/refresh-daily-prices.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "refresh-daily-prices.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/run-pipeline.yml",
+   "의미": "파이프라인을 러너에서 돌리고 산출물을 레포에 커밋하는 워크플로 — 컨테이너가 같은 날 두 번 초기화돼 목요일 루틴이 멈춘 뒤 생겼다(2026-09-18 신설)",
+   "아닌것": "검사만 하는 워크플로가 아니다(verify-pipeline.yml)",
+   "근거": ".github/workflows/run-pipeline.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "run-pipeline.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/verify-pipeline.yml",
+   "의미": "레포만으로 작업 공간을 세우고 파이프라인의 자체검사(층 안의 chk())를 돌리는 워크플로 — 그 검사를 자동으로 돌리는 것이 없던 공백을 막는다(2026-09-18 신설)",
+   "아닌것": "산출물을 커밋하지 않는다(run-pipeline.yml)",
+   "근거": ".github/workflows/verify-pipeline.yml 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "verify-pipeline.yml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/ALPHAVANTAGE_FREE_MODE.md",
+   "의미": "Alpha Vantage 무료 모드 운영 안내 — 유료로 올리기 전에 무료 한도로 워크플로 쓸모를 검증하는 법",
+   "아닌것": "키를 담지 않는다. 대량 일일 갱신 경로가 아니다",
+   "근거": "docs/ALPHAVANTAGE_FREE_MODE.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ALPHAVANTAGE_FREE_MODE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/ARCHITECTURE.md",
+   "의미": "본체(V1) 구조 문서 — Multica의 「에이전트를 팀원으로」 개념을 빌리되 표면을 줄인 파이썬 우선 구조(오케스트레이션 층 등)",
+   "아닌것": "재무분석 파이프라인 구조가 아니다",
+   "근거": "docs/ARCHITECTURE.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ARCHITECTURE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/ARK_GAS_활용매뉴얼.md",
+   "의미": "ARK 포트폴리오 추적 활용 매뉴얼(v2) — 미국주식 GAS 시트 ARK_ 탭, 출처는 ark-funds.com 공식 Holdings PDF",
+   "아닌것": "최신 데이터가 아니다 — 머리글이 보관 데이터 기준일 2026-06-11이라 사용 전 갱신을 권했다",
+   "근거": "docs/ARK_GAS_활용매뉴얼.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ARK_GAS_활용매뉴얼.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/CODEX_TEAM_DASHBOARD_DESIGN.md",
+   "의미": "Codex 주식 에이전트 팀원 + GAS 대시보드 설계도 — 저장소 히스토리로 남긴 문서",
+   "아닌것": "이 문서가 설명하는 것은 운영에 쓰이지 않는다 — 머리글이 스스로 Deprecated(2026-09-03)라고 적었다",
+   "근거": "docs/CODEX_TEAM_DASHBOARD_DESIGN.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "CODEX_TEAM_DASHBOARD_DESIGN.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/ClaudeFS제안_이어서할태스크_20260918.md",
+   "의미": "ClaudeFS 고도화 제안의 실행 결과와 남은 일(2026-09-18 밤 실측 갱신) — 제안서의 결론 하나가 뒤집힌 과정을 적었다",
+   "아닌것": "제안서 원본이 아니다. 최신 현황은 뒤 날짜의 점검 문서다",
+   "근거": "docs/ClaudeFS제안_이어서할태스크_20260918.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ClaudeFS제안_이어서할태스크_20260918.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/DAILY_SCENARIO_EXAMPLE.md",
+   "의미": "하루 운영 예시 시나리오 — 운영자가 하루 동안 이 시스템을 쓰는 흐름(Alpha Vantage 무료 모드 가정)",
+   "아닌것": "실제 운영 기록이 아니다 — 예시다",
+   "근거": "docs/DAILY_SCENARIO_EXAMPLE.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "DAILY_SCENARIO_EXAMPLE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/DISCORD_INTEGRATION.md",
+   "의미": "디스코드 연동 가이드 — 운영 결과를 Discord Incoming Webhook으로 받는 법과 웹후크를 고른 이유",
+   "아닌것": "웹후크 URL을 담지 않는다. 루틴 알림 설정은 SLACK_INTEGRATION.md에도 있다",
+   "근거": "docs/DISCORD_INTEGRATION.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "DISCORD_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/FAQ.md",
+   "의미": "자주 묻는 질문 — 실거래는 안 한다(paper-trading 준비와 운영 관제까지), Codex의 역할 등",
+   "아닌것": "정책 원문이 아니다 — 안전 정책은 SAFETY_POLICY.md다",
+   "근거": "docs/FAQ.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "FAQ.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/FUNDAMENTALS_INTEGRATION.md",
+   "의미": "펀더멘털 파이프라인 × 본체 통합 설계(2026-09-03~) — 결정 로그(8절)와 저장소를 열어 보고 발견한 사실(9절). 얇은 어댑터 결정(Phase 6)의 원본",
+   "아닌것": "파이프라인 코드가 아니다. 초안에서 실행 단계로 넘어간 문서라 절마다 날짜를 봐야 한다",
+   "근거": "docs/FUNDAMENTALS_INTEGRATION.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "FUNDAMENTALS_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/GAS_DASHBOARD.md",
+   "의미": "GAS 대시보드 가이드 — 저장소 히스토리로 남긴 문서. 대신 gas/cowork_sheet_bridge/를 보라고 적었다",
+   "아닌것": "이 문서가 설명하는 것은 운영에 쓰이지 않는다 — 머리글이 스스로 Deprecated(2026-09-03)라고 적었다",
+   "근거": "docs/GAS_DASHBOARD.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "GAS_DASHBOARD.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/OPERATIONS.md",
+   "의미": "운영 가이드 — V1 표면(CLI·in-process JSON API 등)을 어떻게 운영하는지",
+   "아닌것": "매일 체크리스트가 아니다(OPERATIONS_CHECKLIST.md)",
+   "근거": "docs/OPERATIONS.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "OPERATIONS.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/OPERATIONS_CHECKLIST.md",
+   "의미": "운영 체크리스트 — 운영자가 매일 확인할 항목만 짧게(장 시작 전 등)",
+   "아닌것": "설명서가 아니다(OPERATIONS.md)",
+   "근거": "docs/OPERATIONS_CHECKLIST.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "OPERATIONS_CHECKLIST.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/PRD.md",
+   "의미": "제품 요구사항 — 미국 주식 퀀트 워크플로를 운영하는 에이전트 팀원 플랫폼, 사용자·범위",
+   "아닌것": "구현 상태 보고가 아니다",
+   "근거": "docs/PRD.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "PRD.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/RELEASE_v0.1.0.md",
+   "의미": "v0.1.0 릴리스 노트 — 첫 종단간 릴리스, 결정적 로컬 워크플로 실행 등 V1 운영 모델",
+   "아닌것": "현재 상태가 아니다 — 그 시점 기록이다",
+   "근거": "docs/RELEASE_v0.1.0.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "RELEASE_v0.1.0.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/RESTART_FLOW.md",
+   "의미": "재시작·새 PowerShell 탭·새 Codex 세션 뒤 작업 상태로 빨리 돌아오는 절차",
+   "아닌것": "웹 세션 인수인계가 아니다",
+   "근거": "docs/RESTART_FLOW.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "RESTART_FLOW.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/ROADMAP.md",
+   "의미": "로드맵 — Phase 0(구조·에이전트 역할·안전 정책)부터 단계별 계획",
+   "아닌것": "진척 기록이 아니다",
+   "근거": "docs/ROADMAP.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ROADMAP.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/SAFETY_POLICY.md",
+   "의미": "안전 정책 — V1은 실거래 없음, 사람 승인 없는 브로커 쓰기 금지 등 하드 규칙. AGENTS.md가 「완료」의 조건으로 지목한다",
+   "아닌것": "구현이 아니다 — 코드 쪽은 execution/safety.py다",
+   "근거": "docs/SAFETY_POLICY.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "SAFETY_POLICY.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/SOLUTION_OVERVIEW.md",
+   "의미": "솔루션 개요 — 엄격한 safety boundary 안에서 미국 주식 퀀트 워크플로를 운영하는 플랫폼, V1이 일부러 좁은 이유",
+   "아닌것": "설계 세부가 아니다(ARCHITECTURE.md)",
+   "근거": "docs/SOLUTION_OVERVIEW.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "SOLUTION_OVERVIEW.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/TELEGRAM_INTEGRATION.md",
+   "의미": "텔레그램 연동 가이드 — 운영 결과를 텔레그램으로 받는 법과 무엇을 보여 주고 무엇을 안 보여 주는지",
+   "아닌것": "봇 토큰을 담지 않는다",
+   "근거": "docs/TELEGRAM_INTEGRATION.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "TELEGRAM_INTEGRATION.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/TUTORIAL_START_HERE.md",
+   "의미": "빠른 시작 튜토리얼 — Codex → same-day 실행 → batch 실행 → 대시보드 반영까지 한 번에 따라 하기",
+   "아닌것": "운영 규칙이 아니다",
+   "근거": "docs/TUTORIAL_START_HERE.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "TUTORIAL_START_HERE.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/USE_CASES.md",
+   "의미": "사용 사례 — 1인 퀀트 운영자의 장 전 점검 등 표면별 쓰임",
+   "아닌것": "요구사항이 아니다(PRD.md)",
+   "근거": "docs/USE_CASES.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "USE_CASES.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/WORKFLOWS.md",
+   "의미": "워크플로 가이드 — 모든 표면이 공유하는 요청 페이로드 모양과 쓰는 법",
+   "아닌것": "코드가 아니다 — 모양의 정본은 api/service.py다",
+   "근거": "docs/WORKFLOWS.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "WORKFLOWS.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/고도화현황점검_20260918.md",
+   "의미": "AI투자시스템 GitHub 고도화 현황 점검(2026-09-18) — 코드와 검사는 레포가 갖게 됐고, 남은 급소는 사람 채점표(judgment_scores.csv)가 레포에 없다는 것",
+   "아닌것": "최신 점검이 아니다 — 뒤 날짜 문서가 잇는다",
+   "근거": "docs/고도화현황점검_20260918.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "고도화현황점검_20260918.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/고도화현황점검_20260919.md",
+   "의미": "고도화 현황(2026-09-19) — 전날 문서의 뒤를 잇고, 「끝났다」고 적은 것 하나가 안 끝나 있었던 것을 실측으로 적었다",
+   "아닌것": "최신 점검이 아닐 수 있다 — CLAUDE.md는 최신 점검을 docs/고도화현황점검_*.md로 가리킨다",
+   "근거": "docs/고도화현황점검_20260919.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "고도화현황점검_20260919.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/conftest.py",
+   "의미": "pytest 공통 설정 — 레포의 src/를 sys.path 앞에 넣어 설치 없이 multica_quant_ops를 불러오게 한다",
+   "아닌것": "시험이 아니다. 픽스처가 없다",
+   "근거": "tests/conftest.py 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "conftest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_alphavantage_provider.py",
+   "의미": "다중 키 Alpha Vantage 공급자가 한도가 찬 키를 건너 다음 키로 넘어가고, 서버 쪽 거절도 소진으로 보고, 모두 소진되면 오류를 내는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 src/multica_quant_ops/data/providers/alphavantage.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_alphavantage_provider.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_alphavantage_provider.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_api.py",
+   "의미": "JSON API(WorkflowAPI)의 헬스체크·일일 워크플로 응답 모양·모의주문 차단·잘못된 요청 거부을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 api/service.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_api.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_api.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_ark_holdings_build.py",
+   "의미": "ARK Holdings PDF 파싱에서 줄바뀜으로 잘린 ARKVX 종목명을 다시 잇는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 tools/ark/ark_holdings_build.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_ark_holdings_build.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_backtest_agent.py",
+   "의미": "백테스트 엔진의 승인·거절과, 백테스트 에이전트가 기준 통과 시 완료·실패 시 차단·집지 않은 태스크 거부를 하는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 backtest/engine.py · agents/backtest_agent.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_backtest_agent.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_backtest_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_board.py",
+   "의미": "에이전트 등록 중복 거부와 태스크 보드의 생성·재배정·전이 감사 기록·등록된 에이전트만 허용을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 orchestrator/board.py · agents/registry.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_board.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_board.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_cli.py",
+   "의미": "일일 워크플로 명령줄의 성공·낡은 데이터·장외 시간 보고서, 사고 요약, 파일 입출력, JSON 보고서을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 cli.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_cli.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_cli.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_daily_report.py",
+   "의미": "일일 보고서가 주문 제안 요약과 막힌 이유를 담는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 reporting/daily_report.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_daily_report.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_daily_report.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_daily_workflow.py",
+   "의미": "일일 워크플로가 모든 관문을 지나면 끝까지 가고, 데이터 품질·백테스트·모의주문 관문에서 각각 멈추는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 orchestrator/daily_workflow.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_daily_workflow.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_daily_workflow.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_dashboard_export.py",
+   "의미": "대시보드 내보내기가 종목별 최신 행을 모으고 파일로 쓰는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 dashboard_export.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_dashboard_export.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_dashboard_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_data_quality.py",
+   "의미": "시세 품질 검사의 통과·실패(낡음·불일치)와 데이터 에이전트의 완료·차단·집지 않은 태스크 거부을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 data/quality.py · agents/data_agent.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_data_quality.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_data_quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_discord_notify.py",
+   "의미": "Discord 메시지 구성·오류 본문 해석·예전 도메인 웹후크 주소 고쳐 쓰기·연결 오류 문구·잘못된 웹후크 보고·드라이런 출력을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 discord_notify.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_discord_notify.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_discord_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_consistency.py",
+   "의미": "universe.csv와 sheet_export.csv 교차 검사 — 유니버스에 없는 채점 종목, 스냅숏에 없는 활성 종목, 섹터 어긋남, 모르는 섹터 코드 등을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/consistency.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_consistency.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_consistency.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_doctor.py",
+   "의미": "Doctor가 가격 날짜 낡음·섹터 어긋남·유니버스 파일 없음·공시 알림 로그 검증을 잡고 깨끗한 입력은 건강으로 보는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/doctor.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_doctor.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_doctor.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_filing_alert.py",
+   "의미": "공시 알림 파일 로딩(없음·빈 객체·깨진 JSON·접수일 누락)과 알림 문장 만들기을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/filing_alert.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_filing_alert.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_notify.py",
+   "의미": "공시 알림 발신이 알림 없으면 안 보내고, 드라이런은 출력만 하고, 자격 없는 채널은 건너뛰고, 설정된 웹후크로 보내는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/notify.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_notify.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_quality.py",
+   "의미": "재무 지표 급변 검사 — 작은 변화 통과, 임계 초과·부호 반전·0에서 새 값 등장 표시, 종목·지표 불일치와 기간 역순 거부을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 data/quality.py evaluate_fundamentals_change다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_quality.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_quality.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_snapshot.py",
+   "의미": "sheet_export.csv 로더의 타입 파싱·필수 열 누락·빈 티커·빈 선택 필드 처리을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/snapshot.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_snapshot.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_snapshot.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_fundamentals_universe.py",
+   "의미": "universe.csv 로더의 날짜·플래그 파싱, 중복·누락 거부, as-of 유니버스(관찰 전·제외 후 배제), 생존 편향 공백 일수을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 fundamentals/universe.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_fundamentals_universe.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_fundamentals_universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_http_api.py",
+   "의미": "로컬 HTTP 서버의 헬스체크·일일 워크플로 JSON·검증 오류·없는 경로 404을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 api/http.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_http_api.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_http_api.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_incident_summary.py",
+   "의미": "사고 요약이 성공한 실행은 사고 없음으로, 데이터 품질 실패는 사고로 보고하는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 reporting/incident_summary.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_incident_summary.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_incident_summary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_models.py",
+   "의미": "모델 기본값 — 에이전트는 기본으로 실주문 권한이 없고 태스크는 todo로 시작하는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 models.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_models.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_models.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_ops_ticker_universe_sync.py",
+   "의미": "ops/tickers.txt(일일 시세 갱신 목록)와 ops/fundamentals/universe.csv(채점 유니버스)가 어긋나지 않는지 시험한다 — 손으로 맞추던 두 목록이 44 대 59로 벌어져도 아무것도 실패하지 않았던 사고에서 나왔다",
+   "아닌것": "목록을 고치지 않는다 — 어긋남을 알리기만 한다",
+   "근거": "tests/test_ops_ticker_universe_sync.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_ops_ticker_universe_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_paper_execution.py",
+   "의미": "모의주문 제안이 모든 관문을 요구하고, 백테스트 실패·킬스위치·정규장 밖이면 막고, 운영 에이전트가 집은 태스크에서만 주문 제안을 만드는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 execution/paper.py · execution/safety.py · agents/ops_agent.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_paper_execution.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_paper_execution.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_refresh_daily_prices.py",
+   "의미": "일일 종가 일괄 갱신 — 티커 목록 읽기, 전부 성공, 실패 시 이전 행 이월(stale), 이력 없는 종목 누락, CSV 왕복 등 32가지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 data/refresh_daily_prices.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_refresh_daily_prices.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_refresh_daily_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_same_day.py",
+   "의미": "당일 준비 요청·브리프 만들기, 직렬화 필드, 파일 사용량 추적기의 하루 한도, 한국어 운영자 보고을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 same_day.py · data/providers/usage.py · reporting/korean_operator.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_same_day.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_same_day.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_same_day_batch.py",
+   "의미": "당일 배치가 종목별 운영자 보고서를 쓰는지을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 same_day_batch.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_same_day_batch.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_same_day_batch.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_scheduler.py",
+   "의미": "스케줄러의 시각 파싱·다음 실행 시각 계산·보고서 파일명·한 번 실행(텍스트·JSON)을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 scheduler.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_scheduler.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_scheduler.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_signal_agent.py",
+   "의미": "모멘텀 전략의 LONG·FLAT 신호와 신호 에이전트의 완료·데이터 품질 실패 차단·집지 않은 태스크 거부을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 strategies/momentum.py · agents/signal_agent.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_signal_agent.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_signal_agent.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_state_machine.py",
+   "의미": "상태 전이의 감사 기록·잘못된 전이 거부·킬스위치의 실행 태스크 차단·실거래는 킬스위치 없이도 거부을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 orchestrator/state_machine.py · execution/safety.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_state_machine.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_state_machine.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_stooq_provider.py",
+   "의미": "Stooq CSV 파싱·정렬·개수 제한·종가 순서·최신 봉 시세·데이터 없음과 깨진 행 오류 등을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 data/providers/stooq.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_stooq_provider.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_stooq_provider.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_telegram_notify.py",
+   "의미": "Telegram 메시지 구성·경보 조건(호출 부족·차단) 감지·드라이런·경보 전용 건너뛰기·전달 오류 문구·오류 본문 해석을 시험한다",
+   "아닌것": "시험 대상 코드가 아니다 — 대상은 telegram_notify.py다. 네트워크·실주문을 쓰지 않는다",
+   "근거": "tests/test_telegram_notify.py의 시험 함수 이름",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_telegram_notify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_yahoo_and_history.py",
+   "의미": "Yahoo(도쿄) 공급자와 가격 이력 파일을 네트워크 없이 시험한다 — 행 키가 시트가 아는 티커(2802)이지 Yahoo 심볼(2802.T)이 아닌지, 실패 종목만 stale로 이월되는지, 이력 파일이 append-only·스키마 그대로인지",
+   "아닌것": "Yahoo에 실제로 붙지 않는다",
+   "근거": "tests/test_yahoo_and_history.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "test_yahoo_and_history.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/ark/ark_gas_template.gs",
+   "의미": "ARK 포트폴리오 빌더 v2 Apps Script 틀 — ark_holdings_build.py가 __DATA__ 자리에 holdings를 넣어 미국주식 GAS 시트의 ARK_ 탭·스냅숏·변동 탭을 만든다",
+   "아닌것": "그대로 붙여 쓰는 배포본이 아니다 — 데이터가 치환되기 전의 틀이다. 데이터 기준일은 2026-06",
+   "근거": "tools/ark/ark_gas_template.gs 머리 주석",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_gas_template.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/ark/ark_holdings_build.py",
+   "의미": "ARK Holdings 통합 빌더 — ark-funds.com 공식 Holdings PDF 6개를 파싱해 검증된 holdings JSON, GAS용 Apps Script, (선택) 유니버스 대조 리포트를 만든다",
+   "아닌것": "PDF를 받아 오지 않는다 — 사람이 받아 둔 폴더를 읽는다",
+   "근거": "tools/ark/ark_holdings_build.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/backfill_prices.py",
+   "의미": "장기 가격 이력 백필 — 컨테이너 초기화로 사라진 가격 저장소(prices_long, 59종목 × 500~1000거래일)를 한 번 돌려 다시 만든다",
+   "아닌것": "매일 도는 갱신이 아니다(refresh_daily_prices.py는 하루치만 쌓는다). backfill-prices.yml에서 손으로 돌린다",
+   "근거": "tools/backfill_prices.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "backfill_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/bootstrap_workspace.py",
+   "의미": "레포 하나로 /home/claude 작업 공간을 다시 세운다 — 컨테이너가 초기화돼도 되살리는 일을 조사에서 명령 한 줄로 내린다(2026-09-18 신설)",
+   "아닌것": "파이프라인을 돌리지 않는다 — 자리만 세운다",
+   "근거": "tools/bootstrap_workspace.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "bootstrap_workspace.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/collect_facts.py",
+   "의미": "SEC 접수번호별 원시 팩트 수집 — 1b층(vintage)의 사라진 원천(약 2,181행)을 SEC에서 다시 받아 만든다",
+   "아닌것": "공시 접수일이 아니다(collect_filings.py). SEC는 세션에서 막혀 Actions에서만 돈다",
+   "근거": "tools/collect_facts.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/collect_filings.py",
+   "의미": "공시 접수일 레지스트리 수집 — SEC EDGAR 제출 인덱스에서 받아 1층이 재무 숫자마다 known_date를 붙이게 한다(룩어헤드 편향 방지)",
+   "아닌것": "팩트 값이 아니다(collect_facts.py)",
+   "근거": "tools/collect_filings.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect_filings.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/collect_metrics.py",
+   "의미": "지표 수집 — 웹 스크래핑 대신 Actions에서 API로 받아 온다. 키는 Secrets에만 두고 대조는 chk() 관용구로 검사가 된다",
+   "아닌것": "키를 담지 않는다. 비율 계산이 아니다(derive_metrics.py)",
+   "근거": "tools/collect_metrics.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "collect_metrics.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/derive_metrics.py",
+   "의미": "재무비율을 원문(SEC 팩트)에서 직접 계산한다 — 벤더(FMP 무료는 종목 제한으로 19%만 덮음)에서 사 오지 않기로 한 실측 결정을 적었다",
+   "아닌것": "벤더 데이터를 받지 않는다",
+   "근거": "tools/derive_metrics.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "derive_metrics.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/fill_panel_from_facts.py",
+   "의미": "재무 패널(panel_merged.csv)에 빠진 10종목을 SEC 팩트에서 제안본으로 채운다",
+   "아닌것": "panel_merged.csv를 덮어쓰지 않는다 — 사람 소유 파일이라 제안본만 낸다",
+   "근거": "tools/fill_panel_from_facts.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "fill_panel_from_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/ledger_backup.py",
+   "의미": "다시 만들 수 없는 사람 소유 파일을 레포에 고정한다 — 컨테이너 사고에서 되찾을 방법이 없던 손 채운 값을 지키려고 생겼다(2026-09-18)",
+   "아닌것": "수집기가 아니다. 사람 소유 파일을 고치지 않는다",
+   "근거": "tools/ledger_backup.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ledger_backup.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/panel_apply.py",
+   "의미": "보강본을 재무 패널에 합쳐도 되는지 재고, 합친 결과를 새 파일로 낸다 — 「고쳤다」와 「반영됐다」가 달랐던 일(보강본은 68종목인데 파이프라인은 59종목 파일을 읽음)에서 생겼다(2026-09-19)",
+   "아닌것": "panel_merged.csv를 직접 바꾸지 않는다",
+   "근거": "tools/panel_apply.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "panel_apply.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/rebuild_baskets.py",
+   "의미": "baskets.csv 씨앗을 살아남은 내보내기(sheet_export.csv·watchlist_priceonly_export.csv)에서 되읽는다 — 바구니 배정은 계산이 아니라 사람이 정한 목록이다",
+   "아닌것": "바구니를 새로 계산하지 않는다",
+   "근거": "tools/rebuild_baskets.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rebuild_baskets.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/rebuild_judgment_scores.py",
+   "의미": "judgment_scores.csv 복원 제안본을 만든다 — 시트 내보내기에 남은 값에서 되읽는다",
+   "아닌것": "사람 소유 파일이라 덮어쓰지 않는다 — 제안본만 옆에 둔다",
+   "근거": "tools/rebuild_judgment_scores.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rebuild_judgment_scores.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/rebuild_vintage.py",
+   "의미": "vintage.csv에서 건질 수 있는 리스테이트먼트 증거만 건진다 — 살아남은 대시보드의 VINT 배열에서 동결한다",
+   "아닌것": "자라지 않는다 — 새 vintage는 collect_facts.py가 원천을 다시 받아야 생긴다",
+   "근거": "tools/rebuild_vintage.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rebuild_vintage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/rubric_recover.py",
+   "의미": "유실된 채점 드라이버(score5~11_full.py)가 무엇을 계산했는지 되찾는다 — 정답지(judgment_scores.csv 항목 점수)와 팩터를 맞대 산식을 역산한다",
+   "아닌것": "채점하지 않는다 — 산식을 찾는다. 결과는 ops/quant/rubric_laws.json",
+   "근거": "tools/rubric_recover.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_recover.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/rubric_score.py",
+   "의미": "채점 드라이버의 공통 엔진 — rubric_laws.json에 되찾은 산식 명세를 코드로 옮겨 유실된 드라이버 8벌을 다시 짓는 자리",
+   "아닌것": "산식을 새로 정하지 않는다 — 역산한 명세를 따른다",
+   "근거": "tools/rubric_score.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_score.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/run_restored.py",
+   "의미": "복원된 층만 layer_graph 순서대로 돌리고, 없는 층은 건너뛰되 센 수를 남기는 임시 지휘자. --floor 기준선으로 CI가 되돌아감을 잡는다",
+   "아닌것": "run_pipeline.sh를 대신하는 영구 도구가 아니다 — 복원이 끝나면 버린다",
+   "근거": "tools/run_restored.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "run_restored.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/sheet_gap.py",
+   "의미": "러너가 만든 sheet_export.csv가 살아남은 원본(정답지)을 대신할 수 있는지 잰다 — 생성본은 열 10개가 비어 있어 덮으면 정답지를 잃을 뻔했다",
+   "아닌것": "원본을 덮지 않는다 — 재기만 한다",
+   "근거": "tools/sheet_gap.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "sheet_gap.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v14_phone.png",
+   "의미": "정본 페이지 발행 14판을 390폭으로 찍은 페이지 전체 — 문서·워크플로·시험·도구 87개에 의미를 적어 빈칸과 바닥이 253에서 166으로 내려간 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v14 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v14_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v14_probe.json",
+   "의미": "14판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v14 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v14_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/README.md",
+   "의미": "재무분석 파이프라인 부분 복구본의 안내 — 2026-09-18 컨테이너 초기화 뒤 남은 코드를 긴급 보존해 레포에 고정한 폴더이고 아직 완전하지 않다",
+   "아닌것": "run_pipeline.sh로 끝까지 도는 완본이 아니다",
+   "근거": "fundamentals_pipeline/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/ark_gas_template.gs",
+   "의미": "ARK 포트폴리오 빌더 v2 Apps Script 틀의 파이프라인 쪽 사본 — 데이터 기준일은 ARK_DATA[code].asOf를 따른다",
+   "아닌것": "tools/ark/의 틀과 같은 것이 아니다 — 파이프라인 쪽 사본이라 두 벌이다. 데이터가 치환되기 전의 틀이다",
+   "근거": "fundamentals_pipeline/ark_gas_template.gs 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_gas_template.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/ark_holdings_build.py",
+   "의미": "ARK Holdings 통합 빌더의 파이프라인 쪽 사본 — 공식 Holdings PDF 7개(ARKX 포함)를 파싱해 holdings JSON·GAS 스크립트·유니버스 대조 리포트를 만든다",
+   "아닌것": "tools/ark/ark_holdings_build.py와 같은 파일이 아니다(그쪽은 6개 PDF). PDF를 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/ark_holdings_build.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_holdings_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/audit_automation.py",
+   "의미": "자동 갱신 설계 대비 구현 상태 검수 — 설계 문서가 약속한 것이 파일로 실제 있는지 대조해 구현·바꿀 수 없는 것·끌어올릴 것·미구현 넷으로 판정한다",
+   "아닌것": "구현하지 않는다 — 판정만 한다. 미구현이 하나라도 있으면 검수 실패다",
+   "근거": "fundamentals_pipeline/audit_automation.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "audit_automation.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/av_collect.py",
+   "의미": "세션 시점 Alpha Vantage 시세 수집 — 무엇을 받을지(계획)와 어떻게 넣을지(병합)를 파일로 고정한다. 예약작업의 파일이 워크스페이스에 도착하지 않아 세션으로 옮겼다",
+   "아닌것": "예약작업이 아니다. 매일 자동이 아니라 세션을 열 때마다다",
+   "근거": "fundamentals_pipeline/av_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "av_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/basket_build.py",
+   "의미": "바구니 층 복원본 — 계산이 아니라 사람이 정한 바구니 목록(baskets_seed.csv)을 이어받아 유니버스 변화에 맞춰 다시 내놓는다",
+   "아닌것": "배정을 새로 만들지 않는다. 원본과 달리 사람 소유 파일(watchlist_priceonly.csv)을 쓰지 않는다",
+   "근거": "fundamentals_pipeline/basket_build.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "basket_build.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/baskets_seed.csv",
+   "의미": "바구니 씨앗 — 종목별 바구니 코드·이름·그룹·출처(ticker,basket,basket_name,group,source). tools/rebuild_baskets.py가 살아남은 내보내기에서 되읽어 레포에 앉혔다",
+   "아닌것": "계산 결과가 아니다 — 사람이 정해 둔 배정을 되읽은 것이다",
+   "근거": "fundamentals_pipeline/baskets_seed.csv 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "baskets_seed.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_core_watch_tab.py",
+   "의미": "대시보드에 8번째 탭 「집중모니터링」을 붙인다 — 9ac층 기계 스크린(core_screen.json)을 그대로 그리고, 사람 선택은 core_watch.csv에서 읽는다",
+   "아닌것": "코어를 고르지 않는다 — 사람 선택(H)과 기계 스크린(R)을 나란히 보여 줄 뿐이다",
+   "근거": "fundamentals_pipeline/build_core_watch_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_core_watch_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_deep_card.py",
+   "의미": "「종목별 상세」 탭 머리의 심층분석 색인 인포그래픽 — 9af층 산출물(deep_index_latest.json)을 그대로 그린다",
+   "아닌것": "숫자를 만들지 않는다. 스킬점수와 시트 점수의 차이를 오차라 부르지 않는다",
+   "근거": "fundamentals_pipeline/build_deep_card.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_deep_card.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_drive_manifest.py",
+   "의미": "Drive 무결성 매니페스트 — 로컬 기준값(크기·해시·행수)만 남긴다. 44바이트짜리 빈 백업이 성공으로 올라간 일을 잡으려고 2026-09-19에 다시 지었다",
+   "아닌것": "업로드하지 않는다",
+   "근거": "fundamentals_pipeline/build_drive_manifest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_drive_manifest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_macro_card.py",
+   "의미": "「퀀트 기반」 탭 매크로 카드(LEI v1) — 9ad층 macro_latest.json을 그대로 그린다",
+   "아닌것": "계산하지 않는다. 국면 라벨·점수·권고를 쓰지 않는다. 파일이 없으면 「미수집」 카드다",
+   "근거": "fundamentals_pipeline/build_macro_card.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_macro_card.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops.py",
+   "의미": "운영(우선순위 큐)·검수(데이터 신뢰도) 탭용 데이터 산출 4판 — 원천이 아니라 파이프라인 1층 산출물(panel_pit·prices)만 읽고, 보고서 여부는 공시일 사실로 안다",
+   "아닌것": "보고서가 나왔는지 문자열로 추정하지 않는다(3판의 오판을 고쳤다)",
+   "근거": "fundamentals_pipeline/build_ops.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_dash.py",
+   "의미": "portfolio-dashboard.html을 탭 구조로 재구성 — 기존 개요를 지우지 않고 감싸 「우선순위 큐」·「데이터 검수」 탭을 붙이고 섹터↔실측 군집 전환을 둔다",
+   "아닌것": "두 번 돌리면 중복된다(폴더 CLAUDE.md). 새 숫자를 계산하는 층이 아니다",
+   "근거": "fundamentals_pipeline/build_ops_dash.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_dash.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_index_tab.py",
+   "의미": "대시보드에 6번째 탭 「인덱스」를 붙인다 — 산출물 표지 링크와 예약작업 표를 한 탭에 모은다(2026-09-04 요청)",
+   "아닌것": "독립 페이지가 아니다",
+   "근거": "fundamentals_pipeline/build_ops_index_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_index_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ops_v2.py",
+   "의미": "운영·검수 탭 데이터 산출 2판 — 계산할 수 있는 신호만 점수에 넣고, 기준선이 없는 신호는 「기준선 대기」로 표시한다. 가격 배점을 20일선 교차에서 이격도로 옮겼다",
+   "아닌것": "현행판이 아니다 — 4판은 build_ops.py다",
+   "근거": "fundamentals_pipeline/build_ops_v2.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ops_v2.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_routine_tab.py",
+   "의미": "대시보드에 9번째 탭 「운영 캘린더」를 붙이고 운영_타임테이블.md를 굽는다 — 정책은 routines.json, 상태는 9ae층 routine_calendar.json을 그릴 뿐",
+   "아닌것": "새 계산이 없다. 문서에 날짜를 박지 않는다",
+   "근거": "fundamentals_pipeline/build_routine_tab.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_routine_tab.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/build_ticker_detail_dash.py",
+   "의미": "대시보드에 5번째 탭 「종목별 상세」를 붙인다 — s9g_ticker_detail.py가 만든 ticker_detail.json을 그대로 인라인한다",
+   "아닌것": "기존 탭을 건드리지 않는다. 새 숫자를 계산하지 않는다",
+   "근거": "fundamentals_pipeline/build_ticker_detail_dash.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_ticker_detail_dash.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/consensus_collect.py",
+   "의미": "컨센서스 목표주가 갱신 — 세션이 받아 온 값을 이 스크립트가 넣는다. 워크북 작성 때 컨센서스와 지금 값의 드리프트를 보고 15% 이상이면 재검토 후보로 표시한다",
+   "아닌것": "정답이 아니다 — 시장 시각이 얼마나 움직였는지의 드리프트다. 스스로 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/consensus_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "consensus_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/core_gate.py",
+   "의미": "코어(집중모니터링) 편입 게이트 계산 한 벌 — 통과·대기·미달을 판정하고, 정책값은 core_gate.json 한 곳에 둔다",
+   "아닌것": "후보를 고르지 않는다 — 코어에 무엇을 넣을지는 사람이 core_watch.csv에 적는다",
+   "근거": "fundamentals_pipeline/core_gate.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "core_gate.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/deep_chart_render.py",
+   "의미": "심층분석 종목별 그래프 공용 SVG 렌더러 — deep_chart_data/{티커}.json 공통 스키마(추세·막대 비교·묶음 막대)로 어떤 업종이든 그린다",
+   "아닌것": "종목별 전용 스크립트가 아니다. 숫자를 만들지 않는다",
+   "근거": "fundamentals_pipeline/deep_chart_render.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "deep_chart_render.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/final_check.py",
+   "의미": "최종 산출물 점검 — 이번 회차가 실제로 무엇을 남겼는지 마지막에 센다. 「없음」보다 위험한 「낡음」(지난 회차 파일이 남은 것)을 잡는다. 2026-09-19에 다시 지었다",
+   "아닌것": "산출물을 만들지 않는다",
+   "근거": "fundamentals_pipeline/final_check.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "final_check.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/gas_sim.js",
+   "의미": "Apps Script 모의 실행기 — gas/Code.gs를 실제로 돌려 시트 API 경계(범위·데이터 크기 불일치, 없는 시트, 모자란 행) 오류를 잡는다",
+   "아닌것": "값 검증이 아니다(gas_verify.js). 실제 시트에 쓰지 않는다",
+   "근거": "fundamentals_pipeline/gas_sim.js 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "gas_sim.js",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/gas_verify.js",
+   "의미": "GAS 순수 계산부 검증 — 배포되는 Code.gs의 ==PURE-START==~==PURE-END== 구간을 읽어 그대로 실행해 값을 대 본다",
+   "아닌것": "코드를 복사해 두지 않는다 — 복사본이 맞고 원본이 틀린 상태를 막으려는 것이다",
+   "근거": "fundamentals_pipeline/gas_verify.js 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "gas_verify.js",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/hold_rule.py",
+   "의미": "「채점 항목이 3개 미만이면 점수를 내지 않는다」 규칙 한 벌 — 모르는 것이 강점처럼 보이는 것을 막는다(PLTR이 이 규칙으로 9.0을 잃었다가 7.6으로 복귀)",
+   "아닌것": "채점하지 않는다 — 보류 여부만 판정한다",
+   "근거": "fundamentals_pipeline/hold_rule.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "hold_rule.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/human_csv.py",
+   "의미": "사람이 쓰는 CSV(core_watch·deep_analysis_index·feedback_log 등)를 읽는 한 벌 — utf-8-sig가 실패하면 cp949로 읽고 어느 쪽인지 돌려준다",
+   "아닌것": "사람 파일을 고쳐 쓰지 않는다 — 읽는 쪽이 받아 준다",
+   "근거": "fundamentals_pipeline/human_csv.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "human_csv.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/macro_collect.py",
+   "의미": "매크로 시계열 적재 — 세션이 MCP로 받아 온 Alpha Vantage 경제 지표를 macro_series.csv로 굳힌다(LEI v1). 무료 티어에서 되는 것만 담는다",
+   "아닌것": "파이썬이 직접 호출하지 않는다(MCP로만 닿는다). 갱신은 사람(세션)이 한다",
+   "근거": "fundamentals_pipeline/macro_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "macro_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/mutation_test.py",
+   "의미": "뮤테이션 테스트 — 일부러 틀린 값을 넣어 검사가 실제로 죽는지 본다. 「전부 통과」가 값이 옳아서인지 볼 검사가 없어서인지 가른다",
+   "아닌것": "파이프라인 검사 자체가 아니다 — 검사를 검사한다",
+   "근거": "fundamentals_pipeline/mutation_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "mutation_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/factorlib.py",
+   "의미": "팩터 계산 공용 상수·함수 복원본 — 2층이 임계값을, 2b층이 계산 전부를 쓴다. import로만 쓰여 첫 유실 조사에서 빠졌다가 ModuleNotFoundError로 드러났다",
+   "아닌것": "지어낸 값이 아니다 — 값마다 역산 근거를 옆에 적었다",
+   "근거": "fundamentals_pipeline/pipeline/factorlib.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "factorlib.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s0_universe.py",
+   "의미": "0층 유니버스 — 무엇을 언제부터 보고 있었는지(진입·퇴출)를 고정해 out/universe.csv·universe_meta.json을 낸다. 아래 층은 전부 이 명단 위에서 계산한다",
+   "아닌것": "종목을 고르지 않는다 — UNIVERSE 표는 사람이 고른 것이다",
+   "근거": "fundamentals_pipeline/pipeline/s0_universe.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0_universe.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s0b_prices.py",
+   "의미": "0b층 — 레포의 한 파일(ops/prices/prices_long_history.csv)에 둔 가격·공시일 원천을 1층이 읽는 prices_long/<티커>.csv 모양으로 펼친다(2026-09-18 신설)",
+   "아닌것": "새로 계산하지 않는다. 유니버스 종목만 펼친다",
+   "근거": "fundamentals_pipeline/pipeline/s0b_prices.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0b_prices.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s1b_vintage.py",
+   "의미": "1b층 vintage 복원본 — 같은 분기 값이 나중에 바뀌었는지를 접수번호별 원시 팩트에서 찾는다. 판정 규칙은 살아남은 증거 12행에서 역산했고 --validate로 다시 맞춘다",
+   "아닌것": "원천을 받지 않는다 — tools/collect_facts.py가 받는다",
+   "근거": "fundamentals_pipeline/pipeline/s1b_vintage.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s1b_vintage.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s2_factors.py",
+   "의미": "2층 팩터(point-in-time) — 1층 산출물만 읽고 기준일 D에 known_date <= D인 행만 써서 팩터를 만든다. 주식수는 순이익/희석EPS로 역산한다",
+   "아닌것": "원천(panel_merged·filings·prices_adj)을 직접 열지 않는다",
+   "근거": "fundamentals_pipeline/pipeline/s2_factors.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s2_factors.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s2b_panel.py",
+   "의미": "2b층 팩터 패널 복원본 — 과거 기준일마다 팩터를 다시 계산해 시계열로 쌓는다(IC·백테스트의 전제). 격자 5거래일·기준일 201개 등 되찾은 근거를 머리말에 적었다",
+   "아닌것": "한 기준일 팩터가 아니다(2층)",
+   "근거": "fundamentals_pipeline/pipeline/s2b_panel.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s2b_panel.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s3_signals.py",
+   "의미": "3층 시그널 복원본 — 2층 z를 밸류·퀄리티·성장·모멘텀·저변동 다섯 그룹 평균으로 합성하고 종목별 자료 상태를 적는다. 화면값으로 검산했다",
+   "아닌것": "매수·매도 신호가 아니다 — 합성 팩터다",
+   "근거": "fundamentals_pipeline/pipeline/s3_signals.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s3_signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s3b_horizon.py",
+   "의미": "3b층 매매기간성향 복원본 — 모멘텀·저변동 팩터로만 단기추세형·장기보유형·중립·판단보류를 가른다. 임계값은 살아남은 화면의 사유 문장에서 읽었다",
+   "아닌것": "투자 판정이 아니다 — 보유 기간 성향이다",
+   "근거": "fundamentals_pipeline/pipeline/s3b_horizon.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s3b_horizon.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s4_view.py",
+   "의미": "4층 화면 주입 절반 복원본 — 종목별 한 줄(view_data.json)을 낸다. 화면 템플릿이 유실돼 주입은 못 하고 그 사실을 말한다",
+   "아닌것": "화면을 만들지 못한다 — 템플릿 파일이 없다",
+   "근거": "fundamentals_pipeline/pipeline/s4_view.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s4_view.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s5_costs.py",
+   "의미": "5층 거래비용·체결 모형 — 거래대금(ADV)은 측정하고, Roll 스프레드 추정은 이 표본에서 쓸 수 없다는 결론까지 적는다",
+   "아닌것": "비용을 「대략 몇 bp」로 뭉뚱그리지 않는다. 1층 산출물만 읽는다",
+   "근거": "fundamentals_pipeline/pipeline/s5_costs.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s5_costs.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s6_ic.py",
+   "의미": "6층 팩터 평가(IC·분위수) 복원본 — 「이 팩터가 작동하는가」에 아직 답할 수 없음을 수치로 만든다. 스피어만 IC, Newey-West 시차 n/4, 독립 관측 5개 미만이면 검정 안 함",
+   "아닌것": "팩터가 작동한다는 증거가 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s6_ic.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s6_ic.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s6b_bench.py",
+   "의미": "6b층 고정 벤치마크 — 동일가중·역변동성과 팩터 포트폴리오를 나란히 놓아 「정보가 없다」와 「아무것도 안 하는 것보다 낫지 않다」를 가른다",
+   "아닌것": "자산곡선이 아니다(7층)",
+   "근거": "fundamentals_pipeline/pipeline/s6b_bench.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s6b_bench.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/pipeline/s7_backtest.py",
+   "의미": "7층 최소 백테스트 엔진 — 겹치지 않는 5거래일 보유(H == STEP == 5)로 달력을 덮어 자산곡선을 만든다",
+   "아닌것": "겹친 수익률을 이어 붙이지 않는다. 실거래 성과가 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s7_backtest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s7_backtest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/regen_artifact_body.py",
+   "의미": "대시보드 아티팩트 게시용 본문 추출 — 줄 번호로 잘라 <head>의 스타일이 빠지던 옛 결함(2026-09-06)을 고친 판",
+   "아닌것": "대시보드를 만들지 않는다 — 게시본만 뽑는다",
+   "근거": "fundamentals_pipeline/regen_artifact_body.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "regen_artifact_body.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/reproducibility_test.py",
+   "의미": "재현 가능성 시험 — 입력이 같으면 같은 결과가 나오는지 값으로 확인한다(2026-09-07)",
+   "아닌것": "실행 순서 검사가 아니다(9y층이 순서를 본다)",
+   "근거": "fundamentals_pipeline/reproducibility_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "reproducibility_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric.py",
+   "의미": "채점 루브릭의 계산 부분 한 벌 — TTM 창·전년 동기·일회성 오염 탐지·주식수 역산 규칙을 여덟 파일 복사본에서 한 곳으로 모았다. score5~11이 읽어 쓴다",
+   "아닌것": "드라이버가 아니다 — 항목 점수 산식은 tools/rubric_score.py다",
+   "근거": "fundamentals_pipeline/rubric.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric_edge_test.py",
+   "의미": "루브릭 경계 시험 — 합성 입력으로 판정에 일부러 이상한 값을 먹여 한계를 본다(2026-09-07)",
+   "아닌것": "실제 종목 시험이 아니다. 뮤테이션 테스트(검사를 시험)가 아니다",
+   "근거": "fundamentals_pipeline/rubric_edge_test.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_edge_test.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/rubric_sensitivity.py",
+   "의미": "루브릭 상수 민감도 — MIN_ITEMS·MATERIALITY 등 상수를 바꾸면 몇 종목이 어떻게 움직이는지 잰다",
+   "아닌것": "상수를 바꾸지 않는다 — 재기만 한다",
+   "근거": "fundamentals_pipeline/rubric_sensitivity.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "rubric_sensitivity.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s0_prices_av_sync.py",
+   "의미": "prices_av/*.csv ↔ Drive 백업 왕복 동기화 — 예약 트리거가 컨테이너 경계를 넘어 시세 누적치를 이어받게 Drive를 진짜 저장소로 삼는다(2026-09-11)",
+   "아닌것": "시세를 받지 않는다(av_collect.py)",
+   "근거": "fundamentals_pipeline/s0_prices_av_sync.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s0_prices_av_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9_sheet_export.py",
+   "의미": "9층 스프레드시트 내보내기 — 파이프라인이 소유하는 종목 지표(점수·신뢰도·건전성·팩터·가격·공시일)를 티커를 조인 키로 sheet_export.csv에 낸다",
+   "아닌것": "거래내역·보유수량·NAV를 모른다 — 그건 시트가 소유한다",
+   "근거": "fundamentals_pipeline/s9_sheet_export.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9_sheet_export.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ab_golden_questions.py",
+   "의미": "9ab층 골든 질문 — 사람이 실제로 묻는 질문과 그 답이 나오는 자리를 고정한다",
+   "아닌것": "답을 박아 두지 않는다 — 자리를 고정한다",
+   "근거": "fundamentals_pipeline/s9ab_golden_questions.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ab_golden_questions.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ac_core_screen.py",
+   "의미": "9ac층 코어 기계 스크린 — 시트 「코어게이트」 결과를 매 실행 세고 줄 세워 사람이 고른 코어와 대조한다",
+   "아닌것": "코어를 고르지 않는다. 게이트를 판정하지 않는다(core_gate.py)",
+   "근거": "fundamentals_pipeline/s9ac_core_screen.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ac_core_screen.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ad_macro_regime.py",
+   "의미": "9ad층 매크로 국면 표시 — macro_series.csv에서 시리즈별 최신값·전월비·전년비·10y-3m 역전 여부를 계산만 한다(LEI v1)",
+   "아닌것": "국면을 판정·권고하지 않는다. 못 받는 항목은 「미수집」 자리만 잡는다",
+   "근거": "fundamentals_pipeline/s9ad_macro_regime.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ad_macro_regime.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ae_routine_calendar.py",
+   "의미": "9ae층 운영 캘린더 — routines.json(정책)과 실물 파일의 날짜를 합쳐 루틴별 마지막 실행·다음 예정·상태를 계산한다. 아침 루틴 알림이 이 결과를 읽는다",
+   "아닌것": "루틴을 정하지 않는다 — 정책은 routines.json이다",
+   "근거": "fundamentals_pipeline/s9ae_routine_calendar.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ae_routine_calendar.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9af_deep_index.py",
+   "의미": "9af층 심층분석 색인 집계 — 사람이 쌓는 deep_analysis_index.csv를 티커별 최신·커버리지·신선도로 센다",
+   "아닌것": "원장을 고치지 않는다 — 세기만 한다",
+   "근거": "fundamentals_pipeline/s9af_deep_index.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9af_deep_index.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ag_watchlist_deep.py",
+   "의미": "9ag층 — 관심종목(가격전용) 목록과 심층분석 원장(둘 다 사람 소유)을 병합해 watchlist_priceonly_export.csv(Drive 업로드용)를 낸다",
+   "아닌것": "사람 소유 파일을 쓰지 않는다 — 산출물만 쓴다",
+   "근거": "fundamentals_pipeline/s9ag_watchlist_deep.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ag_watchlist_deep.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ah_deep_chart.py",
+   "의미": "9ah층 — deep_chart_data/{티커}.json을 종목별 그래프 화면이 될 모양으로 모은다",
+   "아닌것": "그리지 않는다(deep_chart_render.py). 숫자를 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9ah_deep_chart.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ah_deep_chart.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9ai_nbim_esg.py",
+   "의미": "9ai층 — NBIM(노르웨이 국부펀드) ESG 제외목록 관찰 신호를 관심종목·채점 대상 양쪽 열에 붙인다",
+   "아닌것": "새 원점수가 아니다 — 투자점수·판정·건전성·코어게이트를 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9ai_nbim_esg.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9ai_nbim_esg.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9aj_judgment_scorecard.py",
+   "의미": "9aj층 판정 성과표 — 사람 판정(judgment_scores.csv)에 팩터와 같은 검증 잣대(90거래일 실현수익률·벤치마크 대조·코호트 집계·독립 표본 수)를 붙인다(2026-09-11)",
+   "아닌것": "판정을 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9aj_judgment_scorecard.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9aj_judgment_scorecard.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9b_feedback.py",
+   "의미": "9b층 사용자 피드백 수집 — GAS가 Drive에 올린 feedback_export.csv를 누적 로그(feedback_log.csv)에 쌓는다",
+   "아닌것": "투자점수를 자동으로 바꾸지 않는다. Drive에 직접 접근하지 않는다",
+   "근거": "fundamentals_pipeline/s9b_feedback.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9b_feedback.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9c_predict_log.py",
+   "의미": "9c층 예측 로그 적재 — 새로 채점·재채점한 종목의 스냅숏(티커·채점일·판정·점수·등급·가격)을 prediction_log.csv에 append한다",
+   "아닌것": "판정이 맞았는지 검증하지 않는다(9aj층)",
+   "근거": "fundamentals_pipeline/s9c_predict_log.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9c_predict_log.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9d_filing_alert.py",
+   "의미": "9d층 공시 자동 감지 신호 — 예약작업이 쌓은 filing_alerts.csv에서 아직 재채점 전인 알림만 골라 시트의 읽기전용 「공시신호」 열로 낸다",
+   "아닌것": "새 원점수가 아니다. filing_alerts.csv를 쓰지 않는다",
+   "근거": "fundamentals_pipeline/s9d_filing_alert.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9d_filing_alert.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9e_snapshot_signal.py",
+   "의미": "9e층 — 주간 스냅숏 작업이 남긴 CSV와 예측정확도를 읽어 주간관측·최근변화·예측정확도 신호 열을 낸다(2026-09-06)",
+   "아닌것": "입력 파일이 없으면 건너뛴다 — 9q층이 계산으로 대신한다",
+   "근거": "fundamentals_pipeline/s9e_snapshot_signal.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9e_snapshot_signal.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9f_valuation_signal.py",
+   "의미": "9f층 — 밸류에이션 워크북의 「반증 가능 출력」(목표주가·투자기간·논지·킬 기준)을 sheet_export.csv 열로 승격한다. 종목 수는 valuation_manifest.json을 순회한다",
+   "아닌것": "워크북을 읽지 않는다(extract_manifest.py). 종목 수를 박지 않는다",
+   "근거": "fundamentals_pipeline/s9f_valuation_signal.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9f_valuation_signal.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9g_ticker_detail.py",
+   "의미": "9g층 종목별 상세(주요통계·재무건전성·가격모멘텀) — 채점 종목과 관심종목을 합쳐 상세 카드용 JSON을 만든다",
+   "아닌것": "새 숫자를 계산하지 않는다(목표가 괴리율은 있는 두 숫자의 나눗셈뿐)",
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9g_ticker_detail.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9i_rebuild_queue.py",
+   "의미": "9i층 밸류에이션 재빌드 대기열 — 워크북 기준일과 최근 공시일을 비교해 새 공시보다 낡은 워크북을 계산으로 찾는다(2026-09-06)",
+   "아닌것": "받아 오지 않는다 — 두 날짜를 비교한다",
+   "근거": "fundamentals_pipeline/s9i_rebuild_queue.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9i_rebuild_queue.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9j_dash_readability.py",
+   "의미": "대시보드 가독성 층 — 조립이 끝난 화면을 훑어 .warn/.pend 경고문을 접고 숫자를 위로 올린다",
+   "아닌것": "탭 목록을 박지 않는다. 내용을 바꾸지 않는다",
+   "근거": "fundamentals_pipeline/s9j_dash_readability.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9j_dash_readability.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9k_decision_boundary.py",
+   "의미": "판정·가이드 분리 검사 — 가이드가 판정에 새는지 값으로 확인한다(「판정은 알고리즘이, AI는 가이드만」)",
+   "아닌것": "판정하지 않는다 — 분리가 지켜지는지 본다",
+   "근거": "fundamentals_pipeline/s9k_decision_boundary.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9k_decision_boundary.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9l_ledgers.py",
+   "의미": "제약 대장·틀렸던 것 대장 검사 — 대장에 적힌 검사가 코드에 실제로 있는지, FIXED에 실측 근거가 있는지 확인한다",
+   "아닌것": "대장을 고치지 않는다",
+   "근거": "fundamentals_pipeline/s9l_ledgers.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9l_ledgers.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9m_tag_stall.py",
+   "의미": "태그 정지 자동 감지 — 상태코드가 아니라 적재된 값의 기간을 보고 「응답은 하는데 값이 멈춘」 SEC 태그 항목을 찾는다",
+   "아닌것": "값을 고치지 않는다 — 찾기만 한다",
+   "근거": "fundamentals_pipeline/s9m_tag_stall.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9m_tag_stall.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9n_clusters.py",
+   "의미": "실측 군집 — 손으로 적어 둔 군집 목록 대신 수익률 상관에서 계산한다(2026-09-07)",
+   "아닌것": "섹터 분류가 아니다 — 섹터와 군집의 어긋남을 보이려는 것이다",
+   "근거": "fundamentals_pipeline/s9n_clusters.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9n_clusters.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9o_ytd_reconcile.py",
+   "의미": "누계/분기 3자 대조 — 「누계로만 보유」와 「분기인지 누계인지 모름」을 SEC 원시 팩트로 가른다. 규칙을 먼저 검증하고 통과할 때만 적용한다",
+   "아닌것": "규칙을 검증하기 전에 분기값을 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9o_ytd_reconcile.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9o_ytd_reconcile.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9p_adj_verify.py",
+   "의미": "수정주가 교차 검증 — stockanalysis의 수정주가를 Alpha Vantage 배당 기록으로 재현해 본다",
+   "아닌것": "수정주가를 새로 만들지 않는다 — 독립된 출처로 검산한다",
+   "근거": "fundamentals_pipeline/s9p_adj_verify.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9p_adj_verify.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9q_local_signals.py",
+   "의미": "주간관측·최근변화·예측정확도를 받아 오지 않고 계산한다 — 예약작업 산출물이 도착하지 않아 한 번도 채워지지 않던 세 열을 채운다(2026-09-07)",
+   "아닌것": "9e층 입력 파일을 기다리지 않는다",
+   "근거": "fundamentals_pipeline/s9q_local_signals.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9q_local_signals.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9r_headline_facts.py",
+   "의미": "표제의 날짜·종목수를 사실로 맞춘다 — 이틀 뒤처진 「최종 갱신」 배너를 고치려고 생겼다",
+   "아닌것": "문자열 치환을 더 얹지 않는다 — 사실에서 다시 만든다",
+   "근거": "fundamentals_pipeline/s9r_headline_facts.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9r_headline_facts.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9s_doc_guard.py",
+   "의미": "문서가 편집 중에 줄어들지 않았는지 지킨다 — 추적 문서마다 절 개수·바이트 기준선보다 줄면 실패한다",
+   "아닌것": "늘어난 것은 막지 않는다",
+   "근거": "fundamentals_pipeline/s9s_doc_guard.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9s_doc_guard.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9t_drive_sync.py",
+   "의미": "9t층 — Drive가 로컬과 어긋나 있는지와 며칠째인지 계산해 대시보드에 올린다",
+   "아닌것": "고치지 않는다 — 업로드는 세션(사람)이 한다",
+   "근거": "fundamentals_pipeline/s9t_drive_sync.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9t_drive_sync.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9u_run_delta.py",
+   "의미": "9u층 — 지난 실행 대비 무엇이 줄었는지(검사 수·커버리지 등) 본다. 절댓값만 보던 층들의 조용한 감소를 잡는다(2026-09-07)",
+   "아닌것": "절댓값 검사가 아니다",
+   "근거": "fundamentals_pipeline/s9u_run_delta.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9u_run_delta.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9v_data_queue.py",
+   "의미": "9v층 데이터 확보 큐 — 「무엇을 구하면 무엇이 풀리는가」를 네 파일에 흩어진 조건에서 한 자리로 모은다",
+   "아닌것": "데이터를 구하지 않는다 — 목록을 모은다",
+   "근거": "fundamentals_pipeline/s9v_data_queue.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9v_data_queue.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9w_score_history.py",
+   "의미": "9w층 채점 이력 — 재채점하면 점수가 얼마나 흔들리는지 잰다(예측정확도가 2027-01까지 비는 동안의 대체 지표)",
+   "아닌것": "판정이 맞았는지가 아니다",
+   "근거": "fundamentals_pipeline/s9w_score_history.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9w_score_history.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9x_score_evidence.py",
+   "의미": "9x층 — score5~11 덤프 8개를 읽어 채점 근거를 한 표로 세운다",
+   "아닌것": "점수를 다시 계산하지 않는다. 없는 항목을 0으로 채우지 않는다",
+   "근거": "fundamentals_pipeline/s9x_score_evidence.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9x_score_evidence.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9y_layer_graph.py",
+   "의미": "9y층 층 의존 지도 — 어느 층이 무엇을 읽고 쓰는지를 코드에서 뽑아 순서까지 값으로 검사한다",
+   "아닌것": "손으로 적은 지도가 아니다",
+   "근거": "fundamentals_pipeline/s9y_layer_graph.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9y_layer_graph.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/s9z_human_loop.py",
+   "의미": "9z층 — 사람이 시스템에 되돌려 준 것(피드백·재빌드 처리 이력)과 공란 열이 왜 비었는지를 보인다",
+   "아닌것": "사람 파일을 만들지 않는다",
+   "근거": "fundamentals_pipeline/s9z_human_loop.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "s9z_human_loop.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/sa_ingest_unpack.py",
+   "의미": "stockanalysis 히스토리를 prices_long/에 적재 — 대화 문맥으로 옮긴 압축 포맷(거래일 달력 + 센트 정수)을 푼다",
+   "아닌것": "종가(close)를 지어내지 않는다 — 수정종가만 받았다",
+   "근거": "fundamentals_pipeline/sa_ingest_unpack.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "sa_ingest_unpack.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score_dump.py",
+   "의미": "채점 근거 덤프 한 벌 — score5~11이 「무엇을 왜 그렇게 매겼는가」를 같은 모양의 JSON으로 남긴다",
+   "아닌것": "채점하지 않는다",
+   "근거": "fundamentals_pipeline/score_dump.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score_dump.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/scored_target.py",
+   "의미": "채점 대상 종목 수를 박지 않고 유도한다 — 드라이버마다 「66종목」을 박아 두던 것을 없앴다",
+   "아닌것": "종목을 고르지 않는다",
+   "근거": "fundamentals_pipeline/scored_target.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "scored_target.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/stamp_checks.py",
+   "의미": "이번 회차 파이프라인 로그에서 검사 건수를 세어 화면에 박는다 — 손으로 적은 「검증 99건」이 실제 286건과 어긋났던 일에서 나왔다",
+   "아닌것": "검사를 돌리지 않는다 — 센다",
+   "근거": "fundamentals_pipeline/stamp_checks.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "stamp_checks.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/valuation_models/build_price_keys.py",
+   "의미": "price_keys.json 생성 — 워크북 74종목의 가격키(어느 시세 피드를 어느 통화로 읽는가). MUFG 상승여력 +16,847% 사고에서 나왔다",
+   "아닌것": "시세를 받지 않는다",
+   "근거": "fundamentals_pipeline/valuation_models/build_price_keys.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "build_price_keys.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/valuation_models/extract_manifest.py",
+   "의미": "9f층 추출 복원본 — 밸류에이션 워크북의 「반증 가능 출력」을 valuation_manifest.json으로 옮긴다",
+   "아닌것": "시트 열로 승격하지 않는다(s9f_valuation_signal.py). 워크북은 기기에 있다",
+   "근거": "fundamentals_pipeline/valuation_models/extract_manifest.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "extract_manifest.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/verify_pipeline.py",
+   "의미": "파이프라인 독립 검증 — 산출물을 믿지 않고 원천(filings·prices_adj·panel_merged)에서 다시 계산해 최종 산출물과 대조한다",
+   "아닌것": "층 자기 검사가 아니다 — 독립 재계산이다",
+   "근거": "fundamentals_pipeline/verify_pipeline.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "verify_pipeline.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/watch_collect.py",
+   "의미": "관심종목(비USD·워치리스트 경유) 시세 갱신 — 세션이 받아 온 값을 이 스크립트가 넣는다. Alpha Vantage 무료가 한국·도쿄 원주를 안 주기 때문이다",
+   "아닌것": "스스로 받아 오지 않는다",
+   "근거": "fundamentals_pipeline/watch_collect.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "watch_collect.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score5_full.py",
+   "의미": "채점 드라이버 배치 5 (ATI·AVAV·MDT·PTC·QCOM) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score5_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score5_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score5b_full.py",
+   "의미": "채점 드라이버 배치 5b (ETN·LHX·LLY·OKLO·TWST) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score5b_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score5b_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score6_full.py",
+   "의미": "채점 드라이버 배치 6 (NRIX·PSNL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score6_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score6_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score7_full.py",
+   "의미": "채점 드라이버 배치 7 (OII·CRCL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score7_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score7_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score8_full.py",
+   "의미": "채점 드라이버 배치 8 (INSM·AMZN·GOOGL·TSLA·RVMD) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score8_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score8_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score9_full.py",
+   "의미": "채점 드라이버 배치 9 (BEAM·TEM·CRWD·RKLB·QBTS·RGTI·JPM) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score9_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score9_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score10_full.py",
+   "의미": "채점 드라이버 배치 10 (ANET·PLTR·PFE·ALAB·MSFT·FORM·AAOI·ORCL) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score10_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score10_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "fundamentals_pipeline/score11_full.py",
+   "의미": "채점 드라이버 배치 11 (XOM·ENPH·MP·NTSK·AVGO·ABT·PATH·TENB) 껍데기 — 2026-09-19에 다시 지었다. 산식은 tools/rubric_score.py, 배치 목록은 ops/quant/score_batches.json에 있다",
+   "아닌것": "산식 복사본이 아니다 — 옛 구조처럼 여덟 파일에 산식을 복사하지 않는다",
+   "근거": "fundamentals_pipeline/score11_full.py docstring",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score11_full.py",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_phone.png",
+   "의미": "정본 페이지 발행 15판을 390폭으로 찍은 페이지 전체 — 파이프라인 복구본 96개에 의미를 적어 빈칸과 바닥이 166에서 70으로 내려간 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v15_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v15_probe.json",
+   "의미": "15판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v15 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v15_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".gitattributes",
+   "의미": "줄바꿈 규칙 — 기본은 text=auto eol=lf로 LF를 강제하고(2026-09-08, CRLF 드리프트 방지), CSV는 -text로 원문(CRLF)을 그대로 둔다",
+   "아닌것": "CSV를 LF로 정규화하는 규칙이 아니다 — CLAUDE.md 절대 규칙이 이 파일을 가리킨다",
+   "근거": ".gitattributes 머리 주석 · CLAUDE.md",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": ".gitattributes",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".gitignore",
+   "의미": "git이 추적하지 않을 파일 목록(.venv/·__pycache__/·*.pyc 등)",
+   "아닌것": "비밀값 보관소가 아니다",
+   "근거": ".gitignore 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": ".gitignore",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "CHANGELOG.md",
+   "의미": "변경 기록 — v0.1.0(첫 공개 릴리스)부터",
+   "아닌것": "현재 상태 보고가 아니다",
+   "근거": "CHANGELOG.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "CHANGELOG.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "README.md",
+   "의미": "레포 첫 안내 — paper-trading 기준으로 미국 주식 퀀트 워크플로를 운영하는 에이전트 팀원 플랫폼",
+   "아닌것": "작업 규칙이 아니다(AGENTS.md·CLAUDE.md)",
+   "근거": "README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "code_review.md",
+   "의미": "코드 리뷰 지침 — 정확성 등 항목별 점검. AGENTS.md가 「Follow code_review.md」로 지정한다",
+   "아닌것": "자동 검사가 아니다",
+   "근거": "code_review.md 머리글 · AGENTS.md Review rules",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "code_review.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "examples/sample_request.json",
+   "의미": "일일 워크플로 요청 페이로드 본보기(symbol AAPL 등)",
+   "아닌것": "실제 운영 요청이 아니다 — 가격·시각은 예시다",
+   "근거": "examples/sample_request.json 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "sample_request.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "gas/ark/ark_portfolio_builder_v2.gs",
+   "의미": "ARK 포트폴리오 빌더 v2 Apps Script 배포본 — 미국주식 GAS 시트에 ARK_ 탭·스냅숏·변동 탭을 만든다(데이터 기준일 2026-06)",
+   "아닌것": "틀이 아니다(tools/ark/ark_gas_template.gs) — 데이터가 들어간 배포본이다. 최신 보유가 아니다",
+   "근거": "gas/ark/ark_portfolio_builder_v2.gs 머리 주석",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ark_portfolio_builder_v2.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "gas/cowork_sheet_bridge/README.md",
+   "의미": "Cowork 시트 ← GitHub 다리 안내 — 기존 시트가 Drive 업로드 없이 이 레포 산출물(가격·sheet_export)을 직접 읽게 하는 참고 코드 두 파일을 설명한다(Phase 10)",
+   "아닌것": "자동 배포되지 않는다 — 사용자가 Apps Script 편집기에 붙여 넣는다",
+   "근거": "gas/cowork_sheet_bridge/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "gas/cowork_sheet_bridge/github_price_source.gs",
+   "의미": "GitHub Actions 일일 가격 산출물을 시트의 추가 가격 소스로 읽어 실시간 조회가 실패할 때 대체값으로 쓰는 Apps Script 참고 코드",
+   "아닌것": "기존 가격 로직을 바꾸지 않는다. 이 레포가 자동 배포하지 않는다",
+   "근거": "gas/cowork_sheet_bridge/github_price_source.gs 머리 주석 · 같은 폴더 README",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "github_price_source.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "gas/quant_ops_dashboard/Code.gs",
+   "의미": "예전 GAS 퀀트 운영 대시보드 코드 — 저장소 히스토리로만 남긴다. 파이프라인의 gas_verify.js·gas_sim.js와 일부 빌더가 이 파일을 읽는다",
+   "아닌것": "배포하거나 기능을 더하지 않는다 — 머리 주석이 DEPRECATED(2026-09-03)라고 적었다",
+   "근거": "gas/quant_ops_dashboard/Code.gs 머리 주석 · 원장 rule.consumers",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "Code.gs",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "gas/quant_ops_dashboard/README.md",
+   "의미": "예전 GAS 대시보드 폴더 안내 — 저장소 히스토리로 남긴다",
+   "아닌것": "운영에 쓰이지 않는다 — Deprecated(2026-09-03). 운영은 Cowork CSV 기반 시트다",
+   "근거": "gas/quant_ops_dashboard/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/README.md",
+   "의미": "Ops Pack 안내 — paper-trading 운영용 PowerShell 실행 팩의 파일 목록·추천 시작 순서·산출물 위치·필요한 환경변수",
+   "아닌것": "실거래 절차가 아니다 — 실브로커 연결·실주문이 없다고 적었다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/ark/ARK_유니버스대조_20260907.md",
+   "의미": "ARK 보유 × 채점 유니버스(69종목) 대조 리포트 — 2026-09-07 작성, ARK 기준일 2026-06-11(ARKVX 05-31)",
+   "아닌것": "최신 대조가 아니다 — ARK 데이터가 약 3개월 묵었다",
+   "근거": "ops/ark/ARK_유니버스대조_20260907.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "ARK_유니버스대조_20260907.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/bootstrap-session.ps1",
+   "의미": "운영 팩 — 새 탭·재부팅 뒤 파이썬 환경과 상태를 다시 세우는 첫 스크립트(-SkipTests로 시험 생략)",
+   "아닌것": "작업 공간 복원(tools/bootstrap_workspace.py)이 아니다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "bootstrap-session.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/export-dashboard.ps1",
+   "의미": "운영 팩 — 대시보드 내보내기(dashboard_export)를 실행해 현황판용 JSON을 만든다(기본 ops/dashboard/dashboard-export.json)",
+   "아닌것": "시트에 직접 쓰지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "export-dashboard.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/filings/filings.txt",
+   "의미": "SEC EDGAR 제출 인덱스에서 모은 정기보고서 접수일 레지스트리(ticker|form|reportDate|filingDate|accession) — 1층이 known_date를 붙이는 근거",
+   "아닌것": "재무 값이 아니다. tools/collect_filings.py(collect-filings.yml)가 채운다",
+   "근거": "ops/filings/filings.txt 머리 주석 · tools/collect_filings.py",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "filings.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/fundamentals/filing_alert_latest.json",
+   "의미": "파이프라인 9d층이 낸 공시 알림 최신본 — 지금은 빈 객체({})라 살아 있는 알림이 없다. 바뀌면 notify-filing-alerts.yml이 알린다",
+   "아닌것": "알림 이력이 아니다 — 재채점되면 사라지는 최신 상태다",
+   "근거": "원장 rule.producers(s9d_filing_alert.py) · .github/workflows/notify-filing-alerts.yml",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "filing_alert_latest.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/ledgers/README.md",
+   "의미": "ops/ledgers 폴더 안내 — 다시 만들 수 없는 파일의 사본(백업)을 두는 곳이고 파이프라인은 여기를 읽지 않는다(2026-09-18)",
+   "아닌것": "원본이 아니다 — 원본은 기기다",
+   "근거": "ops/ledgers/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/metrics/README.md",
+   "의미": "ops/metrics 폴더 안내 — API로 받아 온 지표를 두는 곳. tools/collect_metrics.py와 Collect metrics 워크플로가 채운다(2026-09-18)",
+   "아닌것": "계산한 비율이 아니다(derived.csv는 derive_metrics.py)",
+   "근거": "ops/metrics/README.md 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "README.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/metrics/derived.csv",
+   "의미": "SEC 원문에서 직접 계산한 재무비율(유동비율·부채비율·이자보상·Altman Z·Piotroski F 등) — tools/derive_metrics.py가 run-pipeline 워크플로에서 쓴다",
+   "아닌것": "벤더에서 산 값이 아니다",
+   "근거": "tools/derive_metrics.py docstring · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "derived.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/metrics/metrics.csv",
+   "의미": "API로 받아 온 지표 TTM 값(유동비율·부채비율·이익률·FCF/주 등) — tools/collect_metrics.py가 쓰고 derive_metrics.py가 대조에 읽는다",
+   "아닌것": "전 종목을 덮지 않는다 — FMP 무료는 종목 제한이 있다고 derive_metrics가 적었다",
+   "근거": "tools/collect_metrics.py · tools/derive_metrics.py",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "metrics.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/metrics/probe_20260918.json",
+   "의미": "무료 티어에 무엇이 있는지 엔드포인트마다 HTTP 상태·열 이름·표본값을 기록한 탐침 결과(AAPL, 2026-09-18)",
+   "아닌것": "수집 결과가 아니다 — 첫 실행의 탐침이다",
+   "근거": "tools/collect_metrics.py docstring(--probe)",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "probe_20260918.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/notify-discord.ps1",
+   "의미": "운영 팩 — 대시보드 내보내기를 Discord로 보낸다(-DryRun). DISCORD_WEBHOOK_URL 환경변수를 쓴다",
+   "아닌것": "루틴 알림이 아니다(remind-routines.yml). 웹후크 URL을 담지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "notify-discord.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/notify-telegram.ps1",
+   "의미": "운영 팩 — 대시보드 내보내기를 Telegram으로 보낸다(-DryRun). TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID 환경변수를 쓴다",
+   "아닌것": "토큰을 담지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "notify-telegram.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prepare-multi-ticker.ps1",
+   "의미": "운영 팩 — 여러 종목(-Tickers AAPL,MSFT,…)의 당일 모의거래 준비를 한 번에 돌린다",
+   "아닌것": "주문을 내지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "prepare-multi-ticker.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prepare-same-day-request.ps1",
+   "의미": "운영 팩 — 한 종목(-Ticker)의 당일 준비 요청을 Alpha Vantage 시세로 만든다. ALPHAVANTAGE_API_KEY가 필요하다",
+   "아닌것": "주문을 내지 않는다. 키를 담지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "prepare-same-day-request.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/alphavantage_usage.json",
+   "의미": "첫 번째 Alpha Vantage 키의 날짜별 호출 수 기록 — 일일 종가 갱신이 하루 한도를 지키려고 읽고 쓴다",
+   "아닌것": "키가 아니다",
+   "근거": "src/multica_quant_ops/data/providers/usage.py · .github/workflows/refresh-daily-prices.yml",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "alphavantage_usage.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/alphavantage_usage_2.json",
+   "의미": "두 번째 Alpha Vantage 키의 날짜별 호출 수 기록 — 워크플로 주석대로 둘째 키가 쓰인 뒤에야 생긴다",
+   "아닌것": "키가 아니다",
+   "근거": ".github/workflows/refresh-daily-prices.yml 주석",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "alphavantage_usage_2.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/alphavantage_usage_3.json",
+   "의미": "세 번째 Alpha Vantage 키의 날짜별 호출 수 기록",
+   "아닌것": "키가 아니다",
+   "근거": ".github/workflows/refresh-daily-prices.yml 주석",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "alphavantage_usage_3.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/prices_av_backup.csv",
+   "의미": "Alpha Vantage·Yahoo로 받은 일봉(ticker,timestamp,OHLCV) 누적 백업 — 파이프라인 s0_prices_av_sync가 Drive 백업과 왕복하던 모양 그대로다",
+   "아닌것": "수정주가 이력이 아니다(prices_long_history.csv)",
+   "근거": "fundamentals_pipeline/s0_prices_av_sync.py · .github/workflows/refresh-daily-prices.yml",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "prices_av_backup.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/prices_long_history.csv",
+   "의미": "장기 가격 이력(OHLC·수정종가·거래량) 한 파일 — tools/backfill_prices.py가 채우고 파이프라인 0b층이 prices_long/<티커>.csv로 펼친다",
+   "아닌것": "일일 스냅숏이 아니다. 컨테이너에만 두지 않으려고 레포에 둔 것이다",
+   "근거": "tools/backfill_prices.py · fundamentals_pipeline/pipeline/s0b_prices.py docstring",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "prices_long_history.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/prices/refresh_cursor.txt",
+   "의미": "일일 종가 갱신이 티커 목록을 여러 실행에 나눠 도는 커서 — 다음 실행이 시작할 위치 하나",
+   "아닌것": "종목 수가 아니다",
+   "근거": "src/multica_quant_ops/data/refresh_daily_prices.py select_ticker_batch",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "refresh_cursor.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/drive_targets.json",
+   "의미": "Drive에 올라가거나 Drive에서 이어받는 로컬 파일 목록 — 사람이 Drive에서 실제로 확인한 것만 적는다. 9t층 대조 범위가 된다",
+   "아닌것": "「아마 올라갔을 것」을 적지 않는다",
+   "근거": "ops/quant/drive_targets.json note",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "drive_targets.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/ic_meta.json",
+   "의미": "파이프라인 6층(s6_ic.py)이 낸 IC 메타 — 팩터별 IC 평가 결과. run-pipeline 워크플로가 레포에 미러한다",
+   "아닌것": "팩터가 작동한다는 증거가 아니다",
+   "근거": "원장 rule.producers · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "ic_meta.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/mcap.csv",
+   "의미": "종목별 시가총액(ticker,asof,price_asof,shares,mcap) — derive_metrics가 계산하고 run-pipeline이 커밋한다",
+   "아닌것": "거래소 공시 시총이 아니다 — 가격 × 역산 주식수다",
+   "근거": "tools/derive_metrics.py · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "mcap.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/quant_summary.json",
+   "의미": "Cowork 세션 퀀트 파이프라인(s0~s7층)의 재현성·팩터유의성·백테스트 요약을 GitHub에서 보려고 미러한 표시 전용 파일",
+   "아닌것": "이 레포의 어떤 코드도 이 값을 다시 계산하지 않는다고 스스로 적었다. 2026-09-08 생성분이다",
+   "근거": "ops/quant/quant_summary.json _설명",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "quant_summary.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/rubric_laws.json",
+   "의미": "유실된 채점 드라이버의 항목 점수 산식을 정답지와 팩터로 역산해 되찾은 명세(2026-09-18) — tools/rubric_score.py가 읽는다",
+   "아닌것": "사람이 새로 정한 규칙이 아니다 — 역산한 것이다",
+   "근거": "tools/rubric_recover.py · tools/rubric_score.py docstring",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "rubric_laws.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/run_summary.json",
+   "의미": "복원된 층을 돌린 회차 요약(OK·NG 수 등) — tools/run_restored.py --summary가 쓰고 run/verify-pipeline 워크플로가 커밋·비교한다",
+   "아닌것": "층 산출물이 아니다 — 집계다",
+   "근거": "tools/run_restored.py · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "도구",
+   "파일": "run_summary.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/score_batches.json",
+   "의미": "유실된 score5~11 드라이버의 배치별 종목 목록 — run_pipeline.sh 층 이름과 정답지에서 되찾았다(2026-09-19)",
+   "아닌것": "산식이 아니다(rubric_laws.json)",
+   "근거": "ops/quant/score_batches.json note",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "score_batches.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/sheet_export_generated.csv",
+   "의미": "러너가 파이프라인을 돌려 만든 sheet_export — 살아남은 원본(ops/fundamentals/sheet_export.csv)을 덮지 않으려고 이름을 달리해 둔다",
+   "아닌것": "정답지가 아니다 — tools/sheet_gap.py가 원본을 대신할 수 있는지 잰다",
+   "근거": "tools/sheet_gap.py docstring · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "sheet_export_generated.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/signals.json",
+   "의미": "파이프라인 3층(s3_signals.py)이 낸 그룹 합성 시그널 — run-pipeline이 미러한다",
+   "아닌것": "매수·매도 신호가 아니다",
+   "근거": "원장 rule.producers · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "signals.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/universe_generated.csv",
+   "의미": "러너가 0층을 돌려 만든 유니버스 — 원본 universe.csv를 덮지 않으려고 이름을 달리해 둔다",
+   "아닌것": "정답지가 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s0_universe.py · .github/workflows/run-pipeline.yml",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "universe_generated.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/view_data.json",
+   "의미": "파이프라인 4층(s4_view.py)이 낸 종목별 한 줄 화면 데이터 — 화면 템플릿이 없어 주입까지는 못 간다",
+   "아닌것": "화면이 아니다",
+   "근거": "fundamentals_pipeline/pipeline/s4_view.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "view_data.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/requests/daily-paper-request.json",
+   "의미": "운영 팩 일일 워크플로 요청 파일(symbol AAPL 등) — 실제 운영 전에 시각·가격을 고치라고 ops/README가 적었다",
+   "아닌것": "실제 운영 요청이 아니다 — 본보기 값이다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "daily-paper-request.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/run-daily.ps1",
+   "의미": "운영 팩 — 일일 워크플로를 수동으로 한 번 돌린다",
+   "아닌것": "스케줄이 아니다(start-scheduler.ps1). 주문을 내지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "run-daily.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/run-incident-summary.ps1",
+   "의미": "운영 팩 — 사고 요약(triage)을 만든다(ops/incidents/)",
+   "아닌것": "알림을 보내지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "run-incident-summary.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/set-discord-webhook.ps1",
+   "의미": "운영 팩 — Discord 웹후크 URL을 사용자 환경변수(DISCORD_WEBHOOK_URL)로 저장하고 예전 discordapp.com 주소를 discord.com으로 고친다",
+   "아닌것": "URL을 파일에 쓰지 않는다",
+   "근거": "ops/set-discord-webhook.ps1 본문 · ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "set-discord-webhook.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/show-alpha-vantage-usage.ps1",
+   "의미": "운영 팩 — ops/runtime/alpha-vantage-usage.json의 Alpha Vantage 호출 수를 보여 준다",
+   "아닌것": "레포의 ops/prices/alphavantage_usage*.json과 다른 파일이다",
+   "근거": "ops/show-alpha-vantage-usage.ps1 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "show-alpha-vantage-usage.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/show-status.ps1",
+   "의미": "운영 팩 — 새 탭·재부팅 뒤 bootstrap과 함께 먼저 돌려 현재 상태를 본다",
+   "아닌것": "고치지 않는다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "show-status.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/start-http-api.ps1",
+   "의미": "운영 팩 — 로컬 HTTP API 서버(api/http.py)를 띄운다",
+   "아닌것": "외부 공개용이 아니다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "start-http-api.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/start-scheduler.ps1",
+   "의미": "운영 팩 — 스케줄러를 띄워 반복 실행하고, 실행 뒤 대시보드 내보내기와 텔레그램 알림까지 잇는다",
+   "아닌것": "GitHub Actions 예약이 아니다",
+   "근거": "ops/README.md 「포함 파일」·「추천 시작 순서」",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "start-scheduler.ps1",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/tickers.txt",
+   "의미": "일일 종가 갱신 대상 목록(refresh_daily_prices) — 한 줄에 한 종목, #은 주석. 채점 유니버스와 어긋나지 않는지 시험이 본다",
+   "아닌것": "채점 유니버스 자체가 아니다(universe.csv)",
+   "근거": "ops/tickers.txt 머리 주석 · tests/test_ops_ticker_universe_sync.py",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "tickers.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/tickers_jp.txt",
+   "의미": "도쿄 상장 가격전용 관심종목 목록(--provider yahoo) — Yahoo 심볼(.T 붙음)로 적고 CSV 행 키는 맨 코드다",
+   "아닌것": "채점 대상이 아니다",
+   "근거": "ops/tickers_jp.txt 머리 주석",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "tickers_jp.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "prompts/first-build.md",
+   "의미": "첫 빌드 프롬프트 — 「이 레포의 다음 가장 작은 수직 조각을 만들라」로 시작하는 에이전트 지시문",
+   "아닌것": "운영 규칙이 아니다",
+   "근거": "prompts/first-build.md 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "first-build.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "pyproject.toml",
+   "의미": "파이썬 도구 설정 — pytest(testpaths=tests) 등",
+   "아닌것": "패키지 의존성 목록이 아니다(requirements-dev.txt)",
+   "근거": "pyproject.toml 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "pyproject.toml",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "requirements-dev.txt",
+   "의미": "개발 도구 의존성 — pytest·ruff·mypy. verify-tags.yml이 설치한다",
+   "아닌것": "런타임 의존성이 아니다",
+   "근거": "requirements-dev.txt 본문",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "requirements-dev.txt",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "skills/stock-deep-analysis/SKILL.md",
+   "의미": "종목 재무분석 스킬 보관본 — 거시·산업 → 재무제표 → 재무비율 3단계와 DCF/RIM/EVA·배수 가치평가, Altman Z 등을 수행하는 절차",
+   "아닌것": "자동으로 읽히지 않는다 — Claude Code는 .claude/skills/를 본다. 계정에 동기화된 쪽이 돈다(CLAUDE.md)",
+   "근거": "skills/stock-deep-analysis/SKILL.md 앞머리 · CLAUDE.md 스킬 절",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "SKILL.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_5.csv",
+   "의미": "채점 드라이버 배치 5가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_5.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_5b.csv",
+   "의미": "채점 드라이버 배치 5b가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_5b.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_6.csv",
+   "의미": "채점 드라이버 배치 6가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_6.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_7.csv",
+   "의미": "채점 드라이버 배치 7가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_7.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_8.csv",
+   "의미": "채점 드라이버 배치 8가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_8.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_9.csv",
+   "의미": "채점 드라이버 배치 9가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_9.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_10.csv",
+   "의미": "채점 드라이버 배치 10가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_10.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/quant/judgment_scores_proposed_11.csv",
+   "의미": "채점 드라이버 배치 11가 낸 판정점수 제안본 — 종목별 루브릭 5항목·총점·산출 항목 수·빠진 이유",
+   "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다",
+   "근거": "tools/rubric_score.py · fundamentals_pipeline/score*_full.py docstring",
+   "블록": "H",
+   "소유자": "파이프라인",
+   "파일": "judgment_scores_proposed_11.csv",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v16_phone.png",
+   "의미": "정본 페이지 발행 16판을 390폭으로 찍은 페이지 전체 — 남은 레포 자산 65개에 의미를 적어 빈칸과 바닥이 5(전부 설명없음)로 내려가고 다음 순서 7단계가 붙은 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v16 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v16_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v16_probe.json",
+   "의미": "16판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v16 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v16_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/ledgers/scans/drive.등록제안.추천.json",
+   "의미": "Drive 등록 제안 67줄에 대한 기계 추천(G 블록) — 제목만 보고 회사 소속·분할 백업·원장 중복·사람 판단·들인다 후보로 가르고 줄마다 이유를 적었다(2026-09-23)",
+   "아닌것": "답이 아니다 — 들인다 칸이 없다. 답은 사람이 drive.등록제안.json에 적는다. 제목만 본 것이라 틀릴 수 있다",
+   "근거": "파일 자체의 _설명·_원칙·_어떻게_갈랐나",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "drive.등록제안.추천.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/개인데이터태깅_사람답_20260923.md",
+   "의미": "회차 0~10 뒤 기계가 더 할 수 없는 일곱 자리 — Drive 67줄 답, drive.json의 회사 소속 묶음 처리, 기기 스캔 첫 실행, 기기 routines.json 맞추기, 설명없음 5개, 없는 캘린더, 영업 개수 주기 — 를 답하면 무엇이 풀리는지와 함께 모았다",
+   "아닌것": "결정이 아니다 — 질문 목록이다. 날짜가 박힌 점검이라 시간이 지나면 낡는다",
+   "근거": "문서 자체 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "개인데이터태깅_사람답_20260923.md",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v17_phone.png",
+   "의미": "정본 페이지 발행 17판을 390폭으로 찍은 페이지 전체 — 회차를 마친 최종판 — 다음 순서 2단계에 Drive 기계 추천판이 붙은 판",
+   "아닌것": "기준선이 아니다 — 기준선은 6판이다. 중간 판이라 폰 한 장과 측정값만 레포에 둔다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v17 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v17_phone.png",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/mockups/개인데이터태깅/2026-09-23_v17_probe.json",
+   "의미": "17판을 폭별로 잰 값 — 세 폭 모두 넘침 0",
+   "아닌것": "화면 품질 판정이 아니다. 가로로 넘치는지만 센다",
+   "근거": "tools/shoot_share_page.py --label 2026-09-23_v17 의 출력",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "2026-09-23_v17_probe.json",
+   "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/개인데이터태깅_서비스기획_20260926.md",
+   "의미": "개인 데이터 태깅 서비스의 한 문장 정의 · 근본 가치 셋(맡길 수 있다·잃지 않는다·믿을 수 있다) · 기대효과(입증된 것과 기대하는 것을 갈라서) · PRD 성공 기준 6개와 구성요소별 구현 상태 점검 · 다음 순서",
+   "아닌것": "PRD가 아니다(TAG_PRD.md). 날짜가 박힌 점검이라 시간이 지나면 숫자가 낡는다 — 다시 재는 명령을 같이 적었다. 영업 절감률을 입증된 것으로 적지 않는다",
+   "근거": "문서 자체 머리글",
+   "블록": "H",
+   "소유자": "사람",
+   "파일": "개인데이터태깅_서비스기획_20260926.md",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "docs/개인데이터태깅_운영매뉴얼_20260926.md",
+   "의미": "개인 데이터 태깅 운영 매뉴얼 — 실측으로 확인한 놓치는 포인트 9개(AI 쪽이 원장을 안 읽음 · 민감도가 기본값 · 라벨 출처 기록 부정확 등), 우선순위를 매긴 추가 기능 8개(P1 AI 게이트 · 라벨 출처 정확화), 역할 분담과 매일·파일 바꾼 날·매주·매월·분기 절차, 하지 말 것, 명령 모음",
+   "아닌것": "기획서가 아니다(서비스기획_20260926.md). P1 두 개(AI 게이트 · 라벨 출처)는 09-26에 구현했고 나머지 기능은 제안이다. 날짜가 박힌 점검이라 숫자는 낡는다",
+   "근거": "문서 자체 머리글",
+   "소유자": "세션",
+   "블록": "H",
+   "파일": "개인데이터태깅_운영매뉴얼_20260926.md",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "src/multica_quant_ops/tagging/gate.py",
+   "의미": "AI 게이트 판정 — 경로·자산 id를 받아 원장의 소속·민감도와 이름의 차단 낱말로 허용·주의·차단을 낸다. 용도는 읽기(read)와 내보내기(share, 공개만 허용), 폴더는 가장 나쁜 판정, 종료코드 0·1·2",
+   "아닌것": "막는 장치가 아니다 — 판정만 내고 멈추는 것은 부르는 쪽(CLAUDE.md 규칙)이다. 파일 내용을 읽지 않고 민감도를 추측하지 않는다",
+   "근거": "모듈 docstring · CLAUDE.md 「AI 게이트」 절",
+   "소유자": "파이프라인",
+   "블록": "H",
+   "파일": "gate.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/backfill_label_provenance.py",
+   "의미": "사람 라벨의 적은 날·적은이를 git 이력에서 되채우는 한 번 쓰는 이관 도구 — assets.jsonl을 바꾼 커밋을 오래된 것부터 훑어 지금의 의미가 처음 나타난 커밋의 서울 날짜와 세션 여부를 적고, 씨앗 표의 같은 행에도 적는다",
+   "아닌것": "매번 도는 도구가 아니다. 이미 적은이가 있는 자산(사람이 확인한 것)은 덮지 않고, 이력에서 못 찾은 것은 지어내지 않고 비워 둔다",
+   "근거": "모듈 docstring",
+   "소유자": "도구",
+   "블록": "H",
+   "파일": "backfill_label_provenance.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_gate.py",
+   "의미": "AI 게이트 시험 — 회사·기밀·차단 낱말은 차단, 원장 밖·미정·민감도 빈칸은 주의, 내보내기는 공개만 허용, 폴더는 가장 나쁜 판정, 종료코드, 차단 낱말 목록이 드라이브 도구·기기 스캔 스크립트와 같은지",
+   "아닌것": "실제 고객사 이름을 쓰지 않는다 — 합성 이름만 쓴다. 실물 원장은 레포 코드 한 파일만 본다",
+   "근거": "모듈 docstring",
+   "소유자": "세션",
+   "블록": "H",
+   "파일": "test_tagging_gate.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_tagging_provenance.py",
+   "의미": "라벨 출처 시험 — 적은이가 없는 의미를 검사 ④가 잡는지, 씨앗 도구가 세션만 쓰고 사람 행을 거부하는지, 행의 적은날을 쓰는지, tag confirm이 --yes 없이는 안 쓰는지, promote가 사람을 쓰는지, 되채우기 도구의 세션 판정과 서울 날짜",
+   "아닌것": "사람이 실제로 확인했는지는 시험하지 않는다 — 그건 사람이 confirm을 부를 때만 생긴다",
+   "근거": "모듈 docstring",
+   "소유자": "세션",
+   "블록": "H",
+   "파일": "test_tagging_provenance.py",
+   "적은날": "2026-09-26",
+   "적은이": "세션"
   }
  ],
- "_고친날": "2026-09-21"
+ "_고친날": "2026-09-23"
 }

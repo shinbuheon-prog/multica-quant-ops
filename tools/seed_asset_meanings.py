@@ -29,6 +29,15 @@
 셋째가 중요하다. 그냥 비워 두면 무명 자산 수백 개 속에 묻혀 **다음 사람이 같은 조사를
 다시 한다.** 「안 봤다」와 「보았는데 없더라」는 다르다.
 
+## 적은 날 · 적은이 (2026-09-26)
+
+행마다 `적은날`·`적은이`를 둔다. 전에는 파일 전체의 `_잰날` 하나를 모든 행에 찍어서,
+09-21~26에 적은 의미 수백 건이 전부 09-18로 기록됐다. `적은날`이 없는 행만 `_잰날`로 떨어진다.
+
+`적은이`는 **「세션」만 쓸 수 있다.** 이 표는 세션이 근거를 달아 옮겨 적는 통로다(`_규칙` ①).
+「사람」은 사람이 확인했다는 뜻이라 `tag confirm`만 쓴다 — 여기서 「사람」을 적은 행은 적용하지
+않고 「적은이 거부」로 보고한다. 기계가 사람 판단을 자칭하는 길을 막는 것이다(검사 ④).
+
 ## 쓰는 법
 
     python tools/seed_asset_meanings.py                # 점검만 (기본)
@@ -53,6 +62,8 @@ SEED = Path("ops/ledgers/asset_meanings.seed.json")
 
 NO_DESCRIPTION = "설명없음"
 NO_DESCRIPTION_SUMMARY = "레포 어디에도 설명이 없다. 원문을 아는 사람이 적어야 한다"
+# 씨앗 표가 쓸 수 있는 유일한 적은이 — 머리글 「적은 날 · 적은이」
+SEED_AUTHOR = "세션"
 
 
 def load_seed(path: Path) -> list[dict[str, str]]:
@@ -114,9 +125,15 @@ def apply_seed(
             continue
 
         asset = hits[0]
+        row_stamp = (row.get("적은날") or "").strip() or stamp
         if block == "H":
             if asset.human.meaning.strip() and not force:
                 log["이미 사람이 적음"].append(name)
+                continue
+            author = (row.get("적은이") or "").strip() or SEED_AUTHOR
+            if author != SEED_AUTHOR:
+                # 「사람」은 `tag confirm`만 쓴다 — 위 머리글 「적은 날 · 적은이」.
+                log["적은이 거부"].append(f"{name} ({author!r} — 씨앗은 {SEED_AUTHOR!r}만)")
                 continue
             changes[asset.asset_id] = replace(
                 asset,
@@ -127,7 +144,8 @@ def apply_seed(
                     sensitivity=asset.human.sensitivity or "비공개",
                     terms=asset.human.terms,
                     evidence=row.get("근거", ""),
-                    authored_on=stamp,
+                    authored_on=row_stamp,
+                    authored_by=author,
                 ),
                 # 이 도구가 전에 남긴 제안은 비운다. 안 비우면 한 자산이 「이건 이것이다」와
                 # 「레포 어디에도 설명이 없다」를 **동시에** 말하게 된다 — 실제로 그렇게 났다.
@@ -146,7 +164,7 @@ def apply_seed(
                     summary=row.get("의미", ""),
                     not_=row.get("아닌것", ""),
                     by="추론",
-                    suggested_on=stamp,
+                    suggested_on=row_stamp,
                 ),
             )
             log["G로 제안"].append(name)
@@ -161,7 +179,7 @@ def apply_seed(
                     summary=NO_DESCRIPTION_SUMMARY,
                     not_=row.get("근거", ""),
                     by="조사",
-                    suggested_on=stamp,
+                    suggested_on=row_stamp,
                 ),
             )
             log["설명없음 표시"].append(name)

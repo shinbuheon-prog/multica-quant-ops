@@ -225,3 +225,56 @@ def test_보내기가_실패하면_종료코드_1(
 def test_달력이_없으면_무엇을_해야_하는지_말한다(tmp_path: Path, capsys: Any) -> None:
     assert rn.main(["--calendar", str(tmp_path / "없다.json")]) == 1
     assert "9ae" in capsys.readouterr().out
+
+
+# ── --append: 태깅 한 줄을 아침 알림 끝에 (2026-09-23) ─────────────────────────
+
+
+def _empty(tmp_path: Path) -> Path:
+    path = tmp_path / "empty.json"
+    path.write_text(json.dumps({"생성일": "2026-09-22", "요일": "화", "이번주": {"표": {}},
+                                "집계": {}, "루틴": []}, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_덧붙인_글은_루틴_본문_끝에_간다(tmp_path: Path, capsys: Any) -> None:
+    extra = tmp_path / "digest.txt"
+    extra.write_text("*태깅* — 자산 1 · 의미 1 · 빈칸 0 · 검사 NG 0", encoding="utf-8")
+    assert rn.main(["--calendar", str(_write(tmp_path)), "--append", str(extra), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert out.index("루틴 리마인드") < out.index("*태깅*"), "태깅 줄은 루틴 뒤에 붙는다"
+    assert "**태깅**" in out, "Discord 모양으로도 바뀐다"
+
+
+def test_덧붙일_글이_없어도_루틴은_간다(tmp_path: Path, capsys: Any) -> None:
+    """곁가지가 본줄기를 막으면 안 된다."""
+    assert rn.main(["--calendar", str(_write(tmp_path)), "--append",
+                    str(tmp_path / "없다.txt"), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "루틴만 보냅니다" in out and "루틴 리마인드" in out
+
+
+def test_루틴이_없는_날_주의가_없으면_조용하다(tmp_path: Path, capsys: Any) -> None:
+    extra = tmp_path / "digest.txt"
+    extra.write_text("*태깅* — 자산 1 · 의미 1 · 빈칸 0 · 검사 NG 0", encoding="utf-8")
+    assert rn.main(["--calendar", str(_empty(tmp_path)), "--append", str(extra),
+                    "--quiet-when-empty", "--dry-run"]) == 0
+    assert "알릴 것이 없어 보내지 않았습니다" in capsys.readouterr().out
+
+
+def test_루틴이_없는_날에도_주의가_있으면_보낸다(tmp_path: Path, capsys: Any) -> None:
+    """나빠진 것을 조용히 삼키면 모니터링이 아니다."""
+    extra = tmp_path / "digest.txt"
+    extra.write_text(f"*태깅* — 자산 1 · 의미 0 · 빈칸 1 · 검사 NG 1\n  · {rn.WARN} 검사 NG 1건",
+                     encoding="utf-8")
+    assert rn.main(["--calendar", str(_empty(tmp_path)), "--append", str(extra),
+                    "--quiet-when-empty", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "알릴 것이 없어" not in out and rn.WARN in out
+
+
+def test_주의_표식은_태깅_쪽과_같은_낱말이다() -> None:
+    """두 모듈이 서로를 불러오지 않으려고 같은 값을 두 번 적었다 — 갈라지면 여기서 깨진다."""
+    from multica_quant_ops.tagging import stats
+
+    assert rn.WARN == stats.WARN

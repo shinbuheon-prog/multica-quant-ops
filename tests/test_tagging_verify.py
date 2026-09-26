@@ -23,6 +23,8 @@ def _vocab() -> Vocab:
 
 
 def _asset(path: str = "a.md", *, meaning: str = "", cls: str = "그래프밖", **kwargs: object) -> Asset:
+    if meaning:
+        kwargs.setdefault("authored_by", "세션")  # 의미가 있으면 적은이도 있어야 검사 ④를 지난다
     return Asset(
         asset_id=f"repo:{path}",
         scope=Scope.QUANT,
@@ -161,3 +163,59 @@ def test_render_names_every_finding() -> None:
     rendered = report.render()
     assert "이상한분류" in rendered and "repo:b.md" in rendered
     assert f"NG {report.ng}" in rendered
+
+
+# ── 검사 ⑦ 회사 자료 · 기밀 (2026-09-23) ─────────────────────────────────────
+# 이 레포는 개인 계정 소유라 회사 자료는 원장에 들이지 않고 개수만 둔다(사람의 결정).
+# 그 결정이 약속이 아니라 코드가 되게 하는 검사다.
+
+
+def test_지금_원장의_자산은_전부_개인이라_7은_통과한다() -> None:
+    from multica_quant_ops.tagging.models import affiliation_of
+    from multica_quant_ops.tagging.registry import load_registry
+
+    assets = load_registry(REPO_ROOT / "ops" / "ledgers" / "assets.jsonl")
+    assert assets, "0건을 세고 통과하는 것이 가장 나쁜 실패 모양이다"
+    assert {affiliation_of(a) for a in assets} == {"개인"}
+    assert "⑦회사" not in _codes(verify(assets, _vocab()))
+
+
+def test_회사_소속_자산이_들어오면_7이_막는다() -> None:
+    biz = replace(_asset("x.md", meaning="뜻", sensitivity="비공개"), scope=Scope.BIZ)
+    report = verify([biz], _vocab())
+    assert "⑦회사" in _codes(report)
+
+
+def test_사람이_회사로_뒤집은_자산도_7이_막는다() -> None:
+    report = verify([_asset(meaning="뜻", sensitivity="비공개", affiliation="회사")], _vocab())
+    assert "⑦회사" in _codes(report)
+
+
+def test_기밀은_원장에_있으면_안_된다() -> None:
+    report = verify([_asset(meaning="뜻", sensitivity="기밀")], _vocab())
+    assert "⑦회사" in _codes(report)
+
+
+def test_주인_모를_바깥_자산은_민감도가_있어야_한다() -> None:
+    bare = replace(_asset("y.md", meaning="뜻"), scope=Scope.STREAM, locus=Locus.EXTERNAL)
+    assert "⑦회사" in _codes(verify([bare], _vocab()))
+    labelled = replace(_asset("y.md", meaning="뜻", sensitivity="비공개"),
+                       scope=Scope.STREAM, locus=Locus.EXTERNAL)
+    assert "⑦회사" not in _codes(verify([labelled], _vocab()))
+
+
+def test_사람이_개인으로_뒤집으면_바깥_자산도_7을_지난다() -> None:
+    mine = replace(_asset("z.md", meaning="뜻", affiliation="개인"),
+                   scope=Scope.STREAM, locus=Locus.EXTERNAL)
+    assert "⑦회사" not in _codes(verify([mine], _vocab()))
+
+
+def test_7은_걸린_자산의_이름을_찍지_않는다() -> None:
+    """이름 자체가 고객사일 수 있고, 이 출력은 CI 로그로 간다."""
+    secret = replace(_asset("고객사이름_견적서.xlsx", meaning="뜻", sensitivity="비공개"), scope=Scope.BIZ)
+    text = verify([secret], _vocab()).render()
+    assert "⑦회사" in text and "고객사이름" not in text
+
+
+def test_사전에_없는_소속은_1이_잡는다() -> None:
+    assert "①어휘" in _codes(verify([_asset(meaning="뜻", affiliation="반반")], _vocab()))

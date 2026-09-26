@@ -29,6 +29,8 @@ on:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
+      - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
       # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
@@ -36,6 +38,7 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      - 'tests/test_scan_desk_script.py'
       # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
       # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
       - 'tools/merge_routines.py'
@@ -45,6 +48,12 @@ on:
       - 'tests/test_merge_routines.py'
       - 'tests/test_drive_scan_export.py'
       - 'tests/test_slack_notify.py'
+      - 'src/multica_quant_ops/routine_notify.py'
+      - 'src/multica_quant_ops/discord_notify.py'
+      - 'src/multica_quant_ops/fundamentals/notify.py'
+      - 'tests/test_routine_notify.py'
+      - 'tests/test_discord_notify.py'
+      - 'tests/test_fundamentals_notify.py'
       - 'ops/routines_floor.json'
       - 'tools/check_project_skills.py'
       - 'tests/test_check_project_skills.py'
@@ -80,11 +89,19 @@ on:
       - 'ops/fundamentals/universe.csv'
       - 'ops/ledgers/av_dividend_coverage.csv'
       - 'ops/ledgers/decision_roles.json'
+      # 공유 정본 — 동료가 보는 페이지와 그 원본 (2026-09-23).
+      # ★ 이 줄이 생기기 전에는 test_share_prompts·test_share_folder_no_pii가
+      #   **어느 CI에서도 돌지 않았다.** 「CI가 막는다」고 적어 둔 것이 거짓이었다.
+      - 'share/**'
+      - 'tools/check_share_*.py'
+      - 'tests/test_share_*.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
+      - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
       - 'ops/tag_floor.json'
       # 기기에서 부르는 .ps1 — 한글이 든 것은 BOM이 있어야 한다 (2026-09-21).
@@ -92,6 +109,7 @@ on:
       # 정확히 막으려던 경우를 놓친다.
       - 'ops/**.ps1'
       - 'tests/test_ops_script_encoding.py'
+      - 'tests/test_scan_desk_script.py'
       # 업무 루틴·내보내기·알림 — 태그 원장과 같은 어휘·같은 원장을 쓴다 (2026-09-21).
       # 여기 없으면 이 시험들이 **어느 CI에서도 안 돈다** — 써 놓고 안 돌리면 없는 것과 같다.
       - 'tools/merge_routines.py'
@@ -101,6 +119,12 @@ on:
       - 'tests/test_merge_routines.py'
       - 'tests/test_drive_scan_export.py'
       - 'tests/test_slack_notify.py'
+      - 'src/multica_quant_ops/routine_notify.py'
+      - 'src/multica_quant_ops/discord_notify.py'
+      - 'src/multica_quant_ops/fundamentals/notify.py'
+      - 'tests/test_routine_notify.py'
+      - 'tests/test_discord_notify.py'
+      - 'tests/test_fundamentals_notify.py'
       - 'ops/routines_floor.json'
       - 'tools/check_project_skills.py'
       - 'tests/test_check_project_skills.py'
@@ -136,6 +160,12 @@ on:
       - 'ops/fundamentals/universe.csv'
       - 'ops/ledgers/av_dividend_coverage.csv'
       - 'ops/ledgers/decision_roles.json'
+      # 공유 정본 — 동료가 보는 페이지와 그 원본 (2026-09-23).
+      # ★ 이 줄이 생기기 전에는 test_share_prompts·test_share_folder_no_pii가
+      #   **어느 CI에서도 돌지 않았다.** 「CI가 막는다」고 적어 둔 것이 거짓이었다.
+      - 'share/**'
+      - 'tools/check_share_*.py'
+      - 'tests/test_share_*.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -161,11 +191,18 @@ jobs:
         run: PYTHONPATH=src python -m pytest tests/test_tagging_*.py -q
 
       # 태그와 직접 관계는 없지만, 이 레포에서 pytest를 돌리는 CI가 여기뿐이다.
-      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수)
-        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py -q
+      # scan-desk.ps1은 리눅스에서 못 돌린다. 그래서 돌리지 않고 볼 수 있는 것 —
+      # 차단 낱말이 Drive 도구와 같은 목록인지, 행의 키가 읽는 쪽 계약과 같은지 — 만 센다 (2026-09-23).
+      - name: ops 스크립트 인코딩 (한글 든 .ps1은 BOM 필수) · 기기 스캔 약속
+        run: PYTHONPATH=src python -m pytest tests/test_ops_script_encoding.py tests/test_scan_desk_script.py -q
 
       - name: 업무 루틴 · 내보내기 · 알림 시험
-        run: PYTHONPATH=src python -m pytest tests/test_merge_routines.py tests/test_drive_scan_export.py tests/test_slack_notify.py -q
+        # ★ 2026-09-23 — 알림 시험 셋(routine·discord·fundamentals notify, 34개)이 그때까지
+        #   **어느 CI에서도 돌지 않았다.** 아침 알림에 태깅 한 줄을 붙이면서 같이 건다.
+        run: >-
+          PYTHONPATH=src python -m pytest tests/test_merge_routines.py tests/test_drive_scan_export.py
+          tests/test_slack_notify.py tests/test_routine_notify.py tests/test_discord_notify.py
+          tests/test_fundamentals_notify.py -q
 
       # 스킬 뼈대와 그 대조 도구. 앞머리 규격(writing-skills의 SDO)은 사람이 기억할 수
       # 없으므로 여기서 센다 — 설명이 절차를 요약하면 본문이 안 읽힌다.
@@ -217,7 +254,18 @@ jobs:
           python tools/check_constraints_ledger.py
           PYTHONPATH=src python -m pytest tests/test_constraints_ledger.py -q
 
-      - name: 검사 ①~⑥
+      # ★ 공유 정본 (2026-09-23 신설)
+      #   프롬프트 넷은 share/…/튜닝프롬프트/ 원본과 글자까지 같아야 하고, 페이지 숫자는
+      #   원장과 이어져 있어야 하고, 공개되는 것에 개인정보 모양이 없어야 한다.
+      #   숫자는 **값이 낡은 것은 NG가 아니다**(자산이 느는 것은 진전이다) — 모르는 키나
+      #   지워진 표식만 막는다. 값은 발행 직전에 --strict가 막는다.
+      - name: 공유 정본 — 프롬프트 · 숫자 · 개인정보 모양
+        run: |
+          python tools/check_share_prompts.py
+          python tools/check_share_numbers.py
+          PYTHONPATH=src python -m pytest tests/test_share_prompts.py tests/test_share_numbers.py tests/test_share_folder_no_pii.py -q
+
+      - name: 검사 ①~⑦
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
 
       - name: 재현성 — 두 번 돌려 같은 바이트인가

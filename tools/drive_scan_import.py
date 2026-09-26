@@ -81,6 +81,8 @@ BLOCKED_PARENTS: frozenset[str] = frozenset(
 # 폴더를 몰라도 이름만으로 떨군다. 고객사 자료는 이름에 이 말들이 거의 반드시 든다.
 # 폴더를 새로 만들면 id 차단이 늦는다. 이름으로 한 겹 더 막는다 — 미팅 자료는 제목에
 # 고객사·담당자가 그대로 들어간다(「… 차장님 MTG」·「MTG with …」).
+# ★ 같은 목록이 ops/scan-desk.ps1 의 $BlockedWords 에도 있다 — 기기 스캔도 같은 말로 떨군다.
+#   tests/test_scan_desk_script.py 가 둘을 맞대니, 한쪽만 고치면 CI가 빨개진다.
 BLOCKED_WORDS: tuple[str, ...] = (
     "견적서",
     "이용내역서",

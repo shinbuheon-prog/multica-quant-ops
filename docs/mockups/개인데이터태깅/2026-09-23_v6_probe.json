@@ -1,0 +1,23 @@
+{
+ "desktop": {
+  "clientWidth": 1280,
+  "scrollWidth": 1280,
+  "overflow": 0,
+  "height": 10796,
+  "sections": 7
+ },
+ "phone": {
+  "clientWidth": 390,
+  "scrollWidth": 390,
+  "overflow": 0,
+  "height": 14986,
+  "sections": 7
+ },
+ "phone_open": {
+  "clientWidth": 390,
+  "scrollWidth": 390,
+  "overflow": 0,
+  "height": 24706,
+  "sections": 7
+ }
+}

@@ -5,14 +5,16 @@
 """
 
 import argparse
+import json
 import fnmatch
 import sys
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
-from multica_quant_ops.tagging import admission
+from multica_quant_ops.tagging import admission, gate, share_page, stats
 from multica_quant_ops.tagging.models import Asset, GuideLabels, Locus, Scope
 from multica_quant_ops.tagging.registry import (
     carry_forward,
@@ -24,8 +26,10 @@ from multica_quant_ops.tagging.scanners.base import ScannerNotReady
 from multica_quant_ops.tagging.scanners.imported import assets_from_scan, group, load_scan
 from multica_quant_ops.tagging.scanners.manifest import scan_manifest
 from multica_quant_ops.tagging.scanners.repo import git_tracked_files, scan_repo
-from multica_quant_ops.tagging.verify import Floor, verify
+from multica_quant_ops.tagging.verify import Floor, VerifyReport, verify
 from multica_quant_ops.tagging.vocab import Vocab, VocabError, load_vocab
+
+LOCAL_TZ = ZoneInfo("Asia/Seoul")
 
 REGISTRY = Path("ops/ledgers/assets.jsonl")
 VOCAB = Path("ops/ledgers/tag_vocab.json")
@@ -138,30 +142,56 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_verify(args: argparse.Namespace) -> int:
-    root: Path = args.root
-    try:
-        vocab = _load_vocab(root, args.vocab)
-    except VocabError as exc:
-        print(f"어휘 사전 결함: {exc}", file=sys.stderr)
-        return 1
-
-    assets = load_registry(root / args.registry)
-    floor_path = root / args.floor
+def _run_verify(root: Path, registry: Path, vocab_path: Path, floor_rel: Path,
+                locus: str = "repo", measured_on: str | None = None) -> VerifyReport:
+    vocab = _load_vocab(root, vocab_path)
+    assets = load_registry(root / registry)
+    floor_path = root / floor_rel
     floor = Floor.load(floor_path) if floor_path.exists() else None
 
     tracked: list[str] | None = None
     scanned: list[Asset] | None = None
-    if args.locus == "repo":
+    if locus == "repo":
         try:
             tracked = git_tracked_files(root)
-            scanned = _scan(root, args.locus, args.measured_on)
+            scanned = _scan(root, locus, measured_on)
         except Exception as exc:  # noqa: BLE001 - git이 없는 환경에서도 검사는 돌아야 한다
             print(f"참고: 레포를 다시 훑지 못해 검사 ④⑤를 건너뜁니다 ({exc})", file=sys.stderr)
+    return verify(assets, vocab, tracked=tracked, scanned=scanned, floor=floor)
 
-    report = verify(assets, vocab, tracked=tracked, scanned=scanned, floor=floor)
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    try:
+        report = _run_verify(args.root, args.registry, args.vocab, args.floor, args.locus, args.measured_on)
+    except VocabError as exc:
+        print(f"어휘 사전 결함: {exc}", file=sys.stderr)
+        return 1
     print(report.render())
     return 0 if report.passed else 1
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    """원장을 개수와 분포로만 센다 — 페이지·디스코드·가이드의 숫자가 여기서 나온다."""
+    assets = load_registry(args.root / args.registry)
+    result = stats.compute(args.root, assets, measured_on=args.measured_on)
+    if args.digest:
+        verify_ng: int | None = None
+        if args.with_verify:
+            try:
+                verify_ng = len(_run_verify(args.root, args.registry, args.vocab, FLOOR).findings)
+            except VocabError:
+                verify_ng = 1
+        page_stale = page_ng = None
+        if args.page:
+            ng, stale, _count = share_page.check((args.root / args.page).read_text(encoding="utf-8"),
+                                                 stats.flatten(result))
+            page_stale, page_ng = len(stale), len(ng)
+        print(stats.digest(result, verify_ng=verify_ng, page_stale=page_stale, page_ng=page_ng))
+    elif args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+    else:
+        print(stats.render(result))
+    return 0
 
 
 def cmd_show(args: argparse.Namespace) -> int:
@@ -186,6 +216,12 @@ def cmd_show(args: argparse.Namespace) -> int:
         if human.evidence:
             # 근거를 같이 내지 않으면 「이 의미가 맞나」를 확인할 길이 없다.
             print(f"   [H] 근거 {human.evidence}")
+        if human.meaning:
+            who = {"세션": "세션이 옮겨 적음 — 사람 확인 전", "사람": "사람"}.get(
+                human.authored_by, "(적은이 없음 — 검사 ④가 잡는다)"
+            )
+            print(f"   [H] 적은이 {who} · 적은 날 {human.authored_on or '—'}"
+                  f" · 소유자 {human.owner or '—'} · 민감도 {human.sensitivity or '—'}")
         guide = asset.guide
         if NO_DESCRIPTION in guide.topics:
             print(f"   [G] 설명없음 — {guide.summary}")
@@ -447,7 +483,7 @@ def cmd_promote(args: argparse.Namespace) -> int:
         print(f"\n{len(targets)}건입니다. 올리려면 --yes를 붙이십시오.")
         return 0
 
-    stamp = args.on or datetime.now(UTC).date().isoformat()
+    stamp = args.on or _today_local()
     chosen = {a.asset_id for a in targets}
     promoted: list[Asset] = []
     for asset in assets:
@@ -465,6 +501,7 @@ def cmd_promote(args: argparse.Namespace) -> int:
                     sensitivity=args.sensitivity or asset.human.sensitivity,
                     evidence=f"가이드에서 승격 (검토 {stamp}, 제안자 {asset.guide.by or '불명'})",
                     authored_on=stamp,
+                    authored_by="사람",  # 이 명령은 사람이 부를 때만 돈다 — 호출이 곧 확인이다
                 ),
                 # 승격한 제안은 비운다 — 남겨 두면 다음에도 검토 대상으로 보인다.
                 guide=GuideLabels(),
@@ -473,6 +510,83 @@ def cmd_promote(args: argparse.Namespace) -> int:
     save_registry(registry_path, promoted)
     print(f"\n{len(targets)}건을 H로 올렸습니다. ※ 커밋은 사람이 합니다")
     return 0
+
+
+def _today_local() -> str:
+    """오늘 — 서울 기준. 9ae 루틴 캘린더·출처 되채우기와 같은 시간대다(2026-09-24 날짜 경계 사고)."""
+    return datetime.now(LOCAL_TZ).date().isoformat()
+
+
+def cmd_confirm(args: argparse.Namespace) -> int:
+    """세션이 옮겨 적은 H를 사람이 읽고 **맞다고 확인**한다 — 적은이를 「사람」으로 (2026-09-26).
+
+    H 블록 대부분은 세션이 근거를 달아 옮겨 적은 것이다(적은이 「세션」). 사람이 그 문장을 읽고
+    맞다고 하면 적은이가 「사람」이 되고, 그때부터 사람 판단으로 믿는다.
+
+    ★ 세션은 이 명령을 부르지 않는다(CLAUDE.md). 부르는 것 자체가 「사람이 읽었다」는 뜻이라,
+      세션이 부르면 기계가 사람 판단을 자칭하게 된다 — 검사 ④가 막으려는 바로 그것이다.
+      그래서 `--yes` 없이는 목록만 보이고 아무것도 쓰지 않는다.
+    """
+    root: Path = args.root
+    registry_path = root / args.registry
+    assets = load_registry(registry_path)
+    targets = [
+        a for a in assets
+        if fnmatch.fnmatch(a.asset_id, args.pattern) and a.human.meaning.strip()
+        and a.human.authored_by != "사람"
+    ]
+    if not targets:
+        print(f"확인할 것이 없습니다: {args.pattern} (의미가 없거나 이미 사람이 확인했습니다)")
+        return 0
+    for asset in targets[: args.limit]:
+        print(f"  {asset.asset_id}\n    의미   {asset.human.meaning}\n    아닌것 {asset.human.not_ or '—'}"
+              f"\n    근거   {asset.human.evidence or '—'}")
+    if len(targets) > args.limit:
+        print(f"  … 외 {len(targets) - args.limit}건")
+    if not args.yes:
+        print(f"\n{len(targets)}건입니다. **읽어 보고** 맞으면 --yes를 붙이십시오. 틀린 것은 씨앗을 고칩니다.")
+        return 0
+    if args.sensitivity and args.sensitivity not in ("공개", "비공개", "기밀"):
+        print(f"민감도는 공개·비공개·기밀 중 하나입니다: {args.sensitivity}", file=sys.stderr)
+        return 1
+    stamp = args.on or _today_local()
+    chosen = {a.asset_id for a in targets}
+    confirmed = [
+        replace(
+            a,
+            human=replace(
+                a.human,
+                authored_by="사람",
+                authored_on=stamp,
+                sensitivity=args.sensitivity or a.human.sensitivity,
+                evidence=(a.human.evidence + f" · 사람 확인 {stamp}").strip(" ·"),
+            ),
+        )
+        if a.asset_id in chosen else a
+        for a in assets
+    ]
+    save_registry(registry_path, confirmed)
+    print(f"\n{len(targets)}건을 사람이 확인한 것으로 적었습니다. ※ 커밋은 사람이 합니다")
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """AI 게이트 — 읽거나 내보내기 전에 원장에 묻는다. 종료코드 0 허용 · 1 주의 · 2 차단."""
+    assets = load_registry(args.root / args.registry)
+    verdicts = gate.judge_all(args.targets, assets, args.purpose, args.root)
+    if args.json:
+        print(json.dumps([v.__dict__ for v in verdicts], ensure_ascii=False, indent=1))
+    else:
+        label = {"read": "읽기", "share": "내보내기"}[args.purpose]
+        for v in verdicts:
+            print(f"  {v.level}  {v.target} — {v.reason}")
+        counts = {level: sum(1 for v in verdicts if v.level == level) for level in gate.LEVELS}
+        print(f"{label}: " + " · ".join(f"{k} {n}" for k, n in counts.items()))
+        if counts[gate.BLOCK]:
+            print("  → 차단된 것은 읽지도 내보내지도 않는다.")
+        elif counts[gate.CAUTION]:
+            print("  → 주의인 것은 사람에게 묻고 나서 한다.")
+    return gate.exit_code(verdicts)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -493,11 +607,20 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--limit", type=int, default=15, help="달라진 자산을 몇 개까지 보일지")
     scan.set_defaults(func=cmd_scan)
 
-    check = sub.add_parser("verify", help="여섯 검사를 돌립니다")
+    check = sub.add_parser("verify", help="일곱 검사를 돌립니다")
     check.add_argument("--locus", default="repo")
     check.add_argument("--floor", type=Path, default=FLOOR)
     check.add_argument("--measured-on", default=None)
     check.set_defaults(func=cmd_verify)
+
+    counted = sub.add_parser("stats", help="원장을 개수와 분포로만 셉니다 (이름은 내지 않습니다)")
+    counted.add_argument("--json", action="store_true", help="JSON으로 냅니다")
+    counted.add_argument("--measured-on", default=None, help="날짜를 고정합니다 (재현성 시험용)")
+    counted.add_argument("--digest", action="store_true", help="아침 알림용 한 줄로 냅니다")
+    counted.add_argument("--with-verify", action="store_true", help="--digest에 일곱 검사 NG 수를 싣습니다")
+    counted.add_argument("--page", type=Path, default=None,
+                         help="--digest에 공유 페이지 숫자 낡음을 싣습니다 (페이지 경로)")
+    counted.set_defaults(func=cmd_stats)
 
     show = sub.add_parser("show", help="자산의 세 블록을 사람이 읽게 출력합니다")
     show.add_argument("pattern", help="자산 id 또는 glob (예: 'repo:ops/fundamentals/*')")
@@ -513,6 +636,21 @@ def build_parser() -> argparse.ArgumentParser:
     promote.add_argument("--sensitivity", default="", help="민감도")
     promote.add_argument("--on", default=None, help="검토일을 고정합니다 (시험용)")
     promote.set_defaults(func=cmd_promote)
+
+    check = sub.add_parser("check", help="AI 게이트 — 읽거나 내보내기 전에 허용·주의·차단을 냅니다")
+    check.add_argument("targets", nargs="+", help="경로(파일·폴더) 또는 자산 id")
+    check.add_argument("--for", dest="purpose", default="read", choices=list(gate.PURPOSES),
+                       help="read(읽기, 기본) · share(발행·메일·슬랙 등 밖으로 내보내기)")
+    check.add_argument("--json", action="store_true")
+    check.set_defaults(func=cmd_check)
+
+    confirm = sub.add_parser("confirm", help="세션이 옮겨 적은 의미를 사람이 확인합니다 (세션은 부르지 않는다)")
+    confirm.add_argument("pattern", help="자산 id 또는 glob (예: 'repo:docs/*')")
+    confirm.add_argument("--yes", action="store_true", help="읽어 봤고 맞다")
+    confirm.add_argument("--sensitivity", default="", help="확인하면서 민감도도 정한다 — 공개·비공개·기밀")
+    confirm.add_argument("--limit", type=int, default=20, help="몇 건까지 펼쳐 보일지")
+    confirm.add_argument("--on", default=None, help="확인일을 고정합니다 (시험용)")
+    confirm.set_defaults(func=cmd_confirm)
 
     pending = sub.add_parser("pending", help="지금 사람이 답해야 할 것만 봅니다")
     pending.set_defaults(func=cmd_pending)

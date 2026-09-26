@@ -1,0 +1,481 @@
+<title>개인 데이터 태깅</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F2F3F6; --panel:#FFFFFF; --panel2:#F7F8FA;
+  --ink:#161A22; --ink2:#3C4250; --muted:#5E6575;
+  --line:#D8DCE5; --lineStrong:#B4BCCB;
+  --accent:#2B3A67; --accentSoft:#E7EAF3;
+  --good:#1D6349; --goodSoft:#E1EEE8;
+  --gap:#8C2F39; --gapSoft:#F6E8E9;
+  --human:#74560F; --humanSoft:#F4EEDC;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#111319; --panel:#191C24; --panel2:#20242E;
+    --ink:#E9EBF1; --ink2:#C2C7D3; --muted:#959DAF;
+    --line:#2A2F3A; --lineStrong:#3C4350;
+    --accent:#95AADE; --accentSoft:#1D2434;
+    --good:#61BD99; --goodSoft:#14251E;
+    --gap:#E2909A; --gapSoft:#2A191C;
+    --human:#D6BA71; --humanSoft:#241E10;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#111319; --panel:#191C24; --panel2:#20242E;
+  --ink:#E9EBF1; --ink2:#C2C7D3; --muted:#959DAF;
+  --line:#2A2F3A; --lineStrong:#3C4350;
+  --accent:#95AADE; --accentSoft:#1D2434;
+  --good:#61BD99; --goodSoft:#14251E;
+  --gap:#E2909A; --gapSoft:#2A191C;
+  --human:#D6BA71; --humanSoft:#241E10;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);word-break:keep-all;overflow-wrap:break-word;
+     font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:0 72px}
+.prose{max-width:66ch}
+h1,h2,h3{margin:0;text-wrap:balance;word-break:keep-all;font-weight:700;letter-spacing:-0.02em;line-height:1.2}
+h1{font-size:clamp(30px,5.4vw,46px)}
+h2{font-size:clamp(22px,3.4vw,30px)}
+h3{font-size:17px;letter-spacing:-0.01em}
+p{margin:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+code,.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:0.88em;background:var(--panel2);border:1px solid var(--line);
+     border-radius:4px;padding:1px 5px}
+
+/* sticky nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:var(--ground);border-bottom:1px solid var(--line)}
+nav.top .inner{max-width:1060px;margin:0 auto;padding-inline:16px;
+  display:flex;align-items:center;gap:18px;min-height:52px}
+nav.top .brand{font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+nav.top ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;
+  overflow-x:auto;scrollbar-width:none}
+nav.top ul::-webkit-scrollbar{display:none}
+nav.top a{display:block;padding:6px 10px;border-radius:6px;font-size:13.5px;
+  font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap}
+nav.top a:hover{background:var(--accentSoft);color:var(--accent)}
+
+/* sections */
+section{padding-block:56px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:none}
+.eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.stack{display:flex;flex-direction:column;gap:22px}
+.stack-sm{display:flex;flex-direction:column;gap:12px}
+
+/* hero */
+.hero{padding-block:52px 48px}
+.hero .answer{font-size:clamp(17px,2.2vw,20px);line-height:1.6;color:var(--ink2);
+  max-width:60ch;margin-top:18px}
+.asof{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px;
+  font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px 16px;display:flex;flex-direction:column;gap:5px}
+.tile .n{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:34px;font-weight:600;line-height:1;letter-spacing:-0.02em;color:var(--accent)}
+.tile.is-gap .n{color:var(--gap)}
+.tile .t{font-size:14px;font-weight:600;line-height:1.4}
+.tile .s{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* meters */
+.meters{display:flex;flex-direction:column;gap:16px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:22px}
+.meter .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.meter .lab{font-size:14px;font-weight:600;min-width:104px}
+.meter .val{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:14px;font-weight:600;color:var(--accent)}
+.meter .why{font-size:12.5px;color:var(--muted)}
+.bar{height:8px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar>i.low{background:var(--gap)}
+.bar>i.mid{background:var(--human)}
+
+/* tables */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--muted);
+  padding:0 0 10px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);
+  vertical-align:top;line-height:1.5}
+thead th{background:var(--panel2);font-size:12.5px;font-weight:600;color:var(--ink2);
+  white-space:nowrap;position:relative}
+tbody tr:last-child td{border-bottom:none}
+td.k,th.k{font-weight:600;white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.absent td{background:var(--gapSoft)}
+tr.absent td.k{color:var(--gap)}
+.mark{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  white-space:nowrap}
+.mark.yes{color:var(--good)}
+.mark.no{color:var(--gap)}
+
+/* figures */
+figure{margin:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:22px 18px 16px}
+figure .svgbox{overflow-x:auto}
+figure svg{display:block;max-width:100%;height:auto;min-width:640px;color:var(--ink2)}
+figcaption{margin-top:14px;font-size:13px;line-height:1.55;color:var(--muted)}
+.flowNode{fill:var(--panel2);stroke:var(--lineStrong)}
+.flowNodeKey{fill:var(--accentSoft);stroke:var(--accent)}
+.flowLabel{fill:var(--ink);font-weight:600}
+.flowSub{fill:var(--muted)}
+.edge{stroke:var(--lineStrong)}
+.edgeKey{stroke:var(--gap)}
+.edgeLabel{fill:var(--ink2)}
+.edgeLabelKey{fill:var(--gap);font-weight:600}
+.edgeKeyFill{fill:var(--gap)}
+
+/* cards */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:20px 18px;display:flex;flex-direction:column;gap:10px}
+.card .hd{display:flex;align-items:baseline;gap:9px}
+.card .ix{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent)}
+.card p{font-size:14px;line-height:1.6;color:var(--ink2)}
+.card .real{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);
+  font-size:12.5px;line-height:1.55;color:var(--muted)}
+.card .real b{color:var(--gap);font-weight:600}
+.callout{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.callout.warn{border-left-color:var(--gap)}
+.callout .hd{font-size:15.5px;font-weight:700}
+.callout.warn .hd{color:var(--gap)}
+.callout p{font-size:14.5px;line-height:1.6;color:var(--ink2)}
+
+/* ordered steps */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+ol.steps li{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps .no{flex:none;width:24px;height:24px;border-radius:99px;background:var(--accent);
+  color:var(--ground);font-family:var(--mono);font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+ol.steps .bd{flex:1 1 auto;min-width:0}
+ol.steps .bd b{display:block;font-size:14.5px;font-weight:600;line-height:1.45}
+ol.steps .bd>span{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+.sz{display:inline-block;flex:none;font-family:var(--mono);font-size:11.5px;font-weight:600;
+  border:1px solid currentColor;border-radius:99px;padding:1px 9px;height:fit-content;
+  margin-top:3px;color:var(--muted)}
+.sz.human{color:var(--human)}
+.sz.small{color:var(--good)}
+
+pre.cmd{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.8;
+  color:var(--ink2)}
+
+/* 직접 해보기 — 프롬프트 접이 상자 */
+.tries{display:flex;flex-direction:column;gap:10px}
+.tries>details.fold>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tries .need{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:auto}
+.tries .lead{font-size:14px;line-height:1.6;color:var(--ink2)}
+pre.cmd.ask{white-space:pre-wrap;word-break:break-word;font-family:var(--sans);
+  font-size:14px;line-height:1.72;color:var(--ink);background:var(--panel2)}
+.tries .chk{font-size:13px;line-height:1.6;color:var(--muted);
+  border-left:2px solid var(--lineStrong);padding-left:13px}
+.tries .chk b{color:var(--ink2)}
+.tries .src{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:32px 8px;
+  font-size:13px;line-height:1.7;color:var(--muted)}
+footer b{color:var(--ink2)}
+
+/* 문제 → 해법 서사용 */
+.thesis{border-left:3px solid var(--accent);padding:2px 0 2px 18px;
+  font-size:clamp(16px,2.1vw,19px);line-height:1.6;font-weight:600;color:var(--ink)}
+.painrow{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--line)}
+.painrow:last-child{border-bottom:none}
+.painrow .no{flex:none;width:30px;font-family:var(--mono);font-size:24px;font-weight:600;
+  color:var(--gap);line-height:1.05}
+.painrow .bd{flex:1 1 auto;min-width:0}
+.painrow .bd>b{display:block;font-size:16.5px;font-weight:700;line-height:1.4;margin-bottom:5px}
+.painrow .bd p b,.painrow .bd .q b{display:inline;font-size:inherit;margin:0}
+.painrow .bd p{font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.painrow .bd .q{margin-top:10px;font-size:13px;line-height:1.55;color:var(--muted);
+  border-left:2px solid var(--lineStrong);padding-left:13px}
+.cta{background:var(--accentSoft);border:1px solid var(--accent);border-radius:12px;
+  padding:26px 24px;display:flex;flex-direction:column;gap:12px}
+.cta .lab{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--accent)}
+.cta h3{font-size:clamp(19px,2.6vw,23px);line-height:1.3}
+.cta p{font-size:15px;line-height:1.65;color:var(--ink2)}
+.cta ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.75;color:var(--ink2)}
+details.fold{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+details.fold>summary{cursor:pointer;padding:15px 20px;font-size:14.5px;font-weight:600;
+  list-style:none;color:var(--ink)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"+  ";font-family:var(--mono);color:var(--accent)}
+details.fold[open]>summary::before{content:"\2212  "}
+details.fold .foldbody{padding:0 20px 20px;display:flex;flex-direction:column;gap:14px}
+td.proved{background:var(--goodSoft)}
+td.hoped{background:var(--panel2);color:var(--ink2)}
+th.proved{color:var(--good)}
+th.hoped{color:var(--muted)}
+
+@media (max-width:860px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .grid2{grid-template-columns:1fr}
+  section{padding-block:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<nav class="top"><div class="inner"><span class="brand">개인 데이터 태깅</span><ul><li><a href="#s1">왜</a></li><li><a href="#s2">무엇</a></li><li><a href="#s3">할 일</a></li><li><a href="#s4">기대효과</a></li><li><a href="#s5">대조</a></li><li><a href="#s6">숫자</a></li><li><a href="#s7">공백</a></li></ul></div></nav><div class="wrap"><header class="hero">
+<p class="eyebrow">Class Method Korea · 영업 업무 생산성</p>
+<h1>기록을 모으는 데 매주 3시간 가까이,<br>정작 AI에겐 못 맡긴다</h1>
+<p class="answer">日報 · 팔로우업 · 정산확인 · 청구 · 활동보고 — 우리가 매주 하는 이 다섯은 대부분 <b>이미 있는 기록을 모아 옮겨 적는 일</b>이다. AI가 대신할 수 있을 것 같은데 못 한다. 자료가 일곱 군데에 흩어져 있고, 그중 일부는 <b>고객사 이름이 들어 있어 넣기가 겁난다.</b> 엔터프라이즈 플랜의 관리 콘솔이 그걸 풀어 주지만, 우리에겐 그 플랜이 없다.</p>
+<div class="tiles"><div class="tile is-gap"><span class="n"><span data-measure="routines.weekly_hours">2.9</span><span style="font-size:18px;font-weight:600;letter-spacing:0">시간</span></span><span class="t">매주 기록을 모아 옮겨 적는 데 쓴다</span><span class="s">日報 75분 · 팔로우업 30분 · 정산확인 30분 · 청구 28분 · 활동보고 14분</span></div><div class="tile is-gap"><span class="n">7<span style="font-size:18px;font-weight:600;letter-spacing:0">군데</span></span><span class="t">업무 자료가 흩어져 있는 자리</span><span class="s">시트 · Drive · 메일 · 캘린더 · Cowork · 기기 · 레포</span></div><div class="tile is-gap"><span class="n"><span data-measure="routines.no_record">10</span><span style="font-size:18px;font-weight:600;letter-spacing:0">/ <span data-measure="routines.total">22</span></span></span><span class="t">「왜 못 읽는지」가 적힌 루틴</span><span class="s">막힌 이유까지 원장이 스스로 적어 두었다</span></div><div class="tile is-gap"><span class="n"><span data-measure="assets.scope.biz">0</span><span style="font-size:18px;font-weight:600;letter-spacing:0"></span></span><span class="t">원장에 들인 영업 자료</span><span class="s">대신 개수만 센다 — <span data-measure="biz.total">286</span>건, 이름은 한 글자도 안 들였다</span></div></div>
+<p class="asof" style="margin-top:26px"><span>잰 날 2026-09-23</span><span>숫자는 전부 원장에서 다시 셀 수 있다</span></p>
+</header><section id="s1"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">왜 만들었나</p>
+<h2>문제는 셋이고, 셋째가 벽이다</h2></div>
+<div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 22px"><div class="painrow"><span class="no">01</span><div class="bd"><b>같은 일을 매주 <span data-measure="routines.weekly_hours">2.9</span>시간</b><p>영업·백오피스 루틴 다섯이 전부 「흩어진 기록을 한곳에 모아 형식에 맞춰 옮겨 적는」 일이다. 판단이 필요한 부분은 잠깐이고 나머지는 옮겨 적기다.</p></div></div><div class="painrow"><span class="no">02</span><div class="bd"><b>AI가 그 자료를 못 읽는다</b><p>시키려면 매번 사람이 「그거 어디 있어」를 알려 줘야 한다. 루틴 원장 <span data-measure="routines.total">22</span>개 중 <b><span data-measure="routines.no_record">10</span>개</b>가 「왜 못 읽는지」를 스스로 적어 두고 있다.</p><div class="q">「캘린더와 accounts.md는 Cowork 쪽에 있어 레포가 못 읽는다」 — 데일리 활동 기록<br>「산출물이 Drive에 있고 레포 안만 본다」 — 월별 활동보고</div></div></div><div class="painrow"><span class="no">03</span><div class="bd"><b>맡기고 싶은데 고객사 이름 때문에 못 맡긴다</b><p>이게 가장 큰 벽이다. 겁이 나면 결국 안 쓰게 되고, 안 쓰면 아무것도 안 바뀐다. 그래서 <b>막는 장치를 먼저 만들지 않으면 그 다음이 없다.</b></p><div class="q">「청구 문서는 고객사 이름이 들어 있어 Drive 내보내기가 차단한 폴더에 있다. <b>민감도 검사가 서기 전에는 레포가 이 실물을 볼 수 없다</b>」 — 청구 대조·정산 확인</div></div></div></div>
+<div class="scroll"><table style="min-width:460px"><caption>주당 <span data-measure="routines.weekly_hours">2.9</span>시간의 내역 — 루틴 원장에 <b>사람이 적어 둔</b> 소요 시간에 주기를 곱한 값이다. 스톱워치로 잰 것이 아니다. 日報는 <b>영업일 5일</b>로 곱했다 — 달력 7일로 곱하면 <span data-measure="routines.weekly_hours_calendar">3.4</span>시간이 된다. 월 1회는 12/52주로 나눴다. 청구와 정산은 2026-09-23에 사람이 정정한 값이다 — 전에는 둘이 「월 1회 30분」 한 줄로 묶여 있었다.</caption><thead><tr><th class="k">영업·백오피스 루틴</th><th>주기</th><th>1회</th><th>주당</th></tr></thead><tbody><tr><td class="k">데일리 활동 기록 · 日報 초안</td><td>매일</td><td class="n">15분</td><td class="n">75.0분</td></tr><tr><td class="k">팔로우업 추적</td><td>주 1회</td><td class="n">30분</td><td class="n">30.0분</td></tr><tr><td class="k">정산·미수 확인</td><td>주 1회</td><td class="n">30분</td><td class="n">30.0분</td></tr><tr><td class="k">청구 대조</td><td>월 1회</td><td class="n">120분</td><td class="n">27.7분</td></tr><tr><td class="k">월별 활동보고</td><td>월 1회</td><td class="n">60분</td><td class="n">13.8분</td></tr><tr><td class="k">합계</td><td></td><td></td><td class="n" style="font-weight:700;color:var(--gap)"><span data-measure="routines.weekly_minutes">176.5</span>분 ≈ <span data-measure="routines.weekly_hours">2.9</span>시간</td></tr></tbody></table></div>
+<p class="thesis">AI에게 일을 맡기려면, 자료가 <b>어디 있고</b> · <b>무엇에 대한 것이고</b> · <b>맡겨도 되는지</b>를 기계가 먼저 알아야 한다. 그 라벨을 붙이고, 라벨이 맞는지 지키는 일이다.</p>
+</div></section>
+<section id="s2"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">무엇을 만들었나</p>
+<h2>자료 하나하나에 라벨 셋을 붙이고,<br>라벨이 맞는지 기계가 지킨다</h2>
+<p>붙이는 라벨은 셋이다 — <code>locus</code>(어디 있나) · <code>scope</code>(무엇에 대한 것인가) · <code>sensitivity</code>(맡겨도 되나). 관리 콘솔이 하는 일을 <b>레포에 든 원장과 CI 검사</b>로 대신했다. 플랜이 필요 없고, 무엇이 어떻게 통제되는지가 사람이 읽을 수 있는 텍스트로 남는다.</p></div>
+<figure><div class="svgbox"><svg viewBox="0 0 1098 200" role="img" aria-label="바깥 일곱 자리에서 내보내기·스캐너·선별 등록을 지나 자산 원장으로 들어오고, CI 게이트가 그것을 지킨다. 막혀 있는 곳은 첫 화살표인 내보내기다."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" class="edgeKeyFill"/></marker></defs><rect x="10" y="74" width="150" height="64" rx="8" class="flowNode" stroke-width="1.2"/><text x="85" y="101" text-anchor="middle" font-size="13.5" class="flowLabel">바깥 7자리</text><text x="85" y="120" text-anchor="middle" font-size="11" class="flowSub">레포 · 기기 · Drive …</text><rect x="242" y="74" width="150" height="64" rx="8" class="flowNode" stroke-width="1.2"/><text x="317" y="101" text-anchor="middle" font-size="13.5" class="flowLabel">스캔 JSON</text><text x="317" y="120" text-anchor="middle" font-size="11" class="flowSub">scans/*.json</text><rect x="474" y="74" width="150" height="64" rx="8" class="flowNode" stroke-width="1.2"/><text x="549" y="101" text-anchor="middle" font-size="13.5" class="flowLabel">등록 제안</text><text x="549" y="120" text-anchor="middle" font-size="11" class="flowSub">기본값 = 거부</text><rect x="706" y="74" width="150" height="64" rx="8" class="flowNodeKey" stroke-width="1.2"/><text x="781" y="101" text-anchor="middle" font-size="13.5" class="flowLabel">자산 원장</text><text x="781" y="120" text-anchor="middle" font-size="11" class="flowSub"><tspan data-measure="assets.total">548</tspan>개</text><rect x="938" y="74" width="150" height="64" rx="8" class="flowNode" stroke-width="1.2"/><text x="1013" y="101" text-anchor="middle" font-size="13.5" class="flowLabel">CI 게이트</text><text x="1013" y="120" text-anchor="middle" font-size="11" class="flowSub">검사 7 + 바닥 <tspan data-measure="ledgers.floors.files">6</tspan></text><line x1="164" y1="106" x2="233" y2="106" class="edgeKey" stroke-width="1.6" marker-end="url(#ahk)"/><text x="201" y="48" text-anchor="middle" font-size="11" class="edgeLabelKey" font-weight="600">내보내기 · 사람</text><text x="201" y="63" text-anchor="middle" font-size="10.5" class="flowSub">JSON으로 꺼낸다</text><line x1="396" y1="106" x2="465" y2="106" class="edge" stroke-width="1.6" marker-end="url(#ah)"/><text x="433" y="48" text-anchor="middle" font-size="11" class="edgeLabel" font-weight="600">스캐너 · R</text><text x="433" y="63" text-anchor="middle" font-size="10.5" class="flowSub">묶어 라벨을 붙인다</text><line x1="628" y1="106" x2="697" y2="106" class="edge" stroke-width="1.6" marker-end="url(#ah)"/><text x="665" y="48" text-anchor="middle" font-size="11" class="edgeLabel" font-weight="600">선별 등록 · H</text><text x="665" y="63" text-anchor="middle" font-size="10.5" class="flowSub">사람이 켠다</text><line x1="860" y1="106" x2="929" y2="106" class="edge" stroke-width="1.6" marker-end="url(#ah)"/><text x="897" y="48" text-anchor="middle" font-size="11" class="edgeLabel" font-weight="600">대조한다</text><text x="897" y="63" text-anchor="middle" font-size="10.5" class="flowSub">어기면 머지가 막힌다</text><text x="201" y="146" text-anchor="middle" font-size="10.5" class="edgeLabelKey" font-weight="600">막혀 있는 칸</text></svg></div><figcaption><b>막힌 칸은 전부 첫 화살표다.</b> 오랫동안 이 공백을 「스캐너가 없어서」로 적어 왔는데, 실물을 세어 보니 스캐너는 셋 다 이미 쓰여 있고 계약도 같았다. 없는 것은 그 앞의 JSON을 만드는 쪽이다 — 공백의 위치를 잘못 알고 있었다.</figcaption></figure>
+<div class="prose stack-sm"><p style="font-size:14.5px;color:var(--muted)">자리(locus)는 「자료가 실제로 어디 있나」다. 지금 뚫린 데까지만 적는다 — 아래 표의 빈칸이 곧 다음 일감이다.</p></div>
+<div class="scroll"><table><caption>자리별 — 일곱 자리 중 두 자리만 원장에 닿았다</caption><thead><tr><th class="k">자리</th><th>바깥에 있는 것</th><th>원장에</th><th>내보내기</th><th>스캐너</th><th>끝까지 뚫렸나</th></tr></thead><tbody><tr><td class="k">GitHub 레포</td><td style="color:var(--muted)">추적 파일</td><td class="n"><span data-measure="assets.locus.repo">490</span></td><td>필요 없음 — 레포가 곧 여기</td><td>있다</td><td style="min-width:150px"><div class="bar"><i class="" style="width:100%"></i></div></td></tr><tr><td class="k">기기·컨테이너 병합분</td><td style="color:var(--muted)">—</td><td class="n"><span data-measure="assets.locus.container">58</span></td><td>있다 (PowerShell 백업)</td><td>있다</td><td style="min-width:150px"><div class="bar"><i class="" style="width:100%"></i></div></td></tr><tr><td class="k">Google Drive</td><td style="color:var(--muted)">파일 133 → 묶음 67</td><td class="n">0</td><td>있다</td><td>있다</td><td style="min-width:150px"><div class="bar"><i class="mid" style="width:20%"></i></div></td></tr><tr class="absent"><td class="k">기기 워크북</td><td style="color:var(--muted)">예상 83</td><td class="n">0</td><td>있다 — 첫 실행 전</td><td>있다</td><td style="min-width:150px"><div class="bar"><i class="low" style="width:8%"></i></div></td></tr><tr class="absent"><td class="k">영업(Drive·메일·일정)</td><td style="color:var(--muted)">개수만 <span data-measure="biz.total">286</span></td><td class="n">0</td><td>개수만 — 이름은 안 들인다</td><td>있다</td><td style="min-width:150px"><div class="bar"><i class="low" style="width:8%"></i></div></td></tr><tr class="absent"><td class="k">Slack · Cowork</td><td style="color:var(--muted)">미측정</td><td class="n">0</td><td>없다</td><td>없다</td><td style="min-width:150px"><div class="bar"><i class="low" style="width:0%"></i></div></td></tr></tbody></table></div>
+<div class="prose stack-sm"><p style="font-size:14.5px;color:var(--muted)">라벨은 붙이면 낡는다. 그래서 세 겹이 라벨을 지킨다.</p></div>
+<div class="grid3"><div class="card"><div class="hd"><h3>원장</h3><span class="ix">무엇이 사실인가</span></div><ul style="margin:0;padding-left:17px;font-size:13.5px;line-height:1.6;color:var(--ink2)"><li style="margin-bottom:6px">자산 <b><span data-measure="assets.total">548</span></b> — 라벨과 의미</li><li style="margin-bottom:6px">어휘 <b><span data-measure="ledgers.vocab.total">104</span></b> · <span data-measure="ledgers.vocab.categories">17</span>갈래 — 이름의 정의</li><li style="margin-bottom:6px">루틴 <b><span data-measure="routines.total">22</span></b> — 사람이 하는 일과 주기</li><li style="margin-bottom:6px">제약 <b><span data-measure="ledgers.constraints.total">17</span></b> — 못 하는 것 / 안 한 것</li><li style="margin-bottom:6px">결함 <b><span data-measure="ledgers.defects.total">77</span></b> — 무엇이 틀렸고 무엇이 막는가</li></ul></div><div class="card"><div class="hd"><h3>검사</h3><span class="ix">원장이 사실인가</span></div><ul style="margin:0;padding-left:17px;font-size:13.5px;line-height:1.6;color:var(--ink2)"><li style="margin-bottom:6px"><code>tag verify</code> 7가지 — 라벨 누락 · 어휘 미선언 · 기준선 · 회사 자료</li><li style="margin-bottom:6px"><code>check_ledger_fields</code> — 필드·접두가 선언돼 있나</li><li style="margin-bottom:6px"><code>check_defect_ledger</code> — 「막는다」는 주장이 사실인가</li><li style="margin-bottom:6px"><code>check_constraints_ledger</code> — 박힌 숫자가 아직 맞나</li><li style="margin-bottom:6px"><code>check_pinned_dates</code> — 기대값에 날짜를 박지 않았나</li></ul></div><div class="card"><div class="hd"><h3>바닥</h3><span class="ix">나빠지지 않는가</span></div><ul style="margin:0;padding-left:17px;font-size:13.5px;line-height:1.6;color:var(--ink2)"><li style="margin-bottom:6px"><code>tag_floor</code> <span data-measure="floor.max_unmeaning">5</span> — 의미 없는 자산</li><li style="margin-bottom:6px"><code>verify_floor</code> 32 / 16</li><li style="margin-bottom:6px"><code>routines_floor</code> 17 — 있어야 하는 루틴</li><li style="margin-bottom:6px"><code>defect_floor</code> 3 — 막지 못하는 결함</li><li style="margin-bottom:6px"><code>pinned_date_floor</code> 7 · <code>constraints_floor</code> 11 / 69 / 16</li></ul></div></div>
+<div class="callout"><span class="hd">레포에만 「길목」이 있다</span><p>커밋이 길목이라 새 파일에 라벨을 안 붙이면 CI가 잡는다. <b>Drive나 기기에는 그 길목이 없다</b> — 복사본은 누구의 승인도 받지 않는다. 그래서 바깥은 길목 대신 <b>정기 대조</b>로 간다. 이 비대칭이 설계의 핵심이고, 옳다.</p></div>
+
+</div></section>
+<section id="s3"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">팀원이 할 수 있는 것</p>
+<h2>코드를 받아 갈 필요는 없다 —<br>가져갈 것은 순서다</h2>
+<p>이 레포를 클론하라는 얘기가 아니다. 이 프로젝트가 값을 치르고 알아낸 것은 <b>어떤 순서로 해야 안 무너지는가</b>이고, 그 순서는 어떤 팀 자료에도 그대로 쓴다.</p></div>
+<div class="cta">
+<span class="lab">오늘 할 한 가지 · 30분</span>
+<h3>내 업무 자료가 몇 군데에 있는지 세어 본다</h3>
+<p>최근 한 달에 만들거나 받은 업무 자료를 떠올려, <b>자리별로만</b> 적는다. 파일 목록은 필요 없고 <b>군데 수 하나</b>면 된다.</p>
+<ol><li>자리를 적는다 — 시트 · Drive · 메일 · 캘린더 · Slack · 로컬 PC · 그 외</li><li>자리마다 「여기 몇 개쯤」을 눈대중으로 적는다</li><li>자리마다 <b>고객사 이름이 들어 있나</b>를 예 / 아니오로 적는다</li></ol>
+<p>3번이 핵심이다. 「예」가 붙은 자리가 곧 <b>AI에게 못 맡기고 있는 자리</b>이고, 이 프로젝트가 먼저 손 본 곳이 거기다. 그 목록 하나가 다음 대화의 재료가 된다.</p>
+</div>
+<div class="prose stack-sm" style="margin-top:6px"><p class="eyebrow">직접 해보기</p><h3>넣어 볼 프롬프트 — 단계마다</h3><p>준비가 필요한 만큼 단계를 갈랐다. <b>0단계는 아무것도 안 붙인 개인 플랜에서 바로 된다.</b> 펼쳐서 그대로 복사하고, 대괄호와 예시는 자기 업무의 말로 바꾸면 된다.</p></div><div class="callout"><span class="hd">어디까지가 입증이고 어디부터가 기대인가</span><p>여섯이 시키는 일은 <b>이 레포에서 실제로 일어났고 산출물이 남아 있다</b> — 각 상자의 「이때 확인할 것」이 그 증거다. 다만 <b>이 문장 그대로를 남의 자료로 돌려 본 기록은 아직 없다.</b> 처음 돌리는 사람이 무엇이 달랐는지 알려 주면 그걸 받아 적는다 — 이 문서는 계속 고쳐 쓰는 중이다.</p></div><div class="tries"><details class="fold"><summary><span class="sz">0단계</span>내 자료가 몇 군데에 있나 <span class="need">준비 없음</span></summary><div class="foldbody"><p class="lead">자리를 세고, 고객사 이름이 든 자리를 예/아니오로 가른다</p><pre class="cmd ask">내 업무 자료가 어디에 흩어져 있는지 세어 보려고 합니다. 표 하나로 만들어 주십시오.
+
+1. 자리를 행으로 놓으십시오 — 시트 · Drive · 메일 · 캘린더 · Slack · 로컬 PC · 그 외
+2. 자리마다 「최근 한 달에 만들거나 받은 것이 몇 개쯤인가」를 눈대중으로 적게 물어 주십시오
+3. 자리마다 **고객사 이름이 들어 있나**를 예 / 아니오로 적게 물어 주십시오
+
+내가 답한 뒤, 「예」가 붙은 자리만 따로 모아 **왜 그 자리가 AI에게 못 맡기는 자리가 되는지**
+한 줄씩 적어 주십시오. 숫자를 대신 추측해 채우지 마십시오 — 모르는 칸은 「미정」으로 두십시오.</pre><p class="chk"><b>이때 확인할 것</b> — 「예」가 하나라도 붙으면 그게 <b>네가 막혀 있는 자리</b>다 — 이 프로젝트가 먼저 손 본 곳이 거기다. 여기서 나온 목록 하나가 다음 대화의 재료가 된다.</p><span class="src">이 페이지가 원본이다</span></div></details><details class="fold"><summary><span class="sz">1단계</span>메타데이터만 꺼내 본다 <span class="need">Drive 커넥터</span></summary><div class="foldbody"><p class="lead">이름·수정일·크기·폴더만. 내용은 안 읽는다</p><pre class="cmd ask">내 Google Drive에서 최근 한 달에 수정된, 내가 소유한 파일의 **목록만** 뽑아 주십시오.
+
+**내용은 읽지 마십시오.** 다음 일곱 값만 탭으로 구분해(머리행 없이) 주십시오.
+
+    id · 이름 · 종류 · 바이트 · 만든날 · 수정날 · 부모폴더
+
+그리고 두 가지를 지켜 주십시오.
+
+1. **이름에 고객사·담당자 이름이 들어갈 만한 폴더는 목록에서 아예 빼십시오.**
+   뺀 폴더가 몇 개인지만 알려 주고, **뺀 것의 이름은 적지 마십시오** —
+   뺀 목록 자체가 유출입니다.
+2. 파일이 많으면 나눠서 주되, 같은 줄이 두 번 나와도 괜찮습니다. 받는 쪽에서 거릅니다.
+
+다 되면 몇 건인지, 그중 몇 건을 뺐는지 알려 주십시오.</pre><p class="chk"><b>이때 확인할 것</b> — 이 레포에서 실제로 이렇게 나왔다 — <b>파일 133개 → 묶음 67개</b>, 그중 19묶음이 파일 85개를 삼키고 있었다. 그리고 이름 차단이 <b>2026-09-21에 고객사 이름이 든 3건을 담을 뻔하고 잡았다.</b> ※ 이 레포가 쓴 질의 문자열은 <code>drive_scan_import.py</code>에 <b>코드 상수</b>로 박혀 있는 것이고, 「사람이 이렇게 말했다」는 기록은 남아 있지 않다. 위 문장은 그 계약을 사람 말로 옮긴 것이다.</p><span class="src">이 페이지가 원본이다</span></div></details><details class="fold"><summary><span class="sz">2단계</span>원장을 세운다 <span class="need">Claude Code</span></summary><div class="foldbody"><p class="lead">자산을 세고 의미를 적기 시작한다</p><pre class="cmd ask" data-원본="01_원장을_세운다.md">내 업무 영역은 **[예: 영업 / 재무 리포팅 / 인프라 운영]**이고, 산출물이 흩어져 있는 곳은
+**[예: 이 레포 · 드라이브 · 공유 시트 · 내 노트북]**입니다.
+
+이것들을 **자산 원장** 한 벌로 세우고 싶습니다. 다음 규칙을 지켜 주십시오.
+
+**1. 한 줄을 세 블록으로 가릅니다.**
+- `R`(규칙): 기계가 계산한 것만 — 크기·지문·언제 잰 것인가·무엇이 만들고 무엇이 쓰는가
+- `H`(사람): 의미 · **이것이 아닌 것** · 소유자 · 민감도
+- `G`(가이드): 당신의 제안. 내가 승인해야 `H`가 됩니다
+
+**당신은 `H`를 절대 쓰지 마십시오.** 제안은 `G`에 적고, 승인은 별도 명령으로 만듭니다.
+
+**2. 값을 모르면 「미정」을 적으십시오.** 근거 없이 넷 중 하나를 고르는 것은
+규칙이 사람을 흉내 내는 것입니다. 지어낸 라벨 하나가 원장 전체를 못 믿게 만듭니다.
+
+**3. 스캔은 기본이 「쓰지 않음」입니다.** `--write`를 줄 때만 파일을 건드리고,
+평소에는 **무엇이 달라지는지만** 셉니다.
+
+**4. 굽는 순서를 고정하십시오.** 다시 구웠을 때 0줄 diff가 나야 합니다.
+순서가 안 정해져 있으면 매 실행마다 diff가 나고, 그러면 진짜 변화가 안 보입니다.
+
+**5. 입도를 정하십시오.** 파일 하나가 자산 하나일 필요는 없습니다.
+같은 것의 여러 벌은 **하나로 묶고** 「어느 것이 지금 것인가」를 최신순으로 답하게 하십시오.
+(메일 3,000통을 그대로 넣으면 원장이 제2의 받은편지함이 됩니다)
+
+먼저 **스캔만** 만들어 돌려 주고, 몇 개가 나오는지와 그중 몇 개가 「미정」인지
+알려 주십시오. 의미는 그다음에 내가 적기 시작하겠습니다.</pre><p class="chk"><b>이때 확인할 것</b> — 이 레포는 여기서 <b>자산 <span data-measure="assets.total">548</span>개 · 의미 적힘 <span data-measure="assets.meaningful">543</span> · 아직 <span data-measure="assets.unmeaning">5</span></b>가 나왔다. 「의미를 대신 적어 드릴까요」에 예라고 하는 순간 원장이 「내가 아는 것」에서 「그럴듯한 것」으로 바뀐다 — <b>「미정」이 남아 있는지</b>를 확인한다.</p><span class="src">원본 <code>share/…/튜닝프롬프트/01_원장을_세운다.md</code></span></div></details><details class="fold"><summary><span class="sz">3단계</span>검사를 붙인다 <span class="need">Claude Code</span></summary><div class="foldbody"><p class="lead">바닥(floor)과 「성공하면 깨지는 시험」 피하기</p><pre class="cmd ask" data-원본="02_검사를_붙인다.md">방금 세운 원장이 **조용히 낡는 것**을 막고 싶습니다. 검사를 붙여 주십시오.
+
+**1. 「성공하면 깨지는 시험」을 만들지 마십시오.**
+지금 상태를 그대로 시험에 적으면, 일이 진전되는 순간 시험이 깁니다.
+그러면 나는 시험을 고치는 대신 지우게 됩니다.
+
+```
+✗ 나쁨   제안의 id가 기존 원장과 겹치지 않는다
+           → 실제로 합치는 순간 깨진다. 성공이 실패로 보인다
+○ 좋음   원장에 같은 id가 두 번 있지 않다
+         제안의 id는 전부 원장에 있거나 전부 없다
+           → 합치기 전에도 뒤에도 참이다. 반쯤 합친 것만 잡는다
+```
+
+**불변식을 시험하고, 지금 상태를 시험하지 마십시오.**
+
+**2. 문서가 손으로 적어 둔 목록은 실물과 맞대십시오.**
+「원본은 이것들이다」·「보호 대상은 이것들이다」 같은 줄이 있으면,
+그 줄을 긁어 코드/실물과 비교하는 검사를 만듭니다. 갈라지면 실패입니다.
+
+뽑을 자리를 좁히기 위해 **그 목록은 문서에서 한 줄로 유지**하겠습니다.
+문단에 흩어 놓으면 정규식이 옆 문단까지 긁어 헛것을 잡습니다.
+
+**3. 바닥(floor) 파일을 만드십시오.** 목표치가 아니라 **지금 값**을 박습니다.
+- 나빠지면 실패한다
+- 올리고 내리는 것은 **사람이** 한다 — 도구가 스스로 올리게 만들지 마십시오
+- **올린 이유를 그 파일에 적는다.** 「셀 대상이 늘었다」와 「진도가 되돌아갔다」는
+  다른 일이고, 적어 두지 않으면 반년 뒤에 못 가립니다
+
+**4. 검사가 자기 입력을 먼저 세게 하십시오.** 스캐너가 아무것도 못 찾고 성공하면
+모든 검사가 통과하고 실패가 0이 됩니다 — 가장 나쁜 실패 모양입니다.
+「최소 N개는 나와야 한다」를 먼저 겁니다.
+
+**5. 붙인 검사가 실제로 잡는지 보여 주십시오.** 지키려는 그것을 일부러 깨서
+검사가 빨개지는 것을 보여 준 다음, 되돌리고 초록인 것을 보여 주십시오.
+**통과만 보고 「됐다」고 하지 마십시오.**</pre><p class="chk"><b>이때 확인할 것</b> — 붙인 검사를 <b>일부러 깨서 빨개지는 것을 보라.</b> 이 레포는 바로 여기서 걸렸다 — 시계열이 중앙값 501행에서 1,500행으로 <b>좋아졌을 때</b> CI가 빨개졌고, 그건 사람이 검사를 꺼 버리게 만드는 검사였다. 지금은 바닥 6종이 나빠진 쪽만 막는다.</p><span class="src">원본 <code>share/…/튜닝프롬프트/02_검사를_붙인다.md</code></span></div></details><details class="fold"><summary><span class="sz">4단계</span>루틴을 등록한다 <span class="need">Claude Code</span></summary><div class="foldbody"><p class="lead">업무·자리·호출 세 축과 스케줄러 계약</p><pre class="cmd ask" data-원본="03_루틴을_등록한다.md">내가 주기적으로 하는 일들을 **루틴 원장**으로 세우고 싶습니다.
+
+**1. 한 줄에 세 축을 답하게 하십시오. 셋 다 닫힌 어휘입니다.**
+```
+업무   이 일은 어느 갈래인가     [예: 영업 · 운영 · 리서치 · 관리]
+자리   어디서 도는가             [예: 레포 · CI · 내 기계 · 외부 도구]
+호출   무엇이 시작시키나          자동 · 수동 · 사건
+```
+자유 문자열로 두면 같은 뜻이 세 가지 말로 적히고, 세는 순간 틀립니다.
+어휘에 없는 값은 **거부**하게 하십시오.
+
+**2. 「호출: 자동」이면 스케줄러가 진실입니다.** 원장에 적힌 주기와 실제 스케줄이
+갈라지면 **원장 쪽이 틀린 것**으로 칩니다 — 나는 스케줄러를 고치지 원장을 고치지 않습니다.
+그 대조도 검사로 만들어 주십시오.
+
+**3. 「마지막으로 돈 흔적」과 「며칠까지 봐주나」를 두십시오.**
+넘으면 밀림입니다. 흔적을 못 찾으면 **「기록 없음」이라고 정직하게** 내고,
+왜 못 찾는지(어느 파일을 못 읽어서인지)를 그 줄에 적어 두십시오.
+
+**4. 밀린 것을 오늘 목록에 조용히 끼워 넣지 마십시오.**
+중복은 없어지지만 급한 것이 안 급해 보입니다.
+목록에 남기되 `← 밀림 (원래 예정일)`처럼 표시하십시오.
+
+**5. 「반드시 있어야 하는 id」 바닥을 같이 만드십시오.**
+다른 세션이나 다른 기계가 이 원장을 통째로 다시 쓸 수 있다면 반드시 필요합니다.
+서식이 같이 바뀌면 diff로는 무엇이 빠졌는지 안 보입니다.
+**더하는 것은 자유. 막는 것은 사라짐입니다.**
+
+**6. 합치기는 전부 아니면 전무입니다.** 제안을 원장에 합칠 때, 어휘에 없는 값이나
+겹치는 id가 하나라도 있으면 **아무것도 쓰지 말고 거부**하십시오.
+반쯤 합친 원장은 고치기가 처음부터 하기보다 어렵습니다.
+
+**7. 같은 버튼을 두 번 눌러도 실패가 아니게 하십시오.** 이미 들어 있는 것은
+「거부」가 아니라 「이미 있음」입니다. 두 번째 실행이 빨갛게 끝나면
+사람은 그 버튼을 안 믿게 됩니다.</pre><p class="chk"><b>이때 확인할 것</b> — 이 레포는 <b>루틴 <span data-measure="routines.total">22</span>개 · 어휘 <span data-measure="ledgers.vocab.total">104</span>개가 정의와 함께</b> 서 있고 원장 필드 미선언 0이다. 그리고 <b>자동으로 도는 것은 <span data-measure="routines.total">22</span>개 중 <span data-measure="routines.invocation.자동">3</span>개뿐</b>이다 — 실패가 아니라 발견이다. 자동 호출은 「길목」이 있는 곳에만 설 수 있다.</p><span class="src">원본 <code>share/…/튜닝프롬프트/03_루틴을_등록한다.md</code></span></div></details><details class="fold"><summary><span class="sz">5단계</span>스킬을 만든다 <span class="need">Claude Code</span></summary><div class="foldbody"><p class="lead">겹침을 먼저 세고, 규격대로 쓴다</p><pre class="cmd ask" data-원본="04_스킬을_만든다.md">새 스킬을 만들기 전에, **이미 설치된 스킬들의 방아쇠와 겹치는지 먼저 재 주십시오.**
+각 스킬 설명에서 따옴표 안 문구를 뽑고, 공백·문장부호를 지운 뒤 부분문자열로 맞대어
+`방아쇠 n · 겹침 n · 고유 n`을 내 주십시오.
+
+그다음 스킬을 씁니다. 규격:
+
+**1. `description`은 「언제 쓰는가」만 적습니다.** 무엇을 하는지 **요약하지 마십시오.**
+요약이 들어 있으면 에이전트가 본문을 안 읽고 그 요약대로 움직입니다.
+본문을 읽게 하려면 **읽을 이유를 설명에 남기지 말아야** 합니다.
+
+**2. 「안 쓰는 때」를 본문에 적으십시오.** 언제 쓰는지보다 값이 큽니다.
+
+**3. 앞머리(frontmatter)는 짧게.** 길이 제한이 있고, 넘으면 스킬이 아예 안 실립니다.
+넘는지 세는 **검사**를 붙이십시오 — 손으로 세면 다음에 안 셉니다.
+
+**4. 고객·동료의 실명, 메일, 전화번호, 법인 표기를 넣지 마십시오.**
+막는 검사는 **모양으로** 만드십시오. 이름 목록으로 막으면 그 목록 자체가 유출입니다.
+
+**5. 문체 샘플과 실제 사례는 비워 두십시오.** 그건 내 메일과 내 기록에서 나와야 합니다.
+남의 것을 복사하면 내 말투가 아니게 되고, 남의 데이터가 엉뚱한 자리로 옮겨 갑니다.
+비운 자리에 **「여기는 사람이 채운다」**고 적어 두십시오.
+
+**6. 스킬이 실재하는지 세는 도구를 만드십시오.** 루틴이 부르는 스킬 이름과
+실제로 설치된 것을 맞댑니다. **이름과 실재만** 보고 내용은 열지 마십시오.
+그리고 「뼈대만 있는 것」과 「실제로 도는 것」을 **갈라서** 세십시오 —
+갈라 두지 않으면 뼈대를 쓰자마자 「전부 있음」이 되어 거짓 안심을 줍니다.</pre><p class="chk"><b>이때 확인할 것</b> — 이 레포의 실측(2026-09-21) — 스킬 하나는 <b>방아쇠 3개가 전부 겹쳤고 고유가 0</b>이었다. 먼저 안 셌으면 이미 누가 받고 있는 말을 한 벌 더 만들 뻔했다.</p><span class="src">원본 <code>share/…/튜닝프롬프트/04_스킬을_만든다.md</code></span></div></details></div>
+<div class="callout warn"><span class="hd">돌리기 전에 — 안전선 다섯</span><p>이 다섯은 이 레포에서 <b>실제로 난 사고에서 나온 것</b>이고, 자기 자료로 처음 돌릴 때 가장 먼저 무너지는 자리다.</p><ul style="margin:0;padding-left:18px;font-size:14.5px;line-height:1.7;color:var(--ink2)"><li style="margin-bottom:7px"><b>비밀값(API 키·토큰)을 프롬프트·시트·커밋에 쓰지 않는다.</b> 에이전트가 「붙여 주십시오」라고 물으면 <b>그 답이 틀린 것</b>이다 — 키는 비밀 저장소에만 둔다</li><li style="margin-bottom:7px"><b>원장은 가리키기만 한다.</b> 메일 본문이나 문서 내용을 담지 않는다. 담는 순간 그 원장이 <b>제2의 받은편지함</b>이 된다</li><li style="margin-bottom:7px"><b>차단 목록을 느슨하게 하지 않는다.</b> 「이번만」이 유출이다 — 순서가 뒤집히면 <b>첫 스캔이 곧 유출</b>이라는 것이 이 설계에서 가장 단단하게 박아 둔 규칙이다</li><li style="margin-bottom:7px"><b>들이는 기본값은 「거부」다.</b> 사람이 켜기 전에는 안 들어온다. 기본값을 허용으로 바꾸면 언젠가 아무도 안 본 자료가 들어간다</li><li><b>검사를 끄거나 임계값을 낮춰 통과시키지 않는다.</b> 안전장치가 내는 NG는 버그가 아니라 <b>그 장치가 일하고 있다는 뜻</b>이다</li></ul></div>
+<div class="grid2"><div class="card"><h3>어느 팀이든 이 순서로</h3><ol class="steps"><li><span class="no">1</span><div class="bd"><b>자리를 먼저 세어 본다</b><span>자료가 몇 군데에 있는가. 우리는 일곱 군데였다</span></div></li><li><span class="no">2</span><div class="bd"><b>어휘를 먼저 적는다 — 라벨 이름을 정의와 함께</b><span>정의 없는 라벨은 두 사람이 다르게 쓴다. 이게 없을 때 루틴 원장의 필드 21개가 전부 미선언이었고, 같은 낱말이 자리를 뜻하기도 주제를 뜻하기도 했다</span></div></li><li><span class="no">3</span><div class="bd"><b>가장 뚫기 쉬운 한 자리를 끝까지 뚫는다</b><span>그 하나가 나머지의 계약이 된다</span></div></li><li><span class="no">4</span><div class="bd"><b>기본값을 「거부」로 둔다</b><span>들이는 것은 사람이 켜서 한다</span></div></li><li><span class="no">5</span><div class="bd"><b>바닥을 박는다</b><span>완벽을 요구하지 말고 「나빠지면 막힌다」만 세운다</span></div></li><li><span class="no">6</span><div class="bd"><b>주장마다 확인을 붙인다</b><span>문서가 사실인지 기계가 보게 한다</span></div></li></ol></div><div class="card"><h3>팀원 입장에서 바로 되는 것 · 아직 안 되는 것</h3><ol class="steps"><li><span class="no">1</span><div class="bd"><b>순서와 어휘 설계를 그대로 베낀다</b><span>플랜도 코드도 필요 없다. 위 여섯 줄이 전부다</span></div><span class="sz small">지금</span></li><li><span class="no">2</span><div class="bd"><b>자기 영역의 자리를 세어 온다</b><span>왼쪽 CTA. 30분</span></div><span class="sz small">지금</span></li><li><span class="no">3</span><div class="bd"><b>「고객사 이름이 든 자리」를 짚어 온다</b><span>여기가 공통으로 막히는 자리다. 모으면 검사 설계가 한 번에 된다</span></div><span class="sz human">사람</span></li><li><span class="no">4</span><div class="bd"><b>공용 원장에 자기 자료를 올린다</b><span>아직 못 한다 — 민감도 필수 검사가 서기 전이다. 아래 「공백」 절</span></div><span class="sz ">대기</span></li><li><span class="no">5</span><div class="bd"><b>조직 전체에 규칙을 강제한다</b><span>개인 플랜에 그 손잡이가 없다. 관리 콘솔이 필요한 일이다</span></div><span class="sz ">플랜</span></li></ol></div></div>
+<details class="fold"><summary>설계 원칙 다섯 — 전부 이 레포에서 실제로 난 사고에서 나왔다</summary><div class="foldbody">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(288px,1fr));gap:14px"><div class="card"><div class="hd"><span class="ix">01</span><h3>H / R / G를 섞지 않는다</h3></div><p>사람 판단 · 결정적 계산 · 가이드 제안을 갈라 둔다. 섞이면 기계가 사람 판단을 대신 지어내고, 그게 사람이 적은 것처럼 남는다.</p><div class="real"><b>실제로 난 일</b> — 루틴이 무엇을 읽고 쓰는지를 기계로 유도하려 했는데, 출처 파일은 「돌았다는 증거」이지 산출물이 아니었다. 세 루틴에서 틀렸고, 그래서 안 했다.</div></div><div class="card"><div class="hd"><span class="ix">02</span><h3>바닥 래칫을 둔다</h3></div><p>완벽을 요구하지 말고 「나빠지면 막힌다」만 세운다. 올리든 내리든 사람이 이유를 적는다.</p><div class="real"><b>실제로 난 일</b> — 새 파일이 바닥 305를 306으로 밀어 올렸다. 바닥을 올리지 않고 그 파일에 의미를 적어 305로 되돌렸다. 본체 코드 52개에 의미를 적은 날에는 바닥을 253으로 내리고 그 이유를 바닥 파일에 적었다.</div></div><div class="card"><div class="hd"><span class="ix">03</span><h3>성공하면 깨지는 시험을 만들지 않는다</h3></div><p>데이터가 좋아졌을 때 실패하는 검사는 사람이 검사를 꺼 버리게 만든다.</p><div class="real"><b>실제로 난 일</b> — 시계열 이력이 중앙값 501행에서 1,500행으로 늘었을 때 CI가 빨개졌다. 나빠진 쪽만 막고, 좋아진 쪽은 일감으로 내도록 갈랐다.</div></div><div class="card"><div class="hd"><span class="ix">04</span><h3>선언과 실물을 대조한다</h3></div><p>문서에 적은 것이 사실인지 기계가 보게 한다. 숫자를 적으면 다시 세는 법을 같이 적는다.</p><div class="real"><b>실제로 난 일</b> — 안내문이 없는 스크립트를 가리켰고, 대장이 15일간 사라진 검사를 「있다」고 말했고, 제약 대장의 숫자가 16일 낡아 목표 하나가 이미 해소돼 있었다.</div></div><div class="card"><div class="hd"><span class="ix">05</span><h3>없는 것을 있다고 적지 않는다</h3></div><p>막을 방법이 없으면 「없음」으로 세고 바닥으로 관리한다. 그래야 숫자가 사실을 말한다.</p><div class="real"><b>실제로 난 일</b> — 결함 77건 중 3건은 막는 검사가 없다. 숨기지 않고 「안막힘 3」으로 세고 있다.</div></div></div>
+</div></details>
+</div></section>
+<section id="s4"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">기대효과</p>
+<h2>입증된 것과 기대하는 것을 갈라 적는다</h2>
+<p>이 줄을 흐리면 이 문서가 스스로 어기는 원칙이 된다 — <b>없는 것을 있다고 적지 않는다.</b> 왼쪽 칸은 개인 영역에서 <b>실제로 일어난 일</b>이고, 오른쪽 칸은 영업 영역에서 <b>기대하는 일</b>이다. 영업 자산은 아직 <b>0개</b>이므로 오른쪽은 전부 기대다.</p></div>
+<div class="scroll"><table style="min-width:620px"><caption>왼쪽은 명령으로 다시 셀 수 있는 것만 적었다. 오른쪽은 아직 셀 수 없다.</caption><thead><tr><th class="k">무엇이 달라지나</th><th class="proved">입증된 것 — 개인 영역에서 실제로 일어났다</th><th class="hoped">기대하는 것 — 영업 영역, 아직 0</th></tr></thead><tbody>
+<tr><td class="k">밀린 일이 눈에 보인다</td><td class="proved">예약 알림이 돌아 밀린 루틴을 아침에 먼저 짚는다. 예약이 실제로 <b>110~164분 늦게</b> 뜬다는 실측까지 원장에 적혀 있다 — 알림을 믿을 수 있는 만큼만 믿는다. 같은 알림 끝에 <b>태깅 상태 한 줄</b>(자산·의미·빈칸·검사 NG)이 붙고, 나빠지면 루틴이 없는 날에도 온다</td><td class="hoped">日報 초안과 팔로우업이 같은 자리에 뜬다</td></tr>
+<tr><td class="k">사고가 머지 전에 막힌다</td><td class="proved">시험 <b>634</b> 통과 · 바닥 <b><span data-measure="ledgers.floors.files">6</span>종</b>이 나빠짐을 막는다 · 결함 <span data-measure="ledgers.defects.total">77</span>건 중 <b><span data-measure="ledgers.defects.blocked">74</span>건</b>에 막는 검사가 붙어 있다 · 회사 자료는 검사 7이 원장 밖에서 막는다</td><td class="hoped">고객사 이름이 든 자료가 라벨 없이 들어가는 것을 막는다</td></tr>
+<tr><td class="k">낡은 숫자를 기계가 잡는다</td><td class="proved">관측일이 <b>16일</b> 전인 목표 하나가 실은 이미 해소돼 있었다. 사람이 아니라 검사가 그걸 짚었다</td><td class="hoped">활동보고에 적은 수치가 낡는 것을 잡는다</td></tr>
+<tr><td class="k">같은 낱말을 다르게 안 쓴다</td><td class="proved">어휘 <b><span data-measure="ledgers.vocab.total">104</span>개</b>가 정의와 함께 서 있고, 원장 필드 <b><span data-measure="ledgers.vocab.routine_fields">21</span>개 미선언 0</b>이다. 이게 없을 때 같은 낱말이 자리도 주제도 뜻했다</td><td class="hoped">「고객」 · 「案件」 · 「팔로우업」을 팀이 한 뜻으로 쓴다</td></tr>
+<tr><td class="k">맡길 범위가 분명해진다</td><td class="proved">자산 <span data-measure="assets.total">548</span>개 중 <b><span data-measure="assets.meaningful">543</span>개</b>에 근거를 단 의미가 적혔고(적은이 세션 <span data-measure="assets.authored_by.세션">543</span> · 사람이 확인한 것 <span data-measure="assets.authored_by.사람">0</span>), 민감도는 비공개 <span data-measure="assets.sensitivity.비공개">536</span> · 공개 <span data-measure="assets.sensitivity.공개">7</span>로 갈라져 있다</td><td class="hoped">영업 자료도 같은 라벨을 받고, 검사를 지나야 들어온다</td></tr>
+</tbody></table></div>
+<div class="callout warn"><span class="hd">절감 시간은 적지 않는다</span>
+<p>앞에 나온 <b>주당 <span data-measure="routines.weekly_hours">2.9</span>시간</b>은 「지금 이 일에 쓰는 시간」이지 <b>「줄인 시간」이 아니다.</b> 영업 자산이 0개인 지금 절감을 숫자로 말하면 그건 만들어 낸 숫자다. 줄었다고 말할 수 있는 때는 <b>영업 자료가 원장에 들어오고 같은 루틴을 다시 재 본 뒤</b>다.</p></div>
+<p class="thesis">그래서 이 프로젝트가 지금 팀에 주는 것은 <b>절감된 시간이 아니라 순서와 어휘</b>다. 그것만으로도 다음 사람은 우리가 낸 사고 다섯 개를 안 낸다.</p>
+</div></section>
+<section id="s5"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">대조</p>
+<h2>엔터프라이즈는 사람의 권한을,<br>우리는 데이터의 라벨을 통제한다</h2>
+<p>전자는 <b>조직에 강제할 수 있고</b> 후자는 못 한다. 대신 후자는 <b>플랜 없이 지금 돌고</b>, 무엇이 어떻게 통제되는지가 읽을 수 있는 텍스트로 레포에 남는다. 우리가 못 하는 둘도 「없음」으로 적었다.</p></div>
+<div class="scroll"><table><thead><tr><th class="k">통제하려는 것</th><th>엔터프라이즈 — 관리 콘솔</th><th>이 프로젝트 — 원장과 검사</th><th>되나</th></tr></thead><tbody><tr><td class="k">누가 무엇에 닿는가</td><td style="color:var(--muted)">SSO · SCIM · 역할 기반 접근제어(RBAC)</td><td>자산마다 <code>scope</code> · <code>locus</code> · <code>sensitivity</code> 라벨</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">어떤 도구·커넥터를 쓰는가</td><td style="color:var(--muted)">관리자가 조직 단위로 사전 승인, 도구별 권한</td><td>선별 등록 — 제안의 기본값이 <b>거부</b>다. 사람이 켜야 들어온다</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">민감 데이터 차단</td><td style="color:var(--muted)">커넥터가 원 시스템 권한을 따른다</td><td>두 겹 차단 — 폴더 id + 폴더·파일 이름. 그리고 검사 7 — 회사 자료는 원장에 들어오면 머지가 막힌다</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">무슨 일이 있었는가</td><td style="color:var(--muted)">Compliance API · 토큰 한도 · 활동 로그</td><td>원장 5종 + git 히스토리 — 누가·언제·왜가 커밋에 남는다</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">정책 위반 탐지</td><td style="color:var(--muted)">자동 플래그 · 컴플라이언스 대시보드</td><td>CLI <code>verify</code> 일곱 검사 + 검사 도구 <span data-measure="ledgers.tools.check">7</span>종. 어기면 머지가 막힌다</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">회귀 방지</td><td style="color:var(--muted)">해당 없음</td><td>바닥 래칫 <span data-measure="ledgers.floors.files">6</span>종 — 나빠지면 CI가 막고, 올리려면 사람이 이유를 적는다</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr><td class="k">데이터 보존·삭제</td><td style="color:var(--muted)">선택 삭제 · 보존 정책</td><td>사람 소유 파일 6종 불가침 + 백업 대장</td><td><span class="mark yes"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 6.5l4.5 4.5L14 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>있음</span></td></tr><tr class="absent"><td class="k">예산 통제</td><td style="color:var(--muted)">조직·채널별 토큰 한도</td><td>없다 — 개인 플랜에 그 손잡이가 없다</td><td><span class="mark no"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M1.5 1.5l10 10M11.5 1.5l-10 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>없음</span></td></tr><tr class="absent"><td class="k">조직 전체 강제</td><td style="color:var(--muted)">관리 정책을 전원에게 배포</td><td>없다 — 이 레포 안에서만 강제된다</td><td><span class="mark no"><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M1.5 1.5l10 10M11.5 1.5l-10 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>없음</span></td></tr></tbody></table></div>
+<p class="prose" style="font-size:14.5px;color:var(--muted)">조직 차원 통제가 필요하면 그건 플랜을 사야 하는 일이다. 하지만 「우리 팀 자료를 AI가 쓸 수 있게 정리하는 일」은 플랜 없이 지금 시작할 수 있다.</p>
+<details class="fold"><summary>이름이 같고 물건이 다르다 — Claude Tag와 혼동하지 않기</summary><div class="foldbody"><div class="prose"><p>「엔터프라이즈의 태그」를 찾으면 <a href="https://www.anthropic.com/news/introducing-claude-tag">Claude Tag</a>가 나온다. 원문을 확인했는데 우리가 만든 것과 다른 물건이다. 그대로 「엔터프라이즈 태그 솔루션을 참고했다」고 말하면 Claude Tag를 아는 사람이 안 맞는다고 본다.</p></div><div class="scroll"><table><caption>원문 기준 2026-09-23. Claude Tag는 베타라 바뀔 수 있다.</caption><thead><tr><th class="k"></th><th>Claude Tag <span style="font-weight:400;color:var(--muted)">(Enterprise·Team 베타)</span></th><th>이 프로젝트</th></tr></thead><tbody><tr><td class="k">무엇인가</td><td>슬랙에서 <code>@Claude</code>를 태그해 <b>일을 시키는</b> AI 팀원</td><td>내 데이터에 <b>라벨을 붙이는</b> 분류 원장</td></tr><tr><td class="k">태그의 대상</td><td><b>Claude를</b> 태그한다</td><td><b>파일과 기록을</b> 태그한다</td></tr><tr><td class="k">통제 단위</td><td><b>채널</b> — 관리자가 채널별 도구·데이터 접근을 정하고 기억도 그 채널에 갇힌다</td><td><b>자리(locus)</b> — 레포 · 기기 · Drive · 외부</td></tr><tr><td class="k">파일 분류</td><td>없다 — 원문에 그 기능이 없다</td><td>이게 본체다</td></tr><tr><td class="k">필요한 것</td><td>Enterprise 또는 Team 플랜</td><td>없음 — 개인 플랜에서 돈다</td></tr></tbody></table></div><div class="callout"><span class="hd">그런데 둘이 답하는 질문은 같다</span>
+<p>어떤 자리의 어떤 데이터에 AI가 닿게 할 것인가, 그리고 그것을 무엇으로 증명하는가. Claude Tag는 <b>채널</b>로, 엔터프라이즈 거버넌스는 <b>관리 콘솔</b>로 답한다. 우리는 둘 다 못 쓰므로 <b>원장과 검사</b>로 답했다.</p></div></div></details>
+</div></section>
+<section id="s6"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">숫자</p>
+<h2>지금 원장에 든 것</h2>
+<p><b>자동으로 도는 루틴은 <span data-measure="routines.total">22</span>개 중 <span data-measure="routines.invocation.자동">3</span>개뿐이다.</b> 이건 실패가 아니라 발견이다 — 자동 호출은 「길목」이 있는 곳에만 설 수 있다. 다른 자리를 넓힐 때 몇 개를 자동화할 수 있는지도 이것이 정한다.</p></div>
+<div class="scroll" style="min-width:0"><table style="min-width:420px"><tbody><tr><td class="k">자산</td><td class="n" style="white-space:normal"><span data-measure="assets.total">548</span>개 — 의미 적힘 <span data-measure="assets.meaningful">543</span> · 아직 <span data-measure="assets.unmeaning">5</span> (=바닥)</td></tr><tr><td class="k">자리 (locus)</td><td class="n" style="white-space:normal">repo <span data-measure="assets.locus.repo">490</span> · container <span data-measure="assets.locus.container">58</span> · desk 0 · external 0</td></tr><tr><td class="k">민감도</td><td class="n" style="white-space:normal">비공개 <span data-measure="assets.sensitivity.비공개">536</span> · 공개 <span data-measure="assets.sensitivity.공개">7</span> · 빈칸 <span data-measure="assets.sensitivity.빈칸">5</span></td></tr><tr><td class="k">적은이</td><td class="n" style="white-space:normal">세션 <span data-measure="assets.authored_by.세션">543</span> · 사람 <span data-measure="assets.authored_by.사람">0</span> — 세션이 근거를 달아 옮겨 적은 것과 사람이 확인한 것을 가른다(검사 4). 사람은 <code>tag confirm</code>으로만 는다</td></tr><tr><td class="k">소속</td><td class="n" style="white-space:normal">개인 <span data-measure="assets.affiliation.개인">548</span> · 회사 <span data-measure="assets.affiliation.회사">0</span> · 미정 <span data-measure="assets.affiliation.미정">0</span> — 회사 것은 원장에 못 들어온다(검사 7)</td></tr><tr><td class="k">어휘</td><td class="n" style="white-space:normal"><span data-measure="ledgers.vocab.total">104</span>개 · <span data-measure="ledgers.vocab.categories">17</span>갈래 (루틴필드 <span data-measure="ledgers.vocab.routine_fields">21</span> · 자리 10 · 자산접두 9 · 제약필드 7 …)</td></tr><tr><td class="k">루틴</td><td class="n" style="white-space:normal"><span data-measure="routines.total">22</span>개 — 개인 <span data-measure="routines.domain.개인">17</span> · 영업 <span data-measure="routines.domain.영업">3</span> · 백오피스 <span data-measure="routines.domain.백오피스">2</span> (수동 <span data-measure="routines.invocation.수동">19</span> · 자동 <span data-measure="routines.invocation.자동">3</span>)</td></tr><tr><td class="k">제약</td><td class="n" style="white-space:normal"><span data-measure="ledgers.constraints.total">17</span>건 — 바꿀 수 없는 것 <span data-measure="ledgers.constraints.FIXED">8</span> · 끌어올릴 것 <span data-measure="ledgers.constraints.GOAL">5</span> · 끝난 것 <span data-measure="ledgers.constraints.DONE">4</span></td></tr><tr><td class="k">결함</td><td class="n" style="white-space:normal"><span data-measure="ledgers.defects.total">77</span>건 — 막는 검사 있음 <span data-measure="ledgers.defects.blocked">74</span> · 없음 <span data-measure="ledgers.defects.unblocked">3</span></td></tr><tr><td class="k">용어 사전</td><td class="n" style="white-space:normal"><span data-measure="ledgers.terms.total">60</span>개</td></tr><tr><td class="k">파이프라인 그래프</td><td class="n" style="white-space:normal"><span data-measure="ledgers.graph.stages">94</span>단계 · 읽기 <span data-measure="ledgers.graph.reads">295</span> · 쓰기 <span data-measure="ledgers.graph.writes">120</span> · 어긋남 <span data-measure="ledgers.graph.mismatch">0</span></td></tr><tr><td class="k">시험</td><td class="n" style="white-space:normal">668 passed, 1 skipped</td></tr></tbody></table></div>
+<div class="prose stack-sm"><p style="font-size:14.5px;color:var(--muted)">모든 숫자는 레포에서 독립적으로 검산할 수 있다. 하나라도 다르면 이 페이지가 틀린 것이다.</p></div>
+<pre class="cmd">PYTHONPATH=src python3 -m multica_quant_ops.tagging.cli verify
+python3 tools/check_constraints_ledger.py
+python3 tools/check_defect_ledger.py
+python3 tools/check_ledger_fields.py
+python3 -m pytest -q</pre>
+</div></section>
+<section id="s7"><div class="stack">
+<div class="prose stack-sm">
+<p class="eyebrow">공백</p>
+<h2>숨기지 않고 — 적용 범위는 아직 한 영역이다</h2>
+<p>앞 절의 숫자는 좋아 보이지만, 자산 508개가 <b>전부 한 주제</b>다. 업무 영역은 어휘만 서 있다.</p></div>
+<div class="meters"><div class="meter"><div class="row"><span class="lab">주제 (scope)</span><span class="val">1 / 5</span><span class="why">선언한 5갈래 중 quant 하나만 쓰고 있다</span></div><div class="bar"><i class="low" style="width:20%"></i></div></div><div class="meter"><div class="row"><span class="lab">자리 (locus)</span><span class="val">2 / 4</span><span class="why">repo <span data-measure="assets.locus.repo">490</span> · container <span data-measure="assets.locus.container">58</span> · desk 0 · external 0</span></div><div class="bar"><i class="mid" style="width:50%"></i></div></div><div class="meter"><div class="row"><span class="lab">바깥 자리</span><span class="val">2 / 7</span><span class="why">레포와 기기만 원장에 닿았다</span></div><div class="bar"><i class="low" style="width:29%"></i></div></div></div>
+<div class="scroll"><table><tbody><tr><td class="k">자산이 전부 한 주제</td><td class="n">scope=quant <span data-measure="assets.scope.quant">548</span> / <span data-measure="assets.total">548</span></td><td style="color:var(--muted)">선언한 5갈래 중 1갈래만 쓰고 있다</td></tr><tr><td class="k">영업 자산 0개</td><td class="n">Drive <span data-measure="biz.counts.Drive_차단폴더">206</span> · 메일 <span data-measure="biz.counts.메일_보낸스레드_30일">74</span> · 일정 <span data-measure="biz.counts.일정_팔로우업_30일">6</span></td><td style="color:var(--muted)">원장에는 0, 개수만 센다 — 고객사 폴더 파일 · 30일 보낸 스레드 · 30일 팔로우업 일정</td></tr><tr><td class="k">Drive가 등록 대기</td><td class="n">파일 133 → 묶음 67 → 등록 0</td><td style="color:var(--muted)">제안이 전부 거부 상태. 사람의 답 한 번이 남았다</td></tr><tr><td class="k">기기 워크북</td><td class="n">예상 83 → 0</td><td style="color:var(--muted)">스크립트는 섰다. 기기에서 한 번 돌리는 일이 남았다</td></tr><tr><td class="k">루틴 포인터</td><td class="n"><span data-measure="pointers.distinct">5</span>종 · <span data-measure="pointers.unresolved">12</span>회 미해소</td><td style="color:var(--muted)">자산 원장이 아직 그 이름을 못 받는다</td></tr><tr><td class="k">루틴의 읽기·쓰기</td><td class="n"><span data-measure="routines.total">22</span>개 중 <span data-measure="routines.with_pointers">4</span>개만 있다</td><td style="color:var(--muted)">기계로 유도할 수 없음을 확인했다. 사람이 채울 일</td></tr></tbody></table></div>
+<div class="callout warn"><span class="hd">영업 자료는 원장에 들이지 않는다 — 개수만 둔다</span>
+<p>영업 자료에는 고객사 이름과 담당자가 들어가고, <b>파일명·일정 제목 같은 메타데이터에도</b> 들어간다. 이 레포는 개인 계정 소유라 회사 통제가 닿지 않으므로, 회사 자료는 <b>원장에 한 줄도 들이지 않고 자리별 개수만</b> 둔다. 그걸 약속이 아니라 코드로 막는 것이 <b>검사 7</b>이다 — 회사 소속이나 「기밀」 자산이 원장에 들어오면 머지가 막히고, 걸린 자산의 이름은 로그에도 찍지 않는다. 폴더 id와 이름 두 겹 차단도 그대로 둔다.</p></div>
+<figure><div class="svgbox"><svg viewBox="0 0 960 250" role="img" aria-label="지켜야 하는 순서는 검사 · 내보내기 · 스캔 · 원장이고, 뒤집으면 검사가 마지막에 와서 첫 스캔에 고객사 이름이 이미 나간다."><defs><marker id="oh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="ohk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="edgeKeyFill"/></marker></defs><text x="10" y="28" font-size="11.5" font-weight="600" class="edgeLabel">지켜야 하는 순서</text><rect x="10" y="40" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="110" y="62" text-anchor="middle" font-size="13" class="flowLabel">검사</text><text x="110" y="79" text-anchor="middle" font-size="10.5" class="flowSub">민감도 필수</text><line x1="214" y1="66" x2="245" y2="66" class="edge" stroke-width="1.6" marker-end="url(#oh)"/><rect x="254" y="40" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="354" y="62" text-anchor="middle" font-size="13" class="flowLabel">내보내기</text><text x="354" y="79" text-anchor="middle" font-size="10.5" class="flowSub">메타데이터만</text><line x1="458" y1="66" x2="489" y2="66" class="edge" stroke-width="1.6" marker-end="url(#oh)"/><rect x="498" y="40" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="598" y="62" text-anchor="middle" font-size="13" class="flowLabel">스캔</text><text x="598" y="79" text-anchor="middle" font-size="10.5" class="flowSub">포인터로</text><line x1="702" y1="66" x2="733" y2="66" class="edge" stroke-width="1.6" marker-end="url(#oh)"/><rect x="742" y="40" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="842" y="62" text-anchor="middle" font-size="13" class="flowLabel">원장에 들인다</text><text x="842" y="79" text-anchor="middle" font-size="10.5" class="flowSub">라벨이 붙는다</text><text x="10" y="156" font-size="11.5" font-weight="600" class="edgeLabelKey">뒤집으면 — 첫 스캔이 곧 유출</text><rect x="10" y="168" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="110" y="199" text-anchor="middle" font-size="13" class="flowLabel">내보내기</text><line x1="214" y1="194" x2="245" y2="194" class="edgeKey" stroke-width="1.6" marker-end="url(#ohk)"/><rect x="254" y="168" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="354" y="199" text-anchor="middle" font-size="13" class="flowLabel">스캔</text><line x1="458" y1="194" x2="489" y2="194" class="edgeKey" stroke-width="1.6" marker-end="url(#ohk)"/><rect x="498" y="168" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="598" y="199" text-anchor="middle" font-size="13" class="flowLabel">원장에 들인다</text><line x1="702" y1="194" x2="733" y2="194" class="edgeKey" stroke-width="1.6" marker-end="url(#ohk)"/><rect x="742" y="168" width="200" height="52" rx="8" class="flowNode" stroke-width="1.2"/><text x="842" y="190" text-anchor="middle" font-size="13" class="flowLabel">검사</text><text x="842" y="207" text-anchor="middle" font-size="10.5" class="flowSub">뒤늦게</text><line x1="354" y1="224" x2="354" y2="236" class="edgeKey" stroke-width="1.6" marker-end="url(#ohk)"/><text x="366" y="236" font-size="11" class="edgeLabelKey" font-weight="600">고객사 이름이 이미 나갔다</text></svg></div><figcaption>같은 네 단계인데 순서만 다르다. 아래 줄에서는 검사가 마지막에 오므로 <b>첫 스캔이 곧 유출</b>이 된다 — 되돌릴 수 없는 종류의 실수라, 이 순서가 이 시스템에서 가장 단단하게 박아 둔 규칙이다.</figcaption></figure>
+<div class="prose stack-sm"><p class="eyebrow">다음 순서</p><h2>순서가 정해져 있다 — 위에서 아래로만 열린다</h2><p>가장 아래 <b>내보내기</b>를 먼저 하고 싶어지지만, 검사가 서기 전에 열면 위 그림의 아래 줄이 된다. <b>검사 7이 섰으므로</b> 이제 영업 자료는 이름 없이 <b>개수만</b> 센다.</p></div><div class="card"><h3>이 프로젝트의 다음 순서</h3><ol class="steps"><li><span class="no">1</span><div class="bd"><b>기기 스캔 스크립트를 세웠다 — 첫 실행이 남았다</b><span>안내문이 가리키던 scan-desk.ps1을 만들었다. 목록만 내보내고, 차단 낱말은 Drive와 같은 목록을 쓴다</span></div><span class="sz human">사람</span></li><li><span class="no">2</span><div class="bd"><b>Drive 67줄에 사람이 답한다</b><span>파이프가 유일하게 끝까지 뚫린 곳. 「전부 아니오」도 답이다. 제목만 보고 가른 기계 추천판(들인다 후보 36 · 들이지 않기 23 · 사람 판단 8)을 옆에 두었고, 답 칸은 비워 두었다</span></div><span class="sz human">사람</span></li><li><span class="no">3</span><div class="bd"><b>소속 축을 세웠다 — 회사 · 개인 · 미정</b><span>scope는 N:M이라 그대로 두고, 1:1인 소속을 따로 계산한다. 지금 <span data-measure="assets.affiliation.개인">548</span>개 전부 개인</span></div><span class="sz small">완료</span></li><li><span class="no">4</span><div class="bd"><b>영업 포인터 5종은 자산으로 들이지 않았다</b><span>소속이 회사라 검사 7이 막는다. 대신 아래 개수 요약으로 이었다</span></div><span class="sz small">완료</span></li><li><span class="no">5</span><div class="bd"><b>검사 7을 세웠다 — 회사 자료 · 기밀</b><span>회사 것은 원장에 못 들어오고 개수만 둔다. 일부러 넣으면 머지가 막히는 것을 확인했다</span></div><span class="sz small">완료</span></li><li><span class="no">6</span><div class="bd"><b>영업은 개수만 센다 — Drive · 메일 · 일정</b><span>고객사 폴더 파일 <span data-measure="biz.counts.Drive_차단폴더">206</span> · 30일 보낸 스레드 <span data-measure="biz.counts.메일_보낸스레드_30일">74</span> · 30일 팔로우업 일정 <span data-measure="biz.counts.일정_팔로우업_30일">6</span>. 파일에는 정해진 갈래의 정수만 올 수 있고, 아침 알림에 같이 간다. Slack은 아직이다</span></div><span class="sz small">완료</span></li><li><span class="no">7</span><div class="bd"><b>의미 빈칸을 근거와 함께 줄였다 — 305에서 <span data-measure="assets.unmeaning">5</span></b><span>디렉터리 하나씩, 파일이 스스로 적은 머리글·docstring·만드는 쪽 코드만 옮겼고 행마다 근거를 달았다. 지어낸 것은 없다. 남은 것은 기기에만 있어 레포가 내용을 모르는 「설명없음」이라 사람이 답해야 줄어든다. 바닥도 같이 내렸다</span></div><span class="sz small">완료</span></li></ol></div>
+</div></section>
+<footer>
+<p class="thesis" style="margin-bottom:18px">AI에게 일을 맡기려면, 자료가 <b>어디 있고</b> · <b>무엇에 대한 것이고</b> · <b>맡겨도 되는지</b>를 기계가 먼저 알아야 한다. 그 라벨을 붙이고, 라벨이 맞는지 지키는 일이다.</p>
+<p><b>이 페이지가 정본이다.</b> 이 페이지의 소스는 레포의 <code>share/개인데이터태깅_정본.html</code>이고, 설명 원문은 <code>docs/개인데이터태깅_팀공유가이드_20260923.md</code>다 — <b>숫자가 갈라지면 그 파일이 맞다.</b> 「할 일」 절의 프롬프트 넷은 <code>share/팀공유_도메인날리지/튜닝프롬프트/</code>가 원본이고, 갈라지면 <code>tools/check_share_prompts.py</code>가 <b>글자까지</b> 잡는다. 먼저 만든 Docs 초안과 디자인 캔버스는 이 페이지로 대체된다.</p>
+<p style="margin-top:10px">잰 날 <b>2026-09-23</b> · Claude Tag 서술은 같은 날 원문 기준이다(베타라 바뀔 수 있다). 자산과 루틴이 늘면 이 숫자는 낡는다 — 위의 명령이 다시 세는 법이다.</p>
+<p style="margin-top:10px"><b>물어볼 것 하나만 남긴다</b> — 「내 업무 자료가 몇 군데에 있나, 그중 고객사 이름이 든 자리는 어디인가.」 그 답을 가져오면 다음은 같이 짠다.</p>
+</footer></div>

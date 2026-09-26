@@ -45,6 +45,10 @@ from multica_quant_ops.slack_notify import (
     load_calendar,
 )
 
+# 덧붙인 글에 이 낱말로 시작하는 줄이 있으면 「알릴 것이 있다」로 본다 (tagging.stats.WARN과 같은 값).
+# 여기서 tagging을 불러오지 않는다 — 알림 모듈이 태깅 패키지에 묶이면 둘 중 하나만 고칠 수 없다.
+WARN = "주의:"
+
 ENV_DISCORD = "DISCORD_WEBHOOK_URL"
 ENV_SLACK = "SLACK_WEBHOOK_URL"
 
@@ -126,6 +130,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="알릴 것이 하나도 없으면 보내지 않습니다 (예약에서 쓰기 좋습니다)",
     )
+    ap.add_argument(
+        "--append",
+        type=Path,
+        default=None,
+        help="본문 끝에 붙일 글 (예: `tagging.cli stats --digest` 출력). "
+        f"「{WARN}」 줄이 있으면 루틴이 없는 날에도 보냅니다",
+    )
     return ap.parse_args(argv)
 
 
@@ -138,7 +149,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"보내지 않았습니다: {error}")
         return 1
 
-    if args.quiet_when_empty and "오늘 잡힌 루틴이 없습니다." in text:
+    extra = ""
+    if args.append is not None:
+        # 덧붙일 글이 없어도 루틴 알림은 간다 — 곁가지가 본줄기를 막으면 안 된다.
+        if args.append.exists():
+            extra = args.append.read_text(encoding="utf-8").strip()
+        else:
+            print(f"덧붙일 글 {args.append} 이 없어 루틴만 보냅니다.")
+    warned = WARN in extra
+    if extra:
+        text = f"{text}\n\n{extra}"
+
+    if args.quiet_when_empty and "오늘 잡힌 루틴이 없습니다." in text and not warned:
         print("알릴 것이 없어 보내지 않았습니다.")
         return 0
 
