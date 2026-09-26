@@ -1,0 +1,687 @@
+{
+  "_note": "워크북 통화와 시세 피드 통화가 같을 때만 현재가 여력을 계산한다. 다르면 공란 — 환산하지 않는다. 종목이 늘거나 상장시장·ADR 비율이 바뀌면 build_price_keys.py를 다시 돌린다(EXCEPTIONS는 손으로 유지).",
+  "generated": "2026-09-26",
+  "sources": [
+    "valuation_manifest.json",
+    "pipeline/out/prices.csv",
+    "watchlist_priceonly.csv"
+  ],
+  "tickers": {
+    "AAPL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "AAPL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ALAB": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ALAB",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "AMZN": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "AMZN",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ARQQ": {
+      "workbook_cur": "USD",
+      "price_source": "watchlist",
+      "price_symbol": "ARQQ",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "AVGO": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "AVGO",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "CRWD": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "CRWD",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "FORM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "FORM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "GOOGL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "GOOGL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MRVL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "MRVL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MSFT": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "MSFT",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "NTSK": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "NTSK",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "NVTS": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "NVTS",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ON": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ON",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ORCL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ORCL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PANW": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PANW",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PATH": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PATH",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PLTR": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PLTR",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PTC": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PTC",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "QCOM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "QCOM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "RMBS": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "RMBS",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "TENB": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "TENB",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "2802": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "2802",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "4004": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "4004",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "5801": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "5801",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "5802": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "5802",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "6268": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "6268",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "6324": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "6324",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "6503": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "6503",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "6674": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "6674",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "6762": {
+      "workbook_cur": "JPY",
+      "price_source": "watchlist",
+      "price_symbol": "6762",
+      "price_cur": "JPY",
+      "comparable": true,
+      "note": ""
+    },
+    "ATI": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ATI",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "AVAV": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "AVAV",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ETN": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ETN",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "LHX": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "LHX",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MP": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "MP",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "AAOI": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "AAOI",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ANET": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ANET",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "COHR": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "COHR",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "COIN": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "COIN",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "CRCL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "CRCL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "GLW": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "GLW",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "HOOD": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "HOOD",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "IONQ": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "IONQ",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "JPM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "JPM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MUFG": {
+      "workbook_cur": "JPY",
+      "price_source": "prices",
+      "price_symbol": "MUFG",
+      "price_cur": "USD",
+      "comparable": false,
+      "note": "워크북은 도쿄증권거래소 원주(8306) 엔화 기준, 시세 피드는 뉴욕증권거래소 ADR 달러(구글심볼 MUFG). 통화·상장시장이 모두 달라 현재가 여력을 계산하지 않는다(환산도 하지 않는다). MUFG의 현재가 여력이 필요하면 도쿄 원주 시세를 별도 피드로 추가해야 한다 — 2026-09-05 그룹요약 작성 중 +16,847%라는 값이 나와 발견한 실사고."
+    },
+    "QBTS": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "QBTS",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "RGTI": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "RGTI",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "RKLB": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "RKLB",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "SOFI": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "SOFI",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "SPCX": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "SPCX",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "VRT": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "VRT",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "BE": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "BE",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "BKR": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "BKR",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "BWXT": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "BWXT",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ENPH": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ENPH",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "LEU": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "LEU",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "NEE": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "NEE",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "OII": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "OII",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "OKLO": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "OKLO",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PLUG": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PLUG",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "QS": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "QS",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "TSLA": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "TSLA",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "XOM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "XOM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "ABT": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "ABT",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "BEAM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "BEAM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "CRSP": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "CRSP",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "INSM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "INSM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "JNJ": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "JNJ",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "LLY": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "LLY",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MDT": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "MDT",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "MRK": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "MRK",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "NRIX": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "NRIX",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "NTRA": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "NTRA",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PFE": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PFE",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "PSNL": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "PSNL",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "RVMD": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "RVMD",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "TEM": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "TEM",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "TWST": {
+      "workbook_cur": "USD",
+      "price_source": "prices",
+      "price_symbol": "TWST",
+      "price_cur": "USD",
+      "comparable": true,
+      "note": ""
+    },
+    "009540": {
+      "workbook_cur": "KRW",
+      "price_source": "watchlist",
+      "price_symbol": "009540",
+      "price_cur": "KRW",
+      "comparable": true,
+      "note": ""
+    },
+    "010140": {
+      "workbook_cur": "KRW",
+      "price_source": "watchlist",
+      "price_symbol": "010140",
+      "price_cur": "KRW",
+      "comparable": true,
+      "note": ""
+    },
+    "012450": {
+      "workbook_cur": "KRW",
+      "price_source": "watchlist",
+      "price_symbol": "012450",
+      "price_cur": "KRW",
+      "comparable": true,
+      "note": ""
+    },
+    "022100": {
+      "workbook_cur": "KRW",
+      "price_source": "watchlist",
+      "price_symbol": "022100",
+      "price_cur": "KRW",
+      "comparable": true,
+      "note": ""
+    },
+    "307950": {
+      "workbook_cur": "KRW",
+      "price_source": "watchlist",
+      "price_symbol": "307950",
+      "price_cur": "KRW",
+      "comparable": true,
+      "note": ""
+    }
+  },
+  "_예약된_예외": {
+    "CCJ": {
+      "comparable": false,
+      "note": "재무제표는 캐나다달러(CAD, IFRS 40-F/6-K), 시세 피드는 뉴욕증권거래소 USD. 통화가 달라 현재가 여력을 계산하지 않는다(환산도 하지 않는다). CCJ의 현재가 여력이 필요하면 CAD/USD 환산을 명시적으로 설계해 넣어야 한다 — MUFG와 달리 값이 그럴듯해 보여서 눈으로는 안 잡힌다.",
+      "사유": "아직 밸류에이션 워크북이 없어 tickers에 안 들어감"
+    }
+  },
+  "_벤치마크": {
+    "SPY": {
+      "note": "9aj층 판정 성과표의 참고 기준선(S&P 500 ETF). av_collect.py가 prices_av/_bench_SPY.csv로 받는다 — '_' 접두라 s1_normalize·유니버스·팩터에 절대 안 들어간다. 주 기준선은 유니버스 동일가중(EW)이고 SPY는 '이 유니버스에 있을 가치가 있었나'만 답한다. 2026-09-11 신설 · QQQ는 검수에서 제외(EW와 SPY 사이 값을 하나 더 얹을 뿐)."
+    }
+  }
+}

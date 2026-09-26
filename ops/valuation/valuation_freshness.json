@@ -1,0 +1,671 @@
+{
+ "generated": "2026-09-26",
+ "stale_review_days": 90,
+ "stale_expire_days": 180,
+ "tickers": {
+  "AAPL": {
+   "price_ref": 319.97,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 324.53,
+   "event": ""
+  },
+  "ALAB": {
+   "price_ref": 310.4,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 389.95,
+   "event": ""
+  },
+  "AMZN": {
+   "price_ref": 258.51,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 328.17,
+   "event": ""
+  },
+  "ARQQ": {
+   "price_ref": 21.37,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 50.0,
+   "event": ""
+  },
+  "AVGO": {
+   "price_ref": 357.9,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 533.41,
+   "event": ""
+  },
+  "CRWD": {
+   "price_ref": 213.1,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 226.57,
+   "event": ""
+  },
+  "FORM": {
+   "price_ref": 103.9,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 138.63,
+   "event": ""
+  },
+  "GOOGL": {
+   "price_ref": 338.46,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 428.07,
+   "event": ""
+  },
+  "MRVL": {
+   "price_ref": 223.55,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 284.8,
+   "event": ""
+  },
+  "MSFT": {
+   "price_ref": 499.7,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 571.38,
+   "event": ""
+  },
+  "NTSK": {
+   "price_ref": 13.94,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 18.81,
+   "event": ""
+  },
+  "NVTS": {
+   "price_ref": 11.8,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 14.08,
+   "event": ""
+  },
+  "ON": {
+   "price_ref": 74.38,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 107.68,
+   "event": ""
+  },
+  "ORCL": {
+   "price_ref": 158.78,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 242.69,
+   "event": ""
+  },
+  "PANW": {
+   "price_ref": 333.26,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 390.5,
+   "event": ""
+  },
+  "PATH": {
+   "price_ref": 15.19,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 16.47,
+   "event": ""
+  },
+  "PLTR": {
+   "price_ref": 174.33,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 191.68,
+   "event": ""
+  },
+  "PTC": {
+   "price_ref": 141.02,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 173.35,
+   "event": ""
+  },
+  "QCOM": {
+   "price_ref": 168.74,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 193.1,
+   "event": ""
+  },
+  "RMBS": {
+   "price_ref": 85.46,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 147.5,
+   "event": ""
+  },
+  "TENB": {
+   "price_ref": 34.25,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 35.35,
+   "event": ""
+  },
+  "2802": {
+   "price_ref": 5321.0,
+   "price_ref_date": "2026-09-05",
+   "age_days": 21,
+   "stage": "",
+   "consensus_base": 6053.6,
+   "event": ""
+  },
+  "4004": {
+   "price_ref": 15285.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 22313.0,
+   "event": ""
+  },
+  "5801": {
+   "price_ref": 3752.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 6750.0,
+   "event": ""
+  },
+  "5802": {
+   "price_ref": 2146.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 3662.0,
+   "event": ""
+  },
+  "6268": {
+   "price_ref": 4347.0,
+   "price_ref_date": "2026-09-03",
+   "age_days": 23,
+   "stage": "",
+   "consensus_base": 4347.0,
+   "event": ""
+  },
+  "6324": {
+   "price_ref": 7770.0,
+   "price_ref_date": "2026-09-05",
+   "age_days": 21,
+   "stage": "",
+   "consensus_base": 5746.4,
+   "event": ""
+  },
+  "6503": {
+   "price_ref": 5268.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 6892.0,
+   "event": ""
+  },
+  "6674": {
+   "price_ref": 5034.0,
+   "price_ref_date": "2026-09-03",
+   "age_days": 23,
+   "stage": "",
+   "consensus_base": 5034.0,
+   "event": ""
+  },
+  "6762": {
+   "price_ref": 2861.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 4217.0,
+   "event": ""
+  },
+  "ATI": {
+   "price_ref": 210.61,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 248.44,
+   "event": ""
+  },
+  "AVAV": {
+   "price_ref": 144.65,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 225.77,
+   "event": ""
+  },
+  "ETN": {
+   "price_ref": 410.85,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 475.57,
+   "event": ""
+  },
+  "LHX": {
+   "price_ref": 256.45,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 344.54,
+   "event": ""
+  },
+  "MP": {
+   "price_ref": 54.53,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 75.38,
+   "event": ""
+  },
+  "AAOI": {
+   "price_ref": 105.53,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 163.4,
+   "event": ""
+  },
+  "ANET": {
+   "price_ref": 193.78,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 241.04,
+   "event": ""
+  },
+  "COHR": {
+   "price_ref": 281.86,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 415.36,
+   "event": ""
+  },
+  "COIN": {
+   "price_ref": 184.64,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 199.07,
+   "event": ""
+  },
+  "CRCL": {
+   "price_ref": 102.05,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 103.55,
+   "event": ""
+  },
+  "GLW": {
+   "price_ref": 154.3,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 191.4,
+   "event": ""
+  },
+  "HOOD": {
+   "price_ref": 122.11,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 122.51,
+   "event": ""
+  },
+  "IONQ": {
+   "price_ref": 44.86,
+   "price_ref_date": "2026-08-21",
+   "age_days": 36,
+   "stage": "",
+   "consensus_base": 67.68,
+   "event": ""
+  },
+  "JPM": {
+   "price_ref": 358.64,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": null,
+   "event": ""
+  },
+  "MUFG": {
+   "price_ref": 3529.0,
+   "price_ref_date": "2026-08-25",
+   "age_days": 32,
+   "stage": "",
+   "consensus_base": null,
+   "event": ""
+  },
+  "QBTS": {
+   "price_ref": 16.58,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 35.24,
+   "event": ""
+  },
+  "RGTI": {
+   "price_ref": 15.2,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 28.81,
+   "event": ""
+  },
+  "RKLB": {
+   "price_ref": 64.26,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 112.65,
+   "event": ""
+  },
+  "SOFI": {
+   "price_ref": 18.22,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 20.26,
+   "event": ""
+  },
+  "SPCX": {
+   "price_ref": 138.45,
+   "price_ref_date": "2026-08-25",
+   "age_days": 32,
+   "stage": "",
+   "consensus_base": 216.33,
+   "event": ""
+  },
+  "VRT": {
+   "price_ref": 295.63,
+   "price_ref_date": "2026-08-17",
+   "age_days": 40,
+   "stage": "",
+   "consensus_base": 338.15,
+   "event": ""
+  },
+  "BE": {
+   "price_ref": 252.87,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 275.08,
+   "event": ""
+  },
+  "BKR": {
+   "price_ref": 63.5,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 72.13,
+   "event": ""
+  },
+  "BWXT": {
+   "price_ref": 159.4,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 228.88,
+   "event": ""
+  },
+  "ENPH": {
+   "price_ref": 36.37,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 47.13,
+   "event": ""
+  },
+  "LEU": {
+   "price_ref": 169.3,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 248.28,
+   "event": ""
+  },
+  "NEE": {
+   "price_ref": 83.43,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 98.39,
+   "event": ""
+  },
+  "OII": {
+   "price_ref": 51.4,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 46.0,
+   "event": ""
+  },
+  "OKLO": {
+   "price_ref": 41.27,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 79.88,
+   "event": ""
+  },
+  "PLUG": {
+   "price_ref": 2.17,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 3.55,
+   "event": ""
+  },
+  "QS": {
+   "price_ref": 5.48,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 6.66,
+   "event": ""
+  },
+  "TSLA": {
+   "price_ref": 354.08,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 390.09,
+   "event": ""
+  },
+  "XOM": {
+   "price_ref": 159.47,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 169.68,
+   "event": ""
+  },
+  "ABT": {
+   "price_ref": 108.33,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 120.2,
+   "event": ""
+  },
+  "BEAM": {
+   "price_ref": 29.84,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 59.0,
+   "event": ""
+  },
+  "CRSP": {
+   "price_ref": 55.79,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 87.56,
+   "event": ""
+  },
+  "INSM": {
+   "price_ref": 126.29,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 200.18,
+   "event": ""
+  },
+  "JNJ": {
+   "price_ref": 275.23,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 275.64,
+   "event": ""
+  },
+  "LLY": {
+   "price_ref": 1149.36,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 1315.04,
+   "event": ""
+  },
+  "MDT": {
+   "price_ref": 94.17,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 104.76,
+   "event": ""
+  },
+  "MRK": {
+   "price_ref": 156.45,
+   "price_ref_date": "2026-08-25",
+   "age_days": 32,
+   "stage": "",
+   "consensus_base": 147.77,
+   "event": ""
+  },
+  "NRIX": {
+   "price_ref": 25.32,
+   "price_ref_date": "2026-09-03",
+   "age_days": 23,
+   "stage": "",
+   "consensus_base": 33.93,
+   "event": ""
+  },
+  "NTRA": {
+   "price_ref": 328.18,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 336.74,
+   "event": ""
+  },
+  "PFE": {
+   "price_ref": 28.45,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 28.61,
+   "event": ""
+  },
+  "PSNL": {
+   "price_ref": 17.05,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 15.44,
+   "event": ""
+  },
+  "RVMD": {
+   "price_ref": 210.02,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 248.77,
+   "event": ""
+  },
+  "TEM": {
+   "price_ref": 64.62,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 65.79,
+   "event": ""
+  },
+  "TWST": {
+   "price_ref": 124.72,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 105.3,
+   "event": ""
+  },
+  "009540": {
+   "price_ref": 328000.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 581200.0,
+   "event": ""
+  },
+  "010140": {
+   "price_ref": 21400.0,
+   "price_ref_date": "2026-09-04",
+   "age_days": 22,
+   "stage": "",
+   "consensus_base": 35000.0,
+   "event": ""
+  },
+  "012450": {
+   "price_ref": 1017000.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 1580833.0,
+   "event": ""
+  },
+  "022100": {
+   "price_ref": 21000.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 27000.0,
+   "event": ""
+  },
+  "307950": {
+   "price_ref": 386500.0,
+   "price_ref_date": "2026-09-02",
+   "age_days": 24,
+   "stage": "",
+   "consensus_base": 519000.0,
+   "event": ""
+  }
+ }
+}

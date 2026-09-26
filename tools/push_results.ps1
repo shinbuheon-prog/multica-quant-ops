@@ -7,19 +7,27 @@ Set-Location "C:\Users\shin.buheon\projects\multica-quant-ops"
 Remove-Item .git\index.lock -ErrorAction SilentlyContinue
 
 $files = @(
+  # 파이프라인 결과 (시트가 GitHub에서 받는 두 파일)
   "ops/fundamentals/sheet_export.csv",
-  "ops/ledgers/watchlist_priceonly_export.csv"
+  "ops/ledgers/watchlist_priceonly_export.csv",
+  # 파이프라인 입력 — 사람 소유 파일의 레포 사본 (목요일 Actions가 정본을 만들려면 최신이어야 한다)
+  "ops/ledgers/judgment_scores.csv", "ops/ledgers/core_watch.csv",
+  "ops/ledgers/deep_analysis_index.csv", "ops/ledgers/watchlist_priceonly.csv",
+  # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
+  "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
+  "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"
 )
 $files += Get-ChildItem gas -Filter "Code_v*.gs.txt" | ForEach-Object { "gas/" + $_.Name }
+$files = $files | Where-Object { Test-Path $_ }
 
 git add -- $files
 $staged = git diff --cached --name-only
 if (-not $staged) { Write-Host "바뀐 결과 파일이 없습니다 — 커밋할 것 없음."; exit 0 }
 Write-Host "커밋할 파일:"; $staged | ForEach-Object { Write-Host "  $_" }
 
-$rows = (Get-Content "ops/fundamentals/sheet_export.csv" | Measure-Object -Line).Lines - 1
 $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
-git commit -m "pipeline 결과 $stamp · sheet_export ${rows}행" | Out-Null
+$names = ($staged | ForEach-Object { Split-Path $_ -Leaf }) -join " · "
+git commit -m "push_results $stamp — $names" | Out-Null
 
 for ($i = 1; $i -le 3; $i++) {
   git pull --rebase --autostash
