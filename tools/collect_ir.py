@@ -60,7 +60,7 @@ def get(url, binary=False, timeout=60):
 
 # ───────────────────────── HTML → 텍스트
 class _Text(HTMLParser):
-    SKIP = {'script', 'style', 'head', 'title'}
+    SKIP = {'script', 'style', 'head', 'title', 'ix:header'}   # ix:header = 인라인 XBRL 숨은 머리(화면에 안 보이는 태그 덩어리 — AAPL 10-Q 첫머리 「false2026Q3…」)
     BLOCK = {'p', 'div', 'br', 'tr', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'section'}
 
     def __init__(self):
@@ -151,7 +151,7 @@ def sec_exhibit_99(cik10, accn, fetch_json):
         return None
     names = [it.get('name', '') for it in (idx.get('directory') or {}).get('item', [])]
     for n in names:
-        if re.search(r'ex[-_]?99', n, re.I) and n.lower().endswith(('.htm', '.html')):
+        if re.search(r'ex(hibit)?[-_]?99', n, re.I) and n.lower().endswith(('.htm', '.html')):   # ex99-1 · ex991 · exhibit991 · xex991
             return n
     return None
 
@@ -282,6 +282,7 @@ def self_test():
     import tempfile
     print('■ 자체검사')
     chk('HTML → 텍스트 (태그·스크립트 제거, 블록 줄바꿈)', html_to_text('<html><head><title>x</title><script>1</script></head><body><p>Revenue&nbsp;grew</p><div>10%</div></body></html>'), 'Revenue grew\n\n10%')
+    chk('인라인 XBRL 숨은 머리(ix:header)는 버린다', html_to_text('<body><div><ix:header>false2026Q3hidden</ix:header></div><p>Body</p></body>'), 'Body')
     doc = {'filings': {'recent': {'form': ['8-K', '10-Q', '8-K', '10-K', '10-Q'], 'accessionNumber': ['a1', 'a2', 'a3', 'a4', 'a5'],
                                   'filingDate': ['2026-08-01', '2026-07-30', '2026-05-01', '2026-02-01', '2025-11-01'],
                                   'reportDate': ['2026-07-31', '2026-06-30', '2026-04-30', '2025-12-31', '2025-09-30'],
