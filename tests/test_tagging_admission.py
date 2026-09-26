@@ -165,7 +165,7 @@ def test_admit_from은_null이_남으면_아무것도_안_쓴다(tmp_path: Path,
     err = capsys.readouterr().err
     assert code == 1
     assert "거부" in err
-    assert "67개" in err
+    assert "63개" in err  # 실물 drive.json 묶음 수 — 09-26 회사 묶음 4개를 떨궈 67 → 63
     assert registry.read_bytes() == before
 
 
