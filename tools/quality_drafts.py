@@ -148,8 +148,9 @@ def axis_note(ax, bands, limit=420):
     head = f"[{band_of(float(sc), bands) if sc is not None else '—'} · 확신 {ax.get('confidence', '?')}] "
     ev = ax.get('numeric_evidence') or []
     tail = ' ‖ '.join(e.get('value', '') for e in ev[:2])
-    txt = head + (ax.get('narrative') or '') + (('\n근거: ' + tail) if tail else '')
-    return txt[:limit]
+    # 줄바꿈 금지 — Apps Script Utilities.parseCsv 는 따옴표 안 줄바꿈에서 행을 끊는다(2026-09-27 실측: 6행 중 1행만 남음).
+    txt = head + (ax.get('narrative') or '') + ((' ‖ 근거: ' + tail) if tail else '')
+    return txt.replace('\r', ' ').replace('\n', ' ')[:limit]
 
 
 def load_ir_docs(path=IR_INDEX):
@@ -348,6 +349,7 @@ def self_test():
         chk('drafts.csv 한 줄 · 비적용 축은 「비적용」', (len(rows), rows[0]['축_유닛이코노믹스'], rows[0]['검사']), (1, '비적용', 'OK'))
         chk('위치 = 등급 + 기존 분포 상위 % (1.5 → 중상, 1.9·1.7 위 → 상위 50%, 빈 값 제외 4종목)', rows[0]['위치'], '중상 · 상위 50% (기존 4종목)')
         chk('축 근거 메모 = [등급·확신] 서술 + 근거 · 비적용은 이유', (rows[0]['근거_해자'].startswith('[중상 · 확신 ?] x'), '상위 2개 고객 43%' in rows[0]['근거_해자'], rows[0]['근거_유닛이코노믹스']), (True, True, '비적용 — 제조업 — 구독형 아님'))
+        chk('CSV 칸에 줄바꿈이 없다(시트 파서가 행을 끊는다)', any('\n' in str(v) for r in rows for v in r.values()), False)
         chk('등급·모집단 파일이 없으면 위치는 빈칸(지어내지 않음)', build(dd, os.path.join(td, 'd2.csv'), ir_index=os.path.join(td, 'none.csv'), rubric=os.path.join(td, 'no.json'), judgment=os.path.join(td, 'no.csv'))[0]['위치'], '')
         ap = os.path.join(td, 'approvals.csv')
         with open(ap, 'w', encoding='utf-8', newline='') as f:
