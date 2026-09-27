@@ -1,0 +1,91 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.20.2 — 파일 **맨 끝에** 붙이는 판 (2026-09-27 밤) · 「투자대기」 v2.1 — 저평가 축을 둘로(내재 · 이력)
+   ★ 왜 (사용자 「A 진행」: 저평가 축 보강)
+     v2의 「저평가」는 워크북 보수 내재가치 대비라 우량주에선 거의 안 켜졌다(70종목 여력 중앙값 −46%).
+     v2.1은 그 회사 **자신의 3년 이력** 대비 TTM P/S·P/E 백분위(tools/hist_multiples.py → ops/quant/hist_multiples.csv)를 더한다:
+     하위 25% 이내면 「저평가(이력)」. 기존 태그는 「저평가(내재)」로 이름을 바꿨다. 정책값(25)은 candidate_rules.json thresholds.hist_pct_max 한 곳.
+   ★ 무엇을 — cdRules_ 가 hist_pct_max 를 함께 읽고, refreshCandidates_ 를 다시 정의(나중 선언이 이긴다):
+     · 태그 열 첫 태그 색은 그대로(새 태그 색은 JSON에서 옴)
+     · P/S백분위·P/E백분위 셀이 hist_pct_max 이하면 「저평가(이력)」 색으로 칠한다
+     · P/S백분위·P/E백분위·이력메모 머리글에 뜻·한계를 메모로 남긴다
+   ★ 붙이는 자리 — v5.20.1 아래(파일 맨 끝). 붙이고 저장 → refreshCandidates ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+CANDIDATES.DEFAULT_COLORS = { '조정': '#fff2cc', '저평가(내재)': '#a9d08e', '근접': '#e2efda', '저평가(이력)': '#c6e0b4', '추세': '#ddebf7' };
+CANDIDATES.DEFAULT_HIST_CUT = 25;
+
+function cdRules_() {
+  try {
+    var pat = githubPat_();
+    if (pat) {
+      var got = fetchGithubRaw_(CANDIDATES.RULES_PATH, pat);
+      if (got.ok) {
+        var j = JSON.parse(got.text), colors = {}, texts = [];
+        Object.keys(j.tags || {}).forEach(function (k) { colors[k] = j.tags[k].color; texts.push(k + ' = ' + (j.tags[k].means || j.tags[k].rule)); });
+        var cut = j.thresholds && j.thresholds.hist_pct_max !== undefined ? Number(j.thresholds.hist_pct_max) : CANDIDATES.DEFAULT_HIST_CUT;
+        if (Object.keys(colors).length) return { colors: colors, tagText: texts.join('\n'), histCut: cut, src: 'candidate_rules.json v' + (j.version || '?') };
+      }
+    }
+  } catch (e) { /* 아래 기본값 */ }
+  return { colors: CANDIDATES.DEFAULT_COLORS, tagText: '', histCut: CANDIDATES.DEFAULT_HIST_CUT, src: '기본값' };
+}
+
+/** 순수: 백분위 열 값 배열 → 배경색 배열(cut 이하만 색). 숫자가 아니면 null. */
+function cdPctColors_(vals, cut, color) {
+  return vals.map(function (v) {
+    var x = (v === '' || v === null || v === undefined) ? NaN : Number(v);
+    return [isFinite(x) && x <= cut ? color : null];
+  });
+}
+
+function refreshCandidates_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshCandidates_', '주의', 'GITHUB_PAT 없음 — 투자대기 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(CANDIDATES.PATH, pat);
+  if (!got.ok) { audit_('refreshCandidates_', '주의', CANDIDATES.PATH + ' — ' + got.reason + ' (파이프라인이 아직 안 만들었으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('티커') < 0 || parsed.header.indexOf(CANDIDATES.COL_STATE) < 0)
+    throw new Error('candidates.csv 머리글에 티커/태그가 없음: ' + parsed.header.join(','));
+  var s = sheet_(CANDIDATES.SHEET);
+  s.clear();
+  var full = s.getRange(1, 1, Math.max(s.getMaxRows(), 1), Math.max(s.getMaxColumns(), 1));
+  full.clearDataValidations(); full.clearNote();
+  var grid = cdGrid_(parsed.header, parsed.rows), n = grid.length - 1;
+  s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var rules = cdRules_();
+  var cS = grid[0].indexOf(CANDIDATES.COL_STATE) + 1, counts = {};
+  if (n > 0 && cS) {
+    var bg = [];
+    for (var i = 1; i <= n; i++) {
+      var st = String(grid[i][cS - 1]), first = st.split(' · ')[0];
+      counts[st] = (counts[st] || 0) + 1;
+      bg.push([rules.colors[first] || null]);                       // 첫 태그 색
+    }
+    s.getRange(2, cS, n, 1).setBackgrounds(bg);
+    s.getRange(1, cS).setNote(rules.tagText + (rules.tagText ? '\n' : '') + '관망 = 품질은 통과했으나 조정·저평가·추세 어느 것도 아님. (' + rules.src + ')');
+    var cU = grid[0].indexOf('내재가치여력%') + 1;
+    if (cU) s.getRange(1, cU).setNote('워크북 목표주가(확률가중 · 보수적 내재가치) 대비 현재가 여력. 우량주는 거의 항상 음수 — 진입 조건이 아니라 안전마진 참고치.');
+    var cQ = grid[0].indexOf('사업질') + 1;
+    if (cQ) s.getRange(1, cQ).setNote('사람이 매긴 값(judgment_scores.csv) 우선, 없으면 시트 「채점초안」 승인값. 미평가 = 재무 없는 가격전용 종목.');
+    // v5.20.2 — 자기 이력 대비 백분위(P/S·P/E)
+    var histColor = rules.colors['저평가(이력)'] || CANDIDATES.DEFAULT_COLORS['저평가(이력)'];
+    var pctNote = '그 회사 자신의 3년 TTM 배수 이력 안에서 현재 값의 위치(0 = 3년 중 가장 쌈, 100 = 가장 비쌈). ' + rules.histCut + ' 이하면 「저평가(이력)」 태그·색.\n'
+                + '한계: 성장 둔화·이익 급증으로도 낮아진다 — 왜 싼지는 원문(10-K·10-Q)으로 확인. 원천 ops/quant/hist_multiples.csv (SEC 팩트 × 가격 이력, 그날 이전 최신 공시 기준).';
+    ['P/S백분위', 'P/E백분위'].forEach(function (h) {
+      var c = grid[0].indexOf(h) + 1;
+      if (!c) return;
+      var vals = grid.slice(1).map(function (r) { return r[c - 1]; });
+      s.getRange(2, c, n, 1).setBackgrounds(cdPctColors_(vals, rules.histCut, histColor));
+      s.getRange(1, c).setNote(pctNote);
+    });
+    var cM = grid[0].indexOf('이력메모') + 1;
+    if (cM) s.getRange(1, cM).setNote('백분위가 비어 있는 이유: 순이익 ≤0(P/E 없음) · 이력 250일 미만 · 주식수 단위 의심 · 최근 공시 단절 · TTM 4분기 미완성. 빈 값이 지어낸 값보다 낫다.');
+  }
+  s.getRange(1, 1).setNote('원천 ' + CANDIDATES.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + ') · tools/candidates.py 가 시트 열을 candidate_rules.json 으로 걸렀다. 새 점수가 아니다.'
+                           + (rules.gateText ? '\n품질 게이트: ' + rules.gateText : ''));
+  writeMeta_({ '투자대기 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshCandidates_', 'OK', n + '행 · ' + Object.keys(counts).map(function (k) { return k + ' ' + counts[k]; }).join(' · ') + ' · 정책 ' + rules.src);
+  return n;
+}

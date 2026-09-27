@@ -212,8 +212,11 @@ jobs:
           # ★ ops/fundamentals/sheet_export.csv 는 건드리지 않는다 (위 단계 참고).
           cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
           # ★ 2026-09-27 — 투자대기 대기열: 시트 열을 candidate_rules.json 으로 걸러 candidates.csv (새 점수 아님 · 시트 v5.20 「투자대기」 탭이 읽는다)
+          # ★ 2026-09-27 — 저평가(이력): SEC 팩트 × 가격 이력으로 각 거래일 TTM P/S·P/E → 현재 값의 3년 백분위(candidates 앞에서 만든다 · 값 없음 = 보류 사유를 note 열에)
+          python3 tools/hist_multiples.py --self-test | tail -1
+          python3 tools/hist_multiples.py --facts ops/facts/facts.csv --prices ops/prices/prices_long_history.csv --mcap ops/quant/mcap.csv --out ops/quant/hist_multiples.csv | tail -3
           python3 tools/candidates.py --self-test | tail -1
-          python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv --judgment ops/ledgers/judgment_scores.csv --out ops/quant/candidates.csv | head -3
+          python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv --judgment ops/ledgers/judgment_scores.csv --hist ops/quant/hist_multiples.csv --out ops/quant/candidates.csv | head -3
           cp out/universe.csv     ops/quant/universe_generated.csv
           if [ -f out/watchlist_priceonly_export.csv ]; then cp out/watchlist_priceonly_export.csv ops/quant/watchlist_priceonly_export_generated.csv; fi
           cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true

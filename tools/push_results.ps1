@@ -28,6 +28,7 @@ $files = @(
   "ops/ledgers/quality_approved.csv",      # A9 사업질 승인값(시트 승인 → quality_drafts.py --promote · append-only · 사람 소유)
   "ops/quant/quality_drafts.csv",          # A9 사업질 초안 표(세션이 --build · 시트 「채점초안」이 읽는다)
   "ops/quant/candidates.csv",              # 투자대기 대기열(tools/candidates.py · 시트 「투자대기」 탭이 읽는다)
+  "ops/quant/hist_multiples.csv",          # 자기 이력 대비 TTM P/S·P/E 백분위(tools/hist_multiples.py · 투자대기 「저평가(이력)」 원천)
   # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)

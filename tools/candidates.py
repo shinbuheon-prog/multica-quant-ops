@@ -76,13 +76,17 @@ def passes_gate(row, gate):
     return (not why), why
 
 
-def tags_for(tech, iv_up, th):
-    """→ 태그 목록 (조정·저평가/근접·추세). tech None이면 가격 축 없음."""
+def tags_for(tech, iv_up, th, hist=None):
+    """→ 태그 목록 (조정·저평가(내재)/근접·저평가(이력)·추세). tech None이면 가격 축 없음. hist = hist_multiples 행(자기 이력 P/S·P/E 백분위)."""
     tg = []
     if tech and tech['dd52'] <= th['drawdown_52w']: tg.append('조정')
     if iv_up is not None:
-        if iv_up >= th['iv_upside']: tg.append('저평가')
+        if iv_up >= th['iv_upside']: tg.append('저평가(내재)')
         elif iv_up >= th['iv_near']: tg.append('근접')
+    if hist:
+        ps_p, pe_p = num(hist.get('ps_pct')), num(hist.get('pe_pct'))
+        cut = th.get('hist_pct_max', 25)
+        if (ps_p is not None and ps_p <= cut) or (pe_p is not None and pe_p <= cut): tg.append('저평가(이력)')
     if tech and tech['ma50'] > 0 and tech['ma200'] > 0: tg.append('추세')
     return tg
 
@@ -97,9 +101,14 @@ def load_approved(path):
     return {t: q for t, (_, q) in best.items()}
 
 
-def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None):
-    """→ (rows_out, rejected). judgment = {ticker: rubric_사업질(사람값)} — 승인값보다 우선."""
-    th, gate, approved, judgment = rules['thresholds'], rules['quality_gate'], approved or {}, judgment or {}
+def load_hist(path):
+    if not path or not os.path.exists(path): return {}
+    return {r['ticker']: r for r in csv.DictReader(open(path, encoding='utf-8-sig'))}
+
+
+def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, hist=None):
+    """→ (rows_out, rejected). judgment = {ticker: rubric_사업질(사람값)} — 승인값보다 우선. hist = {ticker: hist_multiples 행}."""
+    th, gate, approved, judgment, hist = rules['thresholds'], rules['quality_gate'], approved or {}, judgment or {}, hist or {}
     out, rejected = [], []
     for r in sheet_rows:
         t = (r.get('티커') or '').strip()
@@ -107,13 +116,16 @@ def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None):
         if not ok: rejected.append((t, why)); continue
         tech = technicals(prices.get(t, []))
         iv_up = pct(r.get('현재가여력'))
-        tg = tags_for(tech, iv_up, th)
+        h = hist.get(t) or {}
+        tg = tags_for(tech, iv_up, th, h)
         q = judgment.get(t) if judgment.get(t) is not None else approved.get(t)
         out.append({'구분': 'US', '티커': t, '종목명': r.get('종목명', ''), '투자점수': r.get('투자점수', ''), '매력도': r.get('매력도', ''),
                     '건전성등급': r.get('건전성등급', ''), '건전성v2등급': r.get('건전성v2등급', ''), '사업질': fmt(q, 2) if q is not None else '',
                     '판정': r.get('판정', ''), '관심신호': r.get('관심신호', ''), '킬상태': (r.get('킬상태') or '').split(' —')[0],
                     '52주낙폭%': fmt(tech['dd52']) if tech else '', '50일선%': fmt(tech['ma50']) if tech else '', '200일선%': fmt(tech['ma200']) if tech else '',
-                    '내재가치여력%': fmt(iv_up), '목표주가(보수)': (r.get('목표주가') or '').split(' (')[0], '코어게이트': (r.get('코어게이트') or '').split(' —')[0],
+                    '내재가치여력%': fmt(iv_up), '목표주가(보수)': (r.get('목표주가') or '').split(' (')[0],
+                    'P/S': h.get('ps_now', ''), 'P/S백분위': h.get('ps_pct', ''), 'P/E': h.get('pe_now', ''), 'P/E백분위': h.get('pe_pct', ''), '이력메모': h.get('note', ''),
+                    '코어게이트': (r.get('코어게이트') or '').split(' —')[0],
                     '코어상태': r.get('코어상태', ''), '가격일': tech['asof'] if tech else '',
                     '태그': ' · '.join(tg) if tg else rules.get('watch_label', '관망'), 'n_tags': len(tg)})
     for r in watch_rows:
@@ -123,7 +135,7 @@ def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None):
         out.append({'구분': r.get('exchange', ''), '티커': t, '종목명': r.get('name_ko') or r.get('name', ''), '투자점수': '', '매력도': '', '건전성등급': '', '건전성v2등급': '',
                     '사업질': '미평가', '판정': '', '관심신호': '', '킬상태': '',
                     '52주낙폭%': fmt(tech['dd52']) if tech else '', '50일선%': fmt(tech['ma50']) if tech else '', '200일선%': fmt(tech['ma200']) if tech else '',
-                    '내재가치여력%': '', '목표주가(보수)': '', '코어게이트': '가격전용', '코어상태': '', '가격일': tech['asof'] if tech else '이력 없음',
+                    '내재가치여력%': '', '목표주가(보수)': '', 'P/S': '', 'P/S백분위': '', 'P/E': '', 'P/E백분위': '', '이력메모': '재무 팩트 없음', '코어게이트': '가격전용', '코어상태': '', '가격일': tech['asof'] if tech else '이력 없음',
                     '태그': (' · '.join(tg) if tg else rules.get('watch_label', '관망')) if tech else '가격 이력 없음', 'n_tags': len(tg)})
     def key(o):
         return (0 if o['구분'] == 'US' else 1, -o['n_tags'], -(num(o['투자점수']) or 0))
@@ -153,15 +165,16 @@ def self_test():
              {'티커': 'FLAT', '투자점수': '6.5', '매력도': 'B', '판정': '중립', '킬상태': '', '현재가여력': '-10% (x)'},
              {'티커': 'BAD', '투자점수': '3.0', '매력도': 'D', '판정': '투기적', '킬상태': '발동 — K1', '현재가여력': '+90% (x)'}]
     watch = [{'ticker': 'JP1', 'exchange': 'TYO', 'name_ko': '일본1'}, {'ticker': 'KR1', 'exchange': 'KRX', 'name_ko': '한국1'}]
-    out, rej = build(sheet, watch, prices, rules, approved={'DIP': 1.5}, judgment={'UP': 1.9})
+    hist = {'DIP': {'ps_now': '3.0', 'ps_pct': '12.0', 'pe_now': '', 'pe_pct': '', 'note': ''}, 'UP': {'ps_now': '9', 'ps_pct': '95.0', 'pe_now': '40', 'pe_pct': '90.0', 'note': ''}}
+    out, rej = build(sheet, watch, prices, rules, approved={'DIP': 1.5}, judgment={'UP': 1.9}, hist=hist)
     T = {o['티커']: o for o in out}
     chk('게이트 탈락 BAD · 통과 3 + 가격전용 2', ([t for t, _ in rej], len(out)), (['BAD'], 5))
-    chk('DIP: 낙폭 −20 → 조정 · 이동평균 아래 → 추세 없음', (T['DIP']['태그'], T['DIP']['52주낙폭%']), ('조정', '-20.0'))
-    chk('UP: 여력 +5 → 저평가 · 이동평균 위 → 추세', T['UP']['태그'], '저평가 · 추세')
+    chk('DIP: 낙폭 −20 → 조정 · P/S 백분위 12 → 저평가(이력) · 이동평균 아래 → 추세 없음', (T['DIP']['태그'], T['DIP']['52주낙폭%'], T['DIP']['P/S백분위']), ('조정 · 저평가(이력)', '-20.0', '12.0'))
+    chk('UP: 여력 +5 → 저평가(내재) · 백분위 95 → 이력 태그 없음 · 이동평균 위 → 추세', T['UP']['태그'], '저평가(내재) · 추세')
     chk('FLAT: 가격 이력 없음 · 여력 −10 → 근접만', (T['FLAT']['태그'], T['FLAT']['52주낙폭%']), ('근접', ''))
     chk('사업질: 사람값(judgment) > 승인값', (T['UP']['사업질'], T['DIP']['사업질']), ('1.90', '1.50'))
     chk('가격전용: 게이트 없이 가격 축만 · 사업질 미평가 · 이력 없으면 표시', (T['JP1']['태그'], T['JP1']['사업질'], T['KR1']['태그']), ('조정', '미평가', '가격 이력 없음'))
-    chk('정렬: US 먼저 · 태그 수 · 투자점수', [o['티커'] for o in out], ['UP', 'DIP', 'FLAT', 'JP1', 'KR1'])
+    chk('정렬: US 먼저 · 태그 수 · 투자점수 (DIP·UP 2개씩 → 점수 8.0 UP 먼저)', [o['티커'] for o in out], ['UP', 'DIP', 'FLAT', 'JP1', 'KR1'])
     chk('technicals: 봉 부족이면 None', technicals(series([1]*10)), None)
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
@@ -175,6 +188,7 @@ def main():
     ap.add_argument('--rules', default='ops/ledgers/candidate_rules.json')
     ap.add_argument('--approved', default='ops/ledgers/quality_approved.csv')
     ap.add_argument('--judgment', default='ops/ledgers/judgment_scores.csv')
+    ap.add_argument('--hist', default='ops/quant/hist_multiples.csv', help='자기 이력 P/S·P/E 백분위(tools/hist_multiples.py)')
     ap.add_argument('--out', default='ops/quant/candidates.csv')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
@@ -188,14 +202,14 @@ def main():
         for r in csv.DictReader(open(a.judgment, encoding='utf-8-sig')):
             q = num(r.get('rubric_사업질'))
             if q is not None: judgment[r['ticker']] = q
-    out, rej = build(sheet, watch, load_prices(a.prices), rules, load_approved(a.approved), judgment)
+    out, rej = build(sheet, watch, load_prices(a.prices), rules, load_approved(a.approved), judgment, load_hist(a.hist))
     write(out, a.out, rules)
     us = [o for o in out if o['구분'] == 'US']
     c = collections.Counter(o['태그'] for o in us)
     print(f"■ 투자대기 US {len(us)}/{len(sheet)} + 가격전용 {len(out) - len(us)} → {a.out}")
     print('   태그 분포(US): ' + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
     for o in out:
-        print(f"   {o['구분']:3s} {o['티커']:6s} {o['투자점수']:4s} 사업질 {o['사업질'] or '—':5s} 낙폭 {o['52주낙폭%']:>6s} 50일 {o['50일선%']:>6s} 200일 {o['200일선%']:>6s} 내재 {o['내재가치여력%']:>6s}  {o['태그']}")
+        print(f"   {o['구분']:3s} {o['티커']:6s} {o['투자점수']:4s} 사업질 {o['사업질'] or '—':5s} 낙폭 {o['52주낙폭%']:>6s} 50일 {o['50일선%']:>6s} 200일 {o['200일선%']:>6s} 내재 {o['내재가치여력%']:>6s} P/S백분위 {str(o['P/S백분위']):>5s} P/E백분위 {str(o['P/E백분위']):>5s}  {o['태그']}")
 
 
 if __name__ == '__main__':
