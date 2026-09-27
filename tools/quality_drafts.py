@@ -11,7 +11,9 @@
      (ops/quant/judgment_scores_proposed_a9.csv). 사업질 = 승인값 · 건전성 = v1 없으면 v2 · 나머지 셋 = 순위 백분위.
   ⑤ 세션이 --compose: 승인(판정 포함) + ④ 제안 + health_generated → judgment_scores.csv에 **없는 종목의 행만** append.
      judgment_scores.csv는 사람 소유 파일이지만, 시트 승인 체크 = 사용자가 위임한 편입 행 추가다(CLAUDE.md 절대 규칙).
-     이미 행이 있는 종목은 절대 건드리지 않는다(재채점은 사람이 한다). 판정이 비면 행을 만들지 않는다.
+     이미 행이 있는 종목은 절대 건드리지 않는다(재채점은 사람이 한다).
+     판정: 시트에서 사람이 골랐으면 그것 · 비어 있으면 ops/ledgers/verdict_rules.json 의 점수 구간(기존 66종목 59/66 재현,
+     불일치 7건은 경계 ±0.2)이 정한다. 경계선이면 출력에 「경계」로 표시한다 — 2026-09-27 사용자 요청(예전처럼 판정도 따라붙게).
 
 ★ 원칙
   · 초안은 점수가 아니다. 승인된 것만 quality_approved.csv에 들어가고, 그것만 투자점수에 쓰인다.
@@ -37,6 +39,8 @@ DRAFT_COLS = ['ticker', 'drafted_on', 'status', 'total', 'n_axes'] + [f'축_{a}'
 APPROVED_COLS = ['ticker', 'quality', 'approved_on', 'drafted_on', 'total_at_draft', 'axes', 'verdict', 'note']
 PROPOSED_A9 = 'ops/quant/judgment_scores_proposed_a9.csv'
 HEALTH_GEN = 'ops/quant/health_generated.csv'
+VERDICT_RULES = 'ops/ledgers/verdict_rules.json'
+BOUNDARY = 0.2
 JUDGMENT_COLS = ['ticker', 'judgment_score', 'verdict', 'health_grade', 'health_points', 'key_multiple', 'scored_on', 'score_basis',
                  'analyst_upside_pct', 'rubric_매출성장', 'rubric_수익성', 'rubric_재무건전성', 'rubric_사업질', 'rubric_밸류에이션', 'rubric_n', 'recovered_from']
 OK = NG = 0
@@ -193,7 +197,26 @@ def drop_unscored(paths, tickers):
     return done
 
 
-def compose(judgment_path, approved_path=APPROVED, proposed_path=PROPOSED_A9, health_path=HEALTH_GEN, today=None, unscored_paths=None):
+def load_verdict_rules(path=VERDICT_RULES):
+    """[(min_score, verdict)] 내림차순. 파일이 없으면 [] → 규칙 판정 없음(사람 판정만)."""
+    if not path or not os.path.exists(path):
+        return []
+    bands = json.load(open(path, encoding='utf-8')).get('bands', [])
+    return sorted(((float(b['min_score']), b['verdict']) for b in bands), reverse=True)
+
+
+def rule_verdict(score, rules):
+    """→ (판정, 경계여부). 점수 없음/규칙 없음이면 (None, False)."""
+    if score is None or not rules:
+        return None, False
+    for i, (lo, v) in enumerate(rules):
+        if score >= lo:
+            edges = [lo] + ([rules[i - 1][0]] if i > 0 else [])
+            return v, any(abs(score - e) <= BOUNDARY for e in edges if e > 0)
+    return rules[-1][1], False
+
+
+def compose(judgment_path, approved_path=APPROVED, proposed_path=PROPOSED_A9, health_path=HEALTH_GEN, today=None, unscored_paths=None, rules_path=VERDICT_RULES):
     """승인(판정 포함) + A9 제안 + 건전성 v2 → judgment_scores.csv에 없는 종목의 채점 행을 append.
     → (added_rows, skipped[(ticker, 이유)]). 기존 행은 절대 바꾸지 않는다."""
     today = today or dt.date.today().isoformat()
@@ -205,23 +228,28 @@ def compose(judgment_path, approved_path=APPROVED, proposed_path=PROPOSED_A9, he
     have = {r['ticker']: r for r in J}
     P = {r['ticker']: r for r in csv.DictReader(open(proposed_path, encoding='utf-8-sig'))} if os.path.exists(proposed_path) else {}
     H = {r['ticker']: r for r in csv.DictReader(open(health_path, encoding='utf-8-sig'))} if os.path.exists(health_path) else {}
+    rules = load_verdict_rules(rules_path)
     added, skipped = [], []
     for t, a in sorted(latest_approved(approved_path, full=True).items()):
         if t in have and (have[t].get('judgment_score') or '').strip():
             skipped.append((t, '이미 채점 행이 있다 — 재채점은 사람이 한다')); continue
         if t in have:
             skipped.append((t, '행은 있는데 총점이 비어 있다 — 사람이 그 행을 보고 정한다(자동으로 덮지 않는다)')); continue
-        if not (a.get('verdict') or '').strip():
-            skipped.append((t, '판정이 비어 있다 — 시트 「채점초안」에서 판정을 고르고 다시 내보내야 한다')); continue
         p = P.get(t)
         if not p or not (p.get('judgment_score') or '').strip():
             skipped.append((t, f'A9 제안(judgment_scores_proposed_a9.csv)에 총점이 없다 — 목요일 파이프라인 후 다시' + (f" (사유: {p.get('note','')[:80]})" if p else ''))); continue
+        verdict = (a.get('verdict') or '').strip(); verdict_src = '사람(시트)'
+        if not verdict:
+            verdict, edge = rule_verdict(float(p['judgment_score']), rules)
+            if not verdict:
+                skipped.append((t, '판정이 비어 있고 verdict_rules.json 도 없다 — 시트에서 판정을 고르거나 규칙 파일을 두어야 한다')); continue
+            verdict_src = '규칙(verdict_rules.json 점수 구간)' + (' · 경계 ±0.2 — 사람이 한 번 더 볼 것' if edge else '')
         h = H.get(t, {})
         row = {c: '' for c in JUDGMENT_COLS}
-        row.update({'ticker': t, 'judgment_score': p['judgment_score'], 'verdict': a['verdict'].strip(),
+        row.update({'ticker': t, 'judgment_score': p['judgment_score'], 'verdict': verdict,
                     'health_grade': h.get('grade_v2', ''), 'health_points': h.get('health_v2', ''),
                     'key_multiple': '', 'scored_on': today,
-                    'score_basis': f"A9: 사업질 6축 승인 {a['quality']}(초안 {a.get('drafted_on','')} · 승인 {a['approved_on']}) · 건전성 v2 {h.get('health_v2','—')}({h.get('n_items','')}) · 순위항목 제안 {os.path.basename(proposed_path)}",
+                    'score_basis': f"A9: 사업질 6축 승인 {a['quality']}(초안 {a.get('drafted_on','')} · 승인 {a['approved_on']}) · 건전성 v2 {h.get('health_v2','—')}({h.get('n_items','')}) · 순위항목 제안 {os.path.basename(proposed_path)} · 판정 {verdict_src}",
                     'rubric_n': p.get('rubric_n', ''), 'recovered_from': 'A9 quality_approved+proposed_a9'})
         for k in ('rubric_매출성장', 'rubric_수익성', 'rubric_재무건전성', 'rubric_사업질', 'rubric_밸류에이션'):
             row[k] = p.get(k, '')
@@ -289,9 +317,19 @@ def self_test():
         chk('compose: 없는 종목만 행 생성 · 판정·총점·건전성 v2가 들어간다',
             [(r['ticker'], r['judgment_score'], r['verdict'], r['health_grade'], r['health_points'], r['rubric_사업질']) for r in added],
             [('AAA', '7.00', '중립 상단', 'A', '100', '1.50')])
-        chk('기존 행은 건너뛰고 · 판정 없는 종목은 만들지 않는다', sorted(t for t, _ in skipped), ['NOV', 'OLD'])
+        chk('기존 행은 건너뛰고 · 판정 없는 종목은 규칙 파일이 없으면 만들지 않는다', sorted(t for t, _ in skipped), ['NOV', 'OLD'])
+        # 규칙 판정
+        vr = os.path.join(td, 'vr.json')
+        json.dump({'bands': [{'verdict': '중립 상단', 'min_score': 7.0}, {'verdict': '중립', 'min_score': 6.0}, {'verdict': '중립 하단', 'min_score': 5.3}, {'verdict': '고위험 투기', 'min_score': 4.0}, {'verdict': '투기적', 'min_score': 0.0}]}, open(vr, 'w'))
+        R = load_verdict_rules(vr)
+        chk('규칙 판정: 7.56→중립 상단 · 6.0→중립(경계) · 5.0→고위험 투기 · 3.6→투기적',
+            [rule_verdict(x, R) for x in (7.56, 6.0, 5.0, 3.6)], [('중립 상단', False), ('중립', True), ('고위험 투기', False), ('투기적', False)])
+        open(pp, 'a', encoding='utf-8').write('NOV,1.0,1.0,1.0,1.0,1.0,5.00,5,x\n')
+        added2, _ = compose(jp, apf, pp, hp, today='2026-09-28', rules_path=vr)
+        chk('판정이 빈 승인은 규칙이 정하고 근거에 「규칙」이라 남긴다', [(r['ticker'], r['verdict'], '규칙' in r['score_basis']) for r in added2], [('NOV', '고위험 투기', True)])
+        chk('사람이 고른 판정은 규칙보다 이긴다(AAA 7.00인데 중립 상단 대신 사람 값)', added[0]['verdict'], '중립 상단')
         rawj = open(jp, 'rb').read()
-        chk('사람 파일의 BOM·CRLF를 지키고 옛 행은 그대로', (rawj.startswith(b'\xef\xbb\xbf'), rawj.count(b'\r\n'), b'OLD,5.0' in rawj), (True, 3, True))
+        chk('사람 파일의 BOM·CRLF를 지키고 옛 행은 그대로(머리글+OLD+AAA+NOV = CRLF 4)', (rawj.startswith(b'\xef\xbb\xbf'), rawj.count(b'\r\n'), b'OLD,5.0' in rawj), (True, 4, True))
         chk('두 번 돌려도 다시 붙지 않는다', len(compose(jp, apf, pp, hp, today='2026-09-28')[0]), 0)
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
@@ -307,6 +345,7 @@ def main():
     ap.add_argument('--proposed', default=PROPOSED_A9)
     ap.add_argument('--health', default=HEALTH_GEN)
     ap.add_argument('--draft-dir', default=DRAFT_DIR, help='초안 JSON 폴더')
+    ap.add_argument('--verdict-rules', default=VERDICT_RULES)
     ap.add_argument('--unscored', nargs='*', default=['ops/ledgers/unscored_reasons.json'], help='(compose) 채점된 종목을 뺄 unscored_reasons.json 들 (06 원본 + 레포 사본)')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
@@ -324,8 +363,10 @@ def main():
     if a.compose:
         if not a.judgment:
             ap.error('--compose 에는 --judgment <06/judgment_scores.csv> 가 필요하다')
-        added, skipped = compose(a.judgment, a.approved, a.proposed, a.health, unscored_paths=a.unscored)
+        added, skipped = compose(a.judgment, a.approved, a.proposed, a.health, unscored_paths=a.unscored, rules_path=a.verdict_rules)
         print(f"■ 채점 행 추가 {len(added)}건 → {a.judgment}: " + ' · '.join(f"{r['ticker']} {r['judgment_score']} {r['verdict']}" for r in added))
+        for r in added:
+            print(f"   {r['ticker']}: {r['score_basis'].split(' · 판정 ')[-1]}")
         for t, why in skipped:
             print(f"   건너뜀 {t}: {why}")
 

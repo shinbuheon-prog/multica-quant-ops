@@ -1,0 +1,13 @@
+{
+ "_설명": "판정(verdict)의 기본 규칙 — 투자점수(judgment_score) 구간. 2026-09-27 기존 judgment_scores.csv 66종목을 맞대 역산한 것(59/66 일치 · 불일치 7건은 전부 경계 ±0.2 안에서 사람이 한쪽으로 기울인 것: IONQ 5.0→중립 하단, JNJ·VRT 7.0→중립, LLY·MP·XOM 6.8→중립 상단, MRVL 6.0→중립 하단). 그래서 규칙은 기본값이고, 시트 「채점초안」의 판정 열에 사람이 고른 값이 있으면 그것이 이긴다. 정책값은 이 파일 한 곳에만 둔다 — tools/quality_drafts.py --compose 가 읽는다.",
+ "version": "1.0",
+ "recovered_on": "2026-09-27",
+ "bands": [
+  {"verdict": "중립 상단", "min_score": 7.0},
+  {"verdict": "중립",      "min_score": 6.0},
+  {"verdict": "중립 하단", "min_score": 5.3},
+  {"verdict": "고위험 투기", "min_score": 4.0},
+  {"verdict": "투기적",    "min_score": 0.0}
+ ],
+ "note": "점수가 없으면 판정도 없다(미채점). 경계선(±0.2)에 걸린 종목은 compose 출력에 「경계」라고 표시해 사람이 한 번 더 보게 한다."
+}
