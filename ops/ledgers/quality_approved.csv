@@ -1,0 +1,2 @@
+ticker,quality,approved_on,drafted_on,total_at_draft,axes,verdict,note
+ISRG,1.65,2026-09-27,2026-09-27,1.65,해자=1.8 매출질=1.8 성장동인=1.7 자본배분=1.5 거버넌스=1.5 유닛이코노믹스=1.6,,시트 「채점초안」 승인 체크 → quality_drafts.py --promote

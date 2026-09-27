@@ -1,0 +1,124 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.19.1 — 파일 **맨 끝에** 붙이는 판 (2026-09-27 밤) · 「채점초안」 drafted_on 이 날짜로 바뀌던 것 수정
+   ★ 왜
+     첫 실측(09-27 21:46 내보내기)에서 drafted_on 이 "Sun Sep 27 2026 00:00:00 GMT+0900 …" 로 나갔다 — 시트가
+     '2026-09-27' 문자열을 날짜 셀로 바꿔 버린 것. 그대로 두면 (a) 내보낸 파일의 날짜가 지저분하고,
+     (b) 다음 새로고침에서 qdMerge_ 가 「초안 날짜가 달라졌다」고 오판해 **승인 체크를 풀어 버린다.**
+   ★ 무엇을
+     · qdDay_(v): Date든 문자열이든 'yyyy-MM-dd' 로 맞춘다.
+     · qdMerge_ · qdApprovedRows_ · refreshQualityDrafts_ 를 다시 정의(나중 선언이 이긴다) — 비교·내보내기에
+       qdDay_ 를 쓰고, drafted_on 열은 setValues 전에 문자 서식('@')으로 고정한다.
+   ★ 붙이는 자리 — v5.19 runAll 아래(파일 맨 끝). 붙이고 저장 → refreshQualityDrafts ▶ 한 번(승인 체크는 유지된다).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function qdDay_(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    return Utilities.formatDate(v, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  }
+  var m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v));
+  if (m) return m[1];
+  var d = new Date(String(v));
+  return isNaN(d.getTime()) ? String(v) : Utilities.formatDate(d, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+}
+
+function qdMerge_(draftHeader, draftRows, oldHeader, oldValues) {
+  var header = draftHeader.concat(QUALITY_DRAFT.HUMAN);
+  var oldIdx = {};
+  (oldHeader || []).forEach(function (h, i) { oldIdx[String(h).trim()] = i; });
+  var old = {};
+  (oldValues || []).forEach(function (r) {
+    var t = oldIdx.ticker !== undefined ? String(r[oldIdx.ticker]).trim() : '';
+    if (t) old[t] = r;
+  });
+  var body = draftRows.map(function (d) {
+    var o = old[d.ticker], sameDraft = o && oldIdx.drafted_on !== undefined && qdDay_(o[oldIdx.drafted_on]) === qdDay_(d.drafted_on);
+    var row = draftHeader.map(function (h) {
+      if (sameDraft && QUALITY_DRAFT.AXES.indexOf(h) >= 0 && oldIdx[h] !== undefined) {
+        var v = o[oldIdx[h]];
+        if (v !== '' && v !== null && v !== undefined) return v;   // 사람이 고친 축 점수 유지
+      }
+      return d[h] === undefined ? '' : d[h];
+    });
+    var approved = false, verdict = '', memo = '';
+    if (o) {
+      approved = oldIdx['승인'] !== undefined && (o[oldIdx['승인']] === true || String(o[oldIdx['승인']]).toUpperCase() === 'TRUE');
+      verdict = oldIdx['판정'] !== undefined ? String(o[oldIdx['판정']] || '') : '';
+      memo = oldIdx['메모'] !== undefined ? String(o[oldIdx['메모']] || '') : '';
+      if (!sameDraft) {
+        if (approved) memo = (memo ? memo + ' · ' : '') + '초안 갱신(' + qdDay_(d.drafted_on) + ') — 승인 다시';
+        approved = false;
+      }
+    }
+    return row.concat([approved, verdict, memo]);
+  });
+  return [header].concat(body);
+}
+
+function qdApprovedRows_(values) {
+  if (!values || values.length < 2) return [['ticker']];
+  var h = values[0].map(function (x) { return String(x).trim(); }), idx = {};
+  h.forEach(function (x, i) { idx[x] = i; });
+  var cols = ['ticker', 'drafted_on', 'total'].concat(QUALITY_DRAFT.AXES).concat(['승인', '판정', '메모']);
+  var out = [cols];
+  for (var i = 1; i < values.length; i++) {
+    var r = values[i];
+    var ok = idx['승인'] !== undefined && (r[idx['승인']] === true || String(r[idx['승인']]).toUpperCase() === 'TRUE');
+    var chk = idx['검사'] !== undefined ? String(r[idx['검사']]) : 'OK';
+    if (!ok || chk.indexOf('OK') !== 0) continue;
+    out.push(cols.map(function (c) {
+      var v = idx[c] === undefined ? '' : r[idx[c]];
+      if (c === '승인') return 'TRUE';
+      if (c === 'drafted_on') return qdDay_(v);
+      return v === null || v === undefined ? '' : String(v);
+    }));
+  }
+  return out;
+}
+
+function refreshQualityDrafts_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshQualityDrafts_', '주의', 'GITHUB_PAT 없음 — 채점초안 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(QUALITY_DRAFT.PATH, pat);
+  if (!got.ok) { audit_('refreshQualityDrafts_', '주의', QUALITY_DRAFT.PATH + ' — ' + got.reason + ' (초안이 아직 커밋되지 않았으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('ticker') < 0 || parsed.header.indexOf('drafted_on') < 0)
+    throw new Error('quality_drafts.csv 머리글에 ticker/drafted_on 이 없음: ' + parsed.header.join(','));
+  var s = sheet_(QUALITY_DRAFT.SHEET);
+  var oldHeader = [], oldValues = [];
+  if (s.getLastRow() >= 1 && s.getLastColumn() >= 1) {
+    var all = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+    oldHeader = all[0]; oldValues = all.slice(1);
+  }
+  var grid = qdMerge_(parsed.header, parsed.rows, oldHeader, oldValues);
+  s.clear();
+  if (grid.length && grid[0].length) {
+    var cD = grid[0].indexOf('drafted_on') + 1;
+    if (cD) s.getRange(1, cD, grid.length, 1).setNumberFormat('@');   // v5.19.1 — 날짜로 바뀌지 않게 문자 그대로
+    s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  }
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var n = grid.length - 1;
+  var cA = grid[0].indexOf('승인') + 1, cV = grid[0].indexOf('판정') + 1, cC = grid[0].indexOf('검사') + 1;
+  if (n > 0) {
+    if (cA) s.getRange(2, cA, n, 1).insertCheckboxes();
+    if (cV) s.getRange(2, cV, n, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(QUALITY_DRAFT.VERDICTS, true).setAllowInvalid(false).build());
+    if (cC) {
+      var cv = s.getRange(2, cC, n, 1).getValues(), bg = [];
+      for (var i = 0; i < n; i++) bg.push([String(cv[i][0]).indexOf('OK') === 0 ? QUALITY_DRAFT.BG_OK : QUALITY_DRAFT.BG_NG]);
+      s.getRange(2, cC, n, 1).setBackgrounds(bg);
+    }
+    QUALITY_DRAFT.AXES.forEach(function (a) {
+      var c = grid[0].indexOf(a) + 1;
+      if (c) s.getRange(2, c, n, 1).setNumberFormat('0.0');
+    });
+  }
+  if (cA) s.getRange(1, cA).setNote('체크 = 이 초안(축 점수 포함)을 사업질로 승인. 다음 회차에 Drive quality_approvals.csv로 나가고, 세션이 quality_approved.csv에 적는다. 초안이 바뀌면 자동으로 풀린다.');
+  if (cV) s.getRange(1, cV).setNote('judgment_scores.csv의 판정 어휘. 승인과 함께 골라야 새 종목의 채점 행이 완성된다.');
+  s.getRange(1, 1).setNote('원천 ' + QUALITY_DRAFT.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + '). 초안 = 세션이 IR 원문으로 만든 것. 점수가 아니다 — 승인된 것만 투자점수에 들어간다.');
+  writeMeta_({ '채점초안 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshQualityDrafts_', 'OK', n + '행 · 승인 ' + qdApprovedRows_(grid).length + '-1 · ' + QUALITY_DRAFT.PATH);
+  return n;
+}
