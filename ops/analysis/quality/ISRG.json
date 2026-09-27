@@ -1,0 +1,97 @@
+{
+ "_설명": "사업질 6축 초안 — 세션이 ops/ir/ISRG 원문(10-K FY25 · 10-Q 2Q26 · 8-K-ER 2Q26)만 읽고 만들었다. 점수가 아니다: 시트 「채점초안」에서 사람이 승인해야 quality_approved.csv로 들어간다. 축 점수 0~2(0.1 단위). 값은 원문 그대로, 파생값은 계산식을 적었다. 수치 없는 근거는 쓰지 않았다.",
+ "ticker": "ISRG",
+ "name": "Intuitive Surgical, Inc.",
+ "drafted_on": "2026-09-27",
+ "drafted_by": "session (Cowork) — A9 첫 배치",
+ "status": "draft",
+ "sources": [
+  {"doc_type": "10-K", "period": "FY2025", "filed": "2026-02-03", "file": "ops/ir/ISRG/2026-02-03_10-K.txt.gz"},
+  {"doc_type": "10-Q", "period": "2Q2026", "filed": "2026-07-21", "file": "ops/ir/ISRG/2026-07-21_10-Q.txt.gz"},
+  {"doc_type": "8-K-ER", "period": "2Q2026", "filed": "2026-07-16", "file": "ops/ir/ISRG/2026-07-16_8-K-ER.txt.gz"}
+ ],
+ "summary": "설치기반 11,106대(+12%)·연간 시술 315.3만 건(+18%)·반복매출 84%가 잠금(lock-in)을 만든다. 총이익률은 관세로 66.0%(FY24 67.5%)까지 내려왔다가 2Q26 67.8%로 회복. 자본배분은 자사주 매입 위주(FY25 $2.30B, OCF의 76%)이고 SBC가 영업이익의 27%로 무겁다. 거버넌스는 단일 보통주·선임독립이사 구조이나 세부는 위임장(proxy)에 있어 원문만으로는 판단 폭이 좁다.",
+ "axes": {
+  "해자": {
+   "score": 1.8,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "da Vinci 설치기반 11,106대 (FY24 9,902대, +12%) · 미국 6,364 · 유럽 2,168 · 아시아 1,993", "period": "2025-12-31", "source": "10-K MD&A(설치기반 문단)"},
+    {"value": "da Vinci 시술 약 3,153,000건 (FY24 2,683,000건, +18%)", "period": "FY2025", "source": "10-K MD&A 하이라이트"},
+    {"value": "유효 특허 5,600건 이상 · 출원 중 2,500건 이상", "period": "2025-12-31", "source": "10-K Item 1 지식재산"},
+    {"value": "반복매출(기구·서비스·운용리스) $8,465.3M = 총매출의 84% (FY24 84% · FY23 83%)", "period": "FY2025", "source": "10-K MD&A Recurring Revenue 표"},
+    {"value": "경쟁사로 10-K가 명시: Johnson & Johnson · Medtronic plc · CMR Surgical · Distalmotion · Medicaroid · 중국 4개사 등 (10-K Item 7 경쟁 문단)", "period": "FY2025", "source": "10-K MD&A 경쟁 문단"}
+   ],
+   "narrative": "설치기반·시술량·특허·반복매출 네 숫자가 같은 방향으로 커진다 — 설치된 시스템이 기구 소모와 서비스로 매출을 되돌리는 구조. 2.0이 아닌 이유: 10-K가 스스로 대형 경쟁사(J&J·Medtronic)와 중국 업체 진입을 위험요인 1순위로 적었고, 리스(특히 사용량 기반)가 고객의 시스템 전환 비용을 낮춘다고 명시(Item 1A)."
+  },
+  "매출질": {
+   "score": 1.8,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "기구·액세서리 $6,018.9M(+19%) · 서비스 $1,572.1M(+20%) · 운용리스 $874.3M(+34%) · 시스템 $2,470M(+26%) — 총매출 $10,064.7M(+21%)", "period": "FY2025", "source": "10-K MD&A 매출 표"},
+    {"value": "반복매출 비율 85% (2Q26 $2,469.1M / 6M26 $4,839.4M)", "period": "2Q2026", "source": "10-Q MD&A Recurring Revenue 표"},
+    {"value": "GAAP 총이익률 66.0% (FY24 67.5%) — 하락 원인: 신규 관세·증설 고정비(감가상각)", "period": "FY2025", "source": "10-K MD&A 하이라이트·제품 총이익 문단"},
+    {"value": "GAAP 총이익률 67.8% (2Q25 66.3%) · non-GAAP 총이익률 가이던스 68.0~69.0% (관세 영향 1.0%p 포함)", "period": "2Q2026", "source": "10-Q MD&A · 8-K-ER 2026 Outlook"},
+    {"value": "미국 68% / 해외 32% (FY24 67/33 · FY23 66/34) · 외화표시 매출 약 24%", "period": "FY2025", "source": "10-K 주석(지역별 매출) · Item 7A"}
+   ],
+   "narrative": "매출의 84~85%가 설치기반에서 반복해서 나오고, 총이익률 66~68%는 관세 1%p를 흡수하고도 유지된다. 2.0이 아닌 이유: 총이익률이 FY24 대비 1.5%p 내려왔고(관세·고정비), 시스템 매출(16%)은 병원 자본예산에 묶인 변동 항목."
+  },
+  "성장동인": {
+   "score": 1.7,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "da Vinci 시술 성장 +18% (미국 +15% · 해외 +23%) · 시스템당 연간 시술(가동률) +3%", "period": "FY2025", "source": "10-K MD&A 시술 문단·하이라이트"},
+    {"value": "전세계 시술 +16% (da Vinci +15% · Ion +36%) · 시스템 설치 468대(2Q25 395대) 중 da Vinci 5 246대(180대)", "period": "2Q2026", "source": "8-K-ER Q2 Highlights"},
+    {"value": "Ion 생검 시술 144,100건 (FY24 95,500 · FY23 53,800) — 계산: 144,100/95,500−1 = +50.9% · Ion 설치기반 995대(+24%)", "period": "FY2025", "source": "10-K MD&A Ion 문단"},
+    {"value": "Ion 시스템 설치 195대 = FY24 271대 대비 −28% (10-K가 직접 적은 감소)", "period": "FY2025", "source": "10-K MD&A 하이라이트"},
+    {"value": "FY26 가이던스: da Vinci 시술 성장 13.5~15.5% (중간값 근처 예상)", "period": "2026 outlook", "source": "8-K-ER 2026 Financial Outlook"},
+    {"value": "da Vinci 5: FDA 2024-03 승인 · FY25 설치 1,721대 중 870대 · SP 설치기반 377대", "period": "FY2025", "source": "10-K MD&A 제품 문단"}
+   ],
+   "narrative": "동인은 셋 — 시술량(설치기반×가동률), 세대교체(da Vinci 5), 신규 플랫폼(Ion·SP). 세 숫자가 모두 두 자릿수. 2.0이 아닌 이유: Ion 시스템 설치가 −28%로 꺾였고(미국 폐생검 침투율이 절반에 근접했다고 10-K가 씀), 가이던스 13.5~15.5%는 FY25 실적 18%보다 낮다."
+  },
+  "자본배분": {
+   "score": 1.5,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {"value": "자사주 매입 4.8M주 $2.30B (FY25) · 0.9M주 $0.38B (2Q26) · 누적 승인 한도 $13.0B 중 2025-05 $4.0B 추가 승인", "period": "FY2025·2Q2026", "source": "10-K Item 5 · 8-K-ER"},
+    {"value": "배당 없음 — 「배당을 선언·지급한 적이 없다」 (10-K Item 5 DIVIDENDS)", "period": "FY2025", "source": "10-K Item 5"},
+    {"value": "영업현금흐름 $3,030.5M > 순이익 $2,880M — 계산: OCF/NI = 1.05 · 자사주/OCF = 2,300/3,030.5 = 75.9%", "period": "FY2025", "source": "10-K 현금흐름표·MD&A"},
+    {"value": "설비투자 $539.8M (FY24 $1,111.2M · FY23 $1,064.2M) — 계산: 매출 대비 5.4% (FY24 13.3%) · 6M26 $215.9M", "period": "FY2025·6M2026", "source": "10-K 현금흐름표 · 10-Q 현금흐름표"},
+    {"value": "R&D $1,311.8M = 매출의 13% (FY24 14% · +15%)", "period": "FY2025", "source": "10-K MD&A R&D 표"},
+    {"value": "주식보상비 $803M (FY24 $688M) — 계산: 영업이익 $2,950M의 27.2% · 발행주식 356.6M → 355.1M(−0.4%)", "period": "FY2025", "source": "10-K MD&A 하이라이트 · 대차대조표 주석"},
+    {"value": "현금·투자자산 $9.03B (FY25 말) → $8.63B (2Q26 말, 분기 +$0.65B)", "period": "2Q2026", "source": "10-K MD&A · 8-K-ER"}
+   ],
+   "narrative": "증설(FY23~24 CAPEX $1.1B/년)이 끝나 FY25부터 잉여현금이 자사주로 간다. 1.5인 이유: SBC가 영업이익의 27%라 매입 $2.3B의 상당 부분이 희석 상쇄이고(주식수 −0.4%), 현금 $9B를 배당 없이 쌓아 두는 것이 주주환원 관점에서 미결. M&A는 $13.9M로 거의 없음(규율 있음)."
+  },
+  "거버넌스": {
+   "score": 1.5,
+   "confidence": "low",
+   "numeric_evidence": [
+    {"value": "보통주 단일 종류: 승인 600.0M주 · 발행 355.1M주 · 우선주 0주 발행 (차등의결권 없음)", "period": "2025-12-31", "source": "10-K 대차대조표 주석"},
+    {"value": "10-K 서명란(2026-02-03): CEO David J. Rosa · 선임독립이사(Lead Independent Director) Craig H. Barratt · Gary S. Guthart(전 CEO)는 이사로 서명 — CEO 승계 1회 확인", "period": "2026-02-03", "source": "10-K 서명란"},
+    {"value": "이사·임원·보수 정보는 위임장(proxy)에 참조 편입(Item 10) — 10-K 원문만으로 이사회 독립성 비율·보수 구조를 셀 수 없음", "period": "FY2025", "source": "10-K Item 10 · DOCUMENTS INCORPORATED BY REFERENCE"},
+    {"value": "위험요인 요약 목록의 2번째 항목이 소송·조사(제품·고객·경쟁사·규제기관) — 1번째는 경쟁", "period": "FY2025", "source": "10-K 위험요인 요약"},
+    {"value": "중국 JV(Fosun Pharma와 합작, 지분 과반) 통해 판매 — 소수주주 배당 $8.0M 지급 이력", "period": "FY2025", "source": "10-K Item 1 판매 문단 · 자본변동표"}
+   ],
+   "narrative": "1.5는 「나쁘지 않다」가 아니라 「원문으로 더 볼 수 없다」다. 단일 보통주·선임독립이사·CEO 승계(Guthart→Rosa)까지는 원문에서 확인되나, 이사회 구성·보수·주주제안 이력은 proxy(DEF 14A)에 있어 collect_ir 범위 밖. 이 축은 사람이 proxy를 보고 고치는 게 맞다."
+  },
+  "유닛이코노믹스": {
+   "score": 1.6,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {"value": "시술당 기구·액세서리 매출 — 계산: $6,018.9M / 3,153,000건 = $1,909 (FY24 $5,079.0M / 2,683,000 = $1,893) · +0.8%", "period": "FY2025", "source": "10-K MD&A 매출 표·시술 문단(계산)"},
+    {"value": "시스템당 연간 시술(가동률) +3% (10-K 직접 기재)", "period": "FY2025", "source": "10-K MD&A 하이라이트"},
+    {"value": "평균 설치기반당 반복매출 — 계산: $8,465.3M / ((11,106+9,902)/2) = $805.9K/대", "period": "FY2025", "source": "10-K MD&A(계산)"},
+    {"value": "2Q26 설치 468대 중 운용리스 254대, 그중 사용량 기반 131대 (2Q25 193대 중 124대) — 리스 비중 54%", "period": "2Q2026", "source": "8-K-ER Q2 Financial Summary"},
+    {"value": "GAAP 영업이익률 — 계산: FY25 2,950/10,064.7 = 29.3% · 2Q26 971.9/2,892.3 = 33.6%", "period": "FY2025·2Q2026", "source": "10-K·8-K-ER(계산)"}
+   ],
+   "narrative": "대당 반복매출 $806K, 시술당 기구 매출 $1,909로 단위경제가 안정적이고 가동률이 +3%로 개선. 1.6인 이유: 리스 비중이 54%로 올라 시스템 매출 인식이 뒤로 밀리고(10-K Item 1A가 리스 수익 총액 감소 가능성을 명시), 시술당 기구 매출 증가폭(+0.8%)이 물가·관세보다 낮다."
+  }
+ },
+ "kill_watch": [
+  "총이익률(GAAP)이 2개 분기 연속 65% 아래 — FY25 66.0%에서 관세가 더 붙는 경우",
+  "Ion 시스템 설치 전년비 두 자릿수 감소가 2년 연속 — FY25 −28%가 일회성인지",
+  "da Vinci 시술 성장이 가이던스 하단(13.5%) 아래"
+ ],
+ "not_in_scope": "밸류에이션(P/E·P/S)·목표주가는 이 초안의 대상이 아니다 — rubric_score.py의 순위 백분위와 밸류에이션 워크북이 따로 한다."
+}

@@ -28,6 +28,15 @@
   사업질은 사람만 만들 수 있고 유일한 사본이 `judgment_scores.csv`다. 없는 종목에
   0을 넣으면 「사업이 나쁜 회사」와 「아직 안 본 회사」가 같아진다. 그래서 그 자리는
   비우고 사유를 적는다 — 빈 값이 지어낸 값보다 낫다.
+  (2026-09-26 A9) 둘째 원천: `ops/ledgers/quality_approved.csv` — 세션이 IR 원문으로
+  만든 6축 초안을 사람이 시트 「채점초안」에서 **승인**한 값(tools/quality_drafts.py
+  --promote). judgment_scores.csv에 사업질이 있으면 그것이 이기고, 없을 때만 승인값을
+  쓰며 note에 「승인값」이라고 남긴다. 초안(draft)은 절대 여기 들어오지 않는다.
+
+★ 재무건전성의 원천은 health_rubric.json의 `source`가 정한다 (2026-09-26 A6/A9)
+  "v1" = judgment_scores.csv의 health_points ÷ 50 (지금까지와 같음).
+  "v2" = ops/quant/health_generated.csv의 health_v2 ÷ 50 (드러난 산식 · tools/health_score.py).
+  전환은 사람이 health_rubric.json 한 곳에서 한다. 이 파일은 그 값을 읽기만 한다.
 
 ★ 순위 점수는 **횡단면**이라 종목 하나가 드나들면 전원이 움직인다
   `rubric.py`에 적힌 「PLTR 복귀 한 번에 검사 열두 개가 동시에 깨졌다」가 이것이다.
@@ -66,6 +75,9 @@ RANK_ITEMS = {'매출성장': ('rev_yoy', False),
               '밸류에이션': ('ps', True)}     # True = 작을수록 좋다
 HEALTH_DIVISOR = 50.0
 PROTECTED = 'judgment_scores.csv'            # 사람 소유 — 이 이름으로는 절대 안 쓴다
+QUALITY_APPROVED = 'ops/ledgers/quality_approved.csv'   # A9 승인값(append-only) — 둘째 원천
+HEALTH_RUBRIC = 'ops/ledgers/health_rubric.json'        # source: v1 | v2
+HEALTH_V2 = 'ops/quant/health_generated.csv'            # v2 산출(0~100)
 
 OK = NG = 0
 
@@ -151,9 +163,48 @@ def load(factors_path, judgment_path):
     return F, J
 
 
-def score(F, J, tickers=None):
-    """→ (rows, meta). rows는 종목별 다섯 항목 + 총점 + 사유."""
+def load_quality_approved(path=QUALITY_APPROVED):
+    """{ticker: 사업질} — 티커별 가장 최근 승인값. 파일이 없으면 {} (없는 게 정상이다)."""
+    if not path or not os.path.exists(path):
+        return {}
+    best = {}
+    for r in csv.DictReader(open(path, encoding='utf-8-sig')):
+        q = num(r.get('quality'))
+        if q is None:
+            continue
+        t, d = r['ticker'], r.get('approved_on', '')
+        if t not in best or d >= best[t][0]:
+            best[t] = (d, q)
+    return {t: q for t, (_, q) in best.items()}
+
+
+def health_source(rubric_path=HEALTH_RUBRIC):
+    """health_rubric.json의 source ('v1' 기본). 파일이 없으면 v1."""
+    try:
+        return json.load(open(rubric_path, encoding='utf-8')).get('source', 'v1')
+    except (OSError, ValueError):
+        return 'v1'
+
+
+def load_health_v2(path=HEALTH_V2):
+    """{ticker: health_v2(0~100)} — 값이 빈 종목(모델 비적용·자료 부족)은 빠진다."""
+    if not path or not os.path.exists(path):
+        return {}
+    out = {}
+    for r in csv.DictReader(open(path, encoding='utf-8-sig')):
+        v = num(r.get('health_v2'))
+        if v is not None:
+            out[r['ticker']] = v
+    return out
+
+
+def score(F, J, tickers=None, QA=None, HV2=None, HV2fb=None):
+    """→ (rows, meta). rows는 종목별 다섯 항목 + 총점 + 사유.
+    QA  = {ticker: 승인 사업질} (없으면 judgment만) · HV2 = {ticker: health_v2} (있으면 v2 원천).
+    HV2fb = v1이 원천일 때 health_points가 **없는 종목에만** 쓰는 v2 값(신규 편입 종목 — v1은 산식이 유실돼 만들 수 없다)."""
     human = {r['ticker']: r for r in J}
+    QA = QA or {}
+    HV2fb = HV2fb or {}
     ranks, universe = {}, {}
     for item, (col, inv) in RANK_ITEMS.items():
         ranks[item], universe[item] = rank_score(
@@ -165,12 +216,26 @@ def score(F, J, tickers=None):
         h = human.get(t, {})
         vals, why = {}, []
 
-        hp = num(h.get('health_points'))
-        vals['재무건전성'] = round(hp / HEALTH_DIVISOR, 2) if hp is not None else None
-        if hp is None:
-            why.append('재무건전성: health_points 없음')
+        if HV2 is not None:
+            hp = HV2.get(t)
+            vals['재무건전성'] = round(hp / HEALTH_DIVISOR, 2) if hp is not None else None
+            if hp is None:
+                why.append('재무건전성: health_v2 없음(모델 비적용 또는 자료 부족)')
+            else:
+                why.append('재무건전성: v2(health_generated.csv)')
+        else:
+            hp = num(h.get('health_points'))
+            if hp is None and t in HV2fb:
+                hp = HV2fb[t]
+                why.append('재무건전성: v1 값 없어 v2(health_generated.csv) 사용')
+            vals['재무건전성'] = round(hp / HEALTH_DIVISOR, 2) if hp is not None else None
+            if hp is None:
+                why.append('재무건전성: health_points 없음')
 
         quality = num(h.get('rubric_사업질'))
+        if quality is None and t in QA:
+            quality = QA[t]
+            why.append('사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용')
         vals['사업질'] = quality
         if quality is None:
             why.append('사업질: 사람이 매긴 값이 없음 — 이 자리는 도구가 못 만든다')
@@ -276,6 +341,30 @@ def self_test():
     chk('몇 항목을 실제로 쟀는지 같이 낸다', R['CC']['rubric_n'], 3)
     chk('총점을 낸 종목 수를 센다', meta['scored'], 2)
 
+    # ── A9: 승인값(둘째 원천)과 v2 건전성 ──────────────────────────────
+    rows2, _ = score(F, J, QA={'CC': 1.2, 'AA': 0.1})
+    R2 = {r['ticker']: r for r in rows2}
+    chk('judgment에 사업질이 있으면 승인값이 있어도 judgment가 이긴다', R2['AA']['rubric_사업질'], '1.60')
+    chk('judgment에 없을 때만 승인값을 쓴다', R2['CC']['rubric_사업질'], '1.20')
+    chk('승인값을 썼다고 note에 남긴다', '승인값' in R2['CC']['note'], True)
+    chk('초안(draft)은 원천이 아니다 — QA에 없는 종목은 여전히 비어 있다',
+        score(F, J, QA={})[0][2]['rubric_사업질'], '')
+    rows3, _ = score(F, J, HV2={'AA': 80, 'BB': 40})
+    R3 = {r['ticker']: r for r in rows3}
+    chk('v2 원천이면 health_generated 값 ÷ 50', (R3['AA']['rubric_재무건전성'], R3['BB']['rubric_재무건전성']), ('1.60', '0.80'))
+    chk('v2인데 값 없는 종목은 비우고 사유', (R3['CC']['rubric_재무건전성'], 'health_v2 없음' in R3['CC']['note']), ('', True))
+    rows4, _ = score(F, J, HV2fb={'AA': 10, 'CC': 60})
+    R4 = {r['ticker']: r for r in rows4}
+    chk('v1 폴백: health_points 있는 종목은 v1 그대로 · 없는 종목만 v2', (R4['AA']['rubric_재무건전성'], R4['CC']['rubric_재무건전성'], 'v2' in R4['CC']['note']), ('1.50', '1.20', True))
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        qa = os.path.join(td, 'qa.csv')
+        open(qa, 'w', encoding='utf-8').write('ticker,quality,approved_on\nXX,1.1,2026-09-01\nXX,1.4,2026-09-20\nYY,,2026-09-20\n')
+        chk('승인값은 티커별 최근 것 · 빈 값은 무시', load_quality_approved(qa), {'XX': 1.4})
+        chk('승인 파일이 없으면 빈 dict(없는 게 정상)', load_quality_approved(os.path.join(td, 'none.csv')), {})
+        hr = os.path.join(td, 'hr.json'); open(hr, 'w').write('{"source": "v2"}')
+        chk('health source는 rubric에서 읽는다', (health_source(hr), health_source(os.path.join(td, 'x.json'))), ('v2', 'v1'))
+
     # ── 정답지 보호 ─────────────────────────────────────────────────────
     try:
         load('없는_팩터.csv', '없는_대장.csv')
@@ -318,6 +407,11 @@ def main():
     ap.add_argument('--all', action='store_true', help='factors.csv 전체')
     ap.add_argument('--out', help='제안 파일 경로 (judgment_scores.csv 는 거부됨)')
     ap.add_argument('--compare', action='store_true', help='정답지와의 재현 오차를 낸다')
+    ap.add_argument('--quality-approved', default=None, help=f'A9 승인값 CSV (기본 {QUALITY_APPROVED} · 없으면 judgment만)')
+    ap.add_argument('--no-quality-approved', action='store_true', help='승인값을 쓰지 않는다(judgment_scores.csv만)')
+    ap.add_argument('--health-rubric', default=None, help=f'source(v1|v2)를 읽을 rubric (기본 {HEALTH_RUBRIC})')
+    ap.add_argument('--health-v2', default=None, help=f'source=v2일 때 읽을 산출 CSV (기본 {HEALTH_V2})')
+    ap.add_argument('--approved-only', action='store_true', help='승인값(quality_approved.csv)이 있는 종목만 채점한다 (A9 제안 파일용)')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
@@ -325,7 +419,19 @@ def main():
 
     F, J = load(a.factors or find('pipeline/out/factors.csv', 'out/factors.csv'),
                 a.judgment or find('judgment_scores.csv', 'ops/quant/judgment_scores.csv'))
-    if a.batch:
+    QA = {} if a.no_quality_approved else load_quality_approved(a.quality_approved or find('quality_approved.csv', QUALITY_APPROVED))
+    src = health_source(a.health_rubric or find('health_rubric.json', HEALTH_RUBRIC))
+    HV2all = load_health_v2(a.health_v2 or find('health_generated.csv', HEALTH_V2))
+    HV2 = HV2all if src == 'v2' else None
+    HV2fb = None if src == 'v2' else HV2all       # v1 원천이어도 v1 값이 없는 신규 종목은 v2로 (note에 남는다)
+    print(f"■ 원천: 사업질 judgment_scores.csv{' + 승인값 ' + str(len(QA)) + '종목' if QA else ''} · 재무건전성 {src}"
+          + (f"({len(HV2)}종목)" if HV2 is not None else ''))
+    if a.approved_only:
+        want = sorted(QA)
+        if not want:
+            print('  승인값이 없다 — 제안할 종목이 없다(정상).')
+            return 0
+    elif a.batch:
         want = batches(a.batches)[a.batch]
     elif a.tickers:
         want = [t.strip().upper() for t in a.tickers.split(',') if t.strip()]
@@ -334,7 +440,7 @@ def main():
     else:
         ap.error('--batch / --tickers / --all 중 하나가 필요합니다')
 
-    rows, meta = score(F, J, want)
+    rows, meta = score(F, J, want, QA=QA, HV2=HV2, HV2fb=HV2fb)
     if a.out:
         write_proposal(rows, a.out, meta)
     else:

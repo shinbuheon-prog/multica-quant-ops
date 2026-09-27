@@ -1,0 +1,194 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.19 — 파일 **맨 끝에** 붙이는 판 (2026-09-27) · 「채점초안」 탭 — 사업질 6축 초안을 사람이 승인하는 자리
+   A9. 세션이 IR 원문(ops/ir)으로 만든 사업질 6축 초안(ops/quant/quality_drafts.csv)을 이 탭으로 받고,
+   사람은 축 점수를 고치거나 두고 「승인」 체크 + 「판정」을 고른다. 승인 표는 Drive(quality_approvals.csv)로
+   나가고, 세션이 tools/quality_drafts.py --promote 로 quality_approved.csv(사람 승인값)에 적는다.
+
+   ★ 왜 시트에서 승인하나 (결정 2026-09-26 §5-1: 시트 체크 → push_results 한 번)
+     사업질은 사람만 만들 수 있다(rubric_score.py). 초안은 점수가 아니다 — 승인된 것만 투자점수에 들어간다.
+     체크 한 번이 승인이고, 그 외의 수작업(파일 열기·행 옮기기)은 없다.
+
+   ★ 무엇을
+     · refreshQualityDrafts_(): GitHub(main · PAT)의 quality_drafts.csv → 「채점초안」 탭. 사람이 적는 세 열
+       (승인·판정·메모)과 사람이 고친 축 점수는 티커별로 **보존**한다(새로고침이 지우지 않는다).
+       초안이 새로 바뀌면(drafted_on이 달라지면) 축 점수는 새 초안값으로 돌아가고 승인은 풀린다 — 옛 초안에 한
+       승인이 새 초안에 붙지 않게.
+     · exportQualityApprovals_(): 「승인」이 켜진 행만 Drive quality_approvals.csv로 내보낸다.
+     · runAll()을 다시 정의해 paintSignals_ 뒤에 두 함수를 부른다(실패해도 회차는 계속).
+     · 실행 드롭다운에서 refreshQualityDrafts ▶ · exportQualityApprovals ▶ 로 언제든 따로 돌릴 수 있다.
+
+   ★ 열 (왼쪽은 초안 · 오른쪽 세 열은 사람)
+     ticker · drafted_on · status · total · 축_해자 · 축_매출질 · 축_성장동인 · 축_자본배분 · 축_거버넌스 ·
+     축_유닛이코노믹스 · 근거수 · 출처 · 요약 · 검사 ‖ 승인(체크박스) · 판정(드롭다운) · 메모
+     「검사」가 NG인 행은 승인 체크가 있어도 내보내지 않는다(수치근거 없는 초안은 승인 대상이 아니다).
+
+   ★ 붙이는 자리 — v5.18 runAll 아래(파일 맨 끝). 붙이고 저장 → refreshQualityDrafts ▶ 한 번.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var QUALITY_DRAFT = {
+  SHEET: '채점초안',
+  PATH: 'ops/quant/quality_drafts.csv',                 // 세션이 만들고 목요일 파이프라인이 커밋한다
+  EXPORT_NAME: 'quality_approvals.csv', EXPORT_FILE_ID: '',
+  AXES: ['축_해자', '축_매출질', '축_성장동인', '축_자본배분', '축_거버넌스', '축_유닛이코노믹스'],
+  HUMAN: ['승인', '판정', '메모'],                        // 사람이 적는 열 — 새로고침이 지우지 않는다
+  VERDICTS: ['중립 상단', '중립', '중립 하단', '투기적', '고위험 투기'],   // judgment_scores.csv 의 판정 어휘 그대로
+  BG_OK: '#e2efda', BG_NG: '#fce4d6'
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** CSV 텍스트 → { header, rows(객체) }. BOM·CRLF 제거. */
+function qdParse_(text) {
+  var rows = Utilities.parseCsv(String(text).replace(/^﻿/, '').replace(/\r/g, ''));
+  if (!rows.length) return { header: [], rows: [] };
+  var h = rows[0].map(function (x) { return String(x).trim(); });
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i].join('') === '') continue;
+    var o = {};
+    for (var j = 0; j < h.length; j++) o[h[j]] = rows[i][j] === undefined ? '' : String(rows[i][j]);
+    out.push(o);
+  }
+  return { header: h, rows: out };
+}
+
+/**
+ * 새 초안 행 + 탭의 옛 값 → 탭에 쓸 2차원 배열(머리글 포함).
+ * 보존 규칙: 같은 ticker의 옛 행에서 (a) 사람 열(승인·판정·메모)은 항상 가져오되, (b) drafted_on이 달라졌으면
+ * 승인은 풀고(FALSE) 메모에 「초안 갱신」을 덧붙인다, (c) 축 점수는 drafted_on이 같을 때만 옛 값(사람이 고친 것)을 쓴다.
+ */
+function qdMerge_(draftHeader, draftRows, oldHeader, oldValues) {
+  var header = draftHeader.concat(QUALITY_DRAFT.HUMAN);
+  var oldIdx = {};
+  (oldHeader || []).forEach(function (h, i) { oldIdx[String(h).trim()] = i; });
+  var old = {};
+  (oldValues || []).forEach(function (r) {
+    var t = oldIdx.ticker !== undefined ? String(r[oldIdx.ticker]).trim() : '';
+    if (t) old[t] = r;
+  });
+  var body = draftRows.map(function (d) {
+    var o = old[d.ticker], sameDraft = o && oldIdx.drafted_on !== undefined && String(o[oldIdx.drafted_on]) === String(d.drafted_on);
+    var row = draftHeader.map(function (h) {
+      if (sameDraft && QUALITY_DRAFT.AXES.indexOf(h) >= 0 && oldIdx[h] !== undefined) {
+        var v = o[oldIdx[h]];
+        if (v !== '' && v !== null && v !== undefined) return v;   // 사람이 고친 축 점수 유지
+      }
+      return d[h] === undefined ? '' : d[h];
+    });
+    var approved = false, verdict = '', memo = '';
+    if (o) {
+      approved = oldIdx['승인'] !== undefined && (o[oldIdx['승인']] === true || String(o[oldIdx['승인']]).toUpperCase() === 'TRUE');
+      verdict = oldIdx['판정'] !== undefined ? String(o[oldIdx['판정']] || '') : '';
+      memo = oldIdx['메모'] !== undefined ? String(o[oldIdx['메모']] || '') : '';
+      if (!sameDraft) {
+        if (approved) memo = (memo ? memo + ' · ' : '') + '초안 갱신(' + d.drafted_on + ') — 승인 다시';
+        approved = false;
+      }
+    }
+    return row.concat([approved, verdict, memo]);
+  });
+  return [header].concat(body);
+}
+
+/** 탭 값 → 내보낼 행(승인 켜짐 · 검사 OK 만). 판정이 비면 내보내되 note에 남긴다 — promote가 판정 없는 행을 어떻게 다룰지는 세션 몫. */
+function qdApprovedRows_(values) {
+  if (!values || values.length < 2) return [['ticker']];
+  var h = values[0].map(function (x) { return String(x).trim(); }), idx = {};
+  h.forEach(function (x, i) { idx[x] = i; });
+  var cols = ['ticker', 'drafted_on', 'total'].concat(QUALITY_DRAFT.AXES).concat(['승인', '판정', '메모']);
+  var out = [cols];
+  for (var i = 1; i < values.length; i++) {
+    var r = values[i];
+    var ok = idx['승인'] !== undefined && (r[idx['승인']] === true || String(r[idx['승인']]).toUpperCase() === 'TRUE');
+    var chk = idx['검사'] !== undefined ? String(r[idx['검사']]) : 'OK';
+    if (!ok || chk.indexOf('OK') !== 0) continue;
+    out.push(cols.map(function (c) {
+      var v = idx[c] === undefined ? '' : r[idx[c]];
+      if (c === '승인') return 'TRUE';
+      return v === null || v === undefined ? '' : String(v);
+    }));
+  }
+  return out;
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+function refreshQualityDrafts_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshQualityDrafts_', '주의', 'GITHUB_PAT 없음 — 채점초안 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(QUALITY_DRAFT.PATH, pat);
+  if (!got.ok) { audit_('refreshQualityDrafts_', '주의', QUALITY_DRAFT.PATH + ' — ' + got.reason + ' (초안이 아직 커밋되지 않았으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('ticker') < 0 || parsed.header.indexOf('drafted_on') < 0)
+    throw new Error('quality_drafts.csv 머리글에 ticker/drafted_on 이 없음: ' + parsed.header.join(','));
+  var s = sheet_(QUALITY_DRAFT.SHEET);
+  var oldHeader = [], oldValues = [];
+  if (s.getLastRow() >= 1 && s.getLastColumn() >= 1) {
+    var all = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+    oldHeader = all[0]; oldValues = all.slice(1);
+  }
+  var grid = qdMerge_(parsed.header, parsed.rows, oldHeader, oldValues);
+  s.clear();
+  if (grid.length && grid[0].length) s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var n = grid.length - 1;
+  var cA = grid[0].indexOf('승인') + 1, cV = grid[0].indexOf('판정') + 1, cC = grid[0].indexOf('검사') + 1;
+  if (n > 0) {
+    if (cA) s.getRange(2, cA, n, 1).insertCheckboxes();
+    if (cV) s.getRange(2, cV, n, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(QUALITY_DRAFT.VERDICTS, true).setAllowInvalid(false).build());
+    if (cC) {
+      var cv = s.getRange(2, cC, n, 1).getValues(), bg = [];
+      for (var i = 0; i < n; i++) bg.push([String(cv[i][0]).indexOf('OK') === 0 ? QUALITY_DRAFT.BG_OK : QUALITY_DRAFT.BG_NG]);
+      s.getRange(2, cC, n, 1).setBackgrounds(bg);
+    }
+    QUALITY_DRAFT.AXES.forEach(function (a) {
+      var c = grid[0].indexOf(a) + 1;
+      if (c) s.getRange(2, c, n, 1).setNumberFormat('0.0');
+    });
+  }
+  if (cA) s.getRange(1, cA).setNote('체크 = 이 초안(축 점수 포함)을 사업질로 승인. 다음 회차에 Drive quality_approvals.csv로 나가고, 세션이 quality_approved.csv에 적는다. 초안이 바뀌면 자동으로 풀린다.');
+  if (cV) s.getRange(1, cV).setNote('judgment_scores.csv의 판정 어휘. 승인과 함께 골라야 새 종목의 채점 행이 완성된다.');
+  s.getRange(1, 1).setNote('원천 ' + QUALITY_DRAFT.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + '). 초안 = 세션이 IR 원문으로 만든 것. 점수가 아니다 — 승인된 것만 투자점수에 들어간다.');
+  writeMeta_({ '채점초안 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshQualityDrafts_', 'OK', n + '행 · 승인 ' + qdApprovedRows_(grid).length + '-1 · ' + QUALITY_DRAFT.PATH);
+  return n;
+}
+
+function exportQualityApprovals_() {
+  var s = ss_().getSheetByName(QUALITY_DRAFT.SHEET);
+  if (!s || s.getLastRow() < 2) { audit_('exportQualityApprovals_', 'OK', '채점초안 탭이 없거나 비어 있음 — 내보낼 것 없음'); return 0; }
+  var v = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+  var rows = qdApprovedRows_(v);
+  var file = writeDriveCsv_(QUALITY_DRAFT.EXPORT_NAME, QUALITY_DRAFT.EXPORT_FILE_ID, csvJoin_(rows));
+  writeMeta_({ '채점승인 내보낸 시각': stamp_(new Date()), '채점승인 내보낸 행수': rows.length - 1 });
+  audit_('exportQualityApprovals_', 'OK', (rows.length - 1) + '행 · ' + file.getName());
+  return rows.length - 1;
+}
+
+function refreshQualityDrafts()  { try { refreshQualityDrafts_(); }  catch (e) { audit_('refreshQualityDrafts', 'NG', String(e)); ss_().toast('채점초안 새로고침 실패 — ' + e); } }
+function exportQualityApprovals() { try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals', 'NG', String(e)); ss_().toast('채점승인 내보내기 실패 — ' + e); } }
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}
