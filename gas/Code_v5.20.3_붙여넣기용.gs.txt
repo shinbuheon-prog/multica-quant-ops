@@ -1,0 +1,105 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.20.3 — 파일 **맨 끝에** 붙이는 판 (2026-09-28) · 「투자대기」에 실시간 현재가 열 + 티커 텍스트 서식 고침
+   ★ 왜 (사용자 지적 두 가지)
+     ① 「목표주가(보수)」 옆에 지금 얼마인지가 없어 여력%만 보고는 실제 가격을 가늠하기 어렵다
+        → 목표주가(보수) 바로 오른쪽에 「현재가」 열을 넣는다. **시세 탭이 아니라** 그 종목 자신의
+          구글심볼로 직접 GOOGLEFINANCE("가격")를 부른다 — 시세 탭(refreshPrices)은 지표(70종목,
+          전부 미국·일부 코어 일본)만 갖고 있어 가격전용 20종목(도쿄·서울·ARQQ)은 애초에 거기 없다.
+          실시간 조회가 실패하면(도쿄는 TSE 실시간가 자체가 GOOGLEFINANCE 미지원임이 이미 확인돼
+          있다 — refreshWatchlist 쪽 주석 참고) 파이프라인이 들고 있는 기준종가로 대체한다.
+          이 워크북이 이미 관심종목(가격전용) 탭에 쓰는 resolvePrice_ 패턴(실시간 우선 → 기준가
+          대체 → 그래도 없으면 공란, 0으로 지어내지 않음)과 같은 순서다.
+     ② 한국 6자리 코드(009540 등)가 「9540」으로 앞자리 0이 날아가 있었다 — 시트 기본 서식이 숫자로
+        해석한 탓(clear()가 서식도 지운다). 티커 열을 쓰기 전에 일반 텍스트(@)로 서식을 고정한다.
+   ★ 무엇을 — refreshCandidates_ 를 다시 정의(나중 선언이 이긴다):
+     · candidates.csv에 새로 실린 「구글심볼·기준종가·기준종가일」(tools/candidates.py v2.2, GAS는
+       숨긴다 — 원재료일 뿐 사람이 볼 열이 아니다) 세 열을 읽어 「현재가」 수식을 만든다.
+     · grid에 「현재가」 열을 목표주가(보수) 바로 뒤에 끼워 넣는다(다른 열 인덱스는 grid 기준으로
+       다시 계산되므로 안 깨진다).
+     · 티커 열은 쓰기 전에 텍스트 서식.
+   ★ 붙이는 자리 — v5.20.2 아래(파일 맨 끝). 붙이고 저장 → refreshCandidates ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+function refreshCandidates_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshCandidates_', '주의', 'GITHUB_PAT 없음 — 투자대기 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(CANDIDATES.PATH, pat);
+  if (!got.ok) { audit_('refreshCandidates_', '주의', CANDIDATES.PATH + ' — ' + got.reason + ' (파이프라인이 아직 안 만들었으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('티커') < 0 || parsed.header.indexOf(CANDIDATES.COL_STATE) < 0)
+    throw new Error('candidates.csv 머리글에 티커/태그가 없음: ' + parsed.header.join(','));
+  var s = sheet_(CANDIDATES.SHEET);
+  s.clear();
+  var full = s.getRange(1, 1, Math.max(s.getMaxRows(), 1), Math.max(s.getMaxColumns(), 1));
+  full.clearDataValidations(); full.clearNote();
+
+  var grid = cdGrid_(parsed.header, parsed.rows), n = grid.length - 1;
+
+  // v5.20.3 ① — 목표주가(보수) 바로 뒤에 「현재가」 열 끼워 넣기 (grid만 넓힌다 · CSV는 그대로)
+  var cTP0 = grid[0].indexOf('목표주가(보수)');
+  if (cTP0 >= 0) {
+    grid = grid.map(function (row, ri) {
+      var copy = row.slice();
+      copy.splice(cTP0 + 1, 0, ri === 0 ? '현재가' : '');
+      return copy;
+    });
+  }
+
+  // v5.20.3 ② — 티커 열을 쓰기 전에 텍스트 서식(한국 6자리 코드 앞자리 0 보존)
+  var cTicker = grid[0].indexOf('티커') + 1;
+  if (cTicker) s.getRange(1, cTicker, grid.length, 1).setNumberFormat('@');
+
+  s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+
+  // v5.20.3 ① — 현재가 수식: 실시간(그 행의 구글심볼로 GOOGLEFINANCE) 우선, 실패하면 기준종가로 대체
+  var cPrice = grid[0].indexOf('현재가') + 1;
+  var cGf = grid[0].indexOf('구글심볼') + 1, cRef = grid[0].indexOf('기준종가') + 1;
+  if (cPrice && cGf && cRef && n > 0) {
+    var f = '=IFERROR(GOOGLEFINANCE(RC[' + (cGf - cPrice) + '],"price"),IF(RC[' + (cRef - cPrice) + ']="","",RC[' + (cRef - cPrice) + ']))';
+    var formulas = []; for (var fi = 0; fi < n; fi++) formulas.push([f]);
+    s.getRange(2, cPrice, n, 1).setFormulasR1C1(formulas);
+    s.getRange(1, cPrice).setNote('실시간가(그 종목 자신의 구글심볼로 GOOGLEFINANCE, 약 20분 지연) 우선 — 실패하면(도쿄는 TSE 실시간가 자체가 구글 쪽에서 미지원임이 이미 확인됨 · 한국은 미확인) '
+      + '파이프라인 기준종가(숨긴 「기준종가일」 열의 날짜 기준 스냅샷)로 대체. 통화는 그 행 목표주가(보수)와 같음(US=$·TYO=¥·KRX/KOSDAQ=₩). 0으로 대체하지 않음 — 둘 다 없으면 공란.');
+  }
+  // 원재료 열(구글심볼·기준종가·기준종가일)은 계산용일 뿐 — 숨긴다
+  ['구글심볼', '기준종가', '기준종가일'].forEach(function (h) {
+    var c = grid[0].indexOf(h) + 1;
+    if (c) s.hideColumns(c);
+  });
+
+  var rules = cdRules_();
+  var cS = grid[0].indexOf(CANDIDATES.COL_STATE) + 1, counts = {};
+  if (n > 0 && cS) {
+    var bg = [];
+    for (var i = 1; i <= n; i++) {
+      var st = String(grid[i][cS - 1]), first = st.split(' · ')[0];
+      counts[st] = (counts[st] || 0) + 1;
+      bg.push([rules.colors[first] || null]);
+    }
+    s.getRange(2, cS, n, 1).setBackgrounds(bg);
+    s.getRange(1, cS).setNote(rules.tagText + (rules.tagText ? '\n' : '') + '관망 = 품질은 통과했으나 조정·저평가·추세 어느 것도 아님. (' + rules.src + ')');
+    var cU = grid[0].indexOf('내재가치여력%') + 1;
+    if (cU) s.getRange(1, cU).setNote('워크북 목표주가(확률가중 · 보수적 내재가치) 대비 현재가 여력. 우량주는 거의 항상 음수 — 진입 조건이 아니라 안전마진 참고치.');
+    var cQ = grid[0].indexOf('사업질') + 1;
+    if (cQ) s.getRange(1, cQ).setNote('사람이 매긴 값(judgment_scores.csv) 우선, 없으면 시트 「채점초안」 승인값. 미평가 = 재무 없는 가격전용 종목.');
+    var histColor = rules.colors['저평가(이력)'] || CANDIDATES.DEFAULT_COLORS['저평가(이력)'];
+    var pctNote = '그 회사 자신의 3년 TTM 배수 이력 안에서 현재 값의 위치(0 = 3년 중 가장 쌈, 100 = 가장 비쌈). ' + rules.histCut + ' 이하면 「저평가(이력)」 태그·색.\n'
+                + '한계: 성장 둔화·이익 급증으로도 낮아진다 — 왜 싼지는 원문(10-K·10-Q)으로 확인. 원천 ops/quant/hist_multiples.csv (SEC 팩트 × 가격 이력, 그날 이전 최신 공시 기준).';
+    ['P/S백분위', 'P/E백분위'].forEach(function (h) {
+      var c = grid[0].indexOf(h) + 1;
+      if (!c) return;
+      var vals = grid.slice(1).map(function (r) { return r[c - 1]; });
+      s.getRange(2, c, n, 1).setBackgrounds(cdPctColors_(vals, rules.histCut, histColor));
+      s.getRange(1, c).setNote(pctNote);
+    });
+    var cM = grid[0].indexOf('이력메모') + 1;
+    if (cM) s.getRange(1, cM).setNote('백분위가 비어 있는 이유: 순이익 ≤0(P/E 없음) · 이력 250일 미만 · 주식수 단위 의심 · 최근 공시 단절 · TTM 4분기 미완성. 빈 값이 지어낸 값보다 낫다.');
+  }
+  s.getRange(1, 1).setNote('원천 ' + CANDIDATES.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + ') · tools/candidates.py 가 시트 열을 candidate_rules.json 으로 걸렀다. 새 점수가 아니다.'
+                           + (rules.gateText ? '\n품질 게이트: ' + rules.gateText : ''));
+  writeMeta_({ '투자대기 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshCandidates_', 'OK', n + '행 · ' + Object.keys(counts).map(function (k) { return k + ' ' + counts[k]; }).join(' · ') + ' · 정책 ' + rules.src);
+  return n;
+}
