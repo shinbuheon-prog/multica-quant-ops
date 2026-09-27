@@ -1,0 +1,87 @@
+{
+ "_설명": "사업질 6축 초안 — 세션이 ops/ir/JNJ 원문(10-K FY25(2025-12-28 결산) · 10-Q 2Q26 · 8-K-ER 2Q26)만 읽고 만들었다. 점수가 아니다: 시트 「채점초안」에서 사람이 승인해야 quality_approved.csv로 들어간다. judgment_scores.csv에 총점(7.0, 2026-08-28 복원본)은 있으나 사업질 항목값이 비어 있어 항목값을 되살리는 용도다.",
+ "ticker": "JNJ",
+ "name": "Johnson & Johnson",
+ "drafted_on": "2026-09-27",
+ "drafted_by": "session (Cowork) — A9 2차 배치",
+ "status": "draft",
+ "sources": [
+  {"doc_type": "10-K", "period": "FY2025(2025-12-28)", "filed": "2026-02-11", "file": "ops/ir/JNJ/2026-02-11_10-K.txt.gz"},
+  {"doc_type": "10-Q", "period": "2Q2026", "filed": "2026-07-23", "file": "ops/ir/JNJ/2026-07-23_10-Q.txt.gz"},
+  {"doc_type": "8-K-ER", "period": "2Q2026", "filed": "2026-07-15", "file": "ops/ir/JNJ/2026-07-15_8-K-ER.txt.gz"}
+ ],
+ "summary": "매출 $94.2B(+6.0%)에 총이익률 68%·의약(IM) 세전이익률 37%인 포트폴리오 회사. STELARA가 −41%(바이오시밀러)인데도 DARZALEX +23%·TREMFYA +41%·CARVYKTI +96%로 메워 총 +6%를 냈다 — 특허절벽을 파이프라인으로 넘기는 힘이 곧 해자. 약점은 순부채가 1년 새 $12.1B→$27.8B로 늘었고(인수), 탈크 소송이 회계(FY25 충당금 $7.0B 환입)와 현금흐름을 흔든다. CEO가 의장 겸직.",
+ "axes": {
+  "해자": {
+   "score": 1.7,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "STELARA $6,078M(−41.3%, 바이오시밀러) 빠졌는데 총매출 +6.0% — DARZALEX $14,351M(+23%) · TREMFYA $5,155M(+41%) · CARVYKTI $1,887M(+96%) · SPRAVATO $1,696M(+57%) · ERLEADA $3,574M(+19%)", "period": "FY2025", "source": "10-K MD&A 제품별 매출 표"},
+    {"value": "종양 $25,380M(+22%) = 매출의 26.9% — 계산 · 면역 $15,728M(−12%) · 신경 $7,837M(+10%)", "period": "FY2025", "source": "10-K 치료영역 표(계산)"},
+    {"value": "의약(IM) $60,401M(64%) 세전이익률 36.9% · MedTech $33,792M(36%) 12.2%", "period": "FY2025", "source": "10-K 세그먼트 주석"},
+    {"value": "10-K 위험요인 1·2순위: 특허만료 후 제네릭·바이오시밀러, 특허 도전 증가", "period": "FY2025", "source": "10-K 요약 위험요인"}
+   ],
+   "narrative": "단일 제품 해자가 아니라 「절벽 하나를 신약 넷으로 메우는 포트폴리오 폭」이 해자다. 2.0이 아닌 이유: 최대 제품 DARZALEX가 매출의 15%로 커졌고(다음 절벽 후보), MedTech는 이익률 12%로 경쟁 강도가 높다."
+  },
+  "매출질": {
+   "score": 1.6,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "총이익률 (94,193−30,256)/94,193 = 67.9% — 계산 (FY24 69.1%)", "period": "FY2025", "source": "10-K 손익(계산)"},
+    {"value": "매출 $94,193M(+6.0%): 미국 $15,254M / 해외 $17,327M(2Q 기준 지역표) · 6M26 $49.4B(+8.2%, 영업 +6.0%) · 2Q26 $25.3B(+6.6%)", "period": "FY2025·2Q2026", "source": "10-K · 10-Q MD&A · 8-K-ER"},
+    {"value": "세전이익 $32,581M에 탈크 충당금 환입 약 $7.0B 포함 — 제외 시 (32,581−7,000+800)/94,193 = 28.0% — 계산", "period": "FY2025", "source": "10-K 세그먼트 주석 각주(계산)"},
+    {"value": "R&D $14,665M = 매출의 15.6% (FY24 $17,232M 19.4% — 인수 IPR&D 포함)", "period": "FY2025", "source": "10-K 손익(계산)"}
+   ],
+   "narrative": "이익률 68%·세전 28%(일회성 제외)에 지역 분산이 넓다. 1.6인 이유: 보고이익이 탈크 충당금 환입·IPR&D로 해마다 크게 흔들려 GAAP 숫자만으로는 질을 읽기 어렵고, 6M26 성장의 2%p가 환율."
+  },
+  "성장동인": {
+   "score": 1.3,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "FY25 +6.0%(영업 +5.3%) · IM +6.0% · MedTech +6.1%", "period": "FY2025", "source": "10-K 세그먼트 매출 표"},
+    {"value": "2Q26 IM 영업성장 +6.8%(DARZALEX·CARVYKTI·TECVAYLI·RYBREVANT/LAZCLUZE·TREMFYA) · MedTech +3.6%", "period": "2Q2026", "source": "8-K-ER 세그먼트 문단"},
+    {"value": "2026 가이던스 상향: 매출 $101.1B(+7.3% 중간값) · 조정 EPS $11.68(+8.2%) · 조정 영업성장 6.2~6.8%", "period": "2026 outlook", "source": "8-K-ER"},
+    {"value": "STELARA 매출 비중 약 6.5%(FY25) — 바이오시밀러 진입 계속", "period": "FY2025", "source": "10-K Item 1"}
+   ],
+   "narrative": "성장은 한 자릿수 중반이고 가이던스도 7%대 — 대형 제약의 구조적 속도. 1.3인 이유: 신약이 절벽을 메우는 데 쓰여 순성장이 남지 않고, MedTech 성장이 3~6%로 낮다."
+  },
+  "자본배분": {
+   "score": 1.7,
+   "confidence": "high",
+   "numeric_evidence": [
+    {"value": "배당 $12,381M + 자사주 $5,953M = $18,334M = 영업현금흐름 $24,530M의 74.7% — 계산", "period": "FY2025", "source": "10-K 현금흐름표(계산)"},
+    {"value": "설비투자 $4,832M = 매출의 5.1% — 계산 (FY24 $4,424M)", "period": "FY2025", "source": "10-K 현금흐름표(계산)"},
+    {"value": "순부채 $12.1B → $27.8B · 총차입 $36.6B → $47.9B (인수 자금)", "period": "2025-12-28", "source": "10-K MD&A 유동성"},
+    {"value": "발행주식 2,409,898,936(2026-02-06) · 자사주 3년 합계 $13.4B(5,054+2,407+5,953)", "period": "2026-02", "source": "10-K 표지 · 자본변동표"}
+   ],
+   "narrative": "배당이 중심이고 매입은 보조 — OCF의 4분의 3을 돌려주면서도 R&D 15%·CAPEX 5%를 유지한다. 2.0이 아닌 이유: 인수로 순부채가 1년에 2.3배가 됐고, 매출 대비 인수 성과는 원문에 아직 숫자로 없다."
+  },
+  "거버넌스": {
+   "score": 1.4,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {"value": "10-K 서명(2026-02-11): Joaquin Duato가 「Chairman, Board of Directors · Chief Executive Officer」 겸직", "period": "2026-02-11", "source": "10-K 서명란"},
+    {"value": "보통주 단일 종류 2,409,898,936주 — 차등의결권 없음", "period": "2026-02-06", "source": "10-K 표지"},
+    {"value": "FY25 탈크 충당금 약 $7.0B 환입 + Auris 주주소송 비용 $0.8B — 소송이 이익을 좌우", "period": "FY2025", "source": "10-K 세그먼트 주석 각주"},
+    {"value": "10-K가 제품책임·특허·판매관행 관련 「numerous claims and lawsuits」를 상시 사항으로 기술", "period": "FY2025", "source": "10-K 법적절차"}
+   ],
+   "narrative": "단일 보통주는 플러스지만 CEO·의장 겸직이고, 탈크 소송의 회계 처리가 수십억 달러 단위로 이익을 흔든다. 선임독립이사 여부는 이 원문에서 확인되지 않아(proxy) 1.4."
+  },
+  "유닛이코노믹스": {
+   "score": 1.5,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {"value": "IM 세전이익률 36.9%(FY24 33.2%) · MedTech 12.2%(11.7%) — 두 세그먼트 모두 개선", "period": "FY2025", "source": "10-K 세그먼트 주석"},
+    {"value": "판관비 $23,676M = 매출의 25.1% — 계산 · 총이익률 67.9%", "period": "FY2025", "source": "10-K 손익(계산)"},
+    {"value": "제품 단위: DARZALEX $14,351M(+23%) · TREMFYA +41% — 성장 제품이 고마진 IM에 집중", "period": "FY2025", "source": "10-K 제품별 표"}
+   ],
+   "narrative": "의약 부문의 단위 경제는 최상급(세전 37%), MedTech는 평범(12%). 가중 평균으로 1.5. 환자·시술 단위 수치는 원문에 없다."
+  }
+ },
+ "kill_watch": [
+  "DARZALEX 성장이 한 자릿수로 둔화(매출의 15%)",
+  "탈크 소송 충당금 재설정으로 순부채 $35B 초과",
+  "IM 영업성장 5% 아래 2분기 연속"
+ ],
+ "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 7.0(2026-08-28)은 이 초안으로 바뀌지 않는다."
+}

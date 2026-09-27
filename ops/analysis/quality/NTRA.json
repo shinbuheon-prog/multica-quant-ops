@@ -1,0 +1,214 @@
+{
+ "_설명": "사업질 6축 초안 — 세션이 ops/ir/NTRA 원문(10-K FY25 · 10-Q 2Q26 · 8-K-ER 2Q26)만 읽고 만들었다. 점수가 아니다: 시트 「채점초안」에서 사람이 승인해야 quality_approved.csv로 들어간다. judgment_scores.csv에 총점(6.5, 2026-08-28 복원본)은 있으나 사업질 항목값이 비어 있어 항목값을 되살리는 용도다.",
+ "ticker": "NTRA",
+ "name": "Natera, Inc.",
+ "drafted_on": "2026-09-27",
+ "drafted_by": "session (Cowork) — A9 2차 배치",
+ "status": "draft",
+ "sources": [
+  {
+   "doc_type": "10-K",
+   "period": "FY2025",
+   "filed": "2026-02-27",
+   "file": "ops/ir/NTRA/2026-02-27_10-K.txt.gz"
+  },
+  {
+   "doc_type": "10-Q",
+   "period": "2Q2026",
+   "filed": "2026-08-07",
+   "file": "ops/ir/NTRA/2026-08-07_10-Q.txt.gz"
+  },
+  {
+   "doc_type": "8-K-ER",
+   "period": "2Q2026",
+   "filed": "2026-08-06",
+   "file": "ops/ir/NTRA/2026-08-06_8-K-ER.txt.gz"
+  }
+ ],
+ "summary": "매출 +36%(FY25 $2,306M)·2Q26 +38%에 테스트당 매출이 $554 → $654 → $764(2Q26 보고 기준)로 오르는 성장기 진단회사. 종양(Signatera MRD) 테스트 +57%가 동인이고 총이익률 64.5%. 그러나 아직 순손실(FY25 −$208M, 2Q26 −$67M)이고 R&D+판관비가 매출의 74%, 주식수는 1년에 +3.2%. Illumina·Streck 단일 공급, 보험 수가(CPT·Medicare) 의존을 회사가 1순위 위험으로 적는다.",
+ "axes": {
+  "해자": {
+   "score": 1.5,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {
+     "value": "테스트 3,525,500건(FY25, +15%) · 2Q26 1,043,900건(2분기 연속 100만 건 초과) · 종양 296,700건(+57.2%) = 전체의 28.4% — 계산",
+     "period": "FY2025·2Q2026",
+     "source": "10-K MD&A · 8-K-ER(계산)"
+    },
+    {
+     "value": "MRD 임상 유닛 분기 +34,000 — 「largest sequential increase to-date」",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "Signatera Medicare 급여: 대장암(보조·재발감시)·근침윤성 방광암·진행성 유방암(일부)·진행성 난소암·비소세포폐암 등 (10-K 원문 열거)",
+     "period": "FY2025",
+     "source": "10-K Item 1 Signatera"
+    },
+    {
+     "value": "자체 CLIA/CAP 랩 3곳(Austin·San Carlos·Boulder) — LDT 방식",
+     "period": "FY2025",
+     "source": "10-K Item 2"
+    },
+    {
+     "value": "10-K 위험요인: 시퀀서·시약 단일 공급(Illumina) · 채혈관 단일 공급(Streck) · 수가 코드 거절·환수 위험",
+     "period": "FY2025",
+     "source": "10-K Item 1A"
+    }
+   ],
+   "narrative": "해자는 임상 근거로 얻은 Medicare 급여 목록과 100만 건/분기 규모의 랩 운영이다. 1.5인 이유: 공급망이 두 회사에 걸려 있고, 수익의 문(급여)이 정책 한 번에 닫힐 수 있음을 회사가 먼저 적는다. 경쟁사 수치는 원문에 없다."
+  },
+  "매출질": {
+   "score": 1.4,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "제품(테스트) 매출 $2,295.8M = 총매출 $2,306.1M의 「nearly 100%」 · 10% 이상 고객 없음(3년 연속)",
+     "period": "FY2025",
+     "source": "10-K MD&A · 집중 주석"
+    },
+    {
+     "value": "총이익률 2Q26 64.5%(2Q25 63.4%) · 1Q26 64.7% — 단, 매출 인식 추정 변경(true-up) $52.3M(2Q)·$61.0M(1Q) 포함; 제외 시 전분기 대비 +0.5%p",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "2026 가이던스: 매출 $2.85~2.91B(중간값 +$100M 상향) · 총이익률 64~66%",
+     "period": "2026 outlook",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "「significant majority of our revenues are derived from sales of our Panorama NIPT」 등 소수 제품 — 10-K 원문",
+     "period": "FY2025",
+     "source": "10-K Item 1A"
+    },
+    {
+     "value": "제3자 보험자 급여가 「significant portion of our revenues」 — 10-K 원문",
+     "period": "FY2025",
+     "source": "10-K Item 1A"
+    }
+   ],
+   "narrative": "고객 분산은 좋지만 지불자(보험·Medicare)가 사실상 한 축이고, 총이익률에 분기마다 $50~60M의 과거 청구 추정 변경이 섞여 실질 마진을 읽기 어렵다. 1.4."
+  },
+  "성장동인": {
+   "score": 1.9,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "매출 $1,082.6M → $1,696.9M(+56.7%) → $2,306.1M(+35.9%) — 계산 · 2Q26 $752.8M(+37.7%) · 6M26 $1,449.4M(+38.2%)",
+     "period": "FY2023~2Q2026",
+     "source": "10-K MD&A · 8-K-ER(계산)"
+    },
+    {
+     "value": "매출 증가 원인(8-K 원문): 「volume and average selling price improvements」 — 테스트당 매출 FY24 $554 → FY25 $654 → 2Q26 $764(보고 테스트 985,500건 기준) — 계산",
+     "period": "2Q2026",
+     "source": "8-K-ER · 10-K(계산)"
+    },
+    {
+     "value": "종양 테스트 +57.2% (188,800 → 296,700)",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "Foresight Diagnostics 인수 $424.5M(주식 1,127,982주 포함) — 혈액암 MRD",
+     "period": "FY2025",
+     "source": "10-K 인수 주석"
+    }
+   ],
+   "narrative": "물량과 단가가 동시에 오르는 드문 구간이고 종양 축이 가장 빠르다. 2.0이 아닌 이유: 성장률이 +57%→+36%로 내려왔고, 단가 상승분에 과거 청구 true-up이 섞여 있다."
+  },
+  "자본배분": {
+   "score": 1.2,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "순손실 FY25 −$208.2M(FY24 −$190.4M) · 2Q26 −$67.0M(2Q25 −$100.9M) — 「net losses each year since inception in 2003」",
+     "period": "FY2025·2Q2026",
+     "source": "10-K MD&A · 8-K-ER"
+    },
+    {
+     "value": "영업현금흐름 +$215.3M(FY24 +$135.7M) = 매출의 9.3% — 계산; 비현금 비용 $413.5M 포함(SBC 등)",
+     "period": "FY2025",
+     "source": "10-K MD&A 유동성(계산)"
+    },
+    {
+     "value": "R&D $228.1M(2Q26, +56%) = 매출의 30.3% · 판관비 $327.2M = 43.5% — 계산 · 2026 가이던스 R&D $800~900M · SG&A $1,125~1,225M",
+     "period": "2Q2026",
+     "source": "8-K-ER(계산)"
+    },
+    {
+     "value": "배당 0 · 자사주 매입 0 · 「convertible notes 등 추가 발행 가능」 명시 — 환원 0원",
+     "period": "FY2025",
+     "source": "10-K Item 5·1A"
+    },
+    {
+     "value": "발행주식 약 139,693,000(2025-12-31) → 144,144,170(2026-07-31) = +3.2% — 계산 · 현금 $1,091.5M · 차입 $80.3M",
+     "period": "2026-07",
+     "source": "10-K 자본 주석 · 10-Q 표지 · 8-K-ER(계산)"
+    }
+   ],
+   "narrative": "현금은 넉넉하고 차입은 거의 없지만, 이익이 없고 성장 비용을 주식으로 치른다(연 +3% 희석). 성장기 기업의 정상 모습이나 자본배분 축으로는 1.2."
+  },
+  "거버넌스": {
+   "score": 1.3,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {
+     "value": "창업자 Matthew Rabinowitz가 Executive Chairman, Steve Chapman이 CEO — 분리; 10-K가 두 사람 의존을 위험요인으로 명시",
+     "period": "FY2025",
+     "source": "10-K Item 1A"
+    },
+    {
+     "value": "관계자 거래: Executive Chairman이 MyOme의 이사회 의장·창업자이며 완전희석 기준 약 20.4% 보유 (10-K 관계자 거래 주석)",
+     "period": "FY2025",
+     "source": "10-K 관계자 거래 주석"
+    },
+    {
+     "value": "보통주 단일 종류(우선주 0주 발행) 약 139.7M주",
+     "period": "2025-12-31",
+     "source": "10-K 자본 주석"
+    },
+    {
+     "value": "10-K 위험요인: OIG Special Fraud Alert(검사실-의뢰처 관계)·CPT 코드 거절·환수 위험을 상세 기술",
+     "period": "FY2025",
+     "source": "10-K Item 1A"
+    }
+   ],
+   "narrative": "CEO·의장 분리와 단일 보통주는 플러스, 관계자 거래(MyOme)와 규제 노출은 마이너스. 이사회 독립성은 proxy 밖. 1.3."
+  },
+  "유닛이코노믹스": {
+   "score": 1.5,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {
+     "value": "테스트당 매출 $554 → $654(+18%) → $764(2Q26) — 계산",
+     "period": "FY2024~2Q2026",
+     "source": "10-K · 8-K-ER(계산)"
+    },
+    {
+     "value": "총이익률 63.4% → 64.5%(YoY) · true-up 제외 전분기 대비 +0.5%p",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "순손실률 FY25 −9.0% → 2Q26 −8.9% — 계산; 순손실 절대액은 −$100.9M → −$67.0M로 축소",
+     "period": "2Q2026",
+     "source": "8-K-ER(계산)"
+    },
+    {
+     "value": "2Q26 현금 증가 약 $3.6M — 현금 손익분기 근처",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    }
+   ],
+   "narrative": "테스트당 매출과 총이익률이 함께 오르고 현금은 이미 손익분기 근처다. 1.5인 이유: 매출의 74%를 R&D·판관비에 쓰는 구조라 GAAP 이익 전환 시점이 원문에 없고, 단가 상승의 일부가 과거 청구 회수다."
+  }
+ },
+ "kill_watch": [
+  "Signatera 관련 Medicare 급여 축소·CPT 코드 거절",
+  "테스트당 매출(true-up 제외) 전년비 감소",
+  "영업현금흐름 2분기 연속 음수"
+ ],
+ "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 6.5(2026-08-28)는 이 초안으로 바뀌지 않는다."
+}

@@ -1,0 +1,209 @@
+{
+ "_설명": "사업질 6축 초안 — 세션이 ops/ir/BKR 원문(10-K FY25 · 10-Q 2Q26 · 8-K-ER 2Q26)만 읽고 만들었다. 점수가 아니다: 시트 「채점초안」에서 사람이 승인해야 quality_approved.csv로 들어간다. judgment_scores.csv에 총점(6.5, 2026-08-28 복원본)은 있으나 사업질 항목값이 비어 있어 항목값을 되살리는 용도다.",
+ "ticker": "BKR",
+ "name": "Baker Hughes Company",
+ "drafted_on": "2026-09-27",
+ "drafted_by": "session (Cowork) — A9 2차 배치",
+ "status": "draft",
+ "sources": [
+  {
+   "doc_type": "10-K",
+   "period": "FY2025",
+   "filed": "2026-02-05",
+   "file": "ops/ir/BKR/2026-02-05_10-K.txt.gz"
+  },
+  {
+   "doc_type": "10-Q",
+   "period": "2Q2026",
+   "filed": "2026-07-27",
+   "file": "ops/ir/BKR/2026-07-27_10-Q.txt.gz"
+  },
+  {
+   "doc_type": "8-K-ER",
+   "period": "2Q2026",
+   "filed": "2026-07-27",
+   "file": "ops/ir/BKR/2026-07-27_8-K-ER.txt.gz"
+  }
+ ],
+ "summary": "두 사업의 방향이 갈린다: 유전서비스(OFSE) 매출 −8%·EBITDA −9%, 산업·에너지기술(IET) 매출 +10%·EBITDA +21%. IET 수주잔고(RPO) $32.4B → $37.1B(2Q26, 사상 최고)로 매출의 1.3년치가 잡혀 있고 2Q26 IET 수주 $7.1B는 전년의 2배(LNG·데이터센터 전력). 총이익률 23.6%·순이익률 9.3%로 마진은 얇고, Chart 인수(EV $13.6B, 전액 현금)로 총차입이 $6.1B → $16.3B로 2.7배. CEO가 의장 겸직.",
+ "axes": {
+  "해자": {
+   "score": 1.5,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "RPO $35.9B(2025 말: OFSE $3.5B · IET $32.4B) → $40.1B(2Q26: IET $37.1B 사상 최고) — 매출 $27.7B 대비 1.29년치 — 계산",
+     "period": "FY2025·2Q2026",
+     "source": "10-K RPO 주석 · 8-K-ER(계산)"
+    },
+    {
+     "value": "2Q26 수주 $10.5B(+49% YoY) 중 IET $7.1B(전년 $3.5B의 2배) — Venture Global LNG 12모듈 · Cheniere Sabine Pass Train 7 · Golar FLNG · Dynamis 1.3GW·Kodiak 1~1.8GW 가스터빈(데이터센터 전력)",
+     "period": "2Q2026",
+     "source": "8-K-ER 하이라이트·수주 문단"
+    },
+    {
+     "value": "IET 안의 Gas Technology Services $3,769M(+20%) — 설치기반 서비스",
+     "period": "FY2025",
+     "source": "10-K 세그먼트 수주 표"
+    },
+    {
+     "value": "매출채권 지역 분산: 미국 16% · 다음 지역 10% — 「broad and diverse group of customers」",
+     "period": "2025-12-31",
+     "source": "10-K 신용위험 주석"
+    }
+   ],
+   "narrative": "해자는 LNG 액화 터보기계·가스터빈의 설치기반과 그 위의 서비스(RPO 1.3년치)다. 1.5인 이유: 매출의 절반(OFSE)은 리그 카운트에 따라 움직이는 서비스업이고, 10-K도 「고객이 계약을 종료하면」을 위험으로 명시."
+  },
+  "매출질": {
+   "score": 1.4,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "매출 $27,733M(FY24 $27,829M, −0.3%): OFSE $14,324M(−8%) · IET $13,409M(+10%) — IET 비중 48.4% — 계산",
+     "period": "FY2025",
+     "source": "10-K MD&A 세그먼트 문단(계산)"
+    },
+    {
+     "value": "총이익률 (27,733−14,388−6,801)/27,733 = 23.6% (FY24 23.3%) — 계산 · 순이익 $2,588M = 9.3%",
+     "period": "FY2025",
+     "source": "10-K 손익(계산)"
+    },
+    {
+     "value": "세그먼트 EBITDA: OFSE $2,618M(−9%, 매출의 18.3%) · IET $2,482M(+21%, 18.5%) — 계산",
+     "period": "FY2025",
+     "source": "10-K MD&A(계산)"
+    },
+    {
+     "value": "2Q26 매출 $6,742M(−2% YoY, 사업 매각 영향) · 조정 EBITDA $1,231M · OFSE 매출 $3,451M(−5%) · IET $3,291M(0%)",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "서비스 매출 $9,517M = 매출의 34.3% — 계산(FY24 $10,019M)",
+     "period": "FY2025",
+     "source": "10-K 손익(계산)"
+    }
+   ],
+   "narrative": "IET(장기 계약·잔고)와 OFSE(사이클)가 반반이라 매출의 질도 반반이다. 총이익률 24%는 자본재 업종 수준. 1.4."
+  },
+  "성장동인": {
+   "score": 1.6,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "IET 수주 $13.0B → $14.9B(+14%) · 2Q26 IET 수주 $7,088M(전분기 $4,887M · 전년 $3,530M)",
+     "period": "FY2025·2Q2026",
+     "source": "10-K 수주 문단 · 8-K-ER 세그먼트 표"
+    },
+    {
+     "value": "IET RPO +14.5%(32.4 → 37.1, 6개월) — 계산 · 「backlog +19% to all-time high」(8-K 원문)",
+     "period": "2Q2026",
+     "source": "8-K-ER(계산)"
+    },
+    {
+     "value": "Chart Industries 인수 완료(2026-07, 주당 $210 현금, EV 약 $13.6B) — 열관리·압축·라이프사이클 서비스 추가",
+     "period": "2026-07",
+     "source": "10-K 인수 주석 · 8-K-ER"
+    },
+    {
+     "value": "OFSE 매출 −8%(리그 카운트 감소) · 8-K: 중동 상황 「ongoing challenges」",
+     "period": "FY2025·2Q2026",
+     "source": "10-K MD&A · 8-K-ER"
+    }
+   ],
+   "narrative": "동인은 LNG·데이터센터 전력(가스터빈) 수주가 잔고로 쌓이는 것 — 2Q 수주 2배는 강한 신호. 1.6인 이유: 수주가 매출로 바뀌는 데 시간이 걸리고(2Q IET 매출 0%), OFSE는 역성장 중이며, Chart 인수 성과는 아직 숫자로 없다."
+  },
+  "자본배분": {
+   "score": 1.3,
+   "confidence": "high",
+   "numeric_evidence": [
+    {
+     "value": "배당 $910M(분기 $0.23, 2025년 $0.02 인상) + 자사주 $384M = $1.3B = 영업현금흐름 $3,810M의 34.0% — 계산",
+     "period": "FY2025",
+     "source": "10-K MD&A 유동성(계산)"
+    },
+    {
+     "value": "OCF/순이익 = 3,810/2,588 = 1.47 — 계산 · 설비투자 $1,273M = 매출의 4.6% — 계산",
+     "period": "FY2025",
+     "source": "10-K 현금흐름표(계산)"
+    },
+    {
+     "value": "총차입 $6,087M(2025 말) → $16,253M(2026-06-30): 장기차입 발행 $9,885M — Chart 인수 자금(브리지 $14.9B 약정)",
+     "period": "2Q2026",
+     "source": "10-Q 부채 주석·현금흐름표"
+    },
+    {
+     "value": "2Q26 잉여현금흐름 $1,109M(전분기 $210M) · 자사주 매입 2Q 표기 없음 · 배당 $0.23 유지",
+     "period": "2Q2026",
+     "source": "8-K-ER"
+    },
+    {
+     "value": "Class A 발행주식 989.6M(2025 초) — 매입 3년 합계 $1.4B",
+     "period": "FY2025",
+     "source": "10-K 자본 주석·현금흐름표"
+    }
+   ],
+   "narrative": "환원은 OCF의 3분의 1로 보수적이었는데, 전액 현금 인수 $13.6B로 레버리지를 단번에 2.7배 올렸다 — 이 인수가 잔고·마진으로 증명되기 전까지는 1.3."
+  },
+  "거버넌스": {
+   "score": 1.3,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {
+     "value": "Lorenzo Simonelli: 「Chairman of the Board since October 2017 · Director, President and CEO since July 2017」 — 겸직",
+     "period": "FY2025",
+     "source": "10-K Item 1 경영진 · 서명란"
+    },
+    {
+     "value": "Class A 보통주(1표) 989.6M주 — 차등의결권 관련 기재 없음",
+     "period": "FY2025",
+     "source": "10-K 자본 주석"
+    },
+    {
+     "value": "10-K 위험요인: 고객의 계약 종료·미회수 위험, 매출채권 미국 16%·다음 지역 10%",
+     "period": "FY2025",
+     "source": "10-K Item 1A·신용위험 주석"
+    },
+    {
+     "value": "이사회 독립성·보수는 proxy(DEF 14A) 참조 편입 — 10-K 원문 3종에서 독립이사 수를 셀 수 없음",
+     "period": "FY2025",
+     "source": "10-K Part III"
+    }
+   ],
+   "narrative": "CEO·의장 겸직이 9년째이고 대형 인수를 결정했다. 단일 보통주는 플러스. proxy 밖이라 더 볼 수 없어 1.3."
+  },
+  "유닛이코노믹스": {
+   "score": 1.4,
+   "confidence": "medium",
+   "numeric_evidence": [
+    {
+     "value": "세그먼트 EBITDA 마진 OFSE 18.3% · IET 18.5% — 둘 다 10%대 후반 — 계산",
+     "period": "FY2025",
+     "source": "10-K MD&A(계산)"
+    },
+    {
+     "value": "IET EBITDA +21%가 매출 +10%를 앞섬(「volume, price, FX, cost out」) · OFSE는 −9% vs 매출 −8%(「lower volume, mix, inflation」)",
+     "period": "FY2025",
+     "source": "10-K MD&A 세그먼트 문단"
+    },
+    {
+     "value": "판관비 $2,387M = 매출의 8.6% — 계산 (FY24 $2,458M · FY23 $2,611M, 3년 연속 감소)",
+     "period": "FY2025",
+     "source": "10-K 손익(계산)"
+    },
+    {
+     "value": "2Q26 조정 EBITDA $1,231M / 매출 $6,742M = 18.3% — 계산",
+     "period": "2Q2026",
+     "source": "8-K-ER(계산)"
+    }
+   ],
+   "narrative": "IET는 가격·물량 레버리지가 살아 있고(EBITDA 성장이 매출의 2배), 비용 절감이 3년째다. 1.4인 이유: 마진 자체가 18%대로 자본재 평균이고 OFSE는 물량에 정비례로 빠진다."
+  }
+ },
+ "kill_watch": [
+  "IET RPO 전분기 대비 감소 2분기 연속",
+  "Chart 인수 후 총차입/EBITDA가 3배 초과 상태로 4분기 이상",
+  "OFSE EBITDA 마진 15% 아래"
+ ],
+ "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 6.5(2026-08-28)는 이 초안으로 바뀌지 않는다."
+}
