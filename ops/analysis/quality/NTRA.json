@@ -4,7 +4,7 @@
  "name": "Natera, Inc.",
  "drafted_on": "2026-09-27",
  "drafted_by": "session (Cowork) — A9 2차 배치",
- "status": "draft",
+ "status": "approved",
  "sources": [
   {
    "doc_type": "10-K",
@@ -210,5 +210,7 @@
   "테스트당 매출(true-up 제외) 전년비 감소",
   "영업현금흐름 2분기 연속 음수"
  ],
- "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 6.5(2026-08-28)는 이 초안으로 바뀌지 않는다."
+ "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 6.5(2026-08-28)는 이 초안으로 바뀌지 않는다.",
+ "approved_on": "2026-09-27",
+ "approved_quality": 1.47
 }

@@ -4,7 +4,7 @@
  "name": "Robinhood Markets, Inc.",
  "drafted_on": "2026-09-27",
  "drafted_by": "session (Cowork) — A9 2차 배치",
- "status": "draft",
+ "status": "approved",
  "sources": [
   {
    "doc_type": "10-K",
@@ -205,5 +205,7 @@
   "ARPU 전년비 감소 2분기 연속",
   "순입금 성장률(플랫폼자산 대비 연환산)이 15% 아래"
  ],
- "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 7.0(2026-08-28)은 이 초안으로 바뀌지 않는다."
+ "not_in_scope": "밸류에이션·목표주가 제외. 기존 총점 7.0(2026-08-28)은 이 초안으로 바뀌지 않는다.",
+ "approved_on": "2026-09-27",
+ "approved_quality": 1.43
 }

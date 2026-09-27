@@ -4,7 +4,7 @@
  "name": "Apple Inc.",
  "drafted_on": "2026-09-27",
  "drafted_by": "session (Cowork) — A9 2차 배치(코어 편입 · 사업질 항목값 없음)",
- "status": "draft",
+ "status": "approved",
  "sources": [
   {
    "doc_type": "10-K",
@@ -210,5 +210,7 @@
   "제품 총이익률이 관세 환급 소멸 후 35% 아래(FY25 36.8%)",
   "중화권 매출 전년비 두 자릿수 감소 재발(FY25 −4% → 9M FY26 +30%)"
  ],
- "not_in_scope": "밸류에이션·목표주가는 대상이 아니다 — rubric_score.py 순위 백분위와 밸류에이션 워크북이 따로 한다. 기존 총점 7.5(2026-08-28)는 이 초안으로 바뀌지 않는다."
+ "not_in_scope": "밸류에이션·목표주가는 대상이 아니다 — rubric_score.py 순위 백분위와 밸류에이션 워크북이 따로 한다. 기존 총점 7.5(2026-08-28)는 이 초안으로 바뀌지 않는다.",
+ "approved_on": "2026-09-27",
+ "approved_quality": 1.68
 }
