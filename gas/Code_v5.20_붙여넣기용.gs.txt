@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.20 — 파일 **맨 끝에** 붙이는 판 (2026-09-27 밤) · 「투자대기」 탭 — 품질 게이트 통과 종목과 진입 상태
+   ★ 왜 (사용자 요청: 「매력도·건전성·관심신호가 좋은 것만 모아 투자 대기 대시보드로」)
+     실제로 걸어 보니 품질이 좋은 종목은 전부 목표주가가 현재가 아래(여력 음수)였고 여력이 큰 종목은 전부 투기 등급이었다.
+     그래서 파이프라인(tools/candidates.py)이 2단으로 나눈다 — 1단 품질 게이트(매력도 S/A/B · 건전성 A/B · v2 A/B · 비투기 · 킬 미발동),
+     2단 진입 상태(여력 ≥0 「진입 가능」 · 50일선 아래 「조정 중」 · 나머지 「가격 대기」). 정책값은 GitHub ops/ledgers/candidate_rules.json 한 곳.
+   ★ 무엇을
+     · refreshCandidates_(): GitHub ops/quant/candidates.csv → 「투자대기」 탭(읽기 전용 · 사람 열 없음). 진입상태 셀을 정책 색으로,
+       머리글 메모에 게이트 조건을 적는다. 정책을 못 읽으면 기본 색 3개를 쓰고 감사로그에 「기본값」이라 남긴다.
+     · runAll()을 다시 정의해 exportQualityApprovals_ 뒤에 refreshCandidates_ 를 부른다(실패해도 회차는 계속).
+     · 실행 드롭다운 refreshCandidates ▶ 로 따로 돌릴 수 있다.
+   ★ 붙이는 자리 — v5.19.3 아래(파일 맨 끝). 붙이고 저장 → refreshCandidates ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var CANDIDATES = {
+  SHEET: '투자대기',
+  PATH: 'ops/quant/candidates.csv',
+  RULES_PATH: 'ops/ledgers/candidate_rules.json',
+  COL_STATE: '진입상태',
+  DEFAULT_COLORS: { '진입 가능': '#a9d08e', '조정 중': '#fff2cc', '가격 대기': '#f2f2f2' }
+};
+
+/** GitHub의 candidate_rules.json → { colors:{상태:색}, gateText, src }. 못 읽으면 기본값. */
+function cdRules_() {
+  try {
+    var pat = githubPat_();
+    if (pat) {
+      var got = fetchGithubRaw_(CANDIDATES.RULES_PATH, pat);
+      if (got.ok) {
+        var j = JSON.parse(got.text), colors = {};
+        (j.entry && j.entry.states || []).forEach(function (s) { if (s.label && s.color) colors[s.label] = s.color; });
+        var gate = j.quality_gate || {};
+        var gateText = Object.keys(gate).map(function (k) {
+          var r = gate[k];
+          return k + (r['in'] ? ' ∈ ' + r['in'].map(function (x) { return x === '' ? '공란' : x; }).join('/') : '')
+                   + (r.not_in ? ' ∉ ' + r.not_in.map(function (x) { return x === '' ? '공란' : x; }).join('/') : '')
+                   + (r.not_startswith ? ' ≠ ' + r.not_startswith.join('/') + '…' : '');
+        }).join(' · ');
+        var thr = j.entry && j.entry.upside_threshold !== undefined ? j.entry.upside_threshold : 0;
+        if (Object.keys(colors).length) return { colors: colors, gateText: gateText, thr: thr, src: 'candidate_rules.json' };
+      }
+    }
+  } catch (e) { /* 아래 기본값 */ }
+  return { colors: CANDIDATES.DEFAULT_COLORS, gateText: '', thr: 0, src: '기본값' };
+}
+
+/** 순수: 파싱된 행 → 탭에 쓸 2차원 배열(머리글 포함). */
+function cdGrid_(header, rows) {
+  return [header].concat(rows.map(function (r) { return header.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));
+}
+
+function refreshCandidates_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshCandidates_', '주의', 'GITHUB_PAT 없음 — 투자대기 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(CANDIDATES.PATH, pat);
+  if (!got.ok) { audit_('refreshCandidates_', '주의', CANDIDATES.PATH + ' — ' + got.reason + ' (파이프라인이 아직 안 만들었으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('티커') < 0 || parsed.header.indexOf(CANDIDATES.COL_STATE) < 0)
+    throw new Error('candidates.csv 머리글에 티커/진입상태가 없음: ' + parsed.header.join(','));
+  var s = sheet_(CANDIDATES.SHEET);
+  s.clear();
+  var full = s.getRange(1, 1, Math.max(s.getMaxRows(), 1), Math.max(s.getMaxColumns(), 1));
+  full.clearDataValidations(); full.clearNote();
+  var grid = cdGrid_(parsed.header, parsed.rows), n = grid.length - 1;
+  s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var rules = cdRules_();
+  var cS = grid[0].indexOf(CANDIDATES.COL_STATE) + 1, counts = {};
+  if (n > 0 && cS) {
+    var bg = [];
+    for (var i = 1; i <= n; i++) {
+      var st = String(grid[i][cS - 1]);
+      counts[st] = (counts[st] || 0) + 1;
+      bg.push([rules.colors[st] || null]);
+    }
+    s.getRange(2, cS, n, 1).setBackgrounds(bg);
+    s.getRange(1, cS).setNote('진입 가능 = 현재가여력 ≥ ' + rules.thr + '% · 조정 중 = 50일선 아래 · 가격 대기 = 품질은 통과, 목표주가가 현재가 아래. (' + rules.src + ')');
+  }
+  s.getRange(1, 1).setNote('원천 ' + CANDIDATES.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + ') · tools/candidates.py 가 시트 열을 candidate_rules.json 으로 걸렀다. 새 점수가 아니다.'
+                           + (rules.gateText ? '\n품질 게이트: ' + rules.gateText : ''));
+  writeMeta_({ '투자대기 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshCandidates_', 'OK', n + '행 · ' + Object.keys(counts).map(function (k) { return k + ' ' + counts[k]; }).join(' · ') + ' · 정책 ' + rules.src);
+  return n;
+}
+
+function refreshCandidates() { try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates', 'NG', String(e)); ss_().toast('투자대기 새로고침 실패 — ' + e); } }
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates_', 'NG', String(e)); }           // v5.20
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}

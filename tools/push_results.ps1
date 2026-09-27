@@ -23,9 +23,11 @@ $files = @(
   "ops/ledgers/decision_roles.json",       # 열 역할 대장(H/R/G)
   "ops/ledgers/ir_sources.csv",            # IR 페이지 주소(도쿄·서울, 사람 소유)
   "ops/ledgers/verdict_rules.json",        # 판정 규칙(점수 구간 · 사람 소유 · 비어 있는 판정만 채운다)
+  "ops/ledgers/candidate_rules.json",      # 투자대기 정책(품질 게이트·진입 상태 · 사람 소유)
   "ops/ledgers/quality_rubric.json",       # 사업질 6축 눈금·등급 구간(시트 「채점초안」 색·메모의 기준 · 사람 소유)
   "ops/ledgers/quality_approved.csv",      # A9 사업질 승인값(시트 승인 → quality_drafts.py --promote · append-only · 사람 소유)
   "ops/quant/quality_drafts.csv",          # A9 사업질 초안 표(세션이 --build · 시트 「채점초안」이 읽는다)
+  "ops/quant/candidates.csv",              # 투자대기 대기열(tools/candidates.py · 시트 「투자대기」 탭이 읽는다)
   # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
@@ -38,7 +40,7 @@ $files += Get-ChildItem ops/analysis/quality -Filter "*.json" -ErrorAction Silen
 # 바탕화면 06_데이터·대장의 사람 소유 원본 → 레포 사본. 원본이 없으면 레포 사본을 그대로 둔다(지우지 않는다).
 $desk = "$env:USERPROFILE\Desktop\AI투자시스템\06_데이터·대장"
 foreach ($n in @("judgment_scores.csv","core_watch.csv","deep_analysis_index.csv","watchlist_priceonly.csv",
-                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json","kill_rules.json","signal_rules.json","decision_roles.json","ir_sources.csv","quality_approved.csv","verdict_rules.json","quality_rubric.json")) {
+                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json","kill_rules.json","signal_rules.json","decision_roles.json","ir_sources.csv","quality_approved.csv","verdict_rules.json","quality_rubric.json","candidate_rules.json")) {
   $src = Join-Path $desk $n
   if (Test-Path $src) { Copy-Item $src ("ops/ledgers/" + $n) -Force }
 }
