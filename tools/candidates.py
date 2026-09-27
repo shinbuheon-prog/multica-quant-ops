@@ -1,18 +1,23 @@
 # -*- coding: utf-8 -*-
-"""투자대기 대기열 — 시트 내보내기(sheet_export)의 열을 candidate_rules.json 으로 걸러 ops/quant/candidates.csv 를 만든다 (2026-09-27 신설).
+"""투자대기 대기열 v2 — 품질 게이트를 통과한 종목에 가격 축(조정·저평가·추세)을 붙여 ops/quant/candidates.csv 를 만든다 (2026-09-27 재검수).
 
-★ 왜
-  「좋은 지표만 모으기」를 시트 70종목에 실제로 걸어 보니(2026-09-27) 품질 게이트 통과 23종목의 현재가여력이 전부 음수였고,
-  여력이 큰 종목은 전부 투기 등급이었다. 품질과 가격은 다른 축이라 2단으로 나눈다:
-    1단 품질 게이트 — 매력도·건전성등급·건전성v2등급·판정·킬상태 (정책: candidate_rules.json quality_gate)
-    2단 진입 상태  — 현재가여력·50일선괴리로 「진입 가능 / 조정 중 / 가격 대기」 (정책: entry.states)
-  새 점수를 만들지 않는다. 시트 열을 읽어 정책대로 분류만 한다. 시트 v5.20 「투자대기」 탭이 이 파일을 받아 색만 칠한다.
+★ v1 → v2 (같은 날 밤)
+  v1은 진입을 「워크북 목표주가 여력 ≥ 0」 하나로 판정했다. 실측: 품질 통과 23종목 전부 '가격 대기'. 원인은 워크북 목표주가가
+  확률가중 **보수적 내재가치**라(AAPL $184 vs 현재 $341) 우량주에선 거의 항상 음수라는 것 — 그걸 대기 조건으로 쓰면 대기가 아니라 방치다.
+  v2는 가격 이력(prices_long_history.csv)에서 직접 잰다:
+    조정   52주 고점 대비 낙폭 ≤ −15%          → 좋은 회사가 눌렸다
+    저평가 보수 내재가치 대비 여력 ≥ 0 (근접 ≥ −15%) → 안전마진
+    추세   50일선·200일선 위                   → 지금 사도 추세가 살아 있다
+  태그가 하나도 없으면 「관망」. 새 점수는 만들지 않는다 — 시트 열과 가격 이력을 정책(candidate_rules.json)대로 분류만 한다.
+  관심종목(가격전용·도쿄/서울)은 재무가 없어 게이트를 못 걸고 가격 축만 붙인다(「사업질 미평가」).
 
 ★ 쓰는 법
-  python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --rules ops/ledgers/candidate_rules.json --out ops/quant/candidates.csv
+  python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/ledgers/watchlist_priceonly_export.csv \\
+      --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv \\
+      --out ops/quant/candidates.csv
   python3 tools/candidates.py --self-test
 """
-import argparse, csv, json, os, re, sys
+import argparse, collections, csv, json, os, re, sys
 
 OK = NG = 0
 
@@ -25,7 +30,6 @@ def chk(name, a, b):
 
 
 def pct(v):
-    """'-30.3% (09-25 $101.40 대비)' · '+6.0%' → float. 없으면 None."""
     m = re.match(r'\s*([+-]?\d+(?:\.\d+)?)\s*%', str(v or ''))
     return float(m.group(1)) if m else None
 
@@ -35,80 +39,130 @@ def num(v):
     except (TypeError, ValueError): return None
 
 
+def fmt(v, d=1):
+    return '' if v is None else f'{v:.{d}f}'
+
+
+def load_prices(path):
+    """{ticker: [(date, adj_close), …] 오름차순}. adj_close 없으면 close."""
+    P = collections.defaultdict(list)
+    if not path or not os.path.exists(path):
+        return P
+    for r in csv.DictReader(open(path, encoding='utf-8-sig')):
+        c = num(r.get('adj_close')) or num(r.get('close'))
+        if c is not None:
+            P[r['ticker']].append((r['timestamp'], c))
+    for t in P: P[t].sort()
+    return P
+
+
+def technicals(series, min_bars=60):
+    """→ {last, dd52, ma50, ma200, asof} 또는 None(봉 부족). 200일선은 봉이 모자라면 있는 만큼(주석에 남김)."""
+    if len(series) < min_bars:
+        return None
+    c = [x[1] for x in series]; last = c[-1]
+    hi52 = max(c[-252:]); w50 = c[-50:]; w200 = c[-200:]
+    return {'last': last, 'dd52': (last / hi52 - 1) * 100, 'ma50': (last / (sum(w50) / len(w50)) - 1) * 100,
+            'ma200': (last / (sum(w200) / len(w200)) - 1) * 100, 'asof': series[-1][0], 'n': len(c)}
+
+
 def passes_gate(row, gate):
-    """→ (통과여부, 막힌 이유 목록)."""
     why = []
     for col, rule in gate.items():
         v = (row.get(col) or '').strip()
-        head = v.split(' —')[0].split(' ')[0] if col == '킬상태' else v
-        if 'in' in rule and v not in rule['in']:
-            why.append(f"{col} {v or '공란'}")
-        if 'not_in' in rule and v in rule['not_in']:
-            why.append(f"{col} {v or '공란'}")
-        if 'not_startswith' in rule and any(v.startswith(p) for p in rule['not_startswith']):
-            why.append(f"{col} {head}")
+        if 'in' in rule and v not in rule['in']: why.append(f"{col} {v or '공란'}")
+        if 'not_in' in rule and v in rule['not_in']: why.append(f"{col} {v or '공란'}")
+        if 'not_startswith' in rule and any(v.startswith(p) for p in rule['not_startswith']): why.append(f"{col} {v.split(' ')[0]}")
     return (not why), why
 
 
-def entry_state(row, entry):
-    up = pct(row.get(entry['column_upside']))
-    ma = pct(row.get(entry['column_ma50']))
-    thr = float(entry.get('upside_threshold', 0))
-    for st in entry['states']:
-        w = st['when']
-        if w == 'otherwise':
-            return st['label']
-        if w.startswith('upside') and up is not None and up >= thr:
-            return st['label']
-        if w.startswith('ma50') and ma is not None and ma < 0:
-            return st['label']
-    return entry['states'][-1]['label']
+def tags_for(tech, iv_up, th):
+    """→ 태그 목록 (조정·저평가/근접·추세). tech None이면 가격 축 없음."""
+    tg = []
+    if tech and tech['dd52'] <= th['drawdown_52w']: tg.append('조정')
+    if iv_up is not None:
+        if iv_up >= th['iv_upside']: tg.append('저평가')
+        elif iv_up >= th['iv_near']: tg.append('근접')
+    if tech and tech['ma50'] > 0 and tech['ma200'] > 0: tg.append('추세')
+    return tg
 
 
-def build(rows, rules):
-    gate, entry = rules['quality_gate'], rules['entry']
+def load_approved(path):
+    if not path or not os.path.exists(path): return {}
+    best = {}
+    for r in csv.DictReader(open(path, encoding='utf-8-sig')):
+        q = num(r.get('quality'))
+        if q is not None and (r['ticker'] not in best or r.get('approved_on', '') >= best[r['ticker']][0]):
+            best[r['ticker']] = (r.get('approved_on', ''), q)
+    return {t: q for t, (_, q) in best.items()}
+
+
+def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None):
+    """→ (rows_out, rejected). judgment = {ticker: rubric_사업질(사람값)} — 승인값보다 우선."""
+    th, gate, approved, judgment = rules['thresholds'], rules['quality_gate'], approved or {}, judgment or {}
     out, rejected = [], []
-    for r in rows:
+    for r in sheet_rows:
+        t = (r.get('티커') or '').strip()
         ok, why = passes_gate(r, gate)
-        if not ok:
-            rejected.append((r.get('티커'), why)); continue
-        o = {c: (r.get(c) or '') for c in rules['columns_out']}
-        o['진입상태'] = entry_state(r, entry)
-        o['여력%'] = '' if pct(r.get(entry['column_upside'])) is None else f"{pct(r.get(entry['column_upside'])):.1f}"
-        out.append(o)
-    for key in reversed(rules.get('sort', [])):
-        desc = key.startswith('-'); col = key.lstrip('-')
-        out.sort(key=lambda o: (num(o.get(col)) is None, -(num(o.get(col)) or 0) if desc else (num(o.get(col)) or 0)))
+        if not ok: rejected.append((t, why)); continue
+        tech = technicals(prices.get(t, []))
+        iv_up = pct(r.get('현재가여력'))
+        tg = tags_for(tech, iv_up, th)
+        q = judgment.get(t) if judgment.get(t) is not None else approved.get(t)
+        out.append({'구분': 'US', '티커': t, '종목명': r.get('종목명', ''), '투자점수': r.get('투자점수', ''), '매력도': r.get('매력도', ''),
+                    '건전성등급': r.get('건전성등급', ''), '건전성v2등급': r.get('건전성v2등급', ''), '사업질': fmt(q, 2) if q is not None else '',
+                    '판정': r.get('판정', ''), '관심신호': r.get('관심신호', ''), '킬상태': (r.get('킬상태') or '').split(' —')[0],
+                    '52주낙폭%': fmt(tech['dd52']) if tech else '', '50일선%': fmt(tech['ma50']) if tech else '', '200일선%': fmt(tech['ma200']) if tech else '',
+                    '내재가치여력%': fmt(iv_up), '목표주가(보수)': (r.get('목표주가') or '').split(' (')[0], '코어게이트': (r.get('코어게이트') or '').split(' —')[0],
+                    '코어상태': r.get('코어상태', ''), '가격일': tech['asof'] if tech else '',
+                    '태그': ' · '.join(tg) if tg else rules.get('watch_label', '관망'), 'n_tags': len(tg)})
+    for r in watch_rows:
+        t = (r.get('ticker') or '').strip()
+        tech = technicals(prices.get(t, []))
+        tg = tags_for(tech, None, th)
+        out.append({'구분': r.get('exchange', ''), '티커': t, '종목명': r.get('name_ko') or r.get('name', ''), '투자점수': '', '매력도': '', '건전성등급': '', '건전성v2등급': '',
+                    '사업질': '미평가', '판정': '', '관심신호': '', '킬상태': '',
+                    '52주낙폭%': fmt(tech['dd52']) if tech else '', '50일선%': fmt(tech['ma50']) if tech else '', '200일선%': fmt(tech['ma200']) if tech else '',
+                    '내재가치여력%': '', '목표주가(보수)': '', '코어게이트': '가격전용', '코어상태': '', '가격일': tech['asof'] if tech else '이력 없음',
+                    '태그': (' · '.join(tg) if tg else rules.get('watch_label', '관망')) if tech else '가격 이력 없음', 'n_tags': len(tg)})
+    def key(o):
+        return (0 if o['구분'] == 'US' else 1, -o['n_tags'], -(num(o['투자점수']) or 0))
+    out.sort(key=key)
     return out, rejected
 
 
 def write(out, path, rules):
-    cols = rules['columns_out'] + ['진입상태', '여력%']
+    cols = rules['columns_out'] + ['태그']
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=cols, lineterminator='\n'); w.writeheader(); w.writerows(out)
+        w = csv.DictWriter(f, fieldnames=cols, lineterminator='\n', extrasaction='ignore'); w.writeheader(); w.writerows(out)
 
 
 def self_test():
     print('■ 자체검사')
-    rules = {'quality_gate': {'매력도': {'in': ['S', 'A', 'B']}, '건전성등급': {'in': ['A', 'B', '']}, '건전성v2등급': {'in': ['A', 'B', '']},
-                              '판정': {'not_in': ['투기적', '고위험 투기', '미채점', '']}, '킬상태': {'not_startswith': ['발동', '근접']}},
-             'entry': {'column_upside': '현재가여력', 'column_ma50': '50일선괴리', 'column_signal': '관심신호', 'upside_threshold': 0,
-                       'states': [{'label': '진입 가능', 'when': 'upside >= 0'}, {'label': '조정 중', 'when': 'ma50 < 0'}, {'label': '가격 대기', 'when': 'otherwise'}]},
-             'sort': ['-투자점수'], 'columns_out': ['티커', '투자점수', '매력도', '현재가여력', '50일선괴리']}
-    rows = [{'티커': 'GOOD', '투자점수': '7.0', '매력도': 'A', '건전성등급': 'B', '건전성v2등급': 'A', '판정': '중립', '킬상태': '미발동 — K1', '현재가여력': '+12.0% (09-25 $10 대비)', '50일선괴리': '+3.0%'},
-            {'티커': 'DIP',  '투자점수': '8.0', '매력도': 'S', '건전성등급': 'A', '건전성v2등급': 'A', '판정': '중립 상단', '킬상태': '미구조화 — K1', '현재가여력': '-40.0% (x)', '50일선괴리': '-5.0%'},
-            {'티커': 'RICH', '투자점수': '6.5', '매력도': 'B', '건전성등급': '', '건전성v2등급': '', '판정': '중립', '킬상태': '', '현재가여력': '-20.0% (x)', '50일선괴리': '+1.0%'},
-            {'티커': 'SPEC', '투자점수': '4.0', '매력도': 'D', '건전성등급': 'C', '건전성v2등급': 'F', '판정': '고위험 투기', '킬상태': '발동 — K1 발동', '현재가여력': '+90% (x)', '50일선괴리': '+30%'},
-            {'티커': 'NONE', '투자점수': '', '매력도': '평가불가', '건전성등급': '', '건전성v2등급': '', '판정': '미채점', '킬상태': '', '현재가여력': '', '50일선괴리': ''}]
-    out, rej = build(rows, rules)
-    chk('게이트 통과 3 · 탈락 2(SPEC·NONE)', ([o['티커'] for o in out], sorted(t for t, _ in rej)), (['DIP', 'GOOD', 'RICH'], ['NONE', 'SPEC']))
-    chk('탈락 이유가 열별로 남는다', rej[0][1][:2], ['매력도 D', '건전성등급 C'])
-    st = {o['티커']: o['진입상태'] for o in out}
-    chk('진입 상태: 여력 ≥0 → 진입 가능 · 50일선 아래 → 조정 중 · 나머지 → 가격 대기', st, {'GOOD': '진입 가능', 'DIP': '조정 중', 'RICH': '가격 대기'})
-    chk('투자점수 내림차순', [o['투자점수'] for o in out], ['8.0', '7.0', '6.5'])
-    chk('여력% 숫자만 뽑는다', [o['여력%'] for o in out], ['-40.0', '12.0', '-20.0'])
-    chk('건전성 공란(은행 비적용)은 막지 않는다', 'RICH' in st, True)
+    rules = {'quality_gate': {'매력도': {'in': ['S', 'A', 'B']}, '판정': {'not_in': ['투기적', '미채점', '']}, '킬상태': {'not_startswith': ['발동']}},
+             'thresholds': {'drawdown_52w': -15, 'iv_upside': 0, 'iv_near': -15}, 'watch_label': '관망',
+             'columns_out': ['구분', '티커', '투자점수', '사업질', '52주낙폭%', '50일선%', '200일선%', '내재가치여력%']}
+    def series(path):
+        return [(f'2026-{i//28+1:02d}-{i%28+1:02d}', p) for i, p in enumerate(path)]
+    prices = {'DIP': series([100]*200 + [80]*60),            # 고점 100 → 80: 낙폭 −20, 50·200일선 아래
+              'UP':  series([50 + i*0.2 for i in range(260)]),  # 꾸준히 상승: 낙폭 0, 이동평균 위
+              'JP1': series([100]*200 + [70]*60)}
+    sheet = [{'티커': 'DIP', '투자점수': '7.0', '매력도': 'A', '판정': '중립', '킬상태': '미구조화 — K1', '현재가여력': '-40% (x)'},
+             {'티커': 'UP', '투자점수': '8.0', '매력도': 'S', '판정': '중립 상단', '킬상태': '', '현재가여력': '+5% (x)'},
+             {'티커': 'FLAT', '투자점수': '6.5', '매력도': 'B', '판정': '중립', '킬상태': '', '현재가여력': '-10% (x)'},
+             {'티커': 'BAD', '투자점수': '3.0', '매력도': 'D', '판정': '투기적', '킬상태': '발동 — K1', '현재가여력': '+90% (x)'}]
+    watch = [{'ticker': 'JP1', 'exchange': 'TYO', 'name_ko': '일본1'}, {'ticker': 'KR1', 'exchange': 'KRX', 'name_ko': '한국1'}]
+    out, rej = build(sheet, watch, prices, rules, approved={'DIP': 1.5}, judgment={'UP': 1.9})
+    T = {o['티커']: o for o in out}
+    chk('게이트 탈락 BAD · 통과 3 + 가격전용 2', ([t for t, _ in rej], len(out)), (['BAD'], 5))
+    chk('DIP: 낙폭 −20 → 조정 · 이동평균 아래 → 추세 없음', (T['DIP']['태그'], T['DIP']['52주낙폭%']), ('조정', '-20.0'))
+    chk('UP: 여력 +5 → 저평가 · 이동평균 위 → 추세', T['UP']['태그'], '저평가 · 추세')
+    chk('FLAT: 가격 이력 없음 · 여력 −10 → 근접만', (T['FLAT']['태그'], T['FLAT']['52주낙폭%']), ('근접', ''))
+    chk('사업질: 사람값(judgment) > 승인값', (T['UP']['사업질'], T['DIP']['사업질']), ('1.90', '1.50'))
+    chk('가격전용: 게이트 없이 가격 축만 · 사업질 미평가 · 이력 없으면 표시', (T['JP1']['태그'], T['JP1']['사업질'], T['KR1']['태그']), ('조정', '미평가', '가격 이력 없음'))
+    chk('정렬: US 먼저 · 태그 수 · 투자점수', [o['티커'] for o in out], ['UP', 'DIP', 'FLAT', 'JP1', 'KR1'])
+    chk('technicals: 봉 부족이면 None', technicals(series([1]*10)), None)
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
 
@@ -116,21 +170,32 @@ def self_test():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sheet', default='ops/quant/sheet_export_generated.csv')
+    ap.add_argument('--watch', default='ops/ledgers/watchlist_priceonly_export.csv')
+    ap.add_argument('--prices', default='ops/prices/prices_long_history.csv')
     ap.add_argument('--rules', default='ops/ledgers/candidate_rules.json')
+    ap.add_argument('--approved', default='ops/ledgers/quality_approved.csv')
+    ap.add_argument('--judgment', default='ops/ledgers/judgment_scores.csv')
     ap.add_argument('--out', default='ops/quant/candidates.csv')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
         sys.exit(0 if self_test() else 1)
     rules = json.load(open(a.rules, encoding='utf-8'))
-    rows = list(csv.DictReader(open(a.sheet, encoding='utf-8-sig')))
-    out, rej = build(rows, rules)
+    sheet = list(csv.DictReader(open(a.sheet, encoding='utf-8-sig')))
+    watch = list(csv.DictReader(open(a.watch, encoding='utf-8-sig'))) if os.path.exists(a.watch) else []
+    judgment = {}
+    if os.path.exists(a.judgment):
+        for r in csv.DictReader(open(a.judgment, encoding='utf-8-sig')):
+            q = num(r.get('rubric_사업질'))
+            if q is not None: judgment[r['ticker']] = q
+    out, rej = build(sheet, watch, load_prices(a.prices), rules, load_approved(a.approved), judgment)
     write(out, a.out, rules)
-    from collections import Counter
-    c = Counter(o['진입상태'] for o in out)
-    print(f"■ 투자대기 {len(out)}/{len(rows)}종목 → {a.out} · " + ' · '.join(f'{k} {v}' for k, v in c.items()))
-    for o in out[:30]:
-        print(f"   {o['티커']:6s} {o.get('투자점수',''):4s} {o.get('매력도','')} {o.get('건전성등급','') or '—'}/{o.get('건전성v2등급','') or '—'} 여력 {o['여력%']:>6s} {o['진입상태']}")
+    us = [o for o in out if o['구분'] == 'US']
+    c = collections.Counter(o['태그'] for o in us)
+    print(f"■ 투자대기 US {len(us)}/{len(sheet)} + 가격전용 {len(out) - len(us)} → {a.out}")
+    print('   태그 분포(US): ' + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
+    for o in out:
+        print(f"   {o['구분']:3s} {o['티커']:6s} {o['투자점수']:4s} 사업질 {o['사업질'] or '—':5s} 낙폭 {o['52주낙폭%']:>6s} 50일 {o['50일선%']:>6s} 200일 {o['200일선%']:>6s} 내재 {o['내재가치여력%']:>6s}  {o['태그']}")
 
 
 if __name__ == '__main__':

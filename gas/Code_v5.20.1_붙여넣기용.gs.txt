@@ -1,0 +1,67 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.20.1 — 파일 **맨 끝에** 붙이는 판 (2026-09-27 밤) · 「투자대기」 v2 — 조정·저평가·추세 3축
+   ★ 왜 (사용자 재검수: 「−90%까지 대기하는 걸 권장하는 게 맞나 — 조정받았거나 저평가됐거나 지금 사도 여력이 있어야 투자대기」)
+     v1은 워크북 목표주가 여력 ≥0 만 봤는데, 그 목표주가는 확률가중 **보수적 내재가치**라 우량주는 거의 다 음수 → 전부 「가격 대기」.
+     v2(tools/candidates.py)는 가격 이력에서 직접 잰다: 조정(52주 고점 대비 −15%↓) · 저평가/근접(내재가치 대비) · 추세(50·200일선 위).
+     관심종목(가격전용·도쿄/서울)도 같은 표에 「구분」 열로 붙는다(재무가 없어 사업질 미평가).
+   ★ 무엇을 — CANDIDATES 설정과 cdRules_·refreshCandidates_ 를 다시 정의(나중 선언이 이긴다). 태그 열을 첫 태그 색으로 칠하고
+     내재가치여력·사업질 머리글에 뜻을 메모로 남긴다.
+   ★ 붙이는 자리 — v5.20 아래(파일 맨 끝). 붙이고 저장 → refreshCandidates ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+CANDIDATES.COL_STATE = '태그';
+CANDIDATES.DEFAULT_COLORS = { '조정': '#fff2cc', '저평가': '#a9d08e', '근접': '#e2efda', '추세': '#ddebf7' };
+
+function cdRules_() {
+  try {
+    var pat = githubPat_();
+    if (pat) {
+      var got = fetchGithubRaw_(CANDIDATES.RULES_PATH, pat);
+      if (got.ok) {
+        var j = JSON.parse(got.text), colors = {}, texts = [];
+        Object.keys(j.tags || {}).forEach(function (k) { colors[k] = j.tags[k].color; texts.push(k + ' = ' + (j.tags[k].means || j.tags[k].rule)); });
+        if (Object.keys(colors).length) return { colors: colors, tagText: texts.join('\n'), src: 'candidate_rules.json v' + (j.version || '?') };
+      }
+    }
+  } catch (e) { /* 아래 기본값 */ }
+  return { colors: CANDIDATES.DEFAULT_COLORS, tagText: '', src: '기본값' };
+}
+
+function refreshCandidates_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshCandidates_', '주의', 'GITHUB_PAT 없음 — 투자대기 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(CANDIDATES.PATH, pat);
+  if (!got.ok) { audit_('refreshCandidates_', '주의', CANDIDATES.PATH + ' — ' + got.reason + ' (파이프라인이 아직 안 만들었으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('티커') < 0 || parsed.header.indexOf(CANDIDATES.COL_STATE) < 0)
+    throw new Error('candidates.csv 머리글에 티커/진입상태가 없음: ' + parsed.header.join(','));
+  var s = sheet_(CANDIDATES.SHEET);
+  s.clear();
+  var full = s.getRange(1, 1, Math.max(s.getMaxRows(), 1), Math.max(s.getMaxColumns(), 1));
+  full.clearDataValidations(); full.clearNote();
+  var grid = cdGrid_(parsed.header, parsed.rows), n = grid.length - 1;
+  s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var rules = cdRules_();
+  var cS = grid[0].indexOf(CANDIDATES.COL_STATE) + 1, counts = {};
+  if (n > 0 && cS) {
+    var bg = [];
+    for (var i = 1; i <= n; i++) {
+      var st = String(grid[i][cS - 1]), first = st.split(' · ')[0];
+      counts[st] = (counts[st] || 0) + 1;
+      bg.push([rules.colors[first] || null]);                       // v5.20.1 — 첫 태그 색(조정·저평가·근접·추세)
+    }
+    s.getRange(2, cS, n, 1).setBackgrounds(bg);
+    s.getRange(1, cS).setNote(rules.tagText + (rules.tagText ? '\n' : '') + '관망 = 품질은 통과했으나 조정·저평가·추세 어느 것도 아님. (' + rules.src + ')');
+    var cU = grid[0].indexOf('내재가치여력%') + 1;
+    if (cU) s.getRange(1, cU).setNote('워크북 목표주가(확률가중 · 보수적 내재가치) 대비 현재가 여력. 우량주는 거의 항상 음수 — 진입 조건이 아니라 안전마진 참고치.');
+    var cQ = grid[0].indexOf('사업질') + 1;
+    if (cQ) s.getRange(1, cQ).setNote('사람이 매긴 값(judgment_scores.csv) 우선, 없으면 시트 「채점초안」 승인값. 미평가 = 재무 없는 가격전용 종목.');
+  }
+  s.getRange(1, 1).setNote('원천 ' + CANDIDATES.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + ') · tools/candidates.py 가 시트 열을 candidate_rules.json 으로 걸렀다. 새 점수가 아니다.'
+                           + (rules.gateText ? '\n품질 게이트: ' + rules.gateText : ''));
+  writeMeta_({ '투자대기 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshCandidates_', 'OK', n + '행 · ' + Object.keys(counts).map(function (k) { return k + ' ' + counts[k]; }).join(' · ') + ' · 정책 ' + rules.src);
+  return n;
+}

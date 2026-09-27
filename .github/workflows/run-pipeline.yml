@@ -213,7 +213,7 @@ jobs:
           cp out/sheet_export.csv ops/quant/sheet_export_generated.csv
           # ★ 2026-09-27 — 투자대기 대기열: 시트 열을 candidate_rules.json 으로 걸러 candidates.csv (새 점수 아님 · 시트 v5.20 「투자대기」 탭이 읽는다)
           python3 tools/candidates.py --self-test | tail -1
-          python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --rules ops/ledgers/candidate_rules.json --out ops/quant/candidates.csv | head -3
+          python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv --judgment ops/ledgers/judgment_scores.csv --out ops/quant/candidates.csv | head -3
           cp out/universe.csv     ops/quant/universe_generated.csv
           if [ -f out/watchlist_priceonly_export.csv ]; then cp out/watchlist_priceonly_export.csv ops/quant/watchlist_priceonly_export_generated.csv; fi
           cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true
