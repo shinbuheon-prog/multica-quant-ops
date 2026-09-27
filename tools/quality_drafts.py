@@ -35,7 +35,10 @@ DRAFT_DIR = 'ops/analysis/quality'
 DRAFTS_CSV = 'ops/quant/quality_drafts.csv'
 APPROVED = 'ops/ledgers/quality_approved.csv'
 IR_INDEX = 'ops/ir/ir_index.csv'
-DRAFT_COLS = ['ticker', 'drafted_on', 'status', 'total', 'n_axes'] + [f'축_{a}' for a in AXES] + ['근거수', '출처', '요약', '검사']
+DRAFT_COLS = (['ticker', 'drafted_on', 'status', 'total', '위치', 'n_axes'] + [f'축_{a}' for a in AXES]
+              + ['근거수', '출처', '요약', '검사'] + [f'근거_{a}' for a in AXES])
+RUBRIC = 'ops/ledgers/quality_rubric.json'
+JUDGMENT_FOR_DIST = 'ops/ledgers/judgment_scores.csv'     # 「위치」의 모집단 — 사람이 매긴 사업질 값들
 APPROVED_COLS = ['ticker', 'quality', 'approved_on', 'drafted_on', 'total_at_draft', 'axes', 'verdict', 'note']
 PROPOSED_A9 = 'ops/quant/judgment_scores_proposed_a9.csv'
 HEALTH_GEN = 'ops/quant/health_generated.csv'
@@ -96,24 +99,81 @@ def validate(d, ir_docs=None):
     return probs, total
 
 
+def load_rubric(path=RUBRIC):
+    """[(min, label)] 내림차순. 없으면 [] (등급 표기 생략)."""
+    if not path or not os.path.exists(path):
+        return []
+    b = json.load(open(path, encoding='utf-8')).get('bands', [])
+    return sorted(((float(x['min']), x['label']) for x in b), reverse=True)
+
+
+def band_of(score, bands):
+    if score is None:
+        return ''
+    for lo, lab in bands:
+        if score >= lo:
+            return lab
+    return bands[-1][1] if bands else ''
+
+
+def load_quality_dist(path=JUDGMENT_FOR_DIST):
+    """기존 judgment_scores.csv의 사업질 값들 — 「위치」(상위 n%) 모집단. 없으면 []."""
+    if not path or not os.path.exists(path):
+        return []
+    out = []
+    for r in csv.DictReader(open(path, encoding='utf-8-sig')):
+        v = (r.get('rubric_사업질') or '').strip()
+        if v:
+            try: out.append(float(v))
+            except ValueError: pass
+    return out
+
+
+def position(total, dist, bands):
+    """'상 · 상위 20% (기존 41종목)' 꼴. 모집단이 없으면 등급만."""
+    if total is None:
+        return ''
+    lab = band_of(total, bands)
+    if not dist:
+        return lab
+    above = sum(1 for x in dist if x > total)
+    return f"{lab} · 상위 {round(above / len(dist) * 100)}% (기존 {len(dist)}종목)".strip(' ·')
+
+
+def axis_note(ax, bands, limit=420):
+    """셀 메모용: [등급 · 확신도] narrative — 근거 2개."""
+    if ax.get('applicable') is False:
+        return '비적용 — ' + (ax.get('why_not') or '')
+    sc = ax.get('score')
+    head = f"[{band_of(float(sc), bands) if sc is not None else '—'} · 확신 {ax.get('confidence', '?')}] "
+    ev = ax.get('numeric_evidence') or []
+    tail = ' ‖ '.join(e.get('value', '') for e in ev[:2])
+    txt = head + (ax.get('narrative') or '') + (('\n근거: ' + tail) if tail else '')
+    return txt[:limit]
+
+
 def load_ir_docs(path=IR_INDEX):
     if not os.path.exists(path):
         return None
     return {(r['ticker'], r['doc_type']) for r in csv.DictReader(open(path, encoding='utf-8-sig')) if r['status'] == 'ok'}
 
 
-def build(draft_dir=DRAFT_DIR, out=DRAFTS_CSV, ir_index=IR_INDEX):
+def build(draft_dir=DRAFT_DIR, out=DRAFTS_CSV, ir_index=IR_INDEX, rubric=RUBRIC, judgment=JUDGMENT_FOR_DIST):
     ir_docs = load_ir_docs(ir_index)
+    bands = load_rubric(rubric)
+    dist = load_quality_dist(judgment)
     rows = []
     for p in sorted(glob.glob(os.path.join(draft_dir, '*.json'))):
         d = json.load(open(p, encoding='utf-8'))
         probs, total = validate(d, ir_docs)
         axes = d.get('axes', {})
         row = {'ticker': d.get('ticker', os.path.basename(p)[:-5]), 'drafted_on': d.get('drafted_on', ''), 'status': d.get('status', ''),
-               'total': '' if total is None else f'{total:.2f}', 'n_axes': sum(1 for a in AXES if axes.get(a, {}).get('score') is not None)}
+               'total': '' if total is None else f'{total:.2f}', '위치': position(total, dist, bands),
+               'n_axes': sum(1 for a in AXES if axes.get(a, {}).get('score') is not None)}
         for a in AXES:
             ax = axes.get(a) or {}
             row[f'축_{a}'] = ('비적용' if ax.get('applicable') is False else ('' if ax.get('score') is None else f"{float(ax['score']):.1f}"))
+            row[f'근거_{a}'] = axis_note(ax, bands) if ax else ''
         row['근거수'] = sum(len((axes.get(a) or {}).get('numeric_evidence') or []) for a in AXES)
         row['출처'] = ' · '.join(f"{s.get('doc_type')} {s.get('filed', '')}" for s in d.get('sources', []))
         row['요약'] = (d.get('summary') or '')[:200]
@@ -282,8 +342,13 @@ def self_test():
     with tempfile.TemporaryDirectory() as td:
         dd = os.path.join(td, 'q'); os.makedirs(dd)
         json.dump(good, open(os.path.join(dd, 'AAA.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-        rows = build(dd, os.path.join(td, 'drafts.csv'), ir_index=os.path.join(td, 'none.csv'))
+        rb = os.path.join(td, 'rubric.json'); json.dump({'bands': [{'min': 1.6, 'label': '상'}, {'min': 1.4, 'label': '중상'}, {'min': 1.2, 'label': '중'}, {'min': 1.0, 'label': '중하'}, {'min': 0, 'label': '하'}]}, open(rb, 'w'))
+        jd = os.path.join(td, 'j.csv'); open(jd, 'w', encoding='utf-8').write('ticker,rubric_사업질\nA,1.9\nB,1.7\nC,1.3\nD,1.0\nE,\n')
+        rows = build(dd, os.path.join(td, 'drafts.csv'), ir_index=os.path.join(td, 'none.csv'), rubric=rb, judgment=jd)
         chk('drafts.csv 한 줄 · 비적용 축은 「비적용」', (len(rows), rows[0]['축_유닛이코노믹스'], rows[0]['검사']), (1, '비적용', 'OK'))
+        chk('위치 = 등급 + 기존 분포 상위 % (1.5 → 중상, 1.9·1.7 위 → 상위 50%, 빈 값 제외 4종목)', rows[0]['위치'], '중상 · 상위 50% (기존 4종목)')
+        chk('축 근거 메모 = [등급·확신] 서술 + 근거 · 비적용은 이유', (rows[0]['근거_해자'].startswith('[중상 · 확신 ?] x'), '상위 2개 고객 43%' in rows[0]['근거_해자'], rows[0]['근거_유닛이코노믹스']), (True, True, '비적용 — 제조업 — 구독형 아님'))
+        chk('등급·모집단 파일이 없으면 위치는 빈칸(지어내지 않음)', build(dd, os.path.join(td, 'd2.csv'), ir_index=os.path.join(td, 'none.csv'), rubric=os.path.join(td, 'no.json'), judgment=os.path.join(td, 'no.csv'))[0]['위치'], '')
         ap = os.path.join(td, 'approvals.csv')
         with open(ap, 'w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, fieldnames=['ticker', '승인', 'total'] + [f'축_{a}' for a in AXES], lineterminator='\n'); w.writeheader()
@@ -345,6 +410,8 @@ def main():
     ap.add_argument('--proposed', default=PROPOSED_A9)
     ap.add_argument('--health', default=HEALTH_GEN)
     ap.add_argument('--draft-dir', default=DRAFT_DIR, help='초안 JSON 폴더')
+    ap.add_argument('--rubric', default=RUBRIC, help='(build) 등급 구간 quality_rubric.json')
+    ap.add_argument('--dist', default=JUDGMENT_FOR_DIST, help='(build) 「위치」 모집단 judgment_scores.csv')
     ap.add_argument('--verdict-rules', default=VERDICT_RULES)
     ap.add_argument('--unscored', nargs='*', default=['ops/ledgers/unscored_reasons.json'], help='(compose) 채점된 종목을 뺄 unscored_reasons.json 들 (06 원본 + 레포 사본)')
     ap.add_argument('--self-test', action='store_true')
@@ -352,11 +419,11 @@ def main():
     if a.self_test:
         sys.exit(0 if self_test() else 1)
     if a.build:
-        rows = build(a.draft_dir)
+        rows = build(a.draft_dir, rubric=a.rubric, judgment=a.dist)
         ok = sum(1 for r in rows if r['검사'] == 'OK')
         print(f"■ 사업질 초안 {len(rows)}건 · 검사 OK {ok} · NG {len(rows) - ok} → {DRAFTS_CSV}")
         for r in rows:
-            print(f"   {r['ticker']:6s} {r['status']:8s} 총점 {r['total'] or '—':5s} 축 {r['n_axes']} 근거 {r['근거수']:>2} {r['검사'][:80]}")
+            print(f"   {r['ticker']:6s} {r['status']:8s} 총점 {r['total'] or '—':5s} {r['위치']:24s} 축 {r['n_axes']} 근거 {r['근거수']:>2} {r['검사'][:80]}")
     if a.promote:
         added = promote(a.promote, a.approved, a.draft_dir)
         print(f"■ 승격 {len(added)}건 → {a.approved}: " + ' · '.join(f"{x['ticker']} {x['quality']}{' ' + x['verdict'] if x['verdict'] else ' (판정 없음)'}" for x in added))

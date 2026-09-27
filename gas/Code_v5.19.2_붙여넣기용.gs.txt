@@ -1,0 +1,124 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.19.2 — 파일 **맨 끝에** 붙이는 판 (2026-09-27 밤) · 「채점초안」 축 점수에 눈금·색·근거를 붙인다
+   ★ 왜 (사용자 지적: 「축 점수가 좋은 건지 나쁜 건지 보통인지 알 수가 없다」)
+     시트에는 1.4 같은 숫자만 있었다. 「어디쯤인가」(등급)와 「왜 그 점수인가」(근거)가 둘 다 없었다.
+   ★ 무엇을
+     · 등급 구간·눈금은 GitHub ops/ledgers/quality_rubric.json 한 곳(기존 사업질 41종목 분포에서 가져옴: 상 ≥1.6 · 중상 ≥1.4 ·
+       중 ≥1.2 · 중하 ≥1.0 · 하). 못 읽으면 같은 값을 기본값으로 쓰고 감사로그에 「기본값」이라 남긴다.
+     · 축 셀 6개를 등급 색으로 칠하고, 셀 메모에 [등급·확신도] 서술 + 근거 2개를 넣는다(파이프라인이 만든 근거_ 열).
+     · 「위치」 열(총점의 등급 · 기존 분포 상위 %)은 그대로 보이고, 근거_ 열 6개는 메모로 옮긴 뒤 숨긴다.
+     · 축 머리글 메모에 그 축의 질문과 2/1/0 눈금을 넣는다 — 승인하는 사람이 기준을 같은 화면에서 본다.
+     · refreshQualityDrafts_ 를 다시 정의(나중 선언이 이긴다). qdMerge_·내보내기는 v5.19.1 그대로.
+   ★ 붙이는 자리 — v5.19.1 아래(파일 맨 끝). 붙이고 저장 → refreshQualityDrafts ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var QUALITY_RUBRIC = {
+  PATH: 'ops/ledgers/quality_rubric.json',
+  DEFAULT_BANDS: [ { min: 1.6, label: '상', color: '#a9d08e' }, { min: 1.4, label: '중상', color: '#e2efda' },
+                   { min: 1.2, label: '중', color: '#fff2cc' }, { min: 1.0, label: '중하', color: '#fce4d6' },
+                   { min: 0.0, label: '하', color: '#f4b6b6' } ]
+};
+
+/** GitHub의 quality_rubric.json → { bands:[{min,label,color}] 내림차순, axes:{축:{question,'2','1','0'}}, src }. 못 읽으면 기본값. */
+function qdRubric_() {
+  try {
+    var pat = githubPat_();
+    if (pat) {
+      var got = fetchGithubRaw_(QUALITY_RUBRIC.PATH, pat);
+      if (got.ok) {
+        var j = JSON.parse(got.text);
+        if (j.bands && j.bands.length) {
+          var bands = j.bands.map(function (b) { return { min: Number(b.min), label: String(b.label), color: b.color || '#ffffff' }; })
+                             .sort(function (a, b) { return b.min - a.min; });
+          return { bands: bands, axes: j.axes || {}, scale: j.scale || '', src: 'quality_rubric.json' };
+        }
+      }
+    }
+  } catch (e) { /* 아래 기본값 */ }
+  return { bands: QUALITY_RUBRIC.DEFAULT_BANDS.slice(), axes: {}, scale: '', src: '기본값' };
+}
+
+/** 순수: 점수 → 등급 객체(없으면 null). */
+function qdBand_(score, bands) {
+  var v = parseFloat(score);
+  if (isNaN(v)) return null;
+  for (var i = 0; i < bands.length; i++) if (v >= bands[i].min) return bands[i];
+  return bands[bands.length - 1] || null;
+}
+
+/** 축 셀 색·메모, 근거_ 열 숨김, 축 머리글 눈금 메모. grid = 탭에 쓴 2차원 배열(머리글 포함). */
+function qdPaintAxes_(s, grid) {
+  var head = grid[0], n = grid.length - 1;
+  if (n < 1) return;
+  var rub = qdRubric_();
+  var painted = 0, hidden = [];
+  QUALITY_DRAFT.AXES.forEach(function (a) {
+    var c = head.indexOf(a) + 1, cN = head.indexOf('근거_' + a.replace(/^축_/, '')) + 1;
+    if (!c) return;
+    var bg = [], notes = [];
+    for (var r = 1; r <= n; r++) {
+      var b = qdBand_(grid[r][c - 1], rub.bands);
+      bg.push([b ? b.color : null]); if (b) painted++;
+      notes.push([cN ? String(grid[r][cN - 1] || '') : '']);
+    }
+    s.getRange(2, c, n, 1).setBackgrounds(bg);
+    if (cN) { s.getRange(2, c, n, 1).setNotes(notes); hidden.push(cN); }
+    var ax = rub.axes[a.replace(/^축_/, '')];
+    var scaleTxt = rub.bands.map(function (b) { return b.label + ' ≥' + b.min; }).join(' · ');
+    s.getRange(1, c).setNote((ax ? ax.question + '\n2 = ' + ax['2'] + '\n1 = ' + ax['1'] + '\n0 = ' + ax['0'] + '\n' : '')
+                             + '등급: ' + scaleTxt + ' (' + rub.src + ')');
+  });
+  hidden.sort(function (a, b) { return a - b; }).forEach(function (c) { s.hideColumns(c); });
+  var cP = head.indexOf('위치') + 1;
+  if (cP) s.getRange(1, cP).setNote('총점의 등급 · 기존 judgment_scores.csv 사업질 분포에서의 상위 % (파이프라인이 계산). 새 점수가 아니라 자리 표시.');
+  audit_('qdPaintAxes_', 'OK', '축 셀 ' + painted + '개 칠함 · 근거 열 ' + hidden.length + '개 메모로 옮기고 숨김 · 등급 ' + rub.src);
+}
+
+function refreshQualityDrafts_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshQualityDrafts_', '주의', 'GITHUB_PAT 없음 — 채점초안 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(QUALITY_DRAFT.PATH, pat);
+  if (!got.ok) { audit_('refreshQualityDrafts_', '주의', QUALITY_DRAFT.PATH + ' — ' + got.reason + ' (초안이 아직 커밋되지 않았으면 정상)'); return 0; }
+  var parsed = qdParse_(got.text);
+  if (parsed.header.indexOf('ticker') < 0 || parsed.header.indexOf('drafted_on') < 0)
+    throw new Error('quality_drafts.csv 머리글에 ticker/drafted_on 이 없음: ' + parsed.header.join(','));
+  var s = sheet_(QUALITY_DRAFT.SHEET);
+  var oldHeader = [], oldValues = [];
+  if (s.getLastRow() >= 1 && s.getLastColumn() >= 1) {
+    var all = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+    oldHeader = all[0]; oldValues = all.slice(1);
+  }
+  var grid = qdMerge_(parsed.header, parsed.rows, oldHeader, oldValues);
+  s.clear();
+  if (s.getMaxColumns() > 0) s.showColumns(1, s.getMaxColumns());          // v5.19.2 — 지난번 숨긴 열을 먼저 편다
+  if (grid.length && grid[0].length) {
+    var cD = grid[0].indexOf('drafted_on') + 1;
+    if (cD) s.getRange(1, cD, grid.length, 1).setNumberFormat('@');   // v5.19.1 — 날짜로 바뀌지 않게 문자 그대로
+    s.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+  }
+  s.getRange(1, 1, 1, grid[0].length).setFontWeight('bold');
+  s.setFrozenRows(1); s.setFrozenColumns(1);
+  var n = grid.length - 1;
+  var cA = grid[0].indexOf('승인') + 1, cV = grid[0].indexOf('판정') + 1, cC = grid[0].indexOf('검사') + 1;
+  if (n > 0) {
+    if (cA) s.getRange(2, cA, n, 1).insertCheckboxes();
+    if (cV) s.getRange(2, cV, n, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(QUALITY_DRAFT.VERDICTS, true).setAllowInvalid(false).build());
+    if (cC) {
+      var cv = s.getRange(2, cC, n, 1).getValues(), bg = [];
+      for (var i = 0; i < n; i++) bg.push([String(cv[i][0]).indexOf('OK') === 0 ? QUALITY_DRAFT.BG_OK : QUALITY_DRAFT.BG_NG]);
+      s.getRange(2, cC, n, 1).setBackgrounds(bg);
+    }
+    QUALITY_DRAFT.AXES.forEach(function (a) {
+      var c = grid[0].indexOf(a) + 1;
+      if (c) s.getRange(2, c, n, 1).setNumberFormat('0.0');
+    });
+    qdPaintAxes_(s, grid);                                                // v5.19.2 — 등급 색·근거 메모·눈금 머리글
+  }
+  if (cA) s.getRange(1, cA).setNote('체크 = 이 초안(축 점수 포함)을 사업질로 승인. 다음 회차에 Drive quality_approvals.csv로 나가고, 세션이 quality_approved.csv에 적는다. 초안이 바뀌면 자동으로 풀린다.');
+  if (cV) s.getRange(1, cV).setNote('judgment_scores.csv의 판정 어휘. 승인과 함께 골라야 새 종목의 채점 행이 완성된다.');
+  s.getRange(1, 1).setNote('원천 ' + QUALITY_DRAFT.PATH + ' (' + GITHUB_SYNC_CONFIG.BRANCH + '). 초안 = 세션이 IR 원문으로 만든 것. 점수가 아니다 — 승인된 것만 투자점수에 들어간다.');
+  writeMeta_({ '채점초안 새로고침': stamp_(new Date()) + ' · ' + n + '행' });
+  audit_('refreshQualityDrafts_', 'OK', n + '행 · 승인 ' + qdApprovedRows_(grid).length + '-1 · ' + QUALITY_DRAFT.PATH);
+  return n;
+}
