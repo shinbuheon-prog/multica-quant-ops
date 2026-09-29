@@ -191,6 +191,29 @@ def test_설정_사본이_원본과_같다() -> None:
         assert copy.read_bytes() == original
 
 
+def test_명령_사본이_원본과_같다() -> None:
+    """tools/claude-config/commands/는 .claude/commands/의 사본이다 — 명령이 늘거나 고쳐져도 두 벌이 갈라지면 빨갛다.
+
+    2026-09-29 발견: mockup.md 사본이 스킬로 옮긴 뒤에도 옛 절차 본문 그대로였다(설정 파일만 맞댔었다).
+    """
+    originals = {p.name: p.read_bytes() for p in (REPO / ".claude" / "commands").glob("*.md")}
+    copies_dir = REPO / "tools" / "claude-config" / "commands"
+    copies = {p.name: p.read_bytes() for p in copies_dir.glob("*.md")}
+    assert originals, "원본 명령이 없다"
+    assert set(originals) == set(copies), f"명령 목록이 다르다: {sorted(set(originals) ^ set(copies))}"
+    differing = sorted(name for name in originals if originals[name] != copies[name])
+    assert not differing, f"사본이 원본과 다르다: {differing}"
+
+
+def test_에이전트_본문의_에이전트_수가_실물과_같다() -> None:
+    """본문이 「세 에이전트 공통」이라 적었는데 실제가 셋이 아니면 문구가 낡은 것이다(2026-09-29 「네 에이전트」였다)."""
+    words = {"두": 2, "세": 3, "네": 4, "다섯": 5}
+    for path in AGENTS.glob("*.md"):
+        match = re.search(r"## 계약 \((\S+) 에이전트 공통\)", path.read_text(encoding="utf-8"))
+        assert match, f"{path.name}: 계약 절 제목이 없다"
+        assert words[match.group(1)] == len(list(AGENTS.glob("*.md"))), path.name
+
+
 def _orchestration() -> dict:
     """정본(사람이 2026-09-29 git mv로 확정) — 제안 파일 이름으로 되돌아가면 빨갛다."""
     ledgers = REPO / "ops" / "ledgers"

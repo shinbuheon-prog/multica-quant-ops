@@ -34,6 +34,8 @@
 >
 > **★ 2026-09-29 — 기기 백업이 대장 15개를 MANIFEST에 올렸다 → 이 15개는 이제 사본이다(원본은 기기 `06_데이터·대장`).** `candidate_rules.json` · `doc_lost.json` · `health_rubric.json` · `ir_sources.csv` · `judgment_scores.csv` · `kill_rules.json` · `pipeline_lost_steps.json` · `quality_approved.csv` · `quality_rubric.json` · `run_shrink_reasons.json` · `signal_rules.json` · `universe_members.csv` · `verdict_rules.json` · `watchlist_priceonly.csv` · `ytd_open_items.json`. 그 전에는 MANIFEST에 행이 없어 이 문서가 원본으로 적었지만, 기기 폴더에 같은 이름의 파일이 있어 백업이 행을 만들었다. 내용은 레포와 같았고(바뀐 파일 없음), 분류만 바뀐다 — 「MANIFEST에 행이 있으면 사본, 없으면 원본」이라는 위 기준 그대로다. 그래서 이 15개도 레포 쪽에서 직접 고치지 않는다(`push_results.ps1`이 06에서 복사해 오고, 레포가 더 새로 고쳐졌으면 멈춘다).
 >
+> **★ 2026-09-29 — 이 폴더에 없는 사람 소유 파일이 있다(의도한 것이다).** `feedback_log.csv`(종목별 의견 누적 · append-only · 사람 소유)는 `s9b_feedback.py` · `s9aj_judgment_scorecard.py` · `run-pipeline.yml`이 쓰는데도 **레포에 없고 기기 `06_데이터·대장`에만 있다.** 레포에 사본을 둘지는 사용자가 정할 일이다(정하기 전에는 세션이 만들지 않는다 — 사람 소유 목록에 있다). `positions_export.csv` · `kb_house_view.csv` · `gas_run_log.csv`는 보유 포지션·KB·실행 로그라서 **일부러 레포에 넣지 않았다**(3303ef6).
+>
 > **★ 2026-09-27 — 대장 셋이 원본으로 들어왔다(Cowork A7·A8 커밋 5be8d6f · d9ee060 등).** `kill_rules.json`(킬기준 규칙) · `signal_rules.json`(관심신호 정책) · `ir_sources.csv`(도쿄·서울 IR 페이지 주소)는 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 셋 다 머리글이 「사람 소유」라고 적는다.
 >
 > **★ 2026-09-26 밤 — 대장 다섯이 원본으로 들어왔다(Cowork A0·A6 커밋 80b413c · d5b34e0 · c2a5d01).** `universe_members.csv`(0층 명단 한 곳) · `unscored_reasons.json`(미채점 사유) · `watchlist_priceonly.csv`(관심종목 대장 사본 — 사람 소유) · `panel_merged_ISRG제안_20260926.csv`(제안 파일) · `health_rubric.json`(건전성 v2 정책값)은 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 기기 06_데이터·대장이 원본인 것도 있어(`tools/push_results.ps1`이 먼저 복사해 온다) MANIFEST에 행을 줄지는 기기 쪽에서 정한다.
