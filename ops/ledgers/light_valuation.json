@@ -1,0 +1,248 @@
+{
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "caution": "upside_pct는 09-11판 계산 당시 가격 기준이다 — 원래 계산기(light_valuation_calc.py)도 없다",
+ "tickers": {
+  "AAOI": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ABT": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ALAB": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "AMZN": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ANET": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ATI": {
+   "fair_value": 32.52,
+   "upside_pct": -84.6
+  },
+  "AVAV": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "AVGO": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "BEAM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "BWXT": {
+   "fair_value": 36.6,
+   "upside_pct": -76.8
+  },
+  "CRCL": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "CRWD": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ENPH": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "ETN": {
+   "fair_value": 105.75,
+   "upside_pct": -74.3
+  },
+  "FORM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "GOOGL": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "HOOD": {
+   "fair_value": 23.05,
+   "upside_pct": -81.1
+  },
+  "INSM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "IONQ": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "JPM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "LHX": {
+   "fair_value": 151.31,
+   "upside_pct": -41.0
+  },
+  "LLY": {
+   "fair_value": 159.73,
+   "upside_pct": -86.1
+  },
+  "MDT": {
+   "fair_value": 57.33,
+   "upside_pct": -37.2
+  },
+  "MP": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "MRK": {
+   "fair_value": 22.03,
+   "upside_pct": -85.3
+  },
+  "MSFT": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "MUFG": {
+   "fair_value": 20.53,
+   "upside_pct": -14.8
+  },
+  "NRIX": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "NTSK": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "OII": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "OKLO": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "ON": {
+   "fair_value": 25.01,
+   "upside_pct": -66.4
+  },
+  "ORCL": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "PATH": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "PFE": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "PLTR": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "PLUG": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "PSNL": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "PTC": {
+   "fair_value": 84.48,
+   "upside_pct": -46.2
+  },
+  "QBTS": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "QCOM": {
+   "fair_value": 71.78,
+   "upside_pct": -56.3
+  },
+  "QS": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "RGTI": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "RKLB": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "SPCX": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "TEM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "TENB": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "TSLA": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  },
+  "TWST": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "적자(EPS≤0)"
+  },
+  "VRT": {
+   "fair_value": 34.9,
+   "upside_pct": -87.6
+  },
+  "XOM": {
+   "fair_value": null,
+   "upside_pct": null,
+   "reason": "Alpha Vantage 또는 sheet_export.csv에 없음"
+  }
+ }
+}

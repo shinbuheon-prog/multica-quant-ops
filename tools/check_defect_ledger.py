@@ -60,7 +60,7 @@ NOT_A_CHECK = {"ops/ledgers/defect_ledger.json", "ops/ledgers/온톨로지.md"}
 def tracked_files() -> list[str]:
     out = subprocess.run(
         ["git", "-c", "core.quotepath=off", "ls-files"],
-        cwd=REPO, capture_output=True, text=True, check=True,
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     return [p for p in out.stdout.splitlines() if p and not p.endswith(".pyc")]
 

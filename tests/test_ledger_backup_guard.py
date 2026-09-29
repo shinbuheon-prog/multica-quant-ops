@@ -14,8 +14,11 @@
      가드가 평범한 경우까지 막으면 도구를 못 쓰게 만드는 것이지 지키는 게 아니다.
   ② 레포 쪽 수정이 있으면 덮지 않는다 — 바이트로 확인한다
   ③ 둘 다 바뀌면 충돌로 보고 덮지 않는다
-  ④ 거부해도 MANIFEST에서 행을 지우지 않고, 사유와 **레포 실물의 지문**을 적는다
+  ④ 거부해도 MANIFEST에서 행을 지우지 않고, 사유를 적고 **직전 기록의 지문을 그대로 둔다**
   ⑤ `--force`는 덮는다
+  ⑥ 거부한 **다음 실행도** 같은 이유로 거부한다 — 지문을 레포 사본 것으로 바꾸면 오래된 기기 파일이
+     레포 수정을 덮어 버린다(2026-09-29 코드 읽기로 발견 · 이 시험이 고친 것을 지킨다)
+  ⑦ 기기와 레포 내용이 **같으면** 기록이 낡았어도 조용히 통과하고 기록을 다시 맞춘다
 """
 
 import csv
@@ -112,14 +115,60 @@ def test_both_sides_changed_is_treated_as_a_conflict(tmp_path: Path) -> None:
 def test_a_refused_row_stays_in_the_manifest_with_the_reason(tmp_path: Path) -> None:
     """행을 지우지 않는다 — 무엇을 안 담았는지가 기록이다.
 
-    지문은 **레포에 지금 있는 바이트**의 것이어야 한다. 담지도 않은 기기 원본의
-    지문을 적으면 다음 실행이 「레포 그대로」로 잘못 읽어 조용히 덮어 버린다.
+    지문은 **직전 기록 그대로**여야 한다. 레포 사본의 지문을 적으면 다음 실행이 「레포 그대로 ·
+    기기 바뀜」으로 읽어 오래된 기기 파일로 레포 수정을 덮는다(아래 두 번째 실행 시험).
     """
     dest, row, _ = _pull(tmp_path, "내가 쓴 절", "v1", "v1")
     assert row["file"] == LEDGER_FILE
     assert "덮지 않았다" in row["note"]
-    assert row["sha256"] == _sha(dest)
+    assert row["sha256"] == hashlib.sha256(b"v1").hexdigest(), "거부한 행이 직전 기록의 지문을 잃었다"
     assert row["bytes"] == str(dest.stat().st_size)
+
+
+def _run_again(repo: Path, desk: Path) -> str:
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        lb.run(str(repo), [str(desk)], True, [str(desk)])
+    return buffer.getvalue()
+
+
+def test_a_second_run_after_a_refusal_still_refuses(tmp_path: Path) -> None:
+    """거부 뒤 곧바로 다시 돌려도 레포 수정을 덮지 않는다 — 옛 코드는 여기서 덮었다."""
+    repo, desk = _build(tmp_path, "내가 쓴 절", "v1", "v1")
+    dest = repo / "ops" / "ledgers" / LEDGER_FILE
+    first = _run_again(repo, desk)
+    assert "덮지 않은 파일" in first
+    second = _run_again(repo, desk)
+    assert dest.read_text(encoding="utf-8") == "내가 쓴 절", "두 번째 실행이 레포 수정을 덮었다"
+    assert "덮지 않은 파일" in second
+    third = _run_again(repo, desk)
+    assert dest.read_text(encoding="utf-8") == "내가 쓴 절", "세 번째 실행이 레포 수정을 덮었다"
+    assert "덮지 않은 파일" in third
+
+
+def test_a_conflict_also_survives_repeated_runs(tmp_path: Path) -> None:
+    repo, desk = _build(tmp_path, "내가 쓴 절", "기기가 쓴 절", "v1")
+    dest = repo / "ops" / "ledgers" / LEDGER_FILE
+    _run_again(repo, desk)
+    second = _run_again(repo, desk)
+    assert dest.read_text(encoding="utf-8") == "내가 쓴 절"
+    assert "덮지 않은 파일" in second
+
+
+def test_identical_content_with_a_stale_record_passes_quietly(tmp_path: Path) -> None:
+    """기기와 레포 내용이 같으면 기록이 낡았어도 경고하지 않고, 기록을 지금 지문으로 다시 맞춘다."""
+    repo, desk = _build(tmp_path, "같은 내용", "같은 내용", "옛 기록")
+    dest = repo / "ops" / "ledgers" / LEDGER_FILE
+    first = _run_again(repo, desk)
+    assert "덮지 않은 파일" not in first, "내용이 같은데 충돌로 거부했다"
+    assert dest.read_text(encoding="utf-8") == "같은 내용"
+    rows = list(csv.DictReader((repo / "ops" / "ledgers" / "MANIFEST.csv").open(encoding="utf-8", newline="")))
+    row = next(r for r in rows if r["file"] == LEDGER_FILE)
+    assert row["sha256"] == _sha(dest), "기록이 지금 지문으로 다시 맞춰지지 않았다"
+    # 다시 맞춘 뒤에는 기기만 바뀐 평범한 백업이 그대로 통한다
+    (desk / LEDGER_FILE).write_text("기기가 새로 쓴 것", encoding="utf-8")
+    _run_again(repo, desk)
+    assert dest.read_text(encoding="utf-8") == "기기가 새로 쓴 것"
 
 
 def test_force_overwrites_and_says_so(tmp_path: Path) -> None:

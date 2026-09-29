@@ -6131,6 +6131,138 @@
    "파일": "test_ir_cat.py",
    "적은날": "2026-09-29",
    "적은이": "세션"
+  },
+  {
+   "파일": "freshness_ledger.json",
+   "블록": "H",
+   "의미": "원천별 기준일과 허용일을 한곳에 모은 신선도 대장 — 값은 파일에서 계산하고 허용일은 sla.json에서 읽는다",
+   "아닌것": "원천 자체가 아니다. data_asof는 핵심 원천 중 가장 오래된 기준일이라 화면이 보증하는 시점을 보수적으로 말한다",
+   "소유자": "파이프라인",
+   "근거": "파일 _설명·_읽는_법 + fundamentals_pipeline/freshness_ledger.py 참조",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "loop_health.json",
+   "블록": "H",
+   "의미": "루틴별로 「돌기로 한 것이 실제로 돌았는가」를 증거 파일에서 확인한 결과 — 정상·임박·밀림·기록없음 요약과 루틴별 상태",
+   "아닌것": "실패 보고가 아니다 — 밀림은 알려야 할 사실이고, 기록없음은 정상이 아니라 확인하지 못한 것이다. 계약(주기·허용일·증거)은 routines.json에 있다",
+   "소유자": "파이프라인",
+   "근거": "파일 _설명·_읽는_법 + fundamentals_pipeline/loop_health.py 머리글",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "loop_remind_state.json",
+   "블록": "H",
+   "의미": "같은 루틴이 몇 주째 밀렸는지(streak)와 마지막으로 알린 날 — 같은 알림으로 조르지 않기 위한 상태",
+   "아닌것": "루틴의 상태 자체가 아니다 — 그것은 loop_health.json이 답한다",
+   "소유자": "파이프라인",
+   "근거": "파일 _설명 + fundamentals_pipeline/loop_remind.py 참조",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "published_state.json",
+   "블록": "H",
+   "의미": "게시본(Artifact)이 어느 파일에서 나왔는지 적은 기록 — 원본 파일·해시·바이트·DASH_STATUS 날짜와 마지막 대조(probe)",
+   "아닌것": "게시본의 바이트 해시 대조가 아니다 — 게시 플랫폼이 페이지를 감싸 바이트가 달라지므로 해시는 원본 쪽에서만 쓰고 게시본은 DASH_STATUS 날짜로 대조한다",
+   "소유자": "파이프라인",
+   "근거": "파일 _설명 + fundamentals_pipeline/dash_publish_state.py 머리글",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "quality_approvals.csv",
+   "블록": "H",
+   "의미": "시트 「채점초안」이 내보낸 사업질 승인 표 — 티커·초안일·총점·6축 점수·승인 체크·판정·메모",
+   "아닌것": "승인값 정본이 아니다 — 승인 정본은 quality_approved.csv(append-only)이고, 이 표에서 승인된 것만 quality_drafts.py --promote가 옮긴다",
+   "소유자": "사람",
+   "근거": "tools/quality_drafts.py 머리글 8·26행 + 파일 머리행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "research_index.csv",
+   "블록": "H",
+   "의미": "외부 리서치(KB 투자정보 PDF) 적재 색인 — 문서 id·출처·종류·발행일·제목·파일·관련 종목·매크로 태그·테마·view·key_numbers·해시",
+   "아닌것": "내려받기 기록이 아니다(출처가 robots.txt로 막아 내려받는 일은 사람이 한다). append-only라 옛 줄을 고치거나 지우지 않고, view·테마·종목 연결은 세션·사람이 채운다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/research_ingest.py 머리글 + 파일 머리행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "ticker_extend.json",
+   "블록": "H",
+   "의미": "종목별 상세 카드 확장 산출물 — 요약 줄·가격 위치·기간별 성과·섹터 비교",
+   "아닌것": "새 채점이 아니다 — 순위는 시트 투자점수의 순서일 뿐이고 섹터는 내 판단 섹터다. 수익률·52주 위치는 수정주가 종가 기준이다",
+   "소유자": "파이프라인",
+   "근거": "파일 basis·sources.note + fundamentals_pipeline/detail_extend.py 머리글",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "feedback_log.csv",
+   "블록": "H",
+   "의미": "사람이 종목별로 남긴 의견 — 레포 사본 없이 기기 원본만 있다(사람 소유 · append-only)",
+   "아닌것": "파이프라인이 만들거나 지우는 파일이 아니다(절대 안 지운다). 이 세션은 내용을 읽지 않았다",
+   "소유자": "사람",
+   "근거": "tools/ledger_backup.py ALWAYS(feedback_log.csv 이유 문구) + CLAUDE.md 「사람 소유 파일은 덮어쓰지 않는다」 + MANIFEST 행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "gas_run_log.csv",
+   "블록": "H",
+   "의미": "시트가 내보낸 Apps Script 실행 감사로그 — 함수·시각·상세. loop_health가 루틴별 마지막 실행일을 여기서 읽는다(레포 사본 없음)",
+   "아닌것": "이 세션은 내용을 읽지 않았다. 2026-09-29 사용자 결정으로 레포에 올리지 않았다",
+   "소유자": "외부",
+   "근거": "fundamentals_pipeline/loop_health.py 116행 gas_log 방식 주석 + MANIFEST 행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "kb_house_view.csv",
+   "블록": "H",
+   "의미": "KB House View 월간 시계열 — research_ingest.py가 월간 호의 표를 파싱해 쌓는다(레포 사본 없음)",
+   "아닌것": "이 세션은 내용을 읽지 않았다. append-only라 옛 줄을 고치거나 지우지 않는다. 2026-09-29 사용자 결정으로 레포에 올리지 않았다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/research_ingest.py 머리글(사람 소유 · append-only) + MANIFEST 행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "positions_export.csv",
+   "블록": "H",
+   "의미": "시트 메뉴 ⑨가 내보내는 보유 포지션 표 — positions_bridge.py가 화면에 붙인다(레포 사본 없음)",
+   "아닌것": "이 세션은 내용을 읽지 않았다. 실제 보유와 닿는 자료라 2026-09-29 사용자 결정으로 레포에 올리지 않았다",
+   "소유자": "외부",
+   "근거": "fundamentals_pipeline/positions_bridge.py 머리글 + MANIFEST 행",
+   "적은날": "2026-09-29",
+   "적은이": "세션"
+  },
+  {
+   "파일": "light_valuation.json",
+   "블록": "H",
+   "의미": "detail_file이 없는 종목의 그레이엄 넘버 공식형 적정가치·upside_pct — 이 사본은 09-11판 대시보드 DETAIL에서 복원한 것",
+   "아닌것": "지금 가격 기준이 아니다 — upside_pct는 09-11판 계산 당시 가격 기준이고, 원래 계산기(light_valuation_calc.py)도 레포에 없어 다시 만들 수 없다",
+   "소유자": "사람",
+   "근거": "파일 restored_from·caution + fundamentals_pipeline/s9g_ticker_detail.py#25-27",
+   "적은날": "2026-09-29",
+   "적은이": "세션",
+   "경로": "ops/ledgers/light_valuation.json"
+  },
+  {
+   "파일": "watchlist_researched_manifest.json",
+   "블록": "H",
+   "의미": "심층분석이 끝난 관심종목 명부(종목 코드별 항목) — 이 사본은 09-11판 대시보드 DETAIL에서 복원한 것",
+   "아닌것": "조사 내용 자체나 새로 만든 색인이 아니다 — 복원본이라 원래 만든 도구가 레포에 없다",
+   "소유자": "사람",
+   "근거": "파일 restored_from + fundamentals_pipeline/s9g_ticker_detail.py#205-217",
+   "적은날": "2026-09-29",
+   "적은이": "세션",
+   "경로": "ops/ledgers/watchlist_researched_manifest.json"
   }
  ],
  "_고친날": "2026-09-23"

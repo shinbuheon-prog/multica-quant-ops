@@ -142,3 +142,56 @@ def test_push_results는_push_뒤에만_IR_캐시를_갱신한다() -> None:
     assert any(no_change < c < push_loop for c in calls), "「커밋할 것 없음」 갈래에서 부르지 않는다"
     assert any(c > push_loop for c in calls), "push 루프 뒤에서 부르지 않는다"
     assert "try {" in text[define:push_loop], "캐시 갱신 실패가 push 결과에 번지지 않게 try로 감싸야 한다"
+
+
+# ── Windows(cp949)에서 git 출력을 읽다 죽는 것을 소스에서 막는다 (2026-09-29) ─────────────────────
+#   `subprocess.run(..., text=True)`는 기기 로캘 인코딩으로 읽는다. 한국어 Windows는 cp949라 UTF-8 한글 파일명이
+#   든 `git ls-files` 출력에서 UnicodeDecodeError → stdout=None → AttributeError로 죽었다(PC 화면 실측).
+#   CI(리눅스)에서는 안 보이는 결함이라, 소스에서 「text=True면 encoding도 준다」를 강제한다.
+
+WINDOWS_SAFE_TOOLS = ("tools/check_*.py", "tools/backfill_label_provenance.py")
+
+
+def _text_calls_without_encoding(source: str) -> list[int]:
+    """subprocess 호출 중 text=True(또는 universal_newlines=True)인데 encoding이 없는 줄 번호."""
+    import ast
+
+    bad: list[int] = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if name not in {"run", "Popen", "check_output", "check_call"}:
+            continue
+        if isinstance(func, ast.Attribute) and getattr(func.value, "id", "") != "subprocess":
+            continue
+        kw = {k.arg: k.value for k in node.keywords if k.arg}
+        is_text = any(
+            isinstance(kw.get(key), ast.Constant) and kw[key].value is True for key in ("text", "universal_newlines")
+        )
+        if is_text and "encoding" not in kw:
+            bad.append(node.lineno)
+    return bad
+
+
+def test_check_도구는_text_True면_encoding도_준다() -> None:
+    found = {p for pattern in WINDOWS_SAFE_TOOLS for p in REPO_ROOT.glob(pattern)}
+    assert found, "검사 대상 도구를 못 찾았다"
+    offenders = {
+        _rel(p): lines
+        for p in sorted(found)
+        if (lines := _text_calls_without_encoding(p.read_text(encoding="utf-8")))
+    }
+    assert not offenders, (
+        f"text=True인데 encoding이 없다(Windows cp949에서 한글 파일명을 읽다 죽는다): {offenders} — "
+        "encoding=\"utf-8\", errors=\"replace\"를 함께 준다"
+    )
+
+
+def test_encoding_검사가_옛_코드를_실제로_잡는다() -> None:
+    """검사가 아무것도 안 보고 통과하지 않는지 — 고치기 전 모양을 넣어 빨개지는 것을 확인한다."""
+    old = 'import subprocess\nout = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True)\n'
+    assert _text_calls_without_encoding(old) == [2]
+    fixed = old.replace("text=True,", 'text=True, encoding="utf-8",')
+    assert _text_calls_without_encoding(fixed) == []

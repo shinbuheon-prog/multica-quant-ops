@@ -1,0 +1,21 @@
+{
+  "url": "https://claude.ai/artifact/ToV1v8tYNLSqu6b188hzzr",
+  "published_on": "2026-09-26",
+  "source_file": "03_대시보드/portfolio-dashboard_20260926.html",
+  "sha256": "8a9600955ad0f3b1c58193e8c359a6e10018d4dbf12d56b9e6e6871831fe3ac3",
+  "bytes": 1039058,
+  "dash_status": {
+    "built_on": "2026-09-26",
+    "measured_on": "2026-09-21",
+    "baked_on": "2026-09-11",
+    "built": "2026-09-21"
+  },
+  "recorded_on": "2026-09-26",
+  "_설명": "게시본(Artifact)이 어느 파일에서 나왔는지 적는다. 게시본 자체는 플랫폼이 감싸 바이트가 달라지므로 해시는 원본 쪽에서만 쓰고, 게시본은 내려받아 DASH_STATUS 날짜로 대조한다(--probe).",
+  "last_probe": {
+    "on": "2026-09-23",
+    "published_built": "2026-09-21",
+    "measured_on": "2026-09-21",
+    "research_card": false
+  }
+}

@@ -58,7 +58,7 @@ ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 def tracked_py() -> list[str]:
     out = subprocess.run(
         ["git", "-c", "core.quotepath=off", "ls-files", "*.py"],
-        cwd=REPO, capture_output=True, text=True, check=True,
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     return sorted(out.stdout.splitlines())
 
