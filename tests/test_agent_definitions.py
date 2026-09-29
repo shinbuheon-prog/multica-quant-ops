@@ -127,6 +127,53 @@ def test_훅_자체검사가_통과한다(capsys: pytest.CaptureFixture[str]) ->
     assert "NG 0" in capsys.readouterr().out
 
 
+PROTECTED = {"judgment_scores.csv", "core_watch.csv"}
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git mv a.csv ops/ledgers/core_watch.csv",
+        "dd if=/tmp/a of=ops/ledgers/core_watch.csv",
+        "rsync -a /tmp/x.csv ops/ledgers/core_watch.csv",
+        "python3 -c \"open('ops/ledgers/core_watch.csv','w').write('x')\"",
+        'echo x > "ops/ledgers/core_watch.csv"',
+        "(cd /tmp && cp a ops/ledgers/core_watch.csv)",
+        "perl -pi -e 's/a/b/' ops/ledgers/judgment_scores.csv",
+        "git commit -F - <<'EOF'\nx\nEOF\nrm ops/ledgers/core_watch.csv",
+    ],
+)
+def test_훅이_이전에_새던_쓰기를_막는다(command: str) -> None:
+    deny, _ = hook.decide({"tool_name": "Bash", "tool_input": {"command": command}}, PROTECTED)
+    assert deny, command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        'echo "result > ops/ledgers/core_watch.csv 는 금지"',
+        'git commit -m "승인 -> judgment_scores.csv 갱신"',
+        "git commit -F - <<'EOF'\ncore_watch.csv 를 tee 로 쓰지 않는다 > judgment_scores.csv\nEOF",
+        "cat ops/ledgers/core_watch.csv 2>/dev/null | grep AAPL > /tmp/x.csv",
+        "python3 tools/quality_drafts.py --compose --judgment 06/judgment_scores.csv",
+    ],
+)
+def test_훅이_따옴표_heredoc_읽기를_막지_않는다(command: str) -> None:
+    deny, _ = hook.decide({"tool_name": "Bash", "tool_input": {"command": command}}, PROTECTED)
+    assert not deny, command
+
+
+def test_훅_파서가_깨져도_보호_파일명이_없으면_통과한다(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_a: object, **_k: object) -> None:
+        raise RuntimeError("parser bug")
+
+    monkeypatch.setattr(hook, "scan", boom)
+    ok = {"tool_name": "Bash", "tool_input": {"command": "pytest -q"}}
+    bad = {"tool_name": "Bash", "tool_input": {"command": "cat core_watch.csv"}}
+    assert hook.decide(ok, PROTECTED)[0] is False
+    assert hook.decide(bad, PROTECTED)[0] is True
+
+
 def test_훅이_settings에_등록돼_있다() -> None:
     settings = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
     groups = settings["hooks"]["PreToolUse"]

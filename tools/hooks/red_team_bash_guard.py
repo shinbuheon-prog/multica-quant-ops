@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """red-team 전용 Bash 가드 — 서브에이전트 프런트매터의 PreToolUse 훅 (2026-09-29).
 
 ★ 왜
