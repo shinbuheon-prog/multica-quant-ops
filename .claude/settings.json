@@ -10,7 +10,11 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(git blame:*)"
+      "Bash(git blame:*)",
+      "Bash(python tools/ir_cat.py:*)",
+      "Bash(python3 tools/ir_cat.py:*)",
+      "Bash(python tools/ir_unpack.py:*)",
+      "Bash(python3 tools/ir_unpack.py:*)"
     ],
     "ask": [
       "Bash(git push:*)",

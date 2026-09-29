@@ -17,3 +17,6 @@ ops/dashboard/
 # Claude Code 개인 설정(커밋하지 않음)
 CLAUDE.local.md
 .claude/settings.local.json
+
+# IR 원문을 풀어 둔 파생 캐시 — 정본은 ops/ir(gz). tools/ir_unpack.py가 만들고 커밋하지 않는다(2026-09-29)
+ops/ir_text/
