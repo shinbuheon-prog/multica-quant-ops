@@ -125,3 +125,20 @@ def test_param_block_is_the_first_statement() -> None:
         + " — PowerShell은 param을 스크립트의 첫 실행문으로만 받습니다. "
         "그 줄을 param() 블록 아래로 옮기십시오."
     )
+
+
+def test_push_results는_push_뒤에만_IR_캐시를_갱신한다() -> None:
+    """IR 캐시 갱신(tools\\ir_unpack.py)은 push 루프 뒤나 「커밋할 것 없음」 갈래에서만 부른다.
+
+    push 앞에서 부르면 캐시 실패가 결과 반영을 막을 수 있다. 함수 정의 안의 호출은 정의일 뿐이라 센다.
+    """
+    text = (REPO_ROOT / "tools" / "push_results.ps1").read_text(encoding="utf-8-sig")
+    assert "python tools\\ir_unpack.py" in text, "IR 캐시 갱신 호출이 없다"
+    push_loop = text.index("git push")
+    define = text.index("function Update-IrText")
+    calls = [m.start() for m in re.finditer(r"Update-IrText", text) if m.start() != define + len("function ")]
+    assert len(calls) == 2, f"호출은 둘이어야 한다(커밋할 것 없음 · push 뒤): {len(calls)}"
+    no_change = text.index("커밋할 것 없음")
+    assert any(no_change < c < push_loop for c in calls), "「커밋할 것 없음」 갈래에서 부르지 않는다"
+    assert any(c > push_loop for c in calls), "push 루프 뒤에서 부르지 않는다"
+    assert "try {" in text[define:push_loop], "캐시 갱신 실패가 push 결과에 번지지 않게 try로 감싸야 한다"

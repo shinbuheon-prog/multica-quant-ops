@@ -6,6 +6,18 @@ $ErrorActionPreference = "Stop"
 Set-Location "C:\Users\shin.buheon\projects\multica-quant-ops"
 Remove-Item .git\index.lock -ErrorAction SilentlyContinue
 
+# ★ 2026-09-29 — IR 원문 캐시(ops\ir_text\)를 로컬 체크아웃에 맞춘다. red-team이 gz를 못 열어 캐시를 Grep·Read로 본다.
+#   화요일 IR 수집이 ops\ir\를 교체하면 캐시가 낡는다 — 사람이 따로 기억하지 않도록 여기서 푼다(멱등, 커밋되지 않는 폴더).
+#   push가 끝난 **뒤에만** 부르고, 실패해도 push 결과에 영향이 없게 삼킨다(경고만). 정본은 ops\ir 이다.
+function Update-IrText {
+  try {
+    python tools\ir_unpack.py
+    if ($LASTEXITCODE -ne 0) { Write-Host "IR 캐시 갱신 실패(무시) — 수동: python tools\ir_unpack.py" -ForegroundColor Yellow }
+  } catch {
+    Write-Host "IR 캐시 갱신 실패(무시) — 수동: python tools\ir_unpack.py" -ForegroundColor Yellow
+  }
+}
+
 $files = @(
   # 파이프라인 결과 (시트가 GitHub에서 받는 두 파일)
   "ops/fundamentals/sheet_export.csv",
@@ -88,7 +100,7 @@ git add -- $files
 # ★ 2026-09-27 — core.quotepath 때문에 한글 파일명이 "gas/Code_v5.19_\353\266…" 처럼 따옴표째 나오고, 그 따옴표가
 #   아래 -m 인자를 끊어 "pathspec '·' did not match" 로 커밋이 실패했다(실측). 경로를 그대로 받도록 끈다.
 $staged = git -c core.quotepath=off diff --cached --name-only
-if (-not $staged) { Write-Host "바뀐 결과 파일이 없습니다 — 커밋할 것 없음."; exit 0 }
+if (-not $staged) { Write-Host "바뀐 결과 파일이 없습니다 — 커밋할 것 없음."; Write-Host "  (받아오지 않았습니다 — 최신 IR 원문 캐시가 필요하면 git pull --rebase 후 python tools\ir_unpack.py)"; Update-IrText; exit 0 }
 Write-Host "커밋할 파일:"; $staged | ForEach-Object { Write-Host "  $_" }
 
 $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
@@ -103,3 +115,4 @@ for ($i = 1; $i -le 3; $i++) {
   Write-Host "push 거절 — 원격이 그사이 움직였습니다. 재시도 $i/3"; Start-Sleep 5
 }
 git log --oneline -2
+Update-IrText
