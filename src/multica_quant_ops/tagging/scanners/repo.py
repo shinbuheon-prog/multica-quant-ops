@@ -107,6 +107,50 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def git_blob_measures(repo_root: Path) -> dict[str, tuple[int, str]]:
+    """경로 → (바이트 수, sha256) — **작업트리가 아니라 git 인덱스의 blob 내용**으로 잰다.
+
+    ★ 왜 (2026-09-29)
+      작업트리 파일 바이트는 기기마다 다르다. Windows에서 autocrlf로 CRLF가 된 옛 체크아웃은 같은 커밋인데도
+      바이트 수와 sha256이 리눅스와 갈려(129개 자산), 사용자 PC에서 만든 원장이 CI 「재현성」 단계를 빨갛게 했다.
+      blob 내용은 어디서 재도 같다 — `git cat-file`은 필터(eol 변환)를 적용하지 않는다.
+      `.gitattributes`의 `*.csv -text`(CRLF 원문 보존)도 blob이 원문 그대로라 그대로 맞다.
+
+    `git add` 뒤에 스캔하는 CLAUDE.md 절차와 맞는다(인덱스 = 커밋될 내용).
+    """
+    listing = subprocess.run(
+        ["git", "ls-files", "-s", "-z"], cwd=repo_root, check=True, capture_output=True
+    ).stdout.decode("utf-8")
+    blob_of: dict[str, str] = {}
+    for record in listing.split("\0"):
+        if not record:
+            continue
+        meta, _, path = record.partition("\t")
+        _mode, blob, stage = meta.split()
+        if stage == "0":  # 병합 충돌(1~3단계)은 재지 않는다
+            blob_of[path] = blob
+    unique = sorted(set(blob_of.values()))
+    if not unique:
+        return {}
+    request = ("\n".join(unique) + "\n").encode("ascii")
+    out = subprocess.run(
+        ["git", "cat-file", "--batch"], cwd=repo_root, check=True, capture_output=True, input=request
+    ).stdout
+    measured: dict[str, tuple[int, str]] = {}
+    position = 0
+    for blob in unique:
+        newline = out.index(b"\n", position)
+        header = out[position:newline].decode("ascii").split()
+        if len(header) != 3 or header[0] != blob or header[1] == "missing":
+            position = newline + 1
+            continue
+        size = int(header[2])
+        start = newline + 1
+        measured[blob] = (size, hashlib.sha256(out[start : start + size]).hexdigest())
+        position = start + size + 1
+    return {path: measured[blob] for path, blob in blob_of.items() if blob in measured}
+
+
 def scan_repo(
     repo_root: Path,
     *,
@@ -125,6 +169,8 @@ def scan_repo(
     stamp = measured_on or datetime.now(UTC).date().isoformat()
 
     tracked = list(files) if files is not None else git_tracked_files(repo_root)
+    # 실제 git 레포를 훑을 때만 blob으로 잰다. 시험이 files를 주면 작업트리 파일을 그대로 잰다.
+    blob_measures = git_blob_measures(repo_root) if files is None else {}
     graph = load_layer_graph(layer_graph_path)
     verdicts = classify(graph, alive if alive is not None else alive_scripts(repo_root))
 
@@ -145,8 +191,8 @@ def scan_repo(
             cls=irreplaceable_class(basename, verdict) if verdict else OFF_GRAPH,
             producers=verdict.producers if verdict else (),
             consumers=verdict.reads if verdict else (),
-            size=0 if self_ref else absolute.stat().st_size,
-            sha256="" if self_ref else _sha256(absolute),
+            size=0 if self_ref else (blob_measures[relative][0] if relative in blob_measures else absolute.stat().st_size),
+            sha256="" if self_ref else (blob_measures[relative][1] if relative in blob_measures else _sha256(absolute)),
             tracked=True,
             basename_ambiguous=len(paths_by_basename[basename]) > 1,
             measured_on=stamp,

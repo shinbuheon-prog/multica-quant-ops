@@ -1,4 +1,6 @@
+import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 from multica_quant_ops.tagging.models import Kind, Locus, Scope
@@ -134,3 +136,69 @@ def test_kind_falls_back_to_binary_rather_than_guessing() -> None:
     assert kind_of("a.py") is Kind.CODE
     assert kind_of("a.xlsx") is Kind.BINARY
     assert kind_of("LICENSE") is Kind.BINARY
+
+
+# ── 작업트리 줄바꿈과 무관하게 잰다 (2026-09-29) ─────────────────────────────────────────────
+#   사용자 PC의 옛 체크아웃은 autocrlf로 CRLF가 되어 같은 커밋인데도 바이트 수·sha256이 리눅스와 갈렸다(129개 자산).
+#   실제 git 레포에서 스캔할 때는 인덱스 blob 내용으로 잰다.
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+
+
+def _commit(root: Path) -> None:
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "x")
+
+
+def _scan_git(root: Path) -> dict[str, object]:
+    assets = scan_repo(root, alive=frozenset({"s1.py"}), measured_on="2026-09-29")
+    return {asset.asset_id: asset for asset in assets}
+
+
+def test_a_crlf_working_tree_is_measured_by_its_git_blob(tmp_path: Path) -> None:
+    root = _mini_repo(tmp_path, {"docs/x.md": "a\nb\n"})
+    _commit(root)
+    (root / "docs" / "x.md").write_bytes(b"a\r\nb\r\n")  # autocrlf로 CRLF가 된 옛 체크아웃
+    asset = _scan_git(root)["repo:docs/x.md"]
+
+    assert asset.rule.size == 4, "작업트리(CRLF) 바이트를 쟀다 — 기기마다 값이 갈린다"  # type: ignore[union-attr]
+    assert asset.rule.sha256 == hashlib.sha256(b"a\nb\n").hexdigest()  # type: ignore[union-attr]
+
+
+def test_a_text_false_csv_keeps_its_stored_crlf_bytes(tmp_path: Path) -> None:
+    """`*.csv -text`는 CRLF 원문을 그대로 저장한다 — blob이 원문이라 그 바이트가 그대로 잰다."""
+    root = _mini_repo(tmp_path, {".gitattributes": "*.csv -text\n"})
+    (root / "raw.csv").write_bytes(b"a,b\r\n1,2\r\n")
+    _commit(root)
+    asset = _scan_git(root)["repo:raw.csv"]
+
+    assert asset.rule.size == 10  # type: ignore[union-attr]
+    assert asset.rule.sha256 == hashlib.sha256(b"a,b\r\n1,2\r\n").hexdigest()  # type: ignore[union-attr]
+
+
+def test_identical_files_and_korean_paths_are_each_measured(tmp_path: Path) -> None:
+    root = _mini_repo(tmp_path, {"docs/한글 이름.md": "same\n", "docs/copy.md": "same\n", "docs/other.md": "다른\n"})
+    _commit(root)
+    found = _scan_git(root)
+
+    digest = hashlib.sha256(b"same\n").hexdigest()
+    assert found["repo:docs/한글 이름.md"].rule.sha256 == digest  # type: ignore[union-attr]
+    assert found["repo:docs/copy.md"].rule.sha256 == digest  # type: ignore[union-attr]
+    assert found["repo:docs/other.md"].rule.size == len("다른\n".encode())  # type: ignore[union-attr]
+
+
+def test_a_file_edited_after_staging_is_measured_as_staged(tmp_path: Path) -> None:
+    """인덱스 = 커밋될 내용. CLAUDE.md 절차(add -A 먼저)와 맞는 약속이다."""
+    root = _mini_repo(tmp_path, {"docs/x.md": "staged\n"})
+    _commit(root)
+    (root / "docs" / "x.md").write_text("edited after commit\n", encoding="utf-8")
+    asset = _scan_git(root)["repo:docs/x.md"]
+
+    assert asset.rule.sha256 == hashlib.sha256(b"staged\n").hexdigest()  # type: ignore[union-attr]
