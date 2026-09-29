@@ -16,7 +16,7 @@ constraints_ledger.json,고아입력,2,,,,34984,1635b2bd239fd3377b0b282c1dbea2e9
 core_gate.json,고아입력,1,,,,3261,89754fe8e30d1a8663ebcfcb5e971903bb198ae44d4336e7f842e54ca19ee645,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 core_watch.csv,고아입력·반드시,2,,,,3363,b87df81d841f605930640003b3d6eb9fc824bf0a0a5b4eebdceb6ea597b37b6c,2026-09-29,사람이 적은 코어 편입 상태(관찰·대기·편입·보유·제외) — 게이트는 판정만 하고 이 값을 안 만든다
 decision_roles.json,고아입력,2,,,,7521,4ef12e8d648ec8a07c8a7de0164e903654667ba3e66b6ef579da341ed5d55938,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
-deep_analysis_index.csv,그래프밖·반드시,0,,,,1129,8f961a885a78a4d299756b0448a51a6c791c5af59d5fe19f0d3b5963209d179d,2026-09-29,"스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다"
+deep_analysis_index.csv,그래프밖·반드시,0,,,,2203,100227bcca7b23d71564a1ae29486b3a1344ddcac0c117dbe3fea2ae53342018,2026-09-29,"스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다"
 defect_ledger.json,고아입력,2,,,,76351,f707929ed12523f5e08bfee510deb9b7bf57165d6d933e526850fae71c9fe25f,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 doc_lost.json,그래프밖,0,,,,911,7ea334281b26d23d463d740ea01b332689f30c530e57df9f47a374b15c876546,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 drive_sync_state.json,고아입력,1,,,,3854,bd63ee033ab795a0145e0be6b9d3570e495f58eae3dd018e6b1fc0bc2490414a,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
