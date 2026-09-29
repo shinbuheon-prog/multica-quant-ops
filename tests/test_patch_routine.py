@@ -160,3 +160,125 @@ def test_실제_패치_파일이_실제_routines에_아직_맞는다(capsys: pyt
     out = capsys.readouterr().out
     assert code == 0, out
     assert "미리보기" in out or "이미 반영됨" in out
+
+
+# ── 새 키 더하기 · 여러 행 (2026-09-29 관문 「사유 미기재」 5건) ──────────────────────────────
+
+def _사유(rid: str, text: str = "설계상 비어 있다") -> dict:
+    return {"id": rid, "이전": {"기록_없는_이유": None}, "이후": {"기록_없는_이유": text}}
+
+
+def test_허용된_새_키는_행에_없어도_더한다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    assert _run(path, _사유("alpha"), tmp_path, write=True) == 0
+    expected = json.loads(json.dumps(ROWS))
+    expected[0]["기록_없는_이유"] = "설계상 비어 있다"
+    # 새 키는 그 행의 맨 끝에 붙고, 다른 행은 바이트까지 그대로다
+    assert path.read_bytes() == pr.dumps({"루틴": expected}).encode("utf-8")
+    assert "기록_없는_이유" not in json.loads(path.read_bytes())["루틴"][1]
+
+
+def test_허용_목록_밖의_새_키는_여전히_거부한다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    before = path.read_bytes()
+    patch = {"id": "alpha", "이전": {"비고": None}, "이후": {"비고": "메모"}}
+    assert _run(path, patch, tmp_path, write=True) == 1
+    assert path.read_bytes() == before
+
+
+def test_새_키의_이전이_null이_아니면_거부한다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    before = path.read_bytes()
+    patch = {"id": "alpha", "이전": {"기록_없는_이유": "누가 적었다"}, "이후": {"기록_없는_이유": "다른 말"}}
+    assert _run(path, patch, tmp_path, write=True) == 1
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("빈값", ["", "   ", None])
+def test_새_키의_이후가_비어_있으면_거부한다(tmp_path: Path, 빈값: object) -> None:
+    path = _파일(tmp_path)
+    before = path.read_bytes()
+    assert _run(path, _사유("alpha", 빈값), tmp_path, write=True) == 1  # type: ignore[arg-type]
+    assert path.read_bytes() == before
+
+
+def test_이미_적힌_이유는_덮지_않는다(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    rows = json.loads(json.dumps(ROWS))
+    rows[0]["기록_없는_이유"] = "사람이 적은 이유"
+    path = _파일(tmp_path, rows)
+    before = path.read_bytes()
+    assert _run(path, _사유("alpha"), tmp_path, write=True) == 1
+    assert path.read_bytes() == before
+    assert "덮지 않았다" in capsys.readouterr().out
+
+
+def test_여러_행을_한_번에_고치고_두_번째는_이미_반영됨이다(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _파일(tmp_path)
+    patch = {"_설명": "메모", "행들": [_사유("alpha", "가"), _사유("beta", "나")]}
+    assert _run(path, patch, tmp_path, write=True) == 0
+    rows = json.loads(path.read_bytes())["루틴"]
+    assert [r["기록_없는_이유"] for r in rows] == ["가", "나"]
+    once = path.read_bytes()
+    capsys.readouterr()
+    assert _run(path, patch, tmp_path, write=True) == 0
+    assert path.read_bytes() == once
+    assert "이미 반영됨" in capsys.readouterr().out
+
+
+def test_일부만_반영된_파일은_남은_행만_고친다(tmp_path: Path) -> None:
+    rows = json.loads(json.dumps(ROWS))
+    rows[0]["기록_없는_이유"] = "가"
+    path = _파일(tmp_path, rows)
+    patch = {"행들": [_사유("alpha", "가"), _사유("beta", "나")]}
+    assert _run(path, patch, tmp_path, write=True) == 0
+    assert [r["기록_없는_이유"] for r in json.loads(path.read_bytes())["루틴"]] == ["가", "나"]
+
+
+def test_한_행이라도_거부되면_아무것도_쓰지_않는다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    before = path.read_bytes()
+    patch = {"행들": [_사유("alpha"), _사유("없는행")]}    # 두 번째가 거부된다
+    assert _run(path, patch, tmp_path, write=True) == 1
+    assert path.read_bytes() == before, "앞 행만 반영됐다 — 원자적이어야 한다"
+    assert not (tmp_path / "bak").exists(), "거부됐는데 백업이 만들어졌다"
+
+
+def test_행들이_비었거나_id가_겹치면_거부한다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    before = path.read_bytes()
+    assert _run(path, {"행들": []}, tmp_path, write=True) == 1
+    assert _run(path, {"행들": [_사유("alpha"), _사유("alpha", "다른")]}, tmp_path, write=True) == 1
+    assert path.read_bytes() == before
+
+
+def test_실제_사유_패치는_실제_routines에서_다섯_행에만_이유를_더한다(tmp_path: Path) -> None:
+    """레포 사본 기준: 패치가 다섯 행에만 기록_없는_이유를 더하고 나머지는 바이트까지 그대로여야 한다.
+
+    이미 반영된 뒤(백업이 레포 사본을 갱신한 뒤)에도 같은 결론이어야 하므로 「이미 반영됨」도 통과다.
+    """
+    patch_path = REPO / "ops/ledgers/routines.기록없는이유제안_20260929.json"
+    patch = json.loads(patch_path.read_text(encoding="utf-8"))
+    ids = [r["id"] for r in patch["행들"]]
+    assert ids == ["sheet-upload", "macro-refresh", "workbook-rebuild", "golden-questions", "constraints-refresh"]
+
+    copy = tmp_path / "desk" / "routines.json"
+    copy.parent.mkdir()
+    copy.write_bytes((REPO / "ops/ledgers/routines.json").read_bytes())
+    original = json.loads(copy.read_bytes())["루틴"]
+
+    assert pr.run(copy, patch, True, backup_dir=tmp_path / "bak") == 0
+    patched = json.loads(copy.read_bytes())["루틴"]
+    by_id = {r["id"]: r for r in patched}
+    for rid in ids:
+        assert by_id[rid]["기록_없는_이유"].strip(), rid
+    others_before = [r for r in original if r["id"] not in ids]
+    others_after = [r for r in patched if r["id"] not in ids]
+    assert others_before == others_after
+    # 다섯 행도 이유 하나만 다르다 — 증거 · 주기 · 시간은 그대로
+    for row in original:
+        if row["id"] in ids:
+            after = {k: v for k, v in by_id[row["id"]].items() if k != "기록_없는_이유"}
+            before = {k: v for k, v in row.items() if k != "기록_없는_이유"}
+            assert after == before, row["id"]
