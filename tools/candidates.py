@@ -106,9 +106,16 @@ def load_hist(path):
     return {r['ticker']: r for r in csv.DictReader(open(path, encoding='utf-8-sig'))}
 
 
-def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, hist=None):
+def load_consensus(path):
+    """세션이 WebSearch/WebFetch로 받아 넣는 애널리스트 컨센서스 목표주가 스냅샷(자동 갱신 아님 — collected_on 참고).
+    자동 수집 경로 없음(WebSearch/WebFetch는 Actions에서 못 돈다) — 사람 승인 없이 세션이 주기적으로 갱신."""
+    if not path or not os.path.exists(path): return {}
+    return {r['ticker']: r for r in csv.DictReader(open(path, encoding='utf-8-sig'))}
+
+
+def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, hist=None, consensus=None):
     """→ (rows_out, rejected). judgment = {ticker: rubric_사업질(사람값)} — 승인값보다 우선. hist = {ticker: hist_multiples 행}."""
-    th, gate, approved, judgment, hist = rules['thresholds'], rules['quality_gate'], approved or {}, judgment or {}, hist or {}
+    th, gate, approved, judgment, hist, consensus = rules['thresholds'], rules['quality_gate'], approved or {}, judgment or {}, hist or {}, consensus or {}
     out, rejected = [], []
     for r in sheet_rows:
         t = (r.get('티커') or '').strip()
@@ -117,6 +124,7 @@ def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, h
         tech = technicals(prices.get(t, []))
         iv_up = pct(r.get('현재가여력'))
         h = hist.get(t) or {}
+        cs = consensus.get(t) or {}
         tg = tags_for(tech, iv_up, th, h)
         q = judgment.get(t) if judgment.get(t) is not None else approved.get(t)
         out.append({'구분': 'US', '티커': t, '종목명': r.get('종목명', ''), '투자점수': r.get('투자점수', ''), '매력도': r.get('매력도', ''),
@@ -127,6 +135,9 @@ def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, h
                     'P/S': h.get('ps_now', ''), 'P/S백분위': h.get('ps_pct', ''), 'P/E': h.get('pe_now', ''), 'P/E백분위': h.get('pe_pct', ''), '이력메모': h.get('note', ''),
                     '코어게이트': (r.get('코어게이트') or '').split(' —')[0],
                     '코어상태': r.get('코어상태', ''), '가격일': tech['asof'] if tech else '',
+                    '구글심볼': r.get('구글심볼', ''), '기준종가': r.get('기준종가', ''), '기준종가일': r.get('가격일', ''),
+                    '컨센서스목표주가': cs.get('consensus_mean', ''), '컨센서스최저': cs.get('consensus_low', ''), '컨센서스최고': cs.get('consensus_high', ''),
+                    '컨센서스n': cs.get('n_analysts', ''), '컨센서스수집일': cs.get('collected_on', ''),
                     '태그': ' · '.join(tg) if tg else rules.get('watch_label', '관망'), 'n_tags': len(tg)})
     for r in watch_rows:
         t = (r.get('ticker') or '').strip()
@@ -136,6 +147,7 @@ def build(sheet_rows, watch_rows, prices, rules, approved=None, judgment=None, h
                     '사업질': '미평가', '판정': '', '관심신호': '', '킬상태': '',
                     '52주낙폭%': fmt(tech['dd52']) if tech else '', '50일선%': fmt(tech['ma50']) if tech else '', '200일선%': fmt(tech['ma200']) if tech else '',
                     '내재가치여력%': '', '목표주가(보수)': '', 'P/S': '', 'P/S백분위': '', 'P/E': '', 'P/E백분위': '', '이력메모': '재무 팩트 없음', '코어게이트': '가격전용', '코어상태': '', '가격일': tech['asof'] if tech else '이력 없음',
+                    '구글심볼': r.get('gf_symbol', ''), '기준종가': r.get('ref_price', ''), '기준종가일': r.get('ref_price_date', ''),
                     '태그': (' · '.join(tg) if tg else rules.get('watch_label', '관망')) if tech else '가격 이력 없음', 'n_tags': len(tg)})
     def key(o):
         return (0 if o['구분'] == 'US' else 1, -o['n_tags'], -(num(o['투자점수']) or 0))
@@ -160,13 +172,15 @@ def self_test():
     prices = {'DIP': series([100]*200 + [80]*60),            # 고점 100 → 80: 낙폭 −20, 50·200일선 아래
               'UP':  series([50 + i*0.2 for i in range(260)]),  # 꾸준히 상승: 낙폭 0, 이동평균 위
               'JP1': series([100]*200 + [70]*60)}
-    sheet = [{'티커': 'DIP', '투자점수': '7.0', '매력도': 'A', '판정': '중립', '킬상태': '미구조화 — K1', '현재가여력': '-40% (x)'},
-             {'티커': 'UP', '투자점수': '8.0', '매력도': 'S', '판정': '중립 상단', '킬상태': '', '현재가여력': '+5% (x)'},
+    sheet = [{'티커': 'DIP', '투자점수': '7.0', '매력도': 'A', '판정': '중립', '킬상태': '미구조화 — K1', '현재가여력': '-40% (x)', '구글심볼': 'NASDAQ:DIP', '기준종가': '80.0', '가격일': '2026-09-25'},
+             {'티커': 'UP', '투자점수': '8.0', '매력도': 'S', '판정': '중립 상단', '킬상태': '', '현재가여력': '+5% (x)', '구글심볼': 'NASDAQ:UP', '기준종가': '102.0', '가격일': '2026-09-25'},
              {'티커': 'FLAT', '투자점수': '6.5', '매력도': 'B', '판정': '중립', '킬상태': '', '현재가여력': '-10% (x)'},
              {'티커': 'BAD', '투자점수': '3.0', '매력도': 'D', '판정': '투기적', '킬상태': '발동 — K1', '현재가여력': '+90% (x)'}]
-    watch = [{'ticker': 'JP1', 'exchange': 'TYO', 'name_ko': '일본1'}, {'ticker': 'KR1', 'exchange': 'KRX', 'name_ko': '한국1'}]
+    watch = [{'ticker': 'JP1', 'exchange': 'TYO', 'name_ko': '일본1', 'gf_symbol': 'TYO:1234', 'ref_price': '3752', 'ref_price_date': '2026-09-02'},
+             {'ticker': 'KR1', 'exchange': 'KRX', 'name_ko': '한국1'}]
     hist = {'DIP': {'ps_now': '3.0', 'ps_pct': '12.0', 'pe_now': '', 'pe_pct': '', 'note': ''}, 'UP': {'ps_now': '9', 'ps_pct': '95.0', 'pe_now': '40', 'pe_pct': '90.0', 'note': ''}}
-    out, rej = build(sheet, watch, prices, rules, approved={'DIP': 1.5}, judgment={'UP': 1.9}, hist=hist)
+    consensus = {'DIP': {'consensus_mean': '120.5', 'consensus_low': '90', 'consensus_high': '150', 'n_analysts': '12', 'collected_on': '2026-09-28'}}
+    out, rej = build(sheet, watch, prices, rules, approved={'DIP': 1.5}, judgment={'UP': 1.9}, hist=hist, consensus=consensus)
     T = {o['티커']: o for o in out}
     chk('게이트 탈락 BAD · 통과 3 + 가격전용 2', ([t for t, _ in rej], len(out)), (['BAD'], 5))
     chk('DIP: 낙폭 −20 → 조정 · P/S 백분위 12 → 저평가(이력) · 이동평균 아래 → 추세 없음', (T['DIP']['태그'], T['DIP']['52주낙폭%'], T['DIP']['P/S백분위']), ('조정 · 저평가(이력)', '-20.0', '12.0'))
@@ -174,6 +188,10 @@ def self_test():
     chk('FLAT: 가격 이력 없음 · 여력 −10 → 근접만', (T['FLAT']['태그'], T['FLAT']['52주낙폭%']), ('근접', ''))
     chk('사업질: 사람값(judgment) > 승인값', (T['UP']['사업질'], T['DIP']['사업질']), ('1.90', '1.50'))
     chk('가격전용: 게이트 없이 가격 축만 · 사업질 미평가 · 이력 없으면 표시', (T['JP1']['태그'], T['JP1']['사업질'], T['KR1']['태그']), ('조정', '미평가', '가격 이력 없음'))
+    chk('현재가 폴백용 구글심볼·기준종가 그대로 전달(US·가격전용 둘 다)', (T['DIP']['구글심볼'], T['DIP']['기준종가'], T['JP1']['구글심볼'], T['JP1']['기준종가'], T['JP1']['기준종가일']),
+        ('NASDAQ:DIP', '80.0', 'TYO:1234', '3752', '2026-09-02'))
+    chk('구글심볼·기준종가 없으면 빈 문자열(지어내지 않음)', (T['FLAT']['구글심볼'], T['KR1']['기준종가']), ('', ''))
+    chk('컨센서스 목표주가 있으면 통과, 없으면 빈 문자열(지어내지 않음)', (T['DIP']['컨센서스목표주가'], T['DIP']['컨센서스최저'], T['UP']['컨센서스목표주가']), ('120.5', '90', ''))
     chk('정렬: US 먼저 · 태그 수 · 투자점수 (DIP·UP 2개씩 → 점수 8.0 UP 먼저)', [o['티커'] for o in out], ['UP', 'DIP', 'FLAT', 'JP1', 'KR1'])
     chk('technicals: 봉 부족이면 None', technicals(series([1]*10)), None)
     print(f'  OK {OK} · NG {NG}')
@@ -189,6 +207,7 @@ def main():
     ap.add_argument('--approved', default='ops/ledgers/quality_approved.csv')
     ap.add_argument('--judgment', default='ops/ledgers/judgment_scores.csv')
     ap.add_argument('--hist', default='ops/quant/hist_multiples.csv', help='자기 이력 P/S·P/E 백분위(tools/hist_multiples.py)')
+    ap.add_argument('--consensus', default='ops/quant/analyst_consensus.csv', help='애널리스트 컨센서스 목표주가 스냅샷(세션이 WebSearch로 수집·갱신 — Actions 자동수집 아님)')
     ap.add_argument('--out', default='ops/quant/candidates.csv')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
@@ -202,7 +221,7 @@ def main():
         for r in csv.DictReader(open(a.judgment, encoding='utf-8-sig')):
             q = num(r.get('rubric_사업질'))
             if q is not None: judgment[r['ticker']] = q
-    out, rej = build(sheet, watch, load_prices(a.prices), rules, load_approved(a.approved), judgment, load_hist(a.hist))
+    out, rej = build(sheet, watch, load_prices(a.prices), rules, load_approved(a.approved), judgment, load_hist(a.hist), load_consensus(a.consensus))
     write(out, a.out, rules)
     us = [o for o in out if o['구분'] == 'US']
     c = collections.Counter(o['태그'] for o in us)
