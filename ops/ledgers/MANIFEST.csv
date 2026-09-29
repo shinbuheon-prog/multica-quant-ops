@@ -45,7 +45,7 @@ kb_house_view.csv,그래프밖,0,,,,5821,2c829ea76a086d98a34c05cafefaabfab7b4c2a
 kill_rules.json,그래프밖,0,,,,69623,1f4253cb4295f8ae310c346e3bbfad8e24f81e2875206359cfbbf3af397c6c3c,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 layer_graph.json,재생성가능·반드시,1,s9y_layer_graph.py,s9y_layer_graph.py,,25064,ee89bd1042bdcad1384ebb8276394bbcb02a8cb4f4a79ef6eb6111c64837cab5,2026-09-29,복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다
 light_valuation.json,생산자유실,2,light_valuation_calc.py,,,5511,e8e8a10f1cd1a8de6bb223b3f94289829f8c79ee96e14d7e5cb8b4acc7cb49c6,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
-loop_health.json,그래프밖,0,,,,7762,f19749f6e69373c65a31449343020379b2d8fd43ecffd5d4fd558be6ff1110d6,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
+loop_health.json,그래프밖,0,,,,10720,bb476c65bb040984df4e3fe95ade026d5c7c5d71e38344c8215e313dd50b680a,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 loop_remind_state.json,그래프밖,0,,,,228,fb7ac2b4634d5b1cf65362cf80777be7edad61f5dcfa6774ba5e98967edcc882,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 macro_series.csv,그래프밖,0,,,,35962,d4a2e999648b01995e27a369fe79362261ef83c5cc1e81d63b593cbb1e28222d,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 mitsubishielectric_6503_detail.json,생산자유실,1,mitsubishielectric_6503_calc.py,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -84,7 +84,7 @@ resonac_4004_detail.json,생산자유실,1,resonac_4004_calc.py,,,,,2026-09-29,�
 review_report8.json,고아입력,2,,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 review_v21.json,생산자유실,0,build_price_section.py,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 robostar_090360_detail.json,생산자유실,1,robostar_090360_calc.py,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
-routines.json,그래프밖,0,,,,24798,1c0a6b40fb54f2ad9e81cff626576a95496166271718e25cabaf578738689ab6,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
+routines.json,그래프밖,0,,,,25281,2bcb7854ee724ffcc718de81d7c027d1db96968df461dc0750e1808317e955a2,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 run_baseline.json,재생성가능·반드시,0,s9u_run_delta.py,s9u_run_delta.py,,2435,e9b0a422204978b223896dc9aa84ff4084fa3f4a5a72f1f27f4559ab8862f9a3,2026-09-29,사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다
 run_pipeline.sh,고아입력,2,,,fundamentals_pipeline/run_pipeline.sh,,,2026-09-29,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 run_shrink_reasons.json,그래프밖,0,,,,871,2c40be813c64d1c55993804350a5ebe90592363fd4074757b177f2d0e201e64c,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다

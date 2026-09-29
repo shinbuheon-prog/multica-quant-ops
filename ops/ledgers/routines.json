@@ -44,20 +44,20 @@
   },
   {
    "id": "pipeline-run",
-   "이름": "파이프라인 재실행 (세션)",
+   "이름": "파이프라인 실행 (Actions 주간 · 수동 실행 가능)",
    "주기": "weekly",
    "요일": 3,
    "언제": "목요일 저녁 (시세 수집 뒤)",
-   "누가": "세션",
+   "누가": "GitHub",
    "시간_분": 30,
-   "무엇": "bash run_pipeline.sh → verify NG 0 → 배포(05·06·03·README) → 아티팩트 재발행. 세션에 「파이프라인 돌려줘」 한 마디.",
+   "무엇": "GitHub Actions 「Run pipeline」(run-pipeline.yml)이 목요일 22:00 UTC(금요일 07:00 KST)에 레포만으로 층을 돌리고 ops/quant/run_summary.json에 그 회차의 집계를 커밋한다. 수동 실행(workflow_dispatch)도 같은 집계를 남긴다. 기준선(ops/verify_floor.json) 아래로 내려가면 그 회차는 멈추지만 집계는 남는다 — 이 루틴이 보는 것은 「돌았나」이지 「기준선을 넘겼나」가 아니다.",
    "마지막_실행_출처": {
-    "파일": "run_baseline.json",
+    "파일": "run_summary.json",
     "방식": "json",
-    "키": "generated"
+    "키": "measured_on"
    },
    "허용_경과일": 2,
-   "근거": "README 운영 절",
+   "근거": "README 운영 절 · run-pipeline.yml · ops/quant/run_summary.json — 증거를 기기 run_baseline.json에서 Actions가 남기는 요약으로 옮겼다",
    "업무": "개인",
    "자리": "Actions",
    "호출": "자동",
