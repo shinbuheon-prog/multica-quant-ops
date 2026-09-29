@@ -48,6 +48,15 @@ TRANSIENT: frozenset[str] = frozenset({"run.log"})
 ALWAYS: Mapping[str, str] = {
     "layer_graph.json": "복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다",
     "run_baseline.json": "사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다",
+    # 사람이 적은 것(CLAUDE.md 「사람 소유 파일은 덮어쓰지 않는다」) — 분류가 무엇이든 담는다.
+    # 2026-09-29: 이식본이 tools/ledger_backup.py ALWAYS보다 여섯 줄 뒤처져 있었다. 기기 백업이 이 파일들의
+    # 행을 다시 만들자 시험이 「그래프밖·반드시」를 못 알아봤다.
+    "judgment_scores.csv": "사람이 SEC 원문을 읽고 매긴 투자점수·판정·건전성등급 — 드라이버가 다시 만드는 것은 틀이다",
+    "core_watch.csv": "사람이 적은 코어 편입 상태(관찰·대기·편입·보유·제외) — 게이트는 판정만 하고 이 값을 안 만든다",
+    "feedback_log.csv": "사람이 종목별로 남긴 의견. append-only이고 파이프라인이 절대 안 지운다",
+    "panel_merged.csv": "분기 재무 원본 패널 — 사람이 공시 원문을 읽고 넣은 값이 섞여 있어 수집으로 못 되돌린다",
+    "watchlist_priceonly.csv": "관심종목 가격전용 원본. watch_collect.py가 통화 대조·역행 거부·빈 값 금지로 지키는 사람 자산",
+    "deep_analysis_index.csv": "스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다",
 }
 
 # 층이 살아 있는지 판정할 때 훑는 곳 — ledger_backup.alive_scripts와 같다.
