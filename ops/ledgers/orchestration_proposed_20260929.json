@@ -1,0 +1,11 @@
+{
+ "_설명": "멀티에이전트 오케스트레이션 정책 — 상한과 킬 스위치를 한 곳에 둔다. 사람 소유(protected_files.json에 있어 에이전트는 고칠 수 없다). 바꾸는 것은 사람이다.",
+ "_제안": "세션이 만든 제안 파일이다. 보호 훅이 세션의 orchestration.json 생성을 막아서, 사용자 결정(2026-09-29)대로 옆에 두었다. 사람이 PC에서 git mv ops/ledgers/orchestration_proposed_20260929.json ops/ledgers/orchestration.json 으로 정본에 반영한다.",
+ "_출처": "docs/P0_멀티에이전트_기반_착수.md 작업 3 (2026-09-28)",
+ "enabled": true,
+ "max_agents_per_run": 8,
+ "max_tickers_per_run": 25,
+ "decision_inbox": "시트 탭 「결정함」",
+ "no_trading": true,
+ "notes": "킬 스위치: enabled=false이면 오케스트레이터(P1)는 에이전트를 하나도 띄우지 않고 그 사실만 남긴다. 상한을 넘는 계획이면 시작 전에 멈춘다(부분 실행 없음). no_trading은 AGENTS.md 「실거래 주문 금지」를 정책으로 박은 것이다 — true가 아니면 시험이 막는다. 결과는 초안 파일과 결정함으로만 가고, 사람 소유 파일 반영은 사람이 한다. P0에서는 이 파일을 읽는 코드가 아직 없다(서브에이전트는 사람이 손으로 부른다)."
+}

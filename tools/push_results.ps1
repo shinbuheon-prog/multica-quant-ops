@@ -41,11 +41,47 @@ $files += Get-ChildItem ops/analysis/quality -Filter "*.json" -ErrorAction Silen
 
 # 바탕화면 06_데이터·대장의 사람 소유 원본 → 레포 사본. 원본이 없으면 레포 사본을 그대로 둔다(지우지 않는다).
 $desk = "$env:USERPROFILE\Desktop\AI투자시스템\06_데이터·대장"
-foreach ($n in @("judgment_scores.csv","core_watch.csv","deep_analysis_index.csv","watchlist_priceonly.csv",
-                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json","kill_rules.json","signal_rules.json","decision_roles.json","ir_sources.csv","quality_approved.csv","verdict_rules.json","quality_rubric.json","candidate_rules.json")) {
+# ★ 2026-09-29 P0 작업 4 — 쌍 검사. 09-28에 레포에서 고친 candidate_rules.json이 06 구버전으로 조용히 되돌아갔다
+#   (무조건 Copy-Item -Force). 이제 먼저 **전부 대 본 뒤** 복사한다:
+#   · 내용이 같으면 건너뛴다 · 06이 더 새로 고쳐졌으면 지금처럼 복사한다
+#   · 레포 사본이 더 새로 고쳐졌으면(레포에서 고쳤거나, 남이 고친 것을 pull로 받았다) **하나도 복사하지 않고 멈춘다**
+#   git은 바뀐 파일만 다시 쓰므로, 그 파일을 건드리지 않은 pull로는 레포 쪽 수정시각이 바뀌지 않는다 — 오탐이 아니다.
+$pairNames = @("judgment_scores.csv","core_watch.csv","deep_analysis_index.csv","watchlist_priceonly.csv",
+                 "rebuild_queue_state.csv","universe_members.csv","unscored_reasons.json","panel_merged.csv","health_rubric.json","kill_rules.json","signal_rules.json","decision_roles.json","ir_sources.csv","quality_approved.csv","verdict_rules.json","quality_rubric.json","candidate_rules.json")
+$toCopy = @(); $clash = @()
+foreach ($n in $pairNames) {
   $src = Join-Path $desk $n
-  if (Test-Path $src) { Copy-Item $src ("ops/ledgers/" + $n) -Force }
+  $dst = "ops/ledgers/" + $n
+  if (-not (Test-Path $src)) { continue }
+  if (-not (Test-Path $dst)) { $toCopy += $n; continue }
+  $hs = (Get-FileHash $src -Algorithm SHA256).Hash
+  $hd = (Get-FileHash $dst -Algorithm SHA256).Hash
+  if ($hs -eq $hd) { continue }
+  $ts = (Get-Item $src).LastWriteTime
+  $td = (Get-Item $dst).LastWriteTime
+  if ($td -gt $ts) {
+    $clash += [pscustomobject]@{ 이름 = $n; 원본06 = $src; 원본06_수정 = $ts; 원본06_해시 = $hs.Substring(0,8)
+                                 레포 = $dst; 레포_수정 = $td; 레포_해시 = $hd.Substring(0,8) }
+  } else {
+    $toCopy += $n
+  }
 }
+if ($clash.Count -gt 0) {
+  Write-Host ""
+  Write-Host "멈춥니다 — 레포 사본이 06 원본보다 나중에 고쳐졌습니다. 06으로 덮으면 레포 쪽 수정이 사라집니다." -ForegroundColor Red
+  foreach ($c in $clash) {
+    Write-Host ("  {0}" -f $c.이름)
+    Write-Host ("    06   {0}  {1:yyyy-MM-dd HH:mm}  {2}" -f $c.원본06, $c.원본06_수정, $c.원본06_해시)
+    Write-Host ("    레포 {0}  {1:yyyy-MM-dd HH:mm}  {2}" -f $c.레포, $c.레포_수정, $c.레포_해시)
+  }
+  Write-Host ""
+  Write-Host "어느 쪽이 정본인지 사람이 고른 뒤 다시 실행하십시오. 아무것도 복사·커밋하지 않았습니다."
+  Write-Host "  · 레포 쪽이 맞으면:  Copy-Item <레포 경로> <06 경로>        (06을 레포 판으로 맞춘다)"
+  Write-Host "  · 06 쪽이 맞으면:    (Get-Item <06 경로>).LastWriteTime = Get-Date   (06을 새것으로 표시 → 다음 실행이 06으로 덮는다)"
+  Write-Host "    diff 보기:          git diff --no-index <06 경로> <레포 경로>"
+  exit 1
+}
+foreach ($n in $toCopy) { Copy-Item (Join-Path $desk $n) ("ops/ledgers/" + $n) -Force }
 $files = $files | Where-Object { Test-Path $_ }
 
 git add -- $files

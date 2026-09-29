@@ -1,0 +1,19 @@
+{
+ "_설명": "사람 소유 파일 목록 — 에이전트가 Write·Edit·NotebookEdit나 Bash 쓰기로 직접 고치려 하면 tools/hooks/protect_human_files.py가 막는다. 훅은 이 파일만 읽는다(목록 두 벌 금지).",
+ "_판정": "경로 끝 파일명이 목록과 정확히 같으면 대상이다(대소문자 무시). ops/ledgers/의 레포 사본과 바탕화면 06_데이터·대장 원본을 둘 다 막는다. <이름>_proposed_<날짜>.<확장자> 같은 제안 파일은 이름이 달라 통과한다.",
+ "_바꾸는_법": "목록을 늘리거나 줄이는 것은 사람의 결정이다. 이 파일도 목록에 있어 에이전트는 고칠 수 없다.",
+ "_출처": "CLAUDE.md 「사람 소유 파일은 덮어쓰지 않는다」 + docs/P0_멀티에이전트_기반_착수.md 작업 1·3 (2026-09-28)",
+ "정식_경로": "정본 반영은 사람이 하거나 정해진 도구로 한다 — tools/add_ticker.py · tools/quality_drafts.py --promote/--compose. 이 도구들은 파일명을 인자로 받지 않아 훅이 막지 않는다.",
+ "files": [
+  "judgment_scores.csv",
+  "core_watch.csv",
+  "feedback_log.csv",
+  "panel_merged.csv",
+  "watchlist_priceonly.csv",
+  "deep_analysis_index.csv",
+  "candidate_rules.json",
+  "quality_approved.csv",
+  "orchestration.json",
+  "protected_files.json"
+ ]
+}
