@@ -59,14 +59,36 @@ def chk(name, a, b=True, note=''):
     NG += int(not g)
 
 
+def _in_repo(path):
+    """★ 2026-09-29 — 레포에 있는 증거를 찾는다. 환경변수 QUANT_REPO(레포 클론 경로)가 있을 때만 동작한다.
+
+    GitHub Actions가 커밋하는 증거(ops/prices/daily_prices.csv · ops/quant/run_summary.json …)는 이 기기 폴더에
+    없다. 그래서 루틴이 실제로 돌아도 「기록없음」이나 「밀림」으로 떴다(실측: 증거 없음 7건 중 3건이 이 경우).
+    ① 계약의 경로 그대로(`ops/quant/run_summary.json`) ② `ops/` 아래에 **같은 이름이 하나뿐일 때만** 그 파일.
+    이름이 둘 이상이면 어느 것인지 알 수 없으니 찾지 않는다 — 틀린 파일의 날짜로 「정상」이라 말하는 것이 가장 나쁘다.
+    """
+    repo = os.environ.get('QUANT_REPO', '').strip()
+    if not repo or not os.path.isdir(repo):
+        return None
+    direct = os.path.join(repo, path)
+    if os.path.exists(direct):
+        return direct
+    name = os.path.basename(path)
+    hits = [os.path.join(dp, name) for dp, _dn, fn in os.walk(os.path.join(repo, 'ops')) if name in fn]
+    return hits[0] if len(hits) == 1 else None
+
+
 def find(path):
-    """routines.json의 경로는 파이프라인 작업폴더 기준이다 — 여기서는 대장 폴더에서 같은 이름을 찾는다."""
+    """routines.json의 경로는 파이프라인 작업폴더 기준이다 — 여기서는 대장 폴더에서 같은 이름을 찾는다.
+
+    기기 폴더가 먼저 이기고, 없을 때만 레포(QUANT_REPO)를 본다.
+    """
     if not path:
         return None
     for c in (f'{ROOT}/{path}', f'{L}/{os.path.basename(path)}', f'{ROOT}/{os.path.basename(path)}'):
         if os.path.exists(c):
             return c
-    return None
+    return _in_repo(path)
 
 
 def max_col(path, col):
@@ -97,6 +119,22 @@ def evidence(src):
         if way == 'max_col':
             v = max_col(p, src['열'])
             return v, f"{os.path.basename(p)}({src['열']} 최대)"
+        if way == 'jsonl_max':
+            # ★ 2026-09-29 — s9ae(Actions 쪽)에는 있고 이 층에는 없던 방식. 계약이 이 방식을 쓰는데(tag-refresh)
+            #   이 층은 「모르는 방식」이라고 떨어져 기록없음으로 떴다. 같은 뜻으로 옮겼다: JSONL 한 줄씩
+            #   점 표기 키(rule.measured_on)를 따라가 가장 늦은 날짜.
+            best = None
+            for line in open(p, encoding='utf-8'):
+                line = line.strip()
+                if not line:
+                    continue
+                node = json.loads(line)
+                for part in src['키'].split('.'):
+                    node = node.get(part) if isinstance(node, dict) else None
+                v = str(node)[:10] if node else ''
+                if re.fullmatch(r'\d{4}-\d\d-\d\d', v) and (best is None or v > best):
+                    best = v
+            return best, f"{os.path.basename(p)}({src['키']} 최대)"
         if way == 'json':
             d = json.load(open(p, encoding='utf-8'))
             return str(d.get(src['키']))[:10], f"{os.path.basename(p)}({src['키']})"
@@ -140,7 +178,9 @@ def undelivered(today):
     """성공했다는데 결과가 안 온 것 — external_runs 설계의 핵심 질문."""
     p = f'{L}/external_runs.json'
     if not os.path.exists(p):
-        return [], None
+        # ★ 2026-09-29 — 세 값을 돌려준다. 예전에는 (빈 목록, None) 둘뿐이라 build()의 3개 풀기가 이 파일이
+        #   없는 폴더(새 기기·시험용 작업 폴더)에서 ValueError로 죽었다.
+        return [], None, []
     d = json.load(open(p, encoding='utf-8'))
     out, unsure = [], []
     for it in d.get('항목', []):
@@ -286,10 +326,23 @@ def inject(path, d):
     print(f'  ({where})')
 
 
+def today_kst():
+    """★ 2026-09-29 — 「오늘」은 서울 날짜다(CLAUDE.md 「날짜는 Asia/Seoul 기준」).
+
+    기계의 시간대에 맡기면 컨테이너(UTC)에서 돌 때 새벽 시간대에 하루 어긋난다 — 실제로 Cowork에서
+    돌릴 때 TZ를 따로 지정해야 했다. tzdata가 없는 기계(Windows 일부)는 그 기계의 오늘로 물러난다.
+    """
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo('Asia/Seoul')).date()
+    except Exception:
+        return dt.date.today()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--inject')
-    ap.add_argument('--asof', default=dt.date.today().isoformat())
+    ap.add_argument('--asof', default=today_kst().isoformat())
     a = ap.parse_args()
     d = build(dt.date.fromisoformat(a.asof))
     if a.inject:
