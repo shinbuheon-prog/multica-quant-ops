@@ -31,6 +31,7 @@
 """
 
 import argparse
+import csv
 import json
 import sys
 from dataclasses import asdict, dataclass
@@ -40,6 +41,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 PASS, FAIL, UNMEASURED, UNMEASURABLE = "통과", "미달", "미측정", "측정불가"
+
+# 주간 손작업 시간 기록(로드맵 P5). 원본은 기기 06_데이터·대장, 레포 사본은 backup-ledgers가 가져온다.
+# 한 작업이 끝날 때마다 한 줄 — week_end는 그 주 금요일, kind는 「기계적」(명령 붙여넣기·복사 같은 손) 또는 「판단」(읽고 결정하는 시간).
+# 관문은 기계적 분만 센다 — 판단 시간은 자동화 대상이 아니라서 줄이려는 값이 아니다.
+MANUAL_LOG = "manual_time_log.csv"
+MANUAL_HEADER = ["week_end", "date", "task", "minutes", "kind", "note"]
+MANUAL_KINDS = ("기계적", "판단")
+MANUAL_LIMIT_MIN = 30
 
 # 「미측정」이 곧 관문 실패라는 뜻은 아니지만 통과도 아니다 — --strict가 막는다.
 BLOCKING = {FAIL, UNMEASURED}
@@ -76,6 +85,41 @@ def _read_jsonl(path: Path) -> list[dict] | None:
     return rows
 
 
+def manual_minutes(path: Path) -> dict | None:
+    """손작업 기록에서 **가장 최근 주(week_end 최대)**의 분 합계를 kind별로 낸다.
+
+    파일이 없거나 · 헤더가 다르거나 · 셀 수 있는 행이 하나도 없으면 None(미측정). 잘못된 행(날짜·숫자·kind 아님)은
+    세지 않고 `건너뜀`에 개수만 남긴다 — 조용히 0으로 치지 않으려는 것이다.
+    """
+    if not path.exists():
+        return None
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames != MANUAL_HEADER:
+                return None
+            rows = list(reader)
+    except (OSError, ValueError):
+        return None
+    by_week: dict[date, dict[str, int]] = {}
+    skipped = 0
+    for r in rows:
+        try:
+            week = date.fromisoformat((r.get("week_end") or "").strip())
+            minutes = int((r.get("minutes") or "").strip())
+            kind = (r.get("kind") or "").strip()
+            if minutes < 0 or kind not in MANUAL_KINDS:
+                raise ValueError
+        except ValueError:
+            skipped += 1
+            continue
+        by_week.setdefault(week, {k: 0 for k in MANUAL_KINDS})[kind] += minutes
+    if not by_week:
+        return None
+    latest = max(by_week)
+    return {"week_end": latest.isoformat(), **by_week[latest], "주_수": len(by_week), "건너뜀": skipped}
+
+
 def measure(root: Path) -> dict:
     """산출물에서 숫자를 뽑는다. 파일이 없으면 그 항목은 None — 조용히 0으로 치지 않는다."""
     ledgers = root / "ops" / "ledgers"
@@ -85,6 +129,7 @@ def measure(root: Path) -> dict:
 
     out: dict = {"기준일": None, "밀림_임박": None, "기록없음": None, "사유_미기재": None,
                  "자산": None, "의미_빈칸": None, "지금없음_의미_빈칸": None,
+                 "손작업": manual_minutes(ledgers / MANUAL_LOG),
                  "진단_보고": 0, "진단_연속주": 0}
 
     if health is not None:
@@ -167,8 +212,16 @@ def judge(m: dict) -> list[Gate]:
     blank = m["의미_빈칸"]
     gates.append(_gate(1, "blank", "의미 빈칸 자산", "= 0", blank,
                        None if blank is None else blank == 0))
-    gates.append(_gate(1, "manual", "주간 손작업 시간", "≤ 30분", None, None,
-                       "재는 자료가 없다 — 0단계에서 한 주 재어 문턱을 정한다"))
+    man = m["손작업"]
+    if man is None:
+        gates.append(_gate(1, "manual", "주간 손작업 시간(기계적)", f"≤ {MANUAL_LIMIT_MIN}분", None, None,
+                           f"재는 자료가 없다 — 기기 06의 {MANUAL_LOG}에 금요일마다 적고 backup-ledgers로 가져온다"))
+    else:
+        mech = man["기계적"]
+        note = (f"{man['week_end']} 마감 주 · 판단 {man['판단']}분은 세지 않음 · 기록 {man['주_수']}주"
+                + (f" · 못 읽은 행 {man['건너뜀']}" if man["건너뜀"] else ""))
+        gates.append(_gate(1, "manual", "주간 손작업 시간(기계적)", f"≤ {MANUAL_LIMIT_MIN}분", f"{mech}분",
+                           mech <= MANUAL_LIMIT_MIN, note))
 
     n, run = m["진단_보고"], m["진단_연속주"]
     gates.append(_gate(2, "report", "자기진단 보고 연속 도착", "≥ 4주", f"{run}주 ({n}건)",

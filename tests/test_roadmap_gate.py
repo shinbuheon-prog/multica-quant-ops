@@ -133,3 +133,69 @@ def test_도구는_아무것도_쓰지_않는다(tmp_path: Path) -> None:
 def test_실제_레포에서_돌아간다(capsys) -> None:  # type: ignore[no-untyped-def]
     assert rg.main([]) == 0
     assert "로드맵 관문" in capsys.readouterr().out
+
+
+# ── 주간 손작업 시간(P5) ─────────────────────────────────────────────────────────
+# ⑥ 기록 파일이 있어야 재고, 있어도 기계적 분만 센다. 판단 시간은 줄이려는 값이 아니다.
+
+def _log(root: Path, rows: list[list[str]], header: list[str] | None = None) -> None:
+    led = root / "ops" / "ledgers"
+    led.mkdir(parents=True, exist_ok=True)
+    lines = [",".join(header or rg.MANUAL_HEADER)] + [",".join(r) for r in rows]
+    (led / rg.MANUAL_LOG).write_text("﻿" + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _ok_root(tmp: Path) -> Path:
+    return _build(tmp, states={"a": "정상"}, reasons={}, assets=[_asset("x", meaning="뜻")])
+
+
+def test_손작업_기록이_없으면_미측정이고_헤더만_있어도_미측정이다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    assert _by_key(rg.judge(rg.measure(root)))["manual"].verdict == rg.UNMEASURED
+    _log(root, [])  # 레포의 양식 파일과 같은 상태 — 헤더뿐
+    assert _by_key(rg.judge(rg.measure(root)))["manual"].verdict == rg.UNMEASURED
+
+
+def test_손작업_기계적_합계가_30분_이하면_통과_넘으면_미달이다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _log(root, [["2026-10-02", "2026-09-29", "tag-refresh", "12", "기계적", ""],
+                ["2026-10-02", "2026-10-01", "push_results", "18", "기계적", ""]])
+    g = _by_key(rg.judge(rg.measure(root)))["manual"]
+    assert g.verdict == rg.PASS and g.value == "30분"
+    _log(root, [["2026-10-02", "2026-09-29", "tag-refresh", "31", "기계적", ""]])
+    assert _by_key(rg.judge(rg.measure(root)))["manual"].verdict == rg.FAIL
+
+
+def test_판단_시간은_합계에서_빼고_따로_보인다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _log(root, [["2026-10-02", "2026-09-29", "보고서 읽고 승인", "90", "판단", ""],
+                ["2026-10-02", "2026-09-29", "backup-ledgers", "5", "기계적", ""]])
+    g = _by_key(rg.judge(rg.measure(root)))["manual"]
+    assert g.verdict == rg.PASS and g.value == "5분" and "판단 90분" in g.note
+
+
+def test_여러_주가_있으면_가장_최근_주만_센다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _log(root, [["2026-09-25", "2026-09-22", "옛 주", "200", "기계적", ""],
+                ["2026-10-02", "2026-09-30", "이번 주", "10", "기계적", ""]])
+    m = rg.measure(root)
+    assert m["손작업"]["week_end"] == "2026-10-02" and m["손작업"]["기계적"] == 10 and m["손작업"]["주_수"] == 2
+
+
+def test_헤더가_다르면_미측정이고_깨진_행은_세지_않고_개수만_남긴다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _log(root, [["2026-10-02", "x", "y", "5", "기계적", ""]], header=["week", "task", "min", "kind"])
+    assert _by_key(rg.judge(rg.measure(root)))["manual"].verdict == rg.UNMEASURED
+    _log(root, [["2026-10-02", "2026-09-29", "정상", "5", "기계적", ""],
+                ["2026-10-02", "2026-09-29", "분이 글자", "많이", "기계적", ""],
+                ["2026-10-02", "2026-09-29", "kind 어휘 밖", "5", "자동", ""],
+                ["날짜아님", "2026-09-29", "주 마감 깨짐", "5", "기계적", ""]])
+    m = rg.measure(root)
+    assert m["손작업"]["기계적"] == 5 and m["손작업"]["건너뜀"] == 3
+    assert "못 읽은 행 3" in _by_key(rg.judge(m))["manual"].note
+
+
+def test_레포의_양식_파일은_헤더가_도구와_같고_BOM_LF다() -> None:
+    raw = (REPO / "ops" / "ledgers" / rg.MANUAL_LOG).read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf") and b"\r" not in raw
+    assert raw.decode("utf-8-sig").splitlines()[0].split(",") == rg.MANUAL_HEADER
