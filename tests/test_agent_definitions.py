@@ -1,0 +1,133 @@
+"""P0 서브에이전트 정의와 보호 훅이 약속을 지키는지.
+
+- 에이전트 셋이 있고, 앞머리가 규격 안에 있고, 설명이 「언제 부르나」로 시작한다(skills와 같은 SDO 규칙)
+- red-team은 쓰기 도구가 없다 — 「반박만 한다」를 도구 목록으로 보장한다
+- 에이전트가 쓰는 곳에 사람 소유 파일이 없다
+- 훅은 자체 검사를 통과하고, 보호 목록 실물을 읽는다
+"""
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+AGENTS = REPO / ".claude" / "agents"
+EXPECTED = {"fundamental-analyst", "valuation-checker", "red-team"}
+WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"}
+
+_SPEC = importlib.util.spec_from_file_location("protect_hook", REPO / "tools" / "hooks" / "protect_human_files.py")
+assert _SPEC and _SPEC.loader
+hook = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(hook)
+
+
+def _front(path: Path) -> dict[str, str]:
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+    assert match, f"{path.name}: 앞머리(---)가 없습니다"
+    fields = {}
+    for line in match.group(1).splitlines():
+        key, _, value = line.partition(":")
+        fields[key.strip()] = value.strip()
+    return fields
+
+
+def _tools(path: Path) -> set[str]:
+    return {t.strip() for t in _front(path).get("tools", "").split(",") if t.strip()}
+
+
+def test_세_에이전트가_있다() -> None:
+    assert {p.stem for p in AGENTS.glob("*.md")} >= EXPECTED
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_앞머리가_규격을_지킨다(name: str) -> None:
+    fields = _front(AGENTS / f"{name}.md")
+    assert fields.get("name") == name
+    desc = fields.get("description", "")
+    assert desc and len(desc) <= 500
+    # 설명이 절차를 요약하면 본문이 안 읽힌다 — 「언제」로 시작한다(tests/test_skill_frontmatter.py와 같은 규칙)
+    assert not re.search(r"(하는 에이전트|만드는 에이전트)", desc)
+    assert "model" not in fields, "model은 P1 비용 결정 전까지 비워 둔다"
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_본문이_지침을_가리키고_베끼지_않는다(name: str) -> None:
+    body = (AGENTS / f"{name}.md").read_text(encoding="utf-8").split("---\n", 2)[2]
+    assert body.lstrip().startswith("CLAUDE.md · AGENTS.md를 따른다")
+    assert "protected_files.json" in body, "사람 소유 목록은 한 곳을 가리킨다(목록을 베끼지 않는다)"
+
+
+def test_red_team은_쓰기_도구가_없다() -> None:
+    assert not (_tools(AGENTS / "red-team.md") & WRITE_TOOLS)
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_쓰는_곳에_사람_소유_파일이_없다(name: str) -> None:
+    protected = hook.load_protected(REPO / "ops" / "ledgers" / "protected_files.json")
+    assert protected, "보호 목록을 못 읽었다"
+    body = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
+    written = re.findall(r"쓰는 곳은 `([^`]+)`", body)
+    for path in written:
+        assert hook.base(path) not in protected, f"{name}이 사람 소유 파일 {path}에 쓴다고 적었다"
+
+
+def test_보호_목록이_CLAUDE_md의_사람_소유_파일을_모두_담는다() -> None:
+    protected = hook.load_protected(REPO / "ops" / "ledgers" / "protected_files.json")
+    claude_md = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
+    line = next(ln for ln in claude_md.splitlines() if "사람 소유 파일은 덮어쓰지 않는다" in ln)
+    named = {n.lower() for n in re.findall(r"`([\w.]+\.(?:csv|json))`", line)}
+    assert named and named <= protected, f"목록에 빠진 것: {sorted(named - protected)}"
+
+
+def test_훅_자체검사가_통과한다(capsys: pytest.CaptureFixture[str]) -> None:
+    assert hook.self_test() == 0
+    assert "NG 0" in capsys.readouterr().out
+
+
+def test_훅이_settings에_등록돼_있다() -> None:
+    settings = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    groups = settings["hooks"]["PreToolUse"]
+    matchers = {g["matcher"] for g in groups}
+    assert {"Write|Edit|MultiEdit|NotebookEdit", "Bash"} <= matchers
+    assert all("protect_human_files.py" in h["command"] for g in groups for h in g["hooks"])
+    assert settings["permissions"]["deny"], "기존 permissions 블록은 그대로 둔다"
+
+
+def test_설정_사본이_원본과_같다() -> None:
+    """tools/claude-config/settings.json은 .claude/settings.json의 사본이다 — 어긋나면 두 벌이 된다."""
+    original = (REPO / ".claude" / "settings.json").read_bytes()
+    copy = REPO / "tools" / "claude-config" / "settings.json"
+    if copy.exists():
+        assert copy.read_bytes() == original
+
+
+def _orchestration() -> dict:
+    """정본이 있으면 정본, 없으면 제안 파일(사람이 git mv로 옮기기 전) — 2026-09-29 사용자 결정."""
+    ledgers = REPO / "ops" / "ledgers"
+    path = ledgers / "orchestration.json"
+    if not path.exists():
+        proposals = sorted(ledgers.glob("orchestration_proposed_*.json"))
+        assert proposals, "orchestration.json도 제안 파일도 없다"
+        path = proposals[-1]
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_오케스트레이션_정책이_실거래를_막는다() -> None:
+    """AGENTS.md 「실거래 주문 금지」를 정책 값으로 — true가 아니면 빨갛다."""
+    assert _orchestration()["no_trading"] is True
+
+
+def test_오케스트레이션_상한은_양의_정수다() -> None:
+    policy = _orchestration()
+    assert isinstance(policy["enabled"], bool), "킬 스위치는 참/거짓이다"
+    for key in ("max_agents_per_run", "max_tickers_per_run"):
+        assert isinstance(policy[key], int) and not isinstance(policy[key], bool) and policy[key] > 0, key
+
+
+def test_오케스트레이션_정본은_보호된다() -> None:
+    protected = hook.load_protected(REPO / "ops" / "ledgers" / "protected_files.json")
+    assert protected and "orchestration.json" in protected
