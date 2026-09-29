@@ -207,3 +207,55 @@ umcsent,미시간 소비자심리,2024-09-01,70.1,지수(1966Q1=100),fred.stloui
 umcsent,미시간 소비자심리,2024-08-01,67.9,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
 umcsent,미시간 소비자심리,2024-07-01,66.4,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
 umcsent,미시간 소비자심리,2024-06-01,68.2,지수(1966Q1=100),fred.stlouisfed.org/data/UMCSENT.txt,LEI 소비자기대 대용 (심리지수 — 기대지수 자체는 FRED에 없다),fred_txt,2026-09-08
+wti,WTI 유가,2026-08-01,83.9,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-07-01,80.46,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-06-01,84.81,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-05-01,102.13,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-04-01,100.32,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-03-01,91.38,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-02-01,64.51,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2026-01-01,60.04,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-12-01,57.97,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-11-01,60.06,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-10-01,60.89,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-09-01,63.96,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-08-01,64.86,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-07-01,68.39,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-06-01,68.17,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-05-01,62.17,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-04-01,63.54,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-03-01,68.24,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-02-01,71.53,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2025-01-01,75.74,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-12-01,70.12,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-11-01,69.95,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-10-01,71.99,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-09-01,70.24,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-08-01,76.68,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+wti,WTI 유가,2024-07-01,81.8,달러/배럴,WTI(monthly),LEI 아님 — 리서치 대조용(유가),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-09-01,1353.92,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-08-01,1367.08,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-07-01,1442.09,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-06-01,1547.33,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-05-01,1507.09,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-04-01,1473.57,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-03-01,1506.20,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-02-01,1439.20,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2026-01-01,1450.31,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-12-01,1440.51,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-11-01,1467.47,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-10-01,1428.91,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-09-01,1403.85,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-08-01,1388.81,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-07-01,1392.07,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-06-01,1352.45,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-05-01,1381.97,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-04-01,1423.72,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-03-01,1472.03,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-02-01,1461.26,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2025-01-01,1455.67,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2024-12-01,1476.76,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2024-11-01,1394.64,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2024-10-01,1372.25,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2024-09-01,1315.77,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
+usdkrw,원/달러 환율,2024-08-01,1336.54,원,FX_MONTHLY(USD/KRW) 월말 종가,LEI 아님 — 리서치 대조용(환율),alpha_vantage,2026-09-23
