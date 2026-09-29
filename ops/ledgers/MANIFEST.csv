@@ -84,7 +84,7 @@ resonac_4004_detail.json,생산자유실,1,resonac_4004_calc.py,,,,,2026-09-29,�
 review_report8.json,고아입력,2,,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 review_v21.json,생산자유실,0,build_price_section.py,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 robostar_090360_detail.json,생산자유실,1,robostar_090360_calc.py,,,,,2026-09-29,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
-routines.json,그래프밖,0,,,,25281,2bcb7854ee724ffcc718de81d7c027d1db96968df461dc0750e1808317e955a2,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
+routines.json,그래프밖,0,,,,27352,425f81fdc60f9c3f6075c85db8a571b55a33f3fa04ef6bb54fb5a7554a2cdf17,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
 run_baseline.json,재생성가능·반드시,0,s9u_run_delta.py,s9u_run_delta.py,,2435,e9b0a422204978b223896dc9aa84ff4084fa3f4a5a72f1f27f4559ab8862f9a3,2026-09-29,사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다
 run_pipeline.sh,고아입력,2,,,fundamentals_pipeline/run_pipeline.sh,,,2026-09-29,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 run_shrink_reasons.json,그래프밖,0,,,,871,2c40be813c64d1c55993804350a5ebe90592363fd4074757b177f2d0e201e64c,2026-09-29,사람·외부 소유. 지우면 되살릴 방법이 없다
