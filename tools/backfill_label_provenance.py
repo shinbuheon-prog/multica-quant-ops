@@ -56,7 +56,9 @@ SESSION_EMAIL = "noreply@anthropic.com"
 
 
 def _git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    ).stdout
 
 
 def is_session_commit(email: str, message: str) -> bool:

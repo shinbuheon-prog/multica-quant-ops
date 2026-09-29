@@ -237,6 +237,10 @@ def alive_scripts(repo):
 #     레포 바뀜   · 기기 그대로 → 거부. 레포 쪽 수정을 덮을 뻔했다
 #     둘 다 바뀜              → 거부. 충돌이라 사람이 병합해야 한다
 #     둘 다 그대로            → 할 일이 없다
+#     기기 = 레포 (내용이 같다) → 기록이 낡았어도 통과 — 기록만 지금 지문으로 다시 맞춘다 (2026-09-29)
+#
+#   거부한 파일은 MANIFEST의 지문을 **바꾸지 않는다** — 바꾸면 다음 실행이 오래된 기기 파일로
+#   레포 수정을 덮는다(2026-09-29 발견). 사람이 병합해 두 쪽이 같아지면 위 「내용이 같다」 줄이 풀어 준다.
 #
 #   지문을 모르면(과거 「레포보유」·「원본없음」 행) **판정하지 않는다.** 모르는 것을
 #   아는 척하면 평범한 백업까지 막힌다.
@@ -252,6 +256,11 @@ def overwrite_verdict(recorded_sha, dest_sha, src_sha):
     """세 지문으로 「덮어도 되는가」를 가린다. 문자열만 받는 순수 함수라 시험하기 쉽다."""
     if not recorded_sha or not dest_sha:
         return KEEP_UNKNOWN            # 처음 담는 파일이거나 기록이 없다 — 막지 않는다
+    if src_sha == dest_sha:
+        # ★ 2026-09-29 — 기기와 레포 내용이 같으면 기록이 낡았어도 충돌이 아니다.
+        #   사람이 기기 원본을 레포 판에 맞춘 뒤에도 「둘 다 바뀜」으로 거부하면, 정상 사용자에게
+        #   영원히 경고를 낸다. 지문만 지금 것으로 다시 맞추면 된다(호출부가 src_sha를 적는다).
+        return KEEP_SAME
     repo_edited = dest_sha != recorded_sha
     desk_edited = src_sha != recorded_sha
     if repo_edited and desk_edited:
@@ -346,9 +355,12 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
             refused.append((f, verdict))
             if not force:
                 # 덮지 않는다. 그리고 **행을 지우지도 않는다** — 무엇을 안 담았는지가 기록이다.
-                # sha256·bytes 는 레포에 지금 있는 것으로 되돌린다. 담지도 않은 바이트의
-                # 지문을 적으면 다음 실행이 「레포 그대로」로 잘못 읽어 조용히 덮어 버린다.
-                row['sha256'] = dest_sha
+                # sha256 은 **직전 기록을 그대로** 둔다 (2026-09-29 정정).
+                #   담지도 않은 기기 바이트의 지문을 적으면 다음 실행이 「레포 그대로」로 잘못 읽고,
+                #   레포 사본의 지문을 적으면 「레포 그대로 · 기기 바뀜」으로 읽는다 — 어느 쪽이든
+                #   다음 실행이 오래된 기기 파일로 레포 수정을 조용히 덮는다.
+                #   기록이 그대로면 다음 실행도 같은 판정으로 다시 거부한다.
+                row['sha256'] = recorded.get(f) or dest_sha
                 row['bytes'] = str(os.path.getsize(target))
                 row['note'] = ('레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다'
                                if verdict == KEEP_REPO_EDITED
