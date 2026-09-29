@@ -61,8 +61,47 @@ def test_본문이_지침을_가리키고_베끼지_않는다(name: str) -> None
     assert "protected_files.json" in body, "사람 소유 목록은 한 곳을 가리킨다(목록을 베끼지 않는다)"
 
 
+def _raw_front(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+    assert match, f"{path.name}: 앞머리(---)가 없습니다"
+    return match.group(1)
+
+
 def test_red_team은_쓰기_도구가_없다() -> None:
-    assert not (_tools(AGENTS / "red-team.md") & WRITE_TOOLS)
+    """파일 쓰기 도구는 없다. Bash는 원문 대조(tools/ir_cat.py) 때문에 주되, 전용 가드 훅이 있을 때만이다."""
+    path = AGENTS / "red-team.md"
+    tools = _tools(path)
+    assert not (tools & (WRITE_TOOLS - {"Bash"}))
+    raw = _raw_front(path)
+    if "Bash" in tools:
+        disallowed = re.search(r"^disallowedTools:\s*(.+)$", raw, re.MULTILINE)
+        assert disallowed, "Bash를 주면서 disallowedTools가 없다"
+        for tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+            assert tool in disallowed.group(1), f"disallowedTools에 {tool}이 없다"
+        assert "matcher: \"Bash\"" in raw and "red_team_bash_guard.py" in raw, "red-team의 Bash를 좁히는 가드 훅이 앞머리에 없다"
+
+
+def test_red_team_가드가_ir_cat만_통과시킨다(capsys: pytest.CaptureFixture[str]) -> None:
+    guard_spec = importlib.util.spec_from_file_location("rt_guard", REPO / "tools" / "hooks" / "red_team_bash_guard.py")
+    assert guard_spec and guard_spec.loader
+    guard = importlib.util.module_from_spec(guard_spec)
+    guard_spec.loader.exec_module(guard)
+    assert guard.self_test() == 0
+    assert "NG 0" in capsys.readouterr().out
+
+
+def test_settings의_허용_목록이_ir_도구만_연다() -> None:
+    settings = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    allow = settings["permissions"]["allow"]
+    assert "Bash(python tools/ir_cat.py:*)" in allow and "Bash(python3 tools/ir_cat.py:*)" in allow
+    ir_rules = [rule for rule in allow if "ir_" in rule]
+    assert all(("ir_cat.py" in r or "ir_unpack.py" in r) for r in ir_rules)
+
+
+def test_fundamental_analyst가_인용과_검증을_요구한다() -> None:
+    body = (AGENTS / "fundamental-analyst.md").read_text(encoding="utf-8")
+    assert "`quote`" in body and "ir_cat.py verify" in body and "인용불일치" in body
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
