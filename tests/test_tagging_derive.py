@@ -29,6 +29,7 @@ import json
 from pathlib import Path
 
 from multica_quant_ops.tagging.derive import (
+    ALWAYS,
     OFF_GRAPH,
     ORPHAN,
     PRODUCER_LOST,
@@ -146,7 +147,9 @@ def test_the_port_matches_the_real_manifest_on_every_row() -> None:
         verdict = table.get(name)
         if verdict is None:
             # 그래프밖 — 층 지도가 이름조차 모르는 것. 계산이 아니라 폴더 훑기에서 왔다.
-            assert expected == OFF_GRAPH, f"{name}: 그래프가 모르는데 {expected}로 적혀 있다"
+            # ALWAYS(사람 소유)는 그래프밖이어도 「·반드시」가 붙는다 — deep_analysis_index.csv가 2026-09-29 백업에서 처음 들어왔다
+            want = f"{OFF_GRAPH}·반드시" if name in ALWAYS else OFF_GRAPH
+            assert expected == want, f"{name}: 그래프가 모르는데 {expected}로 적혀 있다(기대 {want})"
             continue
         compared += 1
         got = irreplaceable_class(name, verdict)
@@ -212,3 +215,15 @@ def test_the_manifest_is_only_stale_in_the_one_direction_we_allow() -> None:
         + ", ".join(sorted(expected))
         + "\n왜 늘었는지 먼저 확인하십시오 — 예외를 넓히는 것이 답인 경우는 드뭅니다."
     )
+
+
+def test_the_port_of_ALWAYS_is_the_same_as_the_backup_tools() -> None:
+    """이식본이 도구 원본과 갈라지면 깨진다 — 2026-09-29에 이식본이 여섯 줄 뒤처져 있었다(사람 소유 파일)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("ledger_backup_tool", REPO_ROOT / "tools" / "ledger_backup.py")
+    assert spec and spec.loader
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+
+    assert dict(ALWAYS) == dict(tool.ALWAYS)

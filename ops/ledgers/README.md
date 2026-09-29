@@ -5,7 +5,7 @@
 > **다만 이 폴더에는 두 종류가 섞여 있다.** 위 문장은 기기 대장의 *사본*에 대한 것이다.
 > 가르는 기준은 하나다 — **`MANIFEST.csv`에 행이 있으면 사본(기기가 원본), 없으면 원본.**
 >
-> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `judgment_scores.csv` · `constraints_staleness.json` · `doc_lost.json` · `pipeline_lost_steps.json` · `run_shrink_reasons.json` · `ytd_open_items.json` · `universe_members.csv` · `unscored_reasons.json` · `watchlist_priceonly.csv` · `panel_merged_ISRG제안_20260926.csv` · `health_rubric.json` · `kill_rules.json` · `signal_rules.json` · `ir_sources.csv` · `candidate_rules.json` · `quality_rubric.json` · `verdict_rules.json` · `quality_approved.csv` · `protected_files.json` · `orchestration.json`
+> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `constraints_staleness.json` · `unscored_reasons.json` · `panel_merged_ISRG제안_20260926.csv` · `protected_files.json` · `orchestration.json`
 >
 > 나머지는 전부 사본이다. (목록을 한 줄에 두는 이유 — 시험이 이 줄만 읽어 실물과 맞댄다.
 > 문장 안에 흩어 두면 뽑는 쪽이 옆 문단까지 긁어 온다. 실제로 그랬다.)
@@ -31,6 +31,8 @@
 > 막으려는 「사본을 레포에서 고치는」 일이다.
 
 > **★ 2026-09-29 — 대장 여섯이 원본으로 들어왔다(A9 push_results 커밋 · P0).** `candidate_rules.json`(투자대기 정책) · `quality_rubric.json`(사업질 눈금) · `verdict_rules.json`(판정 구간) · `quality_approved.csv`(사업질 승인값, append-only) · `protected_files.json`(사람 소유 목록 — 보호 훅이 읽는다)과 `orchestration.json`(오케스트레이션 정책 — 상한·킬 스위치·`no_trading`. 훅이 세션의 생성을 막아 처음에는 `orchestration_proposed_20260929.json`으로 옆에 두었고, 2026-09-29 사람이 PC에서 `git mv`로 이 이름으로 옮겼다(dc23897). 사람 소유 — 보호 목록에 있다)은 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 앞의 넷은 06_데이터·대장에도 있어 push_results.ps1이 복사해 온다 — 2026-09-29부터 레포 쪽이 더 새로 고쳐졌으면 덮지 않고 멈춘다.
+>
+> **★ 2026-09-29 — 기기 백업이 대장 15개를 MANIFEST에 올렸다 → 이 15개는 이제 사본이다(원본은 기기 `06_데이터·대장`).** `candidate_rules.json` · `doc_lost.json` · `health_rubric.json` · `ir_sources.csv` · `judgment_scores.csv` · `kill_rules.json` · `pipeline_lost_steps.json` · `quality_approved.csv` · `quality_rubric.json` · `run_shrink_reasons.json` · `signal_rules.json` · `universe_members.csv` · `verdict_rules.json` · `watchlist_priceonly.csv` · `ytd_open_items.json`. 그 전에는 MANIFEST에 행이 없어 이 문서가 원본으로 적었지만, 기기 폴더에 같은 이름의 파일이 있어 백업이 행을 만들었다. 내용은 레포와 같았고(바뀐 파일 없음), 분류만 바뀐다 — 「MANIFEST에 행이 있으면 사본, 없으면 원본」이라는 위 기준 그대로다. 그래서 이 15개도 레포 쪽에서 직접 고치지 않는다(`push_results.ps1`이 06에서 복사해 오고, 레포가 더 새로 고쳐졌으면 멈춘다).
 >
 > **★ 2026-09-27 — 대장 셋이 원본으로 들어왔다(Cowork A7·A8 커밋 5be8d6f · d9ee060 등).** `kill_rules.json`(킬기준 규칙) · `signal_rules.json`(관심신호 정책) · `ir_sources.csv`(도쿄·서울 IR 페이지 주소)는 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 셋 다 머리글이 「사람 소유」라고 적는다.
 >
