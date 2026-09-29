@@ -192,14 +192,10 @@ def test_설정_사본이_원본과_같다() -> None:
 
 
 def _orchestration() -> dict:
-    """정본이 있으면 정본, 없으면 제안 파일(사람이 git mv로 옮기기 전) — 2026-09-29 사용자 결정."""
+    """정본(사람이 2026-09-29 git mv로 확정) — 제안 파일 이름으로 되돌아가면 빨갛다."""
     ledgers = REPO / "ops" / "ledgers"
-    path = ledgers / "orchestration.json"
-    if not path.exists():
-        proposals = sorted(ledgers.glob("orchestration_proposed_*.json"))
-        assert proposals, "orchestration.json도 제안 파일도 없다"
-        path = proposals[-1]
-    return json.loads(path.read_text(encoding="utf-8"))
+    assert not list(ledgers.glob("orchestration_proposed_*.json")), "제안 파일이 정본 옆에 남아 있다 — 정책이 두 벌이 된다"
+    return json.loads((ledgers / "orchestration.json").read_text(encoding="utf-8"))
 
 
 def test_오케스트레이션_정책이_실거래를_막는다() -> None:
