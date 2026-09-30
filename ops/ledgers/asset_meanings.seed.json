@@ -2519,13 +2519,13 @@
   },
   {
    "경로": "docs/OPERATIONS.md",
-   "의미": "운영 가이드 — V1 표면(CLI·in-process JSON API 등)을 어떻게 운영하는지",
+   "의미": "운영 가이드 — V1 표면(CLI·in-process JSON API 등)을 어떻게 운영하는지, 그리고 「웹 대시보드」 절: 렌더러 → deploy-web.yml → Cloudflare Pages + Access의 구성·트리거(main만)·배포 전후 공개 확인·표식과 하루 1회 예약·수동 실행(force)·실패했을 때 볼 곳(필수 열·기준일·Secret 이름·토큰 권한)·CI 시험(실제 입력이라 필수 열 삭제·티커 불일치면 CI가 빨개지는 것이 의도)",
    "아닌것": "매일 체크리스트가 아니다(OPERATIONS_CHECKLIST.md)",
-   "근거": "docs/OPERATIONS.md 머리글",
+   "근거": "docs/OPERATIONS.md 머리글 · 「웹 대시보드」 절",
    "블록": "H",
    "소유자": "사람",
    "파일": "OPERATIONS.md",
-   "적은날": "2026-09-23",
+   "적은날": "2026-09-30",
    "적은이": "세션"
   },
   {

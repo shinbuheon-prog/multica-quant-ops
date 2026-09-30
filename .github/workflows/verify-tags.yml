@@ -102,6 +102,23 @@ on:
       - '.github/workflows/run-pipeline.yml'
       - 'tests/test_deploy_web_workflow.py'
       - 'requirements-dev.txt'
+      # 웹 렌더러 — tests/test_build_web_dash.py는 **실제 레포 입력**을 읽는다 (2026-09-30, W1-3).
+      # 파이프라인이 필수 열을 지우거나 종목 표와 유니버스의 티커가 어긋나면 이 시험이 빨개진다 — 의도한 동작이다
+      # (그 입력으로는 웹이 배포되지 않는다). 그래서 렌더러·템플릿뿐 아니라 입력 파일이 바뀔 때도 떠야 한다.
+      # ★ Run pipeline이 GITHUB_TOKEN으로 하는 커밋은 다른 워크플로를 깨우지 않는다 — 파이프라인이 바꾼 입력은 사람의 다음 push·PR·수동 실행에서
+      #   처음 걸린다. 그 사이의 배포는 deploy-web.yml의 --check가 막는다(docs/OPERATIONS.md 「웹 대시보드」).
+      - 'tools/build_web_dash.py'
+      - 'web/templates/**'
+      - 'tests/test_build_web_dash.py'
+      - 'ops/quant/universe_generated.csv'
+      - 'ops/quant/sheet_export_generated.csv'
+      - 'ops/quant/candidates.csv'
+      - 'ops/quant/kill_status.csv'
+      - 'ops/quant/health_generated.csv'
+      - 'ops/quant/run_summary.json'
+      - 'ops/signals/local_change_events.csv'
+      - 'ops/ledgers/loop_health.json'
+      - 'ops/ledgers/manual_time_log.csv'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -180,6 +197,23 @@ on:
       - '.github/workflows/run-pipeline.yml'
       - 'tests/test_deploy_web_workflow.py'
       - 'requirements-dev.txt'
+      # 웹 렌더러 — tests/test_build_web_dash.py는 **실제 레포 입력**을 읽는다 (2026-09-30, W1-3).
+      # 파이프라인이 필수 열을 지우거나 종목 표와 유니버스의 티커가 어긋나면 이 시험이 빨개진다 — 의도한 동작이다
+      # (그 입력으로는 웹이 배포되지 않는다). 그래서 렌더러·템플릿뿐 아니라 입력 파일이 바뀔 때도 떠야 한다.
+      # ★ Run pipeline이 GITHUB_TOKEN으로 하는 커밋은 다른 워크플로를 깨우지 않는다 — 파이프라인이 바꾼 입력은 사람의 다음 push·PR·수동 실행에서
+      #   처음 걸린다. 그 사이의 배포는 deploy-web.yml의 --check가 막는다(docs/OPERATIONS.md 「웹 대시보드」).
+      - 'tools/build_web_dash.py'
+      - 'web/templates/**'
+      - 'tests/test_build_web_dash.py'
+      - 'ops/quant/universe_generated.csv'
+      - 'ops/quant/sheet_export_generated.csv'
+      - 'ops/quant/candidates.csv'
+      - 'ops/quant/kill_status.csv'
+      - 'ops/quant/health_generated.csv'
+      - 'ops/quant/run_summary.json'
+      - 'ops/signals/local_change_events.csv'
+      - 'ops/ledgers/loop_health.json'
+      - 'ops/ledgers/manual_time_log.csv'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -228,6 +262,13 @@ jobs:
       #   Cloudflare·Actions에서의 동작은 수동 실행으로 확인한다.
       - name: 웹 배포 워크플로 구조
         run: PYTHONPATH=src python -m pytest tests/test_deploy_web_workflow.py -q
+
+      # ★ 2026-09-30 (W1-3) — 웹 렌더러. **실제 레포 입력**으로 계약을 잰다: 필수 열이 없거나 종목 표와 유니버스의
+      #   고유 티커가 어긋나면 여기서 빨개진다(의도한 동작 — 그 입력은 웹에 배포되지 않는다).
+      #   낡은 입력은 빨갛게 하지 않는다(「낡음」 배지만). 표 정렬 시험 둘은 Node가 필요하다 —
+      #   ubuntu-latest에는 들어 있고, 없으면 그 둘만 건너뛴다.
+      - name: 웹 렌더러 — 실제 입력 계약
+        run: PYTHONPATH=src python -m pytest tests/test_build_web_dash.py -q
 
       - name: 병합 도구 자체검사
         run: python tools/merge_routines.py --self-test
