@@ -79,7 +79,9 @@ jobs:
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.head_branch == 'main')
       || (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
+    # ubuntu-latest는 2026-10-19부터 Ubuntu 26으로 옮겨진다는 GitHub 통지가 있어 24.04로 고정한다 —
+    # 운영 주소를 올리는 job이라 러너 OS가 예고 없이 바뀌지 않게. (Python·Node는 setup 액션이 고정한다.)
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: 체크아웃
@@ -89,7 +91,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      # 값은 찍지 않고 이름만 말한다. 비어 있으면 여기서 멈춘다 — 배포 단계에서야 알면 빌드가 헛돈다.
+      # 값은 찍지 않고 이름만 말한다. 비어 있거나 Secret 값에 공백·줄바꿈 등이 섞여 있으면 여기서 멈춘다 —
+      # 배포 단계에서야 알면 빌드가 헛돈다.
       - name: 배포 설정이 채워져 있는지 본다
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -109,6 +112,22 @@ jobs:
             https://*) ;;
             *) echo "::error::WEB_DASH_URL은 https://로 시작해야 한다"; exit 1 ;;
           esac
+          # Secret 값에 줄바꿈·공백이 섞이면 wrangler가 「Headers.set … invalid header value」로 죽는다
+          # (2026-09-30 첫 실행). 앞뒤 공백·LF·CR·탭, 눈에 안 보이는 문자(제로폭 · BOM · NBSP 등)·ASCII 밖의
+          # 글자가 하나라도 있으면 그 Secret의 **이름만** 알리고 멈춘다 — 값·길이·위치는 찍지 않는다.
+          python3 - <<'PY'
+          import os
+          import sys
+
+          bad = []
+          for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
+              value = os.environ[name]
+              if any(not (33 <= ord(c) <= 126) for c in value):
+                  bad.append(name)
+          for name in bad:
+              print(f"::error::{name} 값에 공백·줄바꿈·눈에 안 보이는 문자가 섞여 있다 — Secret을 다시 등록한다 (붙여 넣은 뒤 끝의 Enter 금지)")
+          sys.exit(1 if bad else 0)
+          PY
 
       # 「오늘」은 한 번만 정한다 — 검사·해시·빌드·표식 지문이 자정을 걸쳐 서로 다른 날을 보지 않게.
       - name: 오늘(UTC) 정하기

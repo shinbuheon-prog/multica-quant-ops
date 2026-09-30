@@ -421,13 +421,13 @@ def test_값을_찍는_명령이_없다(steps):
 
 def test_설정_확인_단계는_이름만_말한다(tmp_path, steps):
     s = steps[step_index(steps, "비어 있는 설정")]
-    env = {**os.environ, "CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": "acc-비밀값",
+    env = {**os.environ, "CLOUDFLARE_API_TOKEN": "", "CLOUDFLARE_ACCOUNT_ID": "acc-secretval",
            "CF_PAGES_PROJECT": "proj-비밀값", "WEB_DASH_URL": "https://url-비밀값.example"}
     r = subprocess.run(["bash", "-e", "-c", s["run"]], env=env, capture_output=True, text=True, timeout=30)
     assert r.returncode == 1
     assert "CLOUDFLARE_API_TOKEN" in r.stdout
-    assert "비밀값" not in r.stdout + r.stderr
-    ok = {**env, "CLOUDFLARE_API_TOKEN": "tok-비밀값"}
+    assert "비밀값" not in r.stdout + r.stderr and "secretval" not in r.stdout + r.stderr
+    ok = {**env, "CLOUDFLARE_API_TOKEN": "tok-secretval"}
     assert subprocess.run(["bash", "-e", "-c", s["run"]], env=ok, capture_output=True,
                           text=True, timeout=30).returncode == 0
     bad = {**ok, "WEB_DASH_URL": "http://평문.example"}
@@ -496,3 +496,76 @@ def test_paths_글롭_해석은_GitHub_규칙을_따른다():
     assert path_regex("ops/analysis/self_diagnosis_*.md").match("ops/analysis/self_diagnosis_20260929.md")
     assert not path_regex("ops/analysis/self_diagnosis_*.md").match("ops/analysis/deep/self_diagnosis_1.md")
     assert not path_regex("ops/quant/*.csv").match("ops/quant/sub/x.csv")
+
+
+# ── Secret 값 검사 (2026-09-30 첫 배포: 줄바꿈이 섞여 wrangler가 invalid header value로 실패) ──────────
+SETTINGS_STEP = "배포 설정이 채워져 있는지 본다"
+GOOD_ENV = {
+    "CLOUDFLARE_API_TOKEN": "tok_Abc-123_XYZ",
+    "CLOUDFLARE_ACCOUNT_ID": "0123456789abcdef0123456789abcdef",
+    "CF_PAGES_PROJECT": "proj",
+    "WEB_DASH_URL": "https://dash.example",
+}
+
+
+def run_settings(tmp_path: Path, steps: list[dict], **override: str) -> subprocess.CompletedProcess:
+    cwd = Path(tempfile.mkdtemp(dir=tmp_path))
+    return run_shell(named(steps, SETTINGS_STEP), cwd, {**GOOD_ENV, **override})
+
+
+def test_설정_단계는_두_Secret_을_env로만_받는다(steps):
+    step = named(steps, SETTINGS_STEP)
+    for name in SECRETS:
+        assert f"secrets.{name}" in step["env"][name]
+    # 공백·줄바꿈·눈에 안 보이는 문자 검사가 본문에 들어 있다 — ASCII 인쇄 가능 범위 밖은 모두 거른다
+    assert "33 <= ord(c) <= 126" in step["run"]
+    for name in SECRETS:
+        assert f'"{name}"' in step["run"]
+
+
+def test_정상_값은_통과한다(tmp_path, steps):
+    r = run_settings(tmp_path, steps)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+BAD_SUFFIXES = {
+    "뒤 줄바꿈": "\n", "뒤 CR": "\r", "뒤 CRLF": "\r\n", "앞 공백": " ", "앞 탭": "\t",
+    "제로폭 공백": "​", "BOM": "﻿", "NBSP": " ", "중간 공백": "mid dle",
+}
+
+
+@pytest.mark.parametrize("secret", SECRETS)
+@pytest.mark.parametrize("why", list(BAD_SUFFIXES))
+def test_공백_줄바꿈_보이지_않는_문자가_섞인_Secret_은_이름만_알리고_실패한다(tmp_path, steps, secret, why):
+    junk = BAD_SUFFIXES[why]
+    base = GOOD_ENV[secret]
+    value = junk + base if why.startswith("앞") else (base[:5] + junk + base[5:] if why == "중간 공백" else base + junk)
+    r = run_settings(tmp_path, steps, **{secret: value})
+    out = r.stdout + r.stderr
+    assert r.returncode == 1, out
+    assert secret in out
+    other = next(n for n in SECRETS if n != secret)
+    assert other not in out  # 문제 없는 Secret은 말하지 않는다
+    assert base not in out and base[:5] not in out  # 값(조각)은 찍지 않는다
+    assert "​" not in out and "﻿" not in out
+
+
+def test_두_Secret_이_모두_나쁘면_두_이름을_모두_알린다(tmp_path, steps):
+    r = run_settings(tmp_path, steps, CLOUDFLARE_API_TOKEN="a\n", CLOUDFLARE_ACCOUNT_ID="b ")
+    assert r.returncode == 1
+    assert all(n in r.stdout for n in SECRETS)
+
+
+def test_비어_있으면_기존대로_이름을_알리고_실패한다(tmp_path, steps):
+    r = run_settings(tmp_path, steps, CLOUDFLARE_API_TOKEN="")
+    assert r.returncode == 1 and "CLOUDFLARE_API_TOKEN" in r.stdout
+
+
+def test_설정_검사는_배포보다_앞에_있다(steps):
+    assert step_index(steps, SETTINGS_STEP) < step_index(steps, "wrangler pages deploy")
+
+
+# ── 러너 OS 고정 ────────────────────────────────────────────────────────────
+def test_러너는_ubuntu_24_04로_고정한다(wf):
+    # ubuntu-latest는 2026-10-19부터 Ubuntu 26으로 옮겨진다는 GitHub 통지 — 운영 배포 job은 OS가 바뀌지 않게 고정
+    assert wf["jobs"]["deploy"]["runs-on"] == "ubuntu-24.04"
