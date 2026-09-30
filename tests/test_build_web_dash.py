@@ -190,6 +190,45 @@ def test_overview_measures_match_inputs(real_build):
     assert meta["universe_n"] == len(uni)
 
 
+def _queue_tag_stats(rows: list[dict]) -> tuple[int, int]:
+    """(고유 종목 수, 태그별 종목 수의 합) — 원본 행에서 다시 센다."""
+    axes = ["조정", "저평가", "추세"]
+    unique = {r["티커"] for r in rows}
+    total = sum(len({r["티커"] for r in rows if a in r["태그"]}) for a in axes)
+    total += len({r["티커"] for r in rows if not any(a in r["태그"] for a in axes)})
+    return len(unique), total
+
+
+def test_투자대기_태그_합이_고유_종목보다_크면_중복_문구가_붙는다(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    unique, total = _queue_tag_stats(read_csv(REPO / "ops" / "quant" / "candidates.csv"))
+    # 43은 고유 종목 수(행 수와도 같다) — 태그는 종목마다 세므로 여러 태그에 속한 종목이 합을 부풀린다
+    assert measures_in(html)["queue.n"] == unique
+    note_count = html.count(f"({bw.TAG_OVERLAP_NOTE})")
+    if total > unique:
+        assert note_count == 2, "개요 타일과 퍼널 두 곳 모두에 문구가 있어야 한다"
+    else:
+        assert note_count == 0, "중복이 없는데 문구가 붙었다"
+
+
+def test_투자대기_중복_문구는_태그_중복이_있을_때만(fixture_root, tmp_path):
+    # 기본 픽스처: AAA가 「조정 · 추세」 → 태그 합 4 > 고유 3 → 문구가 있다
+    bw.build(fixture_root, tmp_path / "a", DAY, NOW)
+    html = (tmp_path / "a" / "index.html").read_text(encoding="utf-8")
+    cand = read_csv(fixture_root / bw.INPUTS["candidates"]["path"])
+    unique, total = _queue_tag_stats(cand)
+    assert total > unique and html.count(f"({bw.TAG_OVERLAP_NOTE})") == 2
+    # 중복을 없애면(AAA를 「조정」 하나로) 문구도 사라진다
+    p = fixture_root / bw.INPUTS["candidates"]["path"]
+    p.write_text(raw(p).replace("조정 · 추세", "조정"), encoding="utf-8-sig", newline="")
+    unique, total = _queue_tag_stats(read_csv(p))
+    assert total == unique
+    bw.build(fixture_root, tmp_path / "b", DAY, NOW)
+    html = (tmp_path / "b" / "index.html").read_text(encoding="utf-8")
+    assert bw.TAG_OVERLAP_NOTE not in html
+
+
 def test_universe_counts_unique_tickers(fixture_root):
     u = fixture_root / bw.INPUTS["universe"]["path"]
     text = raw(u)

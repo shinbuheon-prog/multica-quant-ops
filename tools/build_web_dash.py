@@ -641,6 +641,18 @@ def measure_span(key: str, m: dict[str, int], label: str) -> str:
     return f'{esc(label)} <b data-measure="{esc(key)}">{m.get(key, 0)}</b>'
 
 
+TAG_OVERLAP_NOTE = "한 종목이 여러 태그에 속할 수 있음"
+
+
+def queue_tag_sub(m: dict[str, int]) -> str:
+    """투자대기 아래 태그 표기. 투자대기는 고유 종목 수이고 태그는 종목마다 세므로, 한 종목이 태그를
+    둘 이상 가지면 태그 합이 투자대기를 넘는다 — 그때만 그 뜻을 덧붙인다(합이 같으면 문구를 붙이지 않는다)."""
+    parts = " · ".join(measure_span(f"queue.tag.{a}", m, a) for a in TAG_AXES + ["기타"])
+    if sum(m.get(f"queue.tag.{a}", 0) for a in TAG_AXES + ["기타"]) > m.get("queue.n", 0):
+        parts += f' <span class="muted" data-note="queue.tag.overlap">({esc(TAG_OVERLAP_NOTE)})</span>'
+    return parts
+
+
 def _src_line(spec: dict, inp: Input | None, why: str, today: date, *, copy: bool = True) -> str:
     """단계 숫자 옆의 원천 · 기준일. 선택 입력이 없으면 이유를 적는다."""
     path = f'<code>{esc(spec["path"])}</code>'
@@ -729,7 +741,7 @@ def render_funnel(got: dict[str, Input], opt: dict[str, Input | None], why: dict
           + _src_line(*o["core_watch"], today) + _src_line(*o["priceonly"], today) + '</li>')
 
     # ③ 투자대기 — 큐 탭
-    tags = " · ".join(measure_span(f"queue.tag.{a}", m, a) for a in TAG_AXES + ["기타"])
+    tags = queue_tag_sub(m)
     s3 = ('<li class="stage" data-stage="queue">'
           '<a class="f-head" href="#queue-table" data-goto="queue" data-target="queue-table">'
           f'<span class="f-name">투자대기</span> <b class="f-num" data-measure="queue.n">{m["queue.n"]}</b></a>'
@@ -756,7 +768,7 @@ def render_overview(got, opt, why, m, gates, gate_asof, warnings, today) -> str:
                              if k.startswith("routine.") and k != "routine.n")
     tiles = "".join([
         tile("유니버스 종목", "universe.n", m, f"고유 티커 · {esc(got['universe'].path)}"),
-        tile("투자대기", "queue.n", m, " · ".join(measure_span(f"queue.tag.{a}", m, a) for a in TAG_AXES + ["기타"])),
+        tile("투자대기", "queue.n", m, queue_tag_sub(m)),
         tile("킬 발동 종목", "kill.fired", m, f"조건 {kill_sub} {esc(KILL_DATE_NOTE)}"),
         tile("건전성 v2 (유니버스)", "health.grade.A", m, "등급 A · " + grade_sub),
         tile("파이프라인 OK", "pipeline.ok", m, " · ".join(measure_span(f"pipeline.{k}", m, k)
