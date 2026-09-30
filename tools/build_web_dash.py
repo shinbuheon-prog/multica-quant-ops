@@ -145,7 +145,7 @@ INPUTS: dict[str, dict] = {
 OPTIONAL_INPUTS: dict[str, dict] = {
     "core_watch": {
         "path": "ops/ledgers/core_watch.csv", "kind": "csv", "label": "코어 명단",
-        "cols": ["ticker", "status", "since"], "known": ["memo"],
+        "cols": ["ticker", "status", "since"], "known": ["memo"], "legacy_encoding": True,
         "date": ("col_max", "since"), "date_label": "마지막 편입일", "stale_badge": False,
     },
     "priceonly": {
@@ -155,11 +155,13 @@ OPTIONAL_INPUTS: dict[str, dict] = {
                   "ref_price_note", "target_price", "target_price_date", "target_price_note", "note",
                   "skill_score", "deep_analysis", "nbim_flag"],
         "date": ("col_max", "ref_price_date"), "date_label": "가격일", "stale_badge": True,
+        "legacy_encoding": True,
     },
     "deep_index": {
         "path": "ops/ledgers/deep_analysis_index.csv", "kind": "csv", "label": "심층분석 승인(누적)",
         "cols": ["ticker", "analyzed_on"], "known": ["skill_score", "skill_verdict", "file", "note"],
         "date": ("col_max", "analyzed_on"), "date_label": "마지막 분석일", "stale_badge": True,
+        "legacy_encoding": True,
     },
 }
 COPY_NOTE = "레포 사본 기준"
@@ -260,6 +262,7 @@ class Input:
     asof: date | None = None
     date_label: str = ""
     new_cols: list[str] = field(default_factory=list)
+    encoding: str = "utf-8-sig"
 
     @property
     def sha256(self) -> str:
@@ -288,7 +291,18 @@ def _read(root: Path, key: str, spec: dict) -> Input:
     if not raw.strip():
         raise BuildError(f"{spec['path']}: 빈 파일(0바이트)")
     inp = Input(key, spec["path"], spec["label"], raw, date_label=spec["date_label"])
-    text = raw.decode("utf-8-sig")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # 사람 소유 파일은 사람의 도구가 저장한다 — Excel이 CP949로 저장한 전례가 있다
+        # (fundamentals_pipeline/s9z_human_loop.py). 필수 입력(기계 산출물)은 UTF-8이 아니면 실패로 둔다.
+        if not spec.get("legacy_encoding"):
+            raise BuildError(f"{spec['path']}: UTF-8이 아니다") from None
+        try:
+            text = raw.decode("cp949")
+        except UnicodeDecodeError:
+            raise BuildError(f"{spec['path']}: UTF-8도 CP949도 아니다") from None
+        inp.encoding = "cp949"
     if spec["kind"] == "csv":
         reader = csv.reader(io.StringIO(text, newline=""))
         rows = list(reader)
@@ -385,6 +399,8 @@ def load_optional(root: Path) -> tuple[dict[str, Input | None], dict[str, str], 
             warnings.append(f"{spec['path']}: 선택 입력을 못 읽었다 ({why[key]}) — 퍼널의 그 단계를 「—」로 보인다")
             continue
         inp.asof = _asof(inp, spec, {})
+        if inp.encoding != "utf-8-sig":
+            warnings.append(f"{spec['path']}: UTF-8이 아니라 {inp.encoding}로 읽었다 — 사람 파일이 다른 도구로 저장됐다")
         if inp.asof is None:
             warnings.append(f"{spec['path']}: 기준일({spec['date_label']})을 못 읽었다 — 숫자는 보이되 기준일은 「불명」")
         if inp.new_cols:
@@ -471,18 +487,18 @@ def funnel_measures(got: dict[str, Input], opt: dict[str, Input | None]) -> dict
 
 
 def funnel_warnings(got: dict[str, Input], opt: dict[str, Input | None]) -> list[str]:
-    """명단이 등록 밖 티커를 가리키면 경고 — 분류·승인 숫자가 분모 밖 종목을 세지 않게 알린다."""
+    """코어 명단이 등록 밖 티커를 가리키면 경고 — 분류 숫자가 분모 밖 종목을 세지 않게 알린다.
+
+    심층분석 승인은 누적이라 등록과의 교집합을 계산하지 않는다 — 등록에서 빠진 종목도 승인 수에 그대로 든다.
+    """
     sets = funnel_sets(got, opt)
-    uni, po = sets["universe"], sets["priceonly"]
-    if uni is None or po is None:
+    uni, po, core = sets["universe"], sets["priceonly"], sets["core"]
+    if uni is None or po is None or core is None:
         return []
-    reg = uni | po
-    out = []
-    for key, label in (("core", "코어 명단"), ("deep", "심층분석 승인")):
-        extra = sorted((sets[key] or set()) - reg)
-        if extra:
-            out.append(f"{label}에 등록(유니버스 ∪ 가격전용) 밖 티커 {len(extra)}개 {extra} — 분류·승인 숫자에서 뺀다")
-    return out
+    extra = sorted(core - (uni | po))
+    if not extra:
+        return []
+    return [f"코어 명단에 등록(유니버스 ∪ 가격전용) 밖 티커 {len(extra)}개 {extra} — 분류에서는 뺀다(코어 수에는 든다)"]
 
 
 def gate_rows(root: Path) -> tuple[list[dict], str | None]:

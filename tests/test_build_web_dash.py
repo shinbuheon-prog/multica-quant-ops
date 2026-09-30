@@ -665,12 +665,57 @@ def test_input_sha_covers_optional_inputs(fixture_root):
         p.write_bytes(orig)
 
 
-def test_list_outside_registry_is_warned(fixture_root):
+def test_core_outside_registry_is_warned_and_not_classified(fixture_root):
+    p = fixture_root / bw.OPTIONAL_INPUTS["core_watch"]["path"]
+    p.write_bytes(p.read_bytes() + "ZZZ9,편입,2026-09-30,\r\n".encode())
+    meta = bw.build(fixture_root, None, DAY)
+    m = meta["measures"]
+    assert any("ZZZ9" in w and "코어" in w and "분류에서는 뺀다" in w for w in meta["warnings"])
+    assert m["funnel.classified"] + m["funnel.unclassified"] == m["funnel.registered"]
+    assert m["funnel.core"] == len(read_tickers(fixture_root, "core_watch"))      # 코어 수에는 든다
+
+
+def test_approved_is_cumulative_no_registry_intersection(fixture_root, tmp_path):
+    """승인은 누적 — 등록 밖 티커도 수에 들고 목록에 보이며, 「뺀다」는 경고는 나오지 않는다(리뷰 P2)."""
     p = fixture_root / bw.OPTIONAL_INPUTS["deep_index"]["path"]
     p.write_bytes(p.read_bytes() + "ZZZ9,2026-09-30,1.0\r\n".encode())
-    meta = bw.build(fixture_root, None, DAY)
-    assert any("ZZZ9" in w and "등록" in w for w in meta["warnings"])
-    assert meta["measures"]["funnel.classified"] + meta["measures"]["funnel.unclassified"] == meta["measures"]["funnel.registered"]
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert meta["measures"]["funnel.approved"] == len(read_tickers(fixture_root, "deep_index"))
+    assert not any("ZZZ9" in w for w in meta["warnings"]), meta["warnings"]
+    assert "<code>ZZZ9</code>" in stage_html((tmp_path / "d" / "index.html").read_text(encoding="utf-8"), "approved")
+
+
+@pytest.mark.parametrize("key", OPT_KEYS)
+def test_optional_cp949_is_read_with_warning(fixture_root, tmp_path, key):
+    """Excel이 CP949로 저장한 사람 파일 — 빌드가 죽지 않고 읽되 경고한다(리뷰 P1)."""
+    spec = bw.OPTIONAL_INPUTS[key]
+    p = fixture_root / spec["path"]
+    extra_row = {"core_watch": "KOR1,편입,2026-09-30,한글메모\r\n", "priceonly": "KOR1,가나다,라마바,2026-09-30\r\n",
+                 "deep_index": "KOR1,2026-09-30,중립\r\n"}[key]
+    p.write_bytes((raw(p) + extra_row).encode("cp949"))
+    with pytest.raises(UnicodeDecodeError):
+        p.read_bytes().decode("utf-8")
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert meta["optional_inputs"][key]["present"] is True
+    assert any(spec["path"] in w and "cp949" in w for w in meta["warnings"]), meta["warnings"]
+    own = {"core_watch": "funnel.core", "priceonly": "funnel.priceonly", "deep_index": "funnel.approved"}[key]
+    assert own in meta["measures"] and meta["measures"][own] >= 2
+
+
+@pytest.mark.parametrize("key", OPT_KEYS)
+def test_optional_undecodable_bytes_are_dash_and_warning(fixture_root, tmp_path, key):
+    spec = bw.OPTIONAL_INPUTS[key]
+    (fixture_root / spec["path"]).write_bytes(b"ticker,x\r\n\x81\x20,1\r\n")     # UTF-8도 CP949도 아니다
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert meta["optional_inputs"][key]["present"] is False
+    assert any(spec["path"] in w and "CP949" in w for w in meta["warnings"]), meta["warnings"]
+
+
+def test_required_inputs_stay_utf8_only(fixture_root):
+    """CP949 허용은 사람 소유 선택 입력만 — 기계 산출물이 깨지면 조용히 넘기지 않는다."""
+    (fixture_root / bw.INPUTS["universe"]["path"]).write_bytes("ticker,name\r\n한,글\r\n".encode("cp949"))
+    with pytest.raises(bw.BuildError, match="UTF-8이 아니다"):
+        bw.build(fixture_root, None, DAY)
 
 
 def test_no_hardcoded_funnel_numbers_in_renderer():
