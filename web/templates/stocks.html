@@ -1,0 +1,13 @@
+<h2>종목 표 — {{count}}종목 · {{ncols}}열</h2>
+<p class="asof">ops/quant/sheet_export_generated.csv · 가격일 {{asof}} · {{age}} · 계산{{stale}} — 사람 값의 경과는 「채점일」 열에 「n일 전 · 사람」으로 적는다</p>
+<p class="legend">열 머리 표시: <span class="chip k-human">사람</span> · <span class="chip k-calc">계산</span> · <span class="chip k-collect">수집</span> · <span class="chip k-ident">식별</span> · <span class="chip k-unclassified">미분류</span> — 머리에 마우스를 올리면 근거</p>
+{{unclassified}}
+<div class="controls">
+  <button type="button" data-view="core">핵심</button>
+  <button type="button" data-view="human">사람 값</button>
+  <button type="button" data-view="calc">계산 값</button>
+  <button type="button" data-view="all">전체</button>
+  <input id="stocks-search" type="search" placeholder="티커 · 이름 검색" aria-label="검색">
+  <span class="muted">보이는 행 <b id="stocks-shown">{{count}}</b></span>
+</div>
+<div class="scroll" id="stocks-table">{{table}}</div>

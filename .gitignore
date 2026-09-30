@@ -20,3 +20,6 @@ CLAUDE.local.md
 
 # IR 원문을 풀어 둔 파생 캐시 — 정본은 ops/ir(gz). tools/ir_unpack.py가 만들고 커밋하지 않는다(2026-09-29)
 ops/ir_text/
+
+# 웹 대시보드 빌드 산출물 — tools/build_web_dash.py가 만든다. 원장 부담 0(설계도 §2-3, 2026-09-30)
+web/dist/

@@ -1,0 +1,901 @@
+#!/usr/bin/env python3
+"""웹 대시보드 렌더러 — 레포 산출물(Actions가 커밋한 CSV·JSON)을 정적 HTML 4탭으로 굽는다.
+
+## 왜 필요한가 (2026-09-30, W1-1)
+
+대시보드 정본은 기기 HTML이었고 조립 층 7개가 유실돼 레포로 다시 만들 수 없었다. 게시본은 세션
+컨테이너의 옛 CSV를 입력으로 써서 레포보다 5일 낡았고, 종목 수 assert(69/16/85)가 유니버스와 어긋났다.
+이 렌더러는 **레포 산출물만** 읽고, 낡거나 빈 입력이면 조용히 옛 값을 보이지 않고 **실패**한다.
+설계: `docs/AI투자시스템_3층구조_설계도_20260929.md` §2-1(입력 계약) · §2-3(검사) · §3-2(구성) · §17 ⑨(캐시·빌드 표시).
+
+## 검사 (§2-3)
+
+| 무엇 | 결과 |
+|---|---|
+| 입력 파일 없음 · 0바이트 · 데이터 행 없음 | 실패 |
+| 필수 열(`INPUTS[..]["cols"]`)이 하나라도 없음 | 실패 |
+| 계약에 없는 **새 열** | 경고 — `build.json`의 `warnings`와 개요 신선도 띠에 남긴다 |
+| 기준일을 못 읽음 | 실패 |
+| 기준일이 오늘보다 `STALE_DAYS`일 이상 오래됨 | 「낡음」 배지 · 빌드는 성공 |
+| 종목 표의 고유 티커 집합 ≠ 유니버스의 고유 티커 집합 | 실패 (종목 수는 **고유 티커**로 센다 — 하드코딩 없음) |
+| 보조 입력(건전성)에 빠진 유니버스 티커 | 경고 — 화면에 티커를 적는다 |
+| 산출물에 포지션 열 · 이메일 · 토큰 모양 문자열 | 실패 (§5 결정 ② · §3-3) |
+
+`kill_status.csv`에는 날짜 열이 없다. 같은 워크플로(run-pipeline)가 쓰는 `run_summary.json`의
+`measured_on`을 빌려 쓰고 화면에 「(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)」으로 밝힌다.
+
+## 사람 값과 계산 값
+
+`COLUMN_KIND`가 화면에 나가는 모든 열을 식별 · 사람 · 계산 · 수집 중 하나로 **근거와 함께** 적는다.
+표에 없는 열은 「미분류」로 보인다 — 조용히 계산으로 치지 않는다. 시험이 실제 입력의 모든 열이
+분류돼 있는지 센다(`tests/test_build_web_dash.py`).
+
+## 산출물 (`web/dist/`, 커밋하지 않음)
+
+    index.html        4탭(개요 · 우선순위 큐 · 종목 표 · 운영 캘린더). 표는 여기서 미리 그린다 —
+                      JS는 탭 전환 · 정렬 · 필터만 하고 외부 CDN이 없어 파일로 열어도 보인다
+    data/*.json       탭별 입력 스냅샷(키 정렬)
+    build.json        input_sha(입력 **내용만**으로 계산 — 같은 입력이면 같은 값) · 입력별 sha256 ·
+                      기준일 · 행 수 · 경고 · 종목 수, 그리고 **따로** built_at · git_sha
+    _headers          Cloudflare Pages 헤더 — 페이지 · data/* · build.json을 no-cache로 재검증(§17 ⑨)
+
+## 쓰는 법
+
+    python3 tools/build_web_dash.py --check          # 입력 검사만(쓰지 않음). 실패면 종료코드 1
+    python3 tools/build_web_dash.py                  # web/dist/ 에 굽는다
+    python3 tools/build_web_dash.py --self-test      # 합성 입력으로 규칙 자체검사
+    python3 tools/build_web_dash.py --today 2026-10-20   # 낡음 판정의 「오늘」을 바꿔 본다(시험용)
+
+표준 라이브러리만 쓴다(pandas 없음). 이 도구는 레포에 아무것도 쓰지 않는다 — `--out` 밖을 건드리지 않는다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import html
+import importlib.util
+import io
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+TEMPLATES = REPO / "web" / "templates"
+STALE_DAYS = 10
+TABS = [("overview", "개요"), ("queue", "우선순위 큐"), ("stocks", "종목 표"), ("ops", "운영 캘린더")]
+
+KILL_DATE_NOTE = "(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)"
+
+# ── 입력 계약 (§2-1) ────────────────────────────────────────────────────────
+# cols = 렌더러가 실제로 쓰는 **필수 열** — 하나라도 없으면 실패.
+# known = 쓰지는 않지만 계약 시점(2026-09-30 실제 헤더)에 있던 열. cols ∪ known 밖의 열이 「새 열」 경고다.
+# date = 기준일을 읽는 방법: ("col_max", 열) · ("key", 키) · ("borrow", 다른 입력 키)
+INPUTS: dict[str, dict] = {
+    "universe": {
+        "path": "ops/quant/universe_generated.csv", "kind": "csv", "label": "유니버스",
+        "cols": ["ticker", "name", "sector", "status", "px_last"],
+        "known": ["cik", "fye_month", "watch_added", "list_date", "exit_date", "fin_first", "fin_last", "fin_quarters", "px_first", "px_obs", "px_source", "periodic_filer", "note"],
+        "date": ("col_max", "px_last"), "date_label": "px_last 최대",
+    },
+    "sheet_export": {
+        "path": "ops/quant/sheet_export_generated.csv", "kind": "csv", "label": "종목 지표",
+        "cols": ["티커", "종목명", "섹터", "바구니", "가격일", "기준종가", "50일선괴리", "현재가여력",
+                 "판정", "투자점수", "매력도", "건전성v2", "건전성v2등급", "핵심배수", "채점일",
+                 "목표주가", "투자기간", "킬상태", "코어상태", "관심신호"],
+        "known": ["구글심볼", "공시신호", "건전성공란사유", "밸류신선도", "최근공시일", "재무경과일", "거래비용bp", "감시시작", "50일선", "수정주가", "가격관측치", "신뢰도", "매매기간성향", "주간관측", "최근변화", "예측정확도", "재빌드대기", "코어게이트", "기준가괴리", "컨센서스괴리", "건전성등급", "건전성점수", "건전성v2근거", "논지", "킬기준", "스킬점수", "심층분석", "최근의견", "ARK편입수", "ESG관찰"],
+        "date": ("col_max", "가격일"), "date_label": "가격일 최대",
+    },
+    "candidates": {
+        "path": "ops/quant/candidates.csv", "kind": "csv", "label": "투자대기",
+        "cols": ["구분", "티커", "종목명", "투자점수", "매력도", "건전성v2등급", "판정", "관심신호",
+                 "킬상태", "52주낙폭%", "50일선%", "200일선%", "P/S백분위", "P/E백분위",
+                 "컨센서스목표주가", "기준종가", "가격일", "태그"],
+        "known": ["건전성등급", "사업질", "내재가치여력%", "목표주가(보수)", "P/S", "P/E", "이력메모", "코어게이트", "코어상태", "구글심볼", "기준종가일", "컨센서스최저", "컨센서스최고", "컨센서스n", "컨센서스수집일"],
+        "date": ("col_max", "가격일"), "date_label": "가격일 최대",
+    },
+    "kill_status": {
+        "path": "ops/quant/kill_status.csv", "kind": "csv", "label": "킬 기준",
+        "cols": ["ticker", "id", "kind", "status"],
+        "known": ["metric", "detail", "source_text"],
+        "date": ("borrow", "run_summary"), "date_label": "run_summary.measured_on " + KILL_DATE_NOTE,
+    },
+    "health": {
+        "path": "ops/quant/health_generated.csv", "kind": "csv", "label": "건전성 v2",
+        "cols": ["ticker", "asof", "health_v2", "grade_v2"],
+        "known": ["n_items", "basis", "note", "v1", "diff"],
+        # asof는 계산한 날이 아니라 **재무제표 기준일**(분기말)이라 신선도로 쓰면 늘 낡음이 뜬다.
+        # 같은 워크플로(run-pipeline)가 만드므로 kill_status처럼 run_summary 날짜를 빌리고, 재무 기준일은 따로 보인다.
+        "date": ("borrow", "run_summary"), "date_label": "run_summary.measured_on " + KILL_DATE_NOTE,
+        "extra_date": ("asof", "재무 기준일 최대"),
+    },
+    "changes": {
+        "path": "ops/signals/local_change_events.csv", "kind": "csv", "label": "최근 변화",
+        "cols": ["run_date", "ticker", "event"],
+        "known": [],
+        "date": ("col_max", "run_date"), "date_label": "run_date 최대",
+    },
+    "run_summary": {
+        "path": "ops/quant/run_summary.json", "kind": "json", "label": "파이프라인 요약",
+        "cols": ["measured_on", "ok", "ng", "died", "ran", "skipped", "steps"],
+        "date": ("key", "measured_on"), "date_label": "measured_on",
+    },
+    "loop_health": {
+        "path": "ops/ledgers/loop_health.json", "kind": "json", "label": "루틴 상태",
+        "cols": ["checked_on", "루틴"],
+        "date": ("key", "checked_on"), "date_label": "checked_on",
+    },
+}
+# 관문 도구(roadmap_gate)가 읽는 파일 — 없으면 그 관문이 「미측정」이 된다. input_sha에도 들어간다.
+GATE_FILES = ["ops/ledgers/loop_health.json", "ops/ledgers/routines.json",
+              "ops/ledgers/assets.jsonl", "ops/ledgers/manual_time_log.csv"]
+
+# ── 열 분류 — 사람 · 계산 · 수집 · 식별 (근거 필수) ────────────────────────────
+# 원천: fundamentals_pipeline/s9_sheet_export.py COLS와 각 열을 채우는 코드, tools/candidates.py.
+# 그 파일의 「3단: 사람 손」에는 계산값(건전성v2 · 매력도)이 섞여 있어 그대로 쓰지 않는다.
+HUMAN, CALC, COLLECT, IDENT, UNCLASSIFIED = "사람", "계산", "수집", "식별", "미분류"
+COLUMN_KIND: dict[str, tuple[str, str]] = {
+    # 식별
+    "티커": (IDENT, "종목 키"), "종목명": (IDENT, "유니버스 이름"), "섹터": (IDENT, "유니버스 섹터"),
+    "구글심볼": (IDENT, "시트 GOOGLEFINANCE 심볼"), "구분": (IDENT, "시장 구분(US · TYO · KRX …)"),
+    # 사람 — 사람이 매기거나 고른 값(사람 소유 파일에서 온다)
+    "바구니": (HUMAN, "바구니 분류 — F2 분류는 사람(바구니 씨앗)"),
+    "감시시작": (HUMAN, "사람이 관심종목에 넣은 날(add_ticker)"),
+    "판정": (HUMAN, "judgment_scores.csv verdict"),
+    "투자점수": (HUMAN, "judgment_scores.csv judgment_score"),
+    "건전성등급": (HUMAN, "judgment_scores.csv health_grade(v1, 사람 채점)"),
+    "건전성점수": (HUMAN, "judgment_scores.csv health_points(v1)"),
+    "핵심배수": (HUMAN, "judgment_scores.csv key_multiple — 채점 때 사람이 적은 문장"),
+    "채점일": (HUMAN, "judgment_scores.csv scored_on"),
+    "목표주가": (HUMAN, "밸류에이션 목표주가 — 사람 채점"),
+    "목표주가(보수)": (HUMAN, "밸류에이션 보수 목표가 — 사람 채점"),
+    "투자기간": (HUMAN, "밸류에이션 투자기간 — 사람 채점"),
+    "논지": (HUMAN, "밸류에이션 논지 — 사람 문장"),
+    "킬기준": (HUMAN, "밸류에이션 킬 기준 원문 — 사람 문장"),
+    "코어상태": (HUMAN, "core_watch.csv status(사람 소유)"),
+    "스킬점수": (HUMAN, "deep_analysis_index.csv skill_score(사람 승인 뒤 append)"),
+    "심층분석": (HUMAN, "deep_analysis_index.csv 파일(사람 승인)"),
+    "최근의견": (HUMAN, "feedback_log.csv(사람 소유)"),
+    "사업질": (HUMAN, "quality_approved.csv — 사람이 승인한 사업질 판정"),
+    # 계산 — 파이프라인·도구가 만든 값(사람 값을 규칙으로 조합한 파생 포함)
+    "공시신호": (CALC, "s9 공시 감지"), "건전성공란사유": (CALC, "s9 건전성 공란 사유"),
+    "밸류신선도": (CALC, "s9 밸류에이션 경과"), "최근공시일": (CALC, "SEC 공시 수집 → 최신 공시일"),
+    "재무경과일": (CALC, "재무 기준일 경과"), "거래비용bp": (CALC, "s5 거래비용"),
+    "기준종가": (CALC, "최근 종가(시세 수집)"), "가격일": (CALC, "최근 종가 날짜"),
+    "기준종가일": (CALC, "최근 종가 날짜"),
+    "50일선": (CALC, "시세에서 계산"), "50일선괴리": (CALC, "시세에서 계산"),
+    "50일선%": (CALC, "시세에서 계산"), "200일선%": (CALC, "시세에서 계산"),
+    "52주낙폭%": (CALC, "시세에서 계산"),
+    "수정주가": (CALC, "수정주가 품질"), "가격관측치": (CALC, "가격 관측 수"), "신뢰도": (CALC, "신뢰도 축"),
+    "매매기간성향": (CALC, "3b층 — 모멘텀·저변동 z-score 기계 분류"),
+    "주간관측": (CALC, "주간 관측 규칙"), "최근변화": (CALC, "local_change_events"),
+    "예측정확도": (CALC, "예측 대조"), "재빌드대기": (CALC, "재빌드 대기열"),
+    "코어게이트": (CALC, "core_gate.json 규칙"), "현재가여력": (CALC, "목표가 대비 현재가"),
+    "기준가괴리": (CALC, "채점 기준가 대비 현재가"), "컨센서스괴리": (CALC, "컨센서스 대비 현재가"),
+    "매력도": (CALC, "투자점수·판정·건전성·신뢰도를 규칙표로 조합한 파생 등급(s9 · 새 원점수 아님)"),
+    "건전성v2": (CALC, "tools/health_score.py(health_rubric.json)"),
+    "건전성v2등급": (CALC, "tools/health_score.py"), "건전성v2근거": (CALC, "tools/health_score.py"),
+    "킬상태": (CALC, "tools/kill_check.py(kill_rules.json)"), "관심신호": (CALC, "s9an 신호"),
+    "내재가치여력%": (CALC, "밸류에이션 계산"), "P/S": (CALC, "hist_multiples"),
+    "P/S백분위": (CALC, "hist_multiples"), "P/E": (CALC, "hist_multiples"),
+    "P/E백분위": (CALC, "hist_multiples"), "이력메모": (CALC, "hist_multiples note"),
+    "태그": (CALC, "tools/candidates.py 태그 3축(candidate_rules.json)"),
+    # 수집 — 외부 자료를 옮겨 온 값(사람 판단도 계산도 아님)
+    "컨센서스목표주가": (COLLECT, "analyst_consensus.csv — 세션 검색 스냅샷"),
+    "컨센서스최저": (COLLECT, "analyst_consensus.csv"), "컨센서스최고": (COLLECT, "analyst_consensus.csv"),
+    "컨센서스n": (COLLECT, "analyst_consensus.csv"), "컨센서스수집일": (COLLECT, "analyst_consensus.csv"),
+    "ARK편입수": (COLLECT, "ARK 보유 스냅샷"), "ESG관찰": (COLLECT, "NBIM 제외 목록 스냅샷"),
+}
+
+
+def column_kind(col: str) -> str:
+    return COLUMN_KIND.get(col, (UNCLASSIFIED, ""))[0]
+
+
+# ── 포지션 · 비밀값 금지 (§5 결정 ② · §3-3) ─────────────────────────────────
+# mcap.csv의 shares는 발행주식수라 여기 넣지 않는다(이 렌더러는 그 파일을 읽지도 않는다).
+FORBIDDEN_COLUMNS = ["position", "positions", "포지션", "보유수량", "보유주식수", "보유수", "평단",
+                     "평균단가", "매입단가", "avg_cost", "cost_basis", "qty", "quantity", "평가금액",
+                     "평가손익", "market_value", "unrealized_pnl", "realized_pnl", "손익"]
+FORBIDDEN_TEXT = [
+    (re.compile(r"positions_export"), "포지션 파일 이름"),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}"), "이메일 주소"),
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), "GitHub 토큰"),
+    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"), "GitHub PAT"),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"), "API 키 모양"),
+]
+
+
+class BuildError(Exception):
+    """입력이 계약을 어겼다 — 빌드를 멈춘다."""
+
+
+@dataclass
+class Input:
+    key: str
+    path: str
+    label: str
+    raw: bytes
+    header: list[str] = field(default_factory=list)
+    rows: list[dict] = field(default_factory=list)
+    data: dict = field(default_factory=dict)
+    asof: date | None = None
+    date_label: str = ""
+    new_cols: list[str] = field(default_factory=list)
+
+    @property
+    def sha256(self) -> str:
+        return hashlib.sha256(self.raw).hexdigest()
+
+
+# ── 읽기 · 검사 ─────────────────────────────────────────────────────────────
+_DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
+def parse_date(v) -> date | None:
+    m = _DATE.search(str(v or ""))
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _read(root: Path, key: str, spec: dict) -> Input:
+    p = root / spec["path"]
+    if not p.is_file():
+        raise BuildError(f"{spec['path']}: 입력 파일이 없다")
+    raw = p.read_bytes()
+    if not raw.strip():
+        raise BuildError(f"{spec['path']}: 빈 파일(0바이트)")
+    inp = Input(key, spec["path"], spec["label"], raw, date_label=spec["date_label"])
+    text = raw.decode("utf-8-sig")
+    if spec["kind"] == "csv":
+        reader = csv.reader(io.StringIO(text, newline=""))
+        rows = list(reader)
+        inp.header = [h.strip() for h in rows[0]] if rows else []
+        body = [r for r in rows[1:] if any(c.strip() for c in r)]
+        if not body:
+            raise BuildError(f"{spec['path']}: 데이터 행이 없다")
+        inp.rows = [dict(zip(inp.header, r)) for r in body]
+    else:
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as e:
+            raise BuildError(f"{spec['path']}: JSON을 못 읽는다 ({e})") from e
+        if not isinstance(data, dict) or not data:
+            raise BuildError(f"{spec['path']}: 빈 JSON")
+        inp.data = data
+        inp.header = list(data)
+    missing = [c for c in spec["cols"] if c not in inp.header]
+    if missing:
+        raise BuildError(f"{spec['path']}: 필수 열이 없다 {missing}")
+    if spec["kind"] == "csv":
+        allowed = set(spec["cols"]) | set(spec.get("known", []))
+        inp.new_cols = [c for c in inp.header if c not in allowed]
+    return inp
+
+
+def _asof(inp: Input, spec: dict, got: dict[str, Input]) -> date | None:
+    how, arg = spec["date"]
+    if how == "col_max":
+        ds = [d for d in (parse_date(r.get(arg)) for r in inp.rows) if d]
+        return max(ds) if ds else None
+    if how == "key":
+        return parse_date(inp.data.get(arg))
+    if how == "borrow":
+        return got[arg].asof if arg in got else None
+    raise ValueError(how)
+
+
+def extra_date(inp: Input, col: str) -> str:
+    ds = [d for d in (parse_date(r.get(col)) for r in inp.rows) if d]
+    return max(ds).isoformat() if ds else "—"
+
+
+def tickers(rows: list[dict], col: str) -> set[str]:
+    """고유 티커 — 종목 수는 행 수가 아니라 이것으로 센다."""
+    return {(r.get(col) or "").strip() for r in rows if (r.get(col) or "").strip()}
+
+
+def load_inputs(root: Path) -> tuple[dict[str, Input], list[str]]:
+    """모든 입력을 읽고 §2-3 검사를 한다. 실패는 BuildError, 경고는 목록으로 돌려준다."""
+    got: dict[str, Input] = {}
+    warnings: list[str] = []
+    # borrow는 빌려 오는 쪽이 먼저 읽혀야 한다
+    order = sorted(INPUTS, key=lambda k: INPUTS[k]["date"][0] == "borrow")
+    for key in order:
+        spec = INPUTS[key]
+        inp = _read(root, key, spec)
+        inp.asof = _asof(inp, spec, got)
+        if inp.asof is None:
+            raise BuildError(f"{spec['path']}: 기준일({spec['date_label']})을 읽지 못했다")
+        if inp.new_cols:
+            warnings.append(f"{spec['path']}: 계약에 없는 새 열 {len(inp.new_cols)}개 — 화면에는 분류대로 보인다")
+        got[key] = inp
+
+    uni = tickers(got["universe"].rows, "ticker")
+    sx = tickers(got["sheet_export"].rows, "티커")
+    if sx != uni:
+        raise BuildError(
+            f"종목 표와 유니버스의 고유 티커가 다르다 — 유니버스 {len(uni)} · 종목 표 {len(sx)} · "
+            f"표에만 {sorted(sx - uni)} · 유니버스에만 {sorted(uni - sx)}")
+    if len(got["sheet_export"].rows) != len(sx):
+        warnings.append(f"{got['sheet_export'].path}: 티커가 겹치는 행이 있다 "
+                        f"(행 {len(got['sheet_export'].rows)} · 고유 {len(sx)})")
+    hmiss = sorted(uni - tickers(got["health"].rows, "ticker"))
+    if hmiss:
+        warnings.append(f"{got['health'].path}: 유니버스 중 {len(hmiss)}종목 없음 {hmiss}")
+    return got, warnings
+
+
+# ── 계산 (개요 타일 — 전부 입력에서) ────────────────────────────────────────
+TAG_AXES = ["조정", "저평가", "추세"]
+
+
+def tag_axes(tag: str) -> list[str]:
+    hit = [a for a in TAG_AXES if a in (tag or "")]
+    return hit or ["기타"]
+
+
+def compute_measures(got: dict[str, Input]) -> dict[str, int]:
+    """개요 타일의 숫자. 키는 화면의 data-measure와 같다 — 시험이 입력에서 다시 세어 맞댄다."""
+    m: dict[str, int] = {}
+    m["universe.n"] = len(tickers(got["universe"].rows, "ticker"))
+    cand = got["candidates"].rows
+    m["queue.n"] = len(tickers(cand, "티커"))
+    for axis in TAG_AXES + ["기타"]:
+        m[f"queue.tag.{axis}"] = len({r["티커"] for r in cand if axis in tag_axes(r.get("태그", ""))})
+    kill = got["kill_status"].rows
+    m["kill.tickers"] = len(tickers(kill, "ticker"))
+    m["kill.fired"] = len({r["ticker"] for r in kill if (r.get("status") or "").strip() == "발동"})
+    for st in sorted({(r.get("status") or "").strip() for r in kill} - {""}):
+        m[f"kill.status.{st}"] = sum(1 for r in kill if (r.get("status") or "").strip() == st)
+    uni = tickers(got["universe"].rows, "ticker")
+    for r in got["health"].rows:
+        if r["ticker"] in uni:
+            g = (r.get("grade_v2") or "").strip() or "없음"
+            m[f"health.grade.{g}"] = m.get(f"health.grade.{g}", 0) + 1
+    rs = got["run_summary"].data
+    for k in ("ok", "ng", "died", "ran", "skipped", "steps"):
+        m[f"pipeline.{k}"] = int(rs[k])
+    for r in got["loop_health"].data.get("루틴", []):
+        st = r.get("상태") or "없음"
+        m[f"routine.{st}"] = m.get(f"routine.{st}", 0) + 1
+    m["routine.n"] = len(got["loop_health"].data.get("루틴", []))
+    ch = got["changes"].rows
+    last = max(parse_date(r["run_date"]) for r in ch if parse_date(r["run_date"]))
+    m["changes.latest"] = sum(1 for r in ch if parse_date(r["run_date"]) == last)
+    return m
+
+
+def gate_rows(root: Path) -> tuple[list[dict], str | None]:
+    """관문 표 — roadmap_gate를 그대로 부른다. 입력 파일이 없으면 그 관문은 「미측정」이다."""
+    tool = REPO / "tools" / "roadmap_gate.py"
+    try:
+        spec = importlib.util.spec_from_file_location("roadmap_gate", tool)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        m = mod.measure(root)
+        return [{"stage": g.stage, "label": g.label, "threshold": g.threshold, "value": g.value,
+                 "verdict": g.verdict, "note": g.note} for g in mod.judge(m)], m.get("기준일")
+    except Exception as e:  # 도구가 없거나 깨졌으면 재지 못한 것 — 통과로 치지 않는다
+        return [{"stage": 0, "label": f"관문 도구를 못 읽음 ({type(e).__name__})", "threshold": "—",
+                 "value": "—", "verdict": "미측정", "note": str(tool.relative_to(REPO))}], None
+
+
+# ── 그리기 ──────────────────────────────────────────────────────────────────
+def esc(v) -> str:
+    return html.escape("" if v is None else str(v), quote=True)
+
+
+def age_text(d: date | None, today: date) -> str:
+    return "—" if d is None else f"{(today - d).days}일 전"
+
+
+def is_stale(d: date | None, today: date) -> bool:
+    return d is not None and (today - d).days >= STALE_DAYS
+
+
+def render_template(name: str, **vals: str) -> str:
+    text = (TEMPLATES / f"{name}.html").read_text(encoding="utf-8")
+
+    def sub(mo: re.Match) -> str:
+        k = mo.group(1)
+        if k not in vals:
+            raise BuildError(f"템플릿 {name}.html의 자리 {{{{{k}}}}}에 넣을 값이 없다")
+        return vals[k]
+
+    out = re.sub(r"\{\{\s*([a-z_]+)\s*\}\}", sub, text)
+    unused = set(vals) - set(re.findall(r"\{\{\s*([a-z_]+)\s*\}\}", text))
+    if unused:
+        raise BuildError(f"템플릿 {name}.html에 자리가 없는 값 {sorted(unused)}")
+    return out
+
+
+def kind_chip(kind: str) -> str:
+    cls = {HUMAN: "human", CALC: "calc", COLLECT: "collect", IDENT: "ident"}.get(kind, "unclassified")
+    return f'<span class="chip k-{cls}">{esc(kind)}</span>'
+
+
+def freshness_band(got: dict[str, Input], warnings: list[str], today: date) -> str:
+    items = []
+    for key in INPUTS:
+        inp = got[key]
+        stale = is_stale(inp.asof, today)
+        badge = '<span class="badge stale">낡음</span>' if stale else ""
+        note = f' <span class="muted">{esc(KILL_DATE_NOTE)}</span>' if INPUTS[key]["date"][0] == "borrow" else ""
+        if "extra_date" in INPUTS[key]:
+            col, label = INPUTS[key]["extra_date"]
+            note += f' <span class="muted">· {esc(label)} {esc(extra_date(inp, col))}</span>'
+        items.append(
+            f'<li class="fresh{" is-stale" if stale else ""}" data-input="{esc(key)}">'
+            f'<b>{esc(inp.label)}</b> <code>{esc(inp.path)}</code> '
+            f'<span>{esc(inp.asof)}</span> · <span class="muted">{age_text(inp.asof, today)}</span>'
+            f'{badge}{note}</li>')
+    warn = "".join(f'<li class="warn">⚠ {esc(w)}</li>' for w in warnings)
+    return f'<ul class="freshness">{"".join(items)}</ul>' + (f'<ul class="warnings">{warn}</ul>' if warn else "")
+
+
+def tile(label: str, key: str, m: dict[str, int], sub: str = "") -> str:
+    return (f'<div class="tile"><div class="t-label">{esc(label)}</div>'
+            f'<div class="t-num" data-measure="{esc(key)}">{m.get(key, 0)}</div>'
+            + (f'<div class="t-sub">{sub}</div>' if sub else "") + "</div>")
+
+
+def measure_span(key: str, m: dict[str, int], label: str) -> str:
+    return f'{esc(label)} <b data-measure="{esc(key)}">{m.get(key, 0)}</b>'
+
+
+def render_overview(got, m, gates, gate_asof, warnings, today) -> str:
+    kill_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("kill.status."))
+    grade_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("health.grade."))
+    routine_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m)
+                             if k.startswith("routine.") and k != "routine.n")
+    tiles = "".join([
+        tile("유니버스 종목", "universe.n", m, f"고유 티커 · {esc(got['universe'].path)}"),
+        tile("투자대기", "queue.n", m, " · ".join(measure_span(f"queue.tag.{a}", m, a) for a in TAG_AXES + ["기타"])),
+        tile("킬 발동 종목", "kill.fired", m, f"조건 {kill_sub} {esc(KILL_DATE_NOTE)}"),
+        tile("건전성 v2 (유니버스)", "health.grade.A", m, "등급 A · " + grade_sub),
+        tile("파이프라인 OK", "pipeline.ok", m, " · ".join(measure_span(f"pipeline.{k}", m, k)
+                                                          for k in ("ng", "died", "ran", "skipped", "steps"))),
+        tile("루틴", "routine.n", m, routine_sub),
+    ])
+    gate_tr = "".join(
+        f'<tr class="v-{esc(g["verdict"])}"><td>{g["stage"] - 1}→{g["stage"]}</td><td>{esc(g["label"])}</td>'
+        f'<td>{esc(g["threshold"])}</td><td>{esc(g["value"])}</td>'
+        f'<td><span class="verdict">{esc(g["verdict"])}</span></td><td class="muted">{esc(g["note"])}</td></tr>'
+        for g in gates)
+    ch = got["changes"]
+    latest = [r for r in ch.rows if parse_date(r["run_date"]) == ch.asof]
+    changes = "".join(f"<li><b>{esc(r['ticker'])}</b> {esc(r['event'])}</li>" for r in latest)
+    return render_template(
+        "overview",
+        freshness=freshness_band(got, warnings, today),
+        tiles=tiles,
+        gate_rows=gate_tr,
+        gate_asof=esc(gate_asof or "미측정"),
+        changes=changes,
+        changes_asof=esc(ch.asof),
+        changes_count=f'<span data-measure="changes.latest">{m["changes.latest"]}</span>',
+    )
+
+
+def table(rows: list[dict], cols: list[str], *, core: set[str], row_attrs=None, cell=None) -> str:
+    th = "".join(
+        f'<th class="k-{_kcls(c)}{" core" if c in core else ""}" data-col="{esc(c)}" '
+        f'title="{esc(COLUMN_KIND.get(c, (UNCLASSIFIED, "분류표에 없는 열"))[1])}">'
+        f'{esc(c)} {kind_chip(column_kind(c))}</th>' for c in cols)
+    body = []
+    for r in rows:
+        attrs = row_attrs(r) if row_attrs else ""
+        tds = []
+        for c in cols:
+            v = r.get(c, "")
+            shown = cell(c, r) if cell else esc(v)
+            attr = f' data-v="{esc(v)}"' if shown != esc(v) else ""
+            if len(str(v)) > 24:
+                attr += f' title="{esc(v)}"'
+            tds.append(f'<td class="k-{_kcls(c)}{" core" if c in core else ""}"{attr}>{shown}</td>')
+        body.append(f"<tr{attrs}>{''.join(tds)}</tr>")
+    return f'<table class="sortable"><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table>'
+
+
+def _kcls(c: str) -> str:
+    return {HUMAN: "human", CALC: "calc", COLLECT: "collect", IDENT: "ident"}.get(column_kind(c), "unclassified")
+
+
+QUEUE_COLS = ["티커", "종목명", "구분", "태그", "판정", "투자점수", "매력도", "건전성v2등급", "킬상태",
+              "관심신호", "52주낙폭%", "50일선%", "200일선%", "P/S백분위", "P/E백분위", "기준종가",
+              "컨센서스목표주가"]
+
+
+def render_queue(got, today) -> str:
+    cand = got["candidates"]
+    kill_by: dict[str, dict[str, int]] = {}
+    for r in got["kill_status"].rows:
+        kill_by.setdefault(r["ticker"], {}).setdefault(r["status"], 0)
+        kill_by[r["ticker"]][r["status"]] += 1
+    markets = sorted({r["구분"] for r in cand.rows})
+
+    def attrs(r):
+        return (f' data-market="{esc(r["구분"])}" data-tags="{esc(" ".join(tag_axes(r.get("태그", ""))))}"')
+
+    def cell(c, r):
+        v = r.get(c, "")
+        if c == "킬상태" and r["티커"] in kill_by:
+            detail = " · ".join(f"{k} {n}" for k, n in sorted(kill_by[r["티커"]].items()))
+            return f'{esc(v) or "—"} <span class="muted">({esc(detail)})</span>'
+        return esc(v)
+
+    opts = "".join(f'<option value="{esc(mk)}">{esc(mk)}</option>' for mk in markets)
+    chips = "".join(f'<button type="button" class="tagchip" data-tag="{a}" aria-pressed="false">{a}</button>'
+                    for a in TAG_AXES + ["기타"])
+    return render_template(
+        "queue",
+        asof=esc(cand.asof), age=age_text(cand.asof, today),
+        stale='<span class="badge stale">낡음</span>' if is_stale(cand.asof, today) else "",
+        market_options=opts, tag_chips=chips,
+        table=table(cand.rows, QUEUE_COLS, core=set(QUEUE_COLS), row_attrs=attrs, cell=cell),
+        count=f'<span data-measure="queue.n">{len(tickers(cand.rows, "티커"))}</span>',
+    )
+
+
+STOCK_CORE = ["티커", "종목명", "판정", "투자점수", "매력도", "채점일", "건전성v2등급", "킬상태",
+              "가격일", "기준종가", "50일선괴리", "현재가여력"]
+
+
+def render_stocks(got, today) -> str:
+    sx = got["sheet_export"]
+    cols = sx.header
+
+    def cell(c, r):
+        v = r.get(c, "")
+        if c == "채점일":
+            d = parse_date(v)
+            return f'{esc(v)} <span class="age">{age_text(d, today)} · 사람</span>' if d else "—"
+        return esc(v)
+
+    unclassified = [c for c in cols if column_kind(c) == UNCLASSIFIED]
+    note = (f'<p class="warn">⚠ 미분류 열 {len(unclassified)}개: {esc(" · ".join(unclassified))} — '
+            f'COLUMN_KIND에 근거와 함께 넣을 때까지 「미분류」로 보인다</p>') if unclassified else ""
+    return render_template(
+        "stocks",
+        asof=esc(sx.asof), age=age_text(sx.asof, today),
+        stale='<span class="badge stale">낡음</span>' if is_stale(sx.asof, today) else "",
+        count=f'<span data-measure="universe.n">{len(tickers(sx.rows, "티커"))}</span>',
+        ncols=str(len(cols)), unclassified=note,
+        table=table(sx.rows, cols, core=set(STOCK_CORE), cell=cell),
+    )
+
+
+ROUTINE_COLS = ["이름", "주기", "마지막_실행", "경과일", "다음_예정", "상태", "증거"]
+
+
+def render_ops(got, m, today) -> str:
+    lh = got["loop_health"]
+    rows = "".join(
+        f'<tr class="st-{esc(r.get("상태"))}">' + "".join(
+            f'<td>{esc(r.get(c) if r.get(c) is not None else "—")}</td>' for c in ROUTINE_COLS) + "</tr>"
+        for r in lh.data.get("루틴", []))
+    head = "".join(f"<th>{esc(c)}</th>" for c in ROUTINE_COLS)
+    unk = "".join(f'<li><b>{esc(x.get("id"))}</b> {esc(x.get("상태"))} — 안 온 것: '
+                  f'{esc(" · ".join(x.get("안_온_것", [])))}</li>' for x in lh.data.get("확인불가", []))
+    rs = got["run_summary"]
+    died = "".join(f"<li><code>{esc(x)}</code></li>" for x in rs.data.get("died_layers", []))
+    ng = "".join(f"<li><code>{esc(k)}</code> {esc(v)}</li>" for k, v in sorted(rs.data.get("ng_layers", {}).items()))
+    pipe = " · ".join(measure_span(f"pipeline.{k}", m, k) for k in ("steps", "ran", "skipped", "ok", "ng", "died"))
+    return render_template(
+        "ops",
+        lh_asof=esc(lh.asof), lh_age=age_text(lh.asof, today),
+        lh_stale='<span class="badge stale">낡음</span>' if is_stale(lh.asof, today) else "",
+        routine_head=head, routine_rows=rows, unknown=unk or "<li>없음</li>",
+        rs_asof=esc(rs.asof), rs_age=age_text(rs.asof, today),
+        rs_stale='<span class="badge stale">낡음</span>' if is_stale(rs.asof, today) else "",
+        pipeline=pipe, died=died or "<li>없음</li>", ng=ng or "<li>없음</li>",
+    )
+
+
+# ── 빌드 ────────────────────────────────────────────────────────────────────
+def input_sha(root: Path, got: dict[str, Input]) -> str:
+    """입력 **내용만**으로 만든 해시. 빌드 시각 · 커밋 SHA는 섞지 않는다 — 같은 입력이면 같은 값(§17 ⑦)."""
+    h = hashlib.sha256()
+    parts = {inp.path: inp.sha256 for inp in got.values()}
+    for rel in GATE_FILES:
+        p = root / rel
+        parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
+    for rel in sorted(parts):
+        h.update(f"{rel}\0{parts[rel]}\n".encode())
+    return h.hexdigest()
+
+
+def git_sha(root: Path) -> str | None:
+    try:
+        out = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True,
+                             text=True, check=True, timeout=10)
+        return out.stdout.strip() or None
+    except Exception:
+        return None
+
+
+HEADERS_FILE = """# Cloudflare Pages 헤더 — tools/build_web_dash.py가 만든다(§17 ⑨).
+# 낡은 data/*.json이 캐시에서 보이면 「끊기지 않음」이 깨진다 — 매번 재검증한다.
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/build.json
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-cache
+"""
+
+
+def dumps(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1)
+
+
+def build(root: Path, out: Path | None, today: date, now: datetime | None = None) -> dict:
+    """입력을 검사하고, out이 있으면 굽는다. build.json 내용을 돌려준다."""
+    got, warnings = load_inputs(root)
+    m = compute_measures(got)
+    gates, gate_asof = gate_rows(root)
+    uni_n = m["universe.n"]
+    meta = {
+        "schema": 1,
+        "input_sha": input_sha(root, got),
+        "universe_n": uni_n,
+        "stale_days": STALE_DAYS,
+        "today": today.isoformat(),
+        "warnings": warnings,
+        "inputs": {
+            k: {"path": i.path, "sha256": i.sha256, "rows": len(i.rows) if i.rows else None,
+                "asof": i.asof.isoformat() if i.asof else None, "asof_from": i.date_label,
+                "age_days": (today - i.asof).days if i.asof else None, "stale": is_stale(i.asof, today),
+                "new_cols": i.new_cols}
+            for k, i in got.items()},
+        "measures": m,
+    }
+    if out is None:
+        return meta
+    now = now or datetime.now(timezone.utc)
+    meta["built_at"] = now.isoformat(timespec="seconds")
+    meta["git_sha"] = git_sha(root)
+
+    panels = {
+        "overview": render_overview(got, m, gates, gate_asof, warnings, today),
+        "queue": render_queue(got, today),
+        "stocks": render_stocks(got, today),
+        "ops": render_ops(got, m, today),
+    }
+    nav = "".join(
+        f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" '
+        f'aria-selected="{"true" if i == 0 else "false"}" data-tab="{k}">{esc(label)}</button>'
+        for i, (k, label) in enumerate(TABS))
+    body = "".join(
+        f'<section role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>'
+        f"{panels[k]}</section>" for i, (k, _label) in enumerate(TABS))
+    footer = (f'빌드 <span id="built-at">{esc(meta["built_at"])}</span> · 커밋 '
+              f'<code id="git-sha">{esc((meta["git_sha"] or "알 수 없음")[:12])}</code> · 입력 해시 '
+              f'<code id="input-sha">{esc(meta["input_sha"][:12])}</code> · 낡음 기준 {STALE_DAYS}일 · '
+              f'<a href="build.json">build.json</a>')
+    page = render_template("base", nav=nav, panels=body, footer=footer,
+                           universe_n=f'<span data-measure="universe.n">{uni_n}</span>')
+
+    snapshots = {
+        "overview.json": {"measures": m, "gates": gates, "gate_asof": gate_asof,
+                          "changes": [r for r in got["changes"].rows
+                                      if parse_date(r["run_date"]) == got["changes"].asof]},
+        "queue.json": {"asof": got["candidates"].asof.isoformat(),
+                       "columns": {c: column_kind(c) for c in QUEUE_COLS},
+                       "rows": [{c: r.get(c, "") for c in QUEUE_COLS} for r in got["candidates"].rows]},
+        "stocks.json": {"asof": got["sheet_export"].asof.isoformat(),
+                        "columns": {c: column_kind(c) for c in got["sheet_export"].header},
+                        "rows": got["sheet_export"].rows},
+        "ops.json": {"loop_health": got["loop_health"].data, "run_summary": got["run_summary"].data},
+    }
+    outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}
+    outputs.update({f"data/{k}": dumps(v) for k, v in snapshots.items()})
+    problems = forbidden_findings(outputs)
+    if problems:
+        raise BuildError("산출물에 올리면 안 되는 것이 있다: " + " · ".join(problems))
+
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "data").mkdir(parents=True)
+    for rel, text in outputs.items():
+        (out / rel).write_text(text, encoding="utf-8", newline="\n")
+    return meta
+
+
+def _json_keys(obj, acc: set[str]) -> set[str]:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            acc.add(str(k))
+            _json_keys(v, acc)
+    elif isinstance(obj, list):
+        for v in obj:
+            _json_keys(v, acc)
+    return acc
+
+
+def forbidden_findings(outputs: dict[str, str]) -> list[str]:
+    """포지션 열 · 비밀값 모양 문자열을 찾는다. 열 이름은 JSON 키 · 표 머리 · data-col에서 본다."""
+    bad = {c.lower() for c in FORBIDDEN_COLUMNS}
+    found: list[str] = []
+    for rel, text in outputs.items():
+        names: set[str] = set()
+        if rel.endswith(".json"):
+            names = _json_keys(json.loads(text), set())
+        elif rel.endswith(".html"):
+            names = set(re.findall(r'data-col="([^"]*)"', text))
+            names |= {re.sub(r"<[^>]+>", "", t).strip() for t in re.findall(r"<th[^>]*>(.*?)</th>", text, re.S)}
+        for n in names:
+            first = n.split()[0].lower() if n.split() else ""
+            if first in bad:
+                found.append(f"{rel}: 열 「{n}」")
+        for rx, what in FORBIDDEN_TEXT:
+            mo = rx.search(text)
+            if mo:
+                found.append(f"{rel}: {what} 「{mo.group(0)[:24]}…」")
+    return sorted(set(found))
+
+
+# ── 자체검사 ────────────────────────────────────────────────────────────────
+def make_fixture(root: Path, asof: date) -> None:
+    """계약을 지키는 최소 합성 입력. 시험과 --self-test가 같이 쓴다."""
+    d = asof.isoformat()
+
+    def wcsv(rel: str, header: list[str], rows: list[list]) -> None:
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\r\n")
+        w.writerow(header)
+        w.writerows(rows)
+        p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+
+    def wjson(rel: str, obj) -> None:
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+    ts = ["AAA", "BBB", "CCC"]
+    wcsv(INPUTS["universe"]["path"], INPUTS["universe"]["cols"],
+         [[t, f"{t} Inc", "infra", "active", d] for t in ts])
+    sx_cols = INPUTS["sheet_export"]["cols"]
+    sx_rows = []
+    for i, t in enumerate(ts):
+        row = {c: "" for c in sx_cols}
+        row.update({"티커": t, "종목명": f"{t} Inc", "가격일": d, "판정": "중립", "투자점수": str(5 + i),
+                    "채점일": d, "건전성v2등급": "AB"[i % 2]})
+        sx_rows.append([row[c] for c in sx_cols])
+    wcsv(INPUTS["sheet_export"]["path"], sx_cols, sx_rows)
+    cc = INPUTS["candidates"]["cols"]
+    cand = []
+    for t, tag, mk in [("AAA", "조정 · 추세", "US"), ("BBB", "저평가(이력)", "US"), ("7203", "가격 이력 없음", "TYO")]:
+        row = {c: "" for c in cc}
+        row.update({"구분": mk, "티커": t, "태그": tag, "가격일": d})
+        cand.append([row[c] for c in cc])
+    wcsv(INPUTS["candidates"]["path"], cc, cand)
+    wcsv(INPUTS["kill_status"]["path"], INPUTS["kill_status"]["cols"],
+         [["AAA", "K1", "quant", "발동"], ["AAA", "K2", "qual", "정성"], ["BBB", "K1", "quant", "미발동"]])
+    wcsv(INPUTS["health"]["path"], INPUTS["health"]["cols"],
+         [["AAA", d, "80", "A"], ["BBB", d, "60", "C"]])
+    wcsv(INPUTS["changes"]["path"], INPUTS["changes"]["cols"],
+         [[d, "AAA", "50일선 상향돌파"], [d, "BBB", "급변 +20%"], ["2000-01-01", "CCC", "옛 변화"]])
+    wjson(INPUTS["run_summary"]["path"],
+          {"measured_on": d, "ok": 10, "ng": 1, "died": 0, "ran": 5, "skipped": 1, "steps": 6,
+           "died_layers": [], "ng_layers": {"s1.py": 1}})
+    wjson(INPUTS["loop_health"]["path"],
+          {"checked_on": d, "루틴": [{"id": "r1", "이름": "시세", "주기": "daily", "상태": "정상"},
+                                     {"id": "r2", "이름": "백업", "주기": "weekly", "상태": "기록없음"}],
+           "확인불가": []})
+
+
+def self_test() -> int:
+    ok = ng = 0
+
+    def chk(name, a, b):
+        nonlocal ok, ng
+        good = a == b
+        print(("  OK " if good else "  NG ") + name + ("" if good else f"  ({a!r} vs {b!r})"))
+        ok += good
+        ng += not good
+
+    def fails(root: Path) -> str:
+        try:
+            build(root, None, date.fromisoformat("2026-09-30"))
+        except BuildError as e:
+            return str(e)
+        return ""
+
+    base_day = date.fromisoformat("2026-09-30")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "r"
+        make_fixture(root, base_day)
+        meta = build(root, Path(tmp) / "dist", base_day)
+        chk("합성 입력으로 빌드된다", (Path(tmp) / "dist" / "index.html").is_file(), True)
+        chk("종목 수는 고유 티커", meta["universe_n"], 3)
+        chk("킬 발동 종목 1", meta["measures"]["kill.fired"], 1)
+        chk("최근 변화는 최신 회차만", meta["measures"]["changes.latest"], 2)
+        chk("킬 기준일은 run_summary에서 빌림", meta["inputs"]["kill_status"]["asof"], base_day.isoformat())
+        chk("건전성에 빠진 티커 경고", any("CCC" in w for w in meta["warnings"]), True)
+        chk("오늘이면 낡음 아님", meta["inputs"]["sheet_export"]["stale"], False)
+        later = build(root, None, date.fromisoformat("2026-10-10"))
+        chk("10일 뒤면 낡음(빌드는 성공)", later["inputs"]["sheet_export"]["stale"], True)
+        chk("input_sha는 오늘 · 시각에 안 흔들림", later["input_sha"], meta["input_sha"])
+
+        p = root / INPUTS["sheet_export"]["path"]
+        orig = p.read_bytes()
+        p.write_bytes(orig.replace("판정".encode(), "판결".encode(), 1))
+        chk("필수 열이 없으면 실패", "필수 열" in fails(root), True)
+        head, rest = orig.split(b"\r\n", 1)
+        p.write_bytes(head + ",새열\r\n".encode() + b"".join(
+            line + b",\r\n" for line in rest.split(b"\r\n") if line))
+        meta2 = build(root, None, base_day)
+        chk("새 열은 경고", any("새 열" in w for w in meta2["warnings"]), True)
+        chk("새 열은 build.json에 남음", meta2["inputs"]["sheet_export"]["new_cols"], ["새열"])
+        p.write_bytes(b"")
+        chk("빈 파일은 실패", "빈 파일" in fails(root), True)
+        p.write_bytes(orig)
+
+        u = root / INPUTS["universe"]["path"]
+        uorig = u.read_bytes()
+        u.write_bytes(uorig + "DDD,DDD Inc,infra,active,2026-09-30\r\n".encode())
+        chk("유니버스와 종목 표 티커가 다르면 실패", "고유 티커가 다르다" in fails(root), True)
+        u.write_bytes(uorig)
+
+        c = root / INPUTS["changes"]["path"]
+        corig = c.read_bytes()
+        c.write_bytes(corig.replace(b"2026-09-30", b"").replace(b"2000-01-01", b""))
+        chk("기준일이 없으면 실패", "기준일" in fails(root), True)
+        c.write_bytes(corig)
+
+        chk("포지션 열 검출", bool(forbidden_findings({"data/x.json": json.dumps({"보유수량": 1})})), True)
+        chk("이메일 검출", bool(forbidden_findings({"index.html": "<p>me@example.com</p>"})), True)
+        chk("발행주식수 shares는 허용", forbidden_findings({"data/x.json": json.dumps({"shares": 1})}), [])
+    print(f"자체검사 OK {ok} · NG {ng}")
+    return 1 if ng else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--root", type=Path, default=REPO)
+    ap.add_argument("--out", type=Path, default=REPO / "web" / "dist")
+    ap.add_argument("--check", action="store_true", help="입력 검사만 — 아무것도 쓰지 않는다")
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--today", type=date.fromisoformat, help="낡음 판정의 오늘(기본: 오늘, UTC)")
+    args = ap.parse_args(argv)
+    if args.self_test:
+        return self_test()
+    today = args.today or datetime.now(timezone.utc).date()
+    try:
+        meta = build(args.root, None if args.check else args.out, today)
+    except BuildError as e:
+        print(f"실패: {e}", file=sys.stderr)
+        return 1
+    print(f"{'검사' if args.check else '빌드'} 통과 — 종목 {meta['universe_n']} · 입력 {len(meta['inputs'])} · "
+          f"낡음 {sum(i['stale'] for i in meta['inputs'].values())} · 경고 {len(meta['warnings'])}")
+    for w in meta["warnings"]:
+        print(f"  경고: {w}")
+    if not args.check:
+        print(f"  → {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

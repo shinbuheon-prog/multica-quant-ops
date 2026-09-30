@@ -6526,6 +6526,83 @@
    "소유자": "세션",
    "적은날": "2026-09-29",
    "적은이": "세션"
+  },
+  {
+   "경로": "tools/build_web_dash.py",
+   "의미": "웹 대시보드 렌더러(W1-1) — 레포 산출물(universe·sheet_export·candidates·kill_status·health·local_change_events·run_summary·loop_health)만 읽어 web/dist/에 4탭 정적 HTML(개요·우선순위 큐·종목 표·운영 캘린더)과 data/*.json 스냅샷·build.json(입력 내용만의 input_sha·입력별 기준일·경고, 따로 built_at·git_sha)·_headers(no-cache)를 굽는다. 필수 열 없음·빈 파일·기준일 없음·유니버스와 종목 표 고유 티커 불일치면 실패, 새 열·보조 입력 누락은 경고, 10일 이상은 낡음 배지. 열마다 사람·계산·수집·식별 분류(없으면 미분류), 포지션 열·이메일·토큰이 산출물에 있으면 실패. --check · --self-test",
+   "아닌것": "배포가 아니다(W1-2 deploy-web.yml) · 레포에 쓰지 않는다(--out만) · 포지션·시트 로그를 읽지 않는다 · 매매 신호를 만들지 않는다 · 값을 다시 계산하지 않고 입력을 보인다",
+   "근거": "tools/build_web_dash.py 머리 docstring · --self-test 18개 · tests/test_build_web_dash.py · 설계도 §2-1·§2-3·§3-2·§17 ⑨ · 2026-09-30 사용자 확인(4탭 · 필수 열 부분집합+새 열 경고 · kill 기준일 차용)",
+   "파일": "build_web_dash.py",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_build_web_dash.py",
+   "의미": "웹 렌더러 검사 — 자체검사·실제 레포 --check 통과 · 실제 입력의 모든 열이 분류됨·미분류 열은 계산으로 치지 않음 · 개요 data-measure가 입력에서 따로 센 값과 같음(고유 티커) · 파일 없음·빈 파일·필수 열·기준일·티커 불일치 실패 · 새 열 경고가 build.json과 신선도 띠에 남음 · 낡음은 배지만 · kill 기준일 차용 문구 · input_sha는 입력 내용만 · 관문은 입력 없으면 미측정 · 포지션 열·이메일이 들어오면 빌드 중단 · _headers no-cache · web/dist gitignore",
+   "아닌것": "화면 모양(스크린샷)을 보는 시험이 아니다 — 넘침은 tools/shoot_share_page.py로 따로 잰다",
+   "근거": "tests/test_build_web_dash.py 머리 docstring",
+   "파일": "test_build_web_dash.py",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "web/templates/base.html",
+   "의미": "웹 대시보드 뼈대 템플릿 — 머리(개인 전용·매매 신호 아님)·탭 4개·바닥글(빌드 시각·커밋·입력 해시) 자리와 라이트/다크 색 토큰(share 정본 페이지에서 가져옴), 탭 전환·표 정렬·큐 필터·종목 표 열 묶음/검색 JS(외부 CDN 없음)",
+   "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
+   "근거": "web/templates/base.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
+   "파일": "base.html",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "web/templates/overview.html",
+   "의미": "개요 탭 템플릿 — 입력 신선도 띠(기준일·낡음·경고)·퍼널 띠 자리(W1-4)·결정 요약 타일(data-measure)·관문 상태 표·최근 변화",
+   "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
+   "근거": "web/templates/overview.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
+   "파일": "overview.html",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "web/templates/queue.html",
+   "의미": "우선순위 큐 탭 템플릿 — 투자대기(candidates.csv) 표와 구분·태그 3축 필터, 열 분류 범례",
+   "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
+   "근거": "web/templates/queue.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
+   "파일": "queue.html",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "web/templates/stocks.html",
+   "의미": "종목 표 탭 템플릿 — sheet_export 전 열 표(핵심·사람 값·계산 값·전체 묶음, 검색)와 미분류 열 경고 자리",
+   "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
+   "근거": "web/templates/stocks.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
+   "파일": "stocks.html",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
+  },
+  {
+   "경로": "web/templates/ops.html",
+   "의미": "운영 캘린더 탭 템플릿 — loop_health 루틴 표·확인 불가·run_summary 파이프라인 요약(터진 층·NG 층)",
+   "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
+   "근거": "web/templates/ops.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
+   "파일": "ops.html",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-09-30",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

@@ -1,0 +1,405 @@
+"""`tools/build_web_dash.py`(웹 대시보드 렌더러, W1-1)를 검사한다.
+
+★ 왜 (2026-09-30)
+  웹은 「보는 곳」이라 틀린 값이나 낡은 값을 조용히 보이면 안 되고, 포지션은 애초에 올리지 않는다(설계도 §5 결정 ②).
+  여기서는 입력 계약(§2-1) · 검사(§2-3) · 캐시·빌드 표시(§17 ⑨)가 코드로 지켜지는지를 본다.
+
+  ① 자체검사 통과 · 실제 레포 입력이 계약을 통과
+  ② 실제 입력의 **모든 열**이 사람 · 계산 · 수집 · 식별로 분류돼 있다 — 분류표에 없는 열은 「미분류」로 보이고 계산으로 치지 않는다
+  ③ 개요 타일 숫자(data-measure)는 입력에서 따로 센 값과 같다 — 종목 수는 고유 티커
+  ④ 실패: 파일 없음 · 빈 파일 · 필수 열 없음 · 기준일 없음 · 유니버스와 종목 표 티커 불일치
+  ⑤ 경고: 새 열은 build.json과 개요 신선도 띠에 남는다 · 낡음은 배지만(빌드 성공)
+  ⑥ kill_status 기준일은 run_summary에서 빌리고 화면에 그 사실을 밝힌다
+  ⑦ build.json의 input_sha는 입력 내용만으로 — 빌드 시각 · 커밋 SHA와 따로
+  ⑧ 관문 표는 입력 파일이 없으면 「미측정」
+  ⑨ 산출물에 포지션 열 · 이메일 · 토큰이 없다 — 입력에 섞여 들어오면 빌드가 멈춘다
+  ⑩ _headers가 페이지 · data/* · build.json을 재검증시킨다
+"""
+
+import csv
+import importlib.util
+import io
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+TOOL = REPO / "tools" / "build_web_dash.py"
+
+_spec = importlib.util.spec_from_file_location("build_web_dash", TOOL)
+assert _spec and _spec.loader
+bw = importlib.util.module_from_spec(_spec)
+sys.modules["build_web_dash"] = bw
+_spec.loader.exec_module(bw)
+
+DAY = date(2026, 9, 30)
+NOW = datetime(2026, 9, 30, 1, 2, 3, tzinfo=timezone.utc)
+
+
+def read_csv(path: Path) -> list[dict]:
+    return list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8-sig"), newline="")))
+
+
+def raw(path: Path) -> str:
+    """CRLF를 그대로 읽는다 — Path.read_text는 줄바꿈을 LF로 바꾼다."""
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return f.read()
+
+
+def measures_in(html: str) -> dict[str, int]:
+    """페이지의 data-measure 값. 같은 키가 여러 번 나오면 모두 같아야 한다."""
+    seen: dict[str, set[str]] = {}
+    for k, v in re.findall(r'data-measure="([^"]+)"[^>]*>(\d+)<', html):
+        seen.setdefault(k, set()).add(v)
+    assert all(len(v) == 1 for v in seen.values()), seen
+    return {k: int(next(iter(v))) for k, v in seen.items()}
+
+
+@pytest.fixture
+def fixture_root(tmp_path: Path) -> Path:
+    root = tmp_path / "repo"
+    bw.make_fixture(root, DAY)
+    return root
+
+
+@pytest.fixture(scope="module")
+def real_build(tmp_path_factory) -> tuple[Path, dict]:
+    out = tmp_path_factory.mktemp("dist")
+    meta = bw.build(REPO, out, DAY, NOW)
+    return out, meta
+
+
+# ① ──────────────────────────────────────────────────────────────────────
+def test_self_test_passes():
+    r = subprocess.run([sys.executable, str(TOOL), "--self-test"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "NG 0" in r.stdout
+
+
+def test_real_repo_check_passes():
+    r = subprocess.run([sys.executable, str(TOOL), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_real_build_writes_everything(real_build):
+    out, meta = real_build
+    for rel in ["index.html", "build.json", "_headers", "data/overview.json", "data/queue.json",
+                "data/stocks.json", "data/ops.json"]:
+        assert (out / rel).is_file(), rel
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert "{{" not in html and "}}" not in html  # 템플릿 자리가 전부 채워졌다
+    assert "매매 신호 아님" in html
+    assert [t for t, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]
+    assert "cdn" not in html.lower() and "<script src" not in html  # 외부 스크립트 없음
+
+
+# ② ──────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("key", ["sheet_export", "candidates"])
+def test_every_real_column_is_classified(key):
+    header = next(csv.reader(io.StringIO(
+        (REPO / bw.INPUTS[key]["path"]).read_text(encoding="utf-8-sig"), newline="")))
+    missing = [c for c in header if bw.column_kind(c) == bw.UNCLASSIFIED]
+    assert missing == [], f"COLUMN_KIND에 근거와 함께 넣어야 할 열: {missing}"
+
+
+def test_every_classification_has_a_reason():
+    kinds = {bw.HUMAN, bw.CALC, bw.COLLECT, bw.IDENT}
+    for col, (kind, why) in bw.COLUMN_KIND.items():
+        assert kind in kinds, col
+        assert why.strip(), f"{col}: 분류 근거가 비었다"
+
+
+def test_human_columns_are_human():
+    # 사람이 매긴 값과 사람 값을 조합한 파생을 헷갈리지 않는다
+    for c in ["판정", "투자점수", "채점일", "목표주가", "논지", "킬기준", "코어상태"]:
+        assert bw.column_kind(c) == bw.HUMAN, c
+    for c in ["매력도", "건전성v2", "건전성v2등급", "킬상태", "태그"]:
+        assert bw.column_kind(c) == bw.CALC, c
+
+
+def test_unknown_column_shows_as_unclassified_not_calc(fixture_root, tmp_path):
+    p = fixture_root / bw.INPUTS["sheet_export"]["path"]
+    rows = list(csv.reader(io.StringIO(p.read_text(encoding="utf-8-sig"), newline="")))
+    rows[0].append("수수께끼열")
+    for r in rows[1:]:
+        r.append("?")
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\r\n").writerows(rows)
+    p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    th = re.search(r'<th class="([^"]*)" data-col="수수께끼열"[^>]*>(.*?)</th>', html, re.S)
+    assert th, "새 열이 종목 표에 없다"
+    assert "k-unclassified" in th.group(1) and "미분류" in th.group(2)
+    assert "k-calc" not in th.group(1)
+    assert "미분류 열 1개" in html
+    stocks = json.loads((tmp_path / "d" / "data" / "stocks.json").read_text(encoding="utf-8"))
+    assert stocks["columns"]["수수께끼열"] == "미분류"
+
+
+# ③ ──────────────────────────────────────────────────────────────────────
+def test_overview_measures_match_inputs(real_build):
+    out, meta = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+
+    q = REPO / "ops" / "quant"
+    uni = {r["ticker"] for r in read_csv(q / "universe_generated.csv")}
+    cand = read_csv(q / "candidates.csv")
+    kill = read_csv(q / "kill_status.csv")
+    health = read_csv(q / "health_generated.csv")
+    rs = json.loads((q / "run_summary.json").read_text(encoding="utf-8"))
+    lh = json.loads((REPO / "ops" / "ledgers" / "loop_health.json").read_text(encoding="utf-8"))
+    ch = read_csv(REPO / "ops" / "signals" / "local_change_events.csv")
+
+    expect = {"universe.n": len(uni), "queue.n": len({r["티커"] for r in cand}),
+              "kill.fired": len({r["ticker"] for r in kill if r["status"] == "발동"}),
+              "routine.n": len(lh["루틴"])}
+    for axis in ["조정", "저평가", "추세"]:
+        expect[f"queue.tag.{axis}"] = len({r["티커"] for r in cand if axis in r["태그"]})
+    expect["queue.tag.기타"] = len({r["티커"] for r in cand
+                                  if not any(a in r["태그"] for a in ["조정", "저평가", "추세"])})
+    for st, n in Counter(r["status"] for r in kill).items():
+        expect[f"kill.status.{st}"] = n
+    for g, n in Counter((r["grade_v2"] or "없음") for r in health if r["ticker"] in uni).items():
+        expect[f"health.grade.{g}"] = n
+    for k in ("ok", "ng", "died", "ran", "skipped", "steps"):
+        expect[f"pipeline.{k}"] = rs[k]
+    for st, n in Counter(r["상태"] for r in lh["루틴"]).items():
+        expect[f"routine.{st}"] = n
+    last = max(r["run_date"] for r in ch)
+    expect["changes.latest"] = sum(1 for r in ch if r["run_date"] == last)
+
+    for k, v in expect.items():
+        assert shown.get(k) == v, f"{k}: 화면 {shown.get(k)} · 입력 {v}"
+    assert set(shown) <= set(meta["measures"]), "화면에 계산표에 없는 숫자가 있다"
+    assert meta["universe_n"] == len(uni)
+
+
+def test_universe_counts_unique_tickers(fixture_root):
+    u = fixture_root / bw.INPUTS["universe"]["path"]
+    text = raw(u)
+    first_row = text.split("\r\n")[1]
+    u.write_text(text + first_row + "\r\n", encoding="utf-8-sig", newline="")
+    meta = bw.build(fixture_root, None, DAY)
+    assert meta["universe_n"] == 3
+    assert meta["inputs"]["universe"]["rows"] == 4
+
+
+# ④ ──────────────────────────────────────────────────────────────────────
+def _fails(root: Path) -> str:
+    with pytest.raises(bw.BuildError) as e:
+        bw.build(root, None, DAY)
+    return str(e.value)
+
+
+def test_missing_file_fails(fixture_root):
+    (fixture_root / bw.INPUTS["candidates"]["path"]).unlink()
+    assert "입력 파일이 없다" in _fails(fixture_root)
+
+
+def test_empty_file_fails(fixture_root):
+    (fixture_root / bw.INPUTS["kill_status"]["path"]).write_bytes(b"")
+    assert "빈 파일" in _fails(fixture_root)
+
+
+def test_header_only_fails(fixture_root):
+    p = fixture_root / bw.INPUTS["changes"]["path"]
+    p.write_text("run_date,ticker,event\r\n", encoding="utf-8-sig", newline="")
+    assert "데이터 행이 없다" in _fails(fixture_root)
+
+
+def test_missing_required_column_fails(fixture_root):
+    p = fixture_root / bw.INPUTS["candidates"]["path"]
+    p.write_text(p.read_text(encoding="utf-8-sig").replace("태그", "tag", 1), encoding="utf-8-sig", newline="")
+    assert "필수 열" in _fails(fixture_root)
+
+
+def test_missing_json_key_fails(fixture_root):
+    p = fixture_root / bw.INPUTS["run_summary"]["path"]
+    d = json.loads(p.read_text(encoding="utf-8"))
+    del d["measured_on"]
+    p.write_text(json.dumps(d), encoding="utf-8")
+    assert "필수 열" in _fails(fixture_root)
+
+
+def test_missing_date_fails(fixture_root):
+    p = fixture_root / bw.INPUTS["sheet_export"]["path"]
+    rows = read_csv(p)
+    header = list(rows[0])
+    for r in rows:
+        r["가격일"] = ""
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, header, lineterminator="\r\n")
+    w.writeheader()
+    w.writerows(rows)
+    p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+    assert "기준일" in _fails(fixture_root)
+
+
+def test_universe_mismatch_fails(fixture_root):
+    p = fixture_root / bw.INPUTS["universe"]["path"]
+    p.write_text(p.read_text(encoding="utf-8-sig") + "ZZZ,Z,infra,active,2026-09-30\r\n",
+                 encoding="utf-8-sig", newline="")
+    msg = _fails(fixture_root)
+    assert "고유 티커가 다르다" in msg and "ZZZ" in msg
+
+
+def test_no_hardcoded_ticker_counts():
+    src = TOOL.read_text(encoding="utf-8")
+    for n in ("69", "85", "16"):
+        assert not re.search(rf"==\s*{n}\b", src), f"하드코딩된 종목 수 {n}"
+
+
+# ⑤ ──────────────────────────────────────────────────────────────────────
+def test_new_column_is_warning_in_build_json_and_band(fixture_root, tmp_path):
+    p = fixture_root / bw.INPUTS["kill_status"]["path"]
+    lines = raw(p).split("\r\n")
+    lines = [lines[0] + ",new_metric"] + [ln + ",1" for ln in lines[1:] if ln]
+    p.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8-sig", newline="")
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert meta["inputs"]["kill_status"]["new_cols"] == ["new_metric"]
+    assert any("새 열" in w and "kill_status" in w for w in meta["warnings"])
+    saved = json.loads((tmp_path / "d" / "build.json").read_text(encoding="utf-8"))
+    assert saved["warnings"] == meta["warnings"]
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    band = html.split("결정 요약")[0]
+    assert "새 열" in band and "kill_status" in band
+
+
+def test_known_columns_are_not_new(real_build):
+    _, meta = real_build
+    assert all(i["new_cols"] == [] for i in meta["inputs"].values()), \
+        {k: i["new_cols"] for k, i in meta["inputs"].items() if i["new_cols"]}
+
+
+def test_stale_is_badge_not_failure(fixture_root, tmp_path):
+    later = date.fromordinal(DAY.toordinal() + bw.STALE_DAYS)
+    meta = bw.build(fixture_root, tmp_path / "d", later, NOW)
+    assert all(i["stale"] for i in meta["inputs"].values())
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert html.count('class="badge stale"') >= len(bw.INPUTS)
+    fresh = bw.build(fixture_root, None, date.fromordinal(later.toordinal() - 1))
+    assert not any(i["stale"] for i in fresh["inputs"].values())
+
+
+def test_missing_health_ticker_is_listed(fixture_root, tmp_path):
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert any("CCC" in w for w in meta["warnings"])
+    assert "CCC" in (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+
+
+# ⑥ ──────────────────────────────────────────────────────────────────────
+def test_kill_date_is_borrowed_and_said(real_build):
+    out, meta = real_build
+    rs = json.loads((REPO / "ops" / "quant" / "run_summary.json").read_text(encoding="utf-8"))
+    assert meta["inputs"]["kill_status"]["asof"] == rs["measured_on"]
+    html = (out / "index.html").read_text(encoding="utf-8")
+    li = re.search(r'<li class="fresh[^"]*" data-input="kill_status">(.*?)</li>', html, re.S).group(1)
+    assert "(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)" in li
+
+
+# ⑦ ──────────────────────────────────────────────────────────────────────
+def test_input_sha_depends_on_inputs_only(fixture_root, tmp_path):
+    a = bw.build(fixture_root, tmp_path / "a", DAY, NOW)
+    b = bw.build(fixture_root, tmp_path / "b", date(2027, 1, 1), datetime(2027, 1, 1, tzinfo=timezone.utc))
+    assert a["input_sha"] == b["input_sha"]
+    assert a["built_at"] != b["built_at"]
+    assert {"built_at", "git_sha", "input_sha"} <= set(a)
+
+    p = fixture_root / bw.INPUTS["changes"]["path"]
+    p.write_text(p.read_text(encoding="utf-8-sig") + "2026-09-30,BBB,하나 더\r\n",
+                 encoding="utf-8-sig", newline="")
+    c = bw.build(fixture_root, None, DAY)
+    assert c["input_sha"] != a["input_sha"]
+
+
+def test_build_json_shows_on_page(real_build):
+    out, meta = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert meta["built_at"] in html
+    assert meta["input_sha"][:12] in html
+    if meta["git_sha"]:
+        assert meta["git_sha"][:12] in html
+
+
+# ⑧ ──────────────────────────────────────────────────────────────────────
+def test_gate_unmeasured_without_inputs(fixture_root, tmp_path):
+    # 합성 입력에는 assets.jsonl · routines.json · manual_time_log.csv가 없다
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    gates = json.loads((tmp_path / "d" / "data" / "overview.json").read_text(encoding="utf-8"))["gates"]
+    by = {g["label"]: g["verdict"] for g in gates}
+    assert by["의미 빈칸 자산"] == "미측정"
+    assert by["증거 없음 · 사유 미기재"] == "미측정"
+    assert by["주간 손작업 시간(기계적)"] == "미측정"
+    assert by["밀림 · 임박 루틴"] == "통과"  # loop_health는 있다
+
+
+# ⑨ ──────────────────────────────────────────────────────────────────────
+def test_no_position_columns_in_real_output(real_build):
+    out, _ = real_build
+    outputs = {str(p.relative_to(out)): p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file()}
+    assert bw.forbidden_findings(outputs) == []
+    bad = {c.lower() for c in bw.FORBIDDEN_COLUMNS}
+    for rel, text in outputs.items():
+        if rel.endswith(".json"):
+            keys = bw._json_keys(json.loads(text), set())
+            assert not {k.lower() for k in keys} & bad, rel
+    html = outputs["index.html"]
+    cols = set(re.findall(r'data-col="([^"]*)"', html))
+    assert not {c.lower() for c in cols} & bad
+
+
+def test_position_column_in_input_stops_build(fixture_root):
+    p = fixture_root / bw.INPUTS["sheet_export"]["path"]
+    lines = raw(p).split("\r\n")
+    lines = [lines[0] + ",보유수량"] + [ln + ",10" for ln in lines[1:] if ln]
+    p.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8-sig", newline="")
+    with pytest.raises(bw.BuildError, match="보유수량"):
+        bw.build(fixture_root, fixture_root / "dist", DAY, NOW)
+    assert not (fixture_root / "dist").exists()
+
+
+def test_email_in_input_stops_build(fixture_root):
+    p = fixture_root / bw.INPUTS["changes"]["path"]
+    p.write_text(p.read_text(encoding="utf-8-sig") + "2026-09-30,AAA,someone@example.com 메모\r\n",
+                 encoding="utf-8-sig", newline="")
+    with pytest.raises(bw.BuildError, match="이메일"):
+        bw.build(fixture_root, fixture_root / "dist", DAY, NOW)
+
+
+def test_positions_file_is_not_an_input():
+    for spec in bw.INPUTS.values():
+        assert "position" not in spec["path"].lower()
+    src = TOOL.read_text(encoding="utf-8")
+    assert "positions_export.csv" not in src
+
+
+# ⑩ ──────────────────────────────────────────────────────────────────────
+def test_headers_revalidate_data(real_build):
+    out, _ = real_build
+    text = (out / "_headers").read_text(encoding="utf-8")
+    blocks = {}
+    cur = None
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        if not line.startswith(" "):
+            cur = line.strip()
+            blocks[cur] = []
+        else:
+            blocks[cur].append(line.strip())
+    for path in ["/", "/index.html", "/build.json", "/data/*"]:
+        assert "Cache-Control: no-cache" in blocks.get(path, []), path
+
+
+def test_dist_is_gitignored():
+    r = subprocess.run(["git", "-C", str(REPO), "check-ignore", "-q", "web/dist/index.html"])
+    assert r.returncode == 0, "web/dist/는 커밋하지 않는다(.gitignore)"
