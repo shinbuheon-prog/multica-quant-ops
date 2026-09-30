@@ -1,0 +1,284 @@
+# 웹 대시보드를 Cloudflare Pages에 배포한다 (W1-2, 2026-09-30).
+#
+# ★ 설계: docs/AI투자시스템_3층구조_설계도_20260929.md §3-2(워크플로) · §3-3(비공개 확인) · §17 ⑦(성공 조건 · 중복 방지)
+#
+# ★ 하는 일
+#   체크아웃 → 오늘(UTC) → 입력 검사(--check) → 입력 해시 → (직전 배포와 같으면 여기서 끝)
+#   → 빌드 → **배포 전 공개 확인** → 배포 → 배포 후 비공개 확인
+#
+# ★ 정해 둔 것
+#   · run-pipeline이 **success**로 끝났고 **main**에서 돈 회차에만 뜬다. 실패한 파이프라인의 산출물은
+#     올리지 않는다(§17 ⑦). 수동 실행·push·예약도 main일 때만 배포한다 — 다른 브랜치의 코드가 운영 주소를
+#     덮지 못한다.
+#   · workflow_run은 「파이프라인이 성공으로 끝났다」는 **신호**이고, 올라가는 내용은 job이 시작할 때의
+#     main HEAD다(다른 트리거와 같다). 실패한 파이프라인은 산출물을 커밋하지 않고(run-pipeline.yml의
+#     커밋 단계는 앞 단계가 성공했을 때만 돈다), 올리기 전에 입력 검사(--check)가 한 번 더 막는다. 그 회차가
+#     푸시한 커밋 하나에 묶어 올리려면 run-pipeline이 푸시한 SHA를 알려 줘야 한다 — 설계도 §3-6 「알려진 한계」.
+#   · 같은 입력이면 빌드·배포를 건너뛴다. 「직전 배포」는 Actions 캐시의 표식으로 안다 — 운영 주소는
+#     Access 뒤라 build.json을 인증 없이 읽을 수 없다. 표식은 **배포와 두 확인이 모두 통과한 뒤에만** 남기므로,
+#     확인에 실패한 입력은 다음 회차에 다시 시도된다.
+#   · 표식은 「지금 운영에 올라 있는 것」이어야 한다. 캐시 항목은 지워지지 않는 기록이라, 입력 지문을 키로
+#     쓰면 A→B→A로 되돌렸을 때 A의 옛 키가 적중해 배포를 건너뛰고 B가 계속 운영된다. 그래서 배포마다
+#     **유일한 키**(run_id)로 저장하고, 조회는 접두사(restore-keys)로 **가장 최근 표식**을 복원해 그 안의
+#     지문(입력 해시 · 렌더러 해시 · UTC 날짜)이 지금과 같은지 비교한다. 동시 실행은 concurrency가 줄 세운다.
+#   · 입력 해시에는 빌드 시각·커밋 SHA가 없다(build_web_dash.py의 input_sha). 그런데 렌더러·템플릿만
+#     바뀌면 입력은 그대로여도 화면이 달라진다 — 그래서 표식 지문에 렌더러·템플릿 해시를 함께 넣는다.
+#   · 비공개 확인은 **배포 앞뒤로 두 번** 한다. 인증 없이 운영 주소를 쳐서 200이면 실패, 302/401/403이면
+#     통과, 그 밖은 실패다(§3-3). 앞의 확인이 200이면 **배포하지 않는다** — Access가 꺼진 채 데이터를 올려
+#     공개 상태로 두지 않기 위해서다. 뒤의 확인은 배포가 Access를 건드리지 않았음을 다시 본다.
+#     확인을 못 한 것(네트워크 오류)도 통과가 아니다.
+#   · **낡음 고정 방지(예약).** 화면의 「낡음」·「n일 전」은 빌드한 날을 기준으로 잰다. 입력이 안 바뀌거나
+#     파이프라인이 멈추면 같은 화면이 그대로 남아 그 표시가 얼어붙는다. 그래서 하루 1회 예약을 두고 표식
+#     지문에 UTC 날짜를 넣었다 — 입력이 같아도 **날짜가 바뀌면 다시 배포**하고, 같은 날 겹친 트리거는 건너뛴다.
+#     (입력이 바뀌면 날짜와 상관없이 배포한다. 지문의 날짜가 더하는 것은 「변화 없는 날의 하루 1회 갱신」뿐이다.)
+#     ★ Actions 분량을 확인한 뒤 이 예약(on.schedule)의 유지 여부를 정한다 — 지우면 지문의 날짜만 남고
+#       나머지는 그대로 돈다.
+#   · 값(Secret · Variable)은 로그에 찍지 않는다. Secret은 쓰는 단계의 env에만 넣고, run 본문에 ${{ }}를
+#     쓰지 않으며, curl 오류 출력은 버리고 상태 코드만 남긴다.
+#     (wrangler는 배포 결과로 프로젝트 이름·미리보기 주소를 스스로 출력한다 — 그것은 막지 못한다.)
+#   · push는 main만 본다. 미리보기 배포로 운영 주소를 덮지 않는다.
+#
+# ★ 하지 않는 것
+#   · 레포에 아무것도 쓰지 않는다(permissions: contents read). web/dist/는 커밋하지 않는다(.gitignore).
+#   · 포지션·시트 로그를 읽지 않는다 — 렌더러가 읽는 입력만 올라간다.
+name: Deploy web
+
+on:
+  workflow_run:
+    workflows: ["Run pipeline"]
+    types: [completed]
+  # 하루 1회 — 21:30 UTC 시세 수집 뒤, 목요일 22:00 UTC run-pipeline 앞뒤와 겹치지 않게 23:17 UTC.
+  # 분량 확인 뒤 유지 여부 결정(머리 주석 「낡음 고정 방지」).
+  schedule:
+    - cron: "17 23 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "tools/build_web_dash.py"
+      - "web/**"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "직전 배포와 입력이 같아도 다시 배포한다 (첫 배포 · 비공개 확인 시험용)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# 배포를 겹쳐 돌리지 않는다. 진행 중인 배포는 끊지 않고(끊으면 반쯤 올라간 채 남는다) 다음 것을 줄 세운다.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # workflow_run: 파이프라인이 success로 끝난 main 회차만. 그 밖(push·수동·예약): main일 때만.
+    if: >-
+      (github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_branch == 'main')
+      || (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 값은 찍지 않고 이름만 말한다. 비어 있으면 여기서 멈춘다 — 배포 단계에서야 알면 빌드가 헛돈다.
+      - name: 배포 설정이 채워져 있는지 본다
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+          WEB_DASH_URL: ${{ vars.WEB_DASH_URL }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CF_PAGES_PROJECT WEB_DASH_URL; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::비어 있는 설정:$missing (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+          case "$WEB_DASH_URL" in
+            https://*) ;;
+            *) echo "::error::WEB_DASH_URL은 https://로 시작해야 한다"; exit 1 ;;
+          esac
+
+      # 「오늘」은 한 번만 정한다 — 검사·해시·빌드·표식 지문이 자정을 걸쳐 서로 다른 날을 보지 않게.
+      - name: 오늘(UTC) 정하기
+        id: today
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: 입력 검사 (build_web_dash.py --check)
+        env:
+          TODAY: ${{ steps.today.outputs.today }}
+        run: python3 tools/build_web_dash.py --check --today "$TODAY"
+
+      # build(root, None, today)는 아무것도 쓰지 않고 meta만 돌려준다 — 빌드 전에 해시를 얻는 길이다.
+      # fingerprint = 입력 해시 · 렌더러 해시 · UTC 날짜. 렌더러·템플릿이 바뀌면 입력이 같아도 다시 배포한다.
+      - name: 입력 해시 계산
+        id: sha
+        env:
+          RENDERER_HASH: ${{ hashFiles('tools/build_web_dash.py', 'web/templates/**') }}
+          TODAY: ${{ steps.today.outputs.today }}
+        run: |
+          input_sha="$(python3 - <<'PY'
+          import sys
+          import os
+          from datetime import date
+          sys.path.insert(0, "tools")
+          import build_web_dash as b
+          print(b.build(b.REPO, None, date.fromisoformat(os.environ["TODAY"]))["input_sha"])
+          PY
+          )"
+          case "$input_sha" in
+            [0-9a-f]*) ;;
+            *) echo "::error::input_sha를 얻지 못했다"; exit 1 ;;
+          esac
+          echo "input_sha=$input_sha" >> "$GITHUB_OUTPUT"
+          echo "renderer=$RENDERER_HASH" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$input_sha.$RENDERER_HASH.$TODAY" >> "$GITHUB_OUTPUT"
+
+      # 가장 최근 표식(= 마지막으로 성공한 배포)을 .deploy-marker/에 복원한다. key는 저장된 적 없는 값이라
+      # 항상 미적중이고, restore-keys 접두사가 가장 최근에 만들어진 표식을 고른다.
+      - name: 직전 배포 표식 복원
+        id: prev
+        uses: actions/cache/restore@v4
+        with:
+          path: .deploy-marker
+          key: web-deployed-v3-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            web-deployed-v3-
+
+      - name: 건너뛸지 정한다
+        id: plan
+        env:
+          FINGERPRINT: ${{ steps.sha.outputs.fingerprint }}
+          FORCE: ${{ inputs.force }}
+          INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
+        run: |
+          last=""
+          if [ -f .deploy-marker/fingerprint.txt ]; then last="$(cat .deploy-marker/fingerprint.txt)"; fi
+          if [ -n "$last" ] && [ "$last" = "$FINGERPRINT" ] && [ "$FORCE" != "true" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "지금 운영 중인 배포와 입력·렌더러·날짜(UTC)가 같아 빌드·배포를 건너뛴다 (input_sha ${INPUT_SHA:0:12})" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 빌드
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
+          TODAY: ${{ steps.today.outputs.today }}
+        run: |
+          python3 tools/build_web_dash.py --today "$TODAY"
+          built="$(python3 -c "import json;print(json.load(open('web/dist/build.json'))['input_sha'])")"
+          if [ "$built" != "$INPUT_SHA" ]; then
+            echo "::error::빌드의 input_sha가 사전 계산과 다르다 — 입력이 도중에 바뀌었다"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.deploy == 'true'
+        with:
+          node-version: "20"
+
+      # 배포 앞의 공개 확인 — 인증 없이 운영 주소를 쳐서 200이면 **배포하지 않고** 실패한다.
+      # Access가 꺼진 채 데이터를 올리면 그 순간부터 공개다. 302/401/403만 통과(그 밖·연결 실패도 통과 아님).
+      # 응답 머리(Location 등)와 주소는 찍지 않는다 — 상태 코드만 본다. 000(연결 실패)만 재시도한다.
+      - name: 배포 전 공개 확인 (인증 없이 curl -sI)
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          WEB_DASH_URL: ${{ vars.WEB_DASH_URL }}
+        run: |
+          code=000
+          for attempt in 1 2 3; do
+            code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_DASH_URL" 2>/dev/null || true)"
+            if [ "$code" != "000" ]; then break; fi
+            echo "응답을 받지 못했다 ($attempt/3)"
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          case "$code" in
+            302|401|403)
+              echo "배포 전 확인 통과 — 인증 없는 요청이 $code 로 막혀 있다"
+              ;;
+            200)
+              echo "::error::배포 전 확인 실패 — 인증 없이 200이 왔다. Cloudflare Access가 꺼져 있다. 배포하지 않는다"
+              exit 1
+              ;;
+            *)
+              echo "::error::배포 전 확인 실패 — 예상 밖의 응답 $code (302/401/403이어야 통과, 확인하지 못한 것은 통과가 아니다). 배포하지 않는다"
+              exit 1
+              ;;
+          esac
+
+      # 3회 재시도(refresh-daily-prices.yml 관례). --branch main = 운영 배포.
+      - name: 배포 (wrangler pages deploy)
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          for attempt in 1 2 3; do
+            if npx --yes wrangler@4 pages deploy web/dist --project-name "$CF_PAGES_PROJECT" --branch main --commit-dirty=true; then
+              exit 0
+            fi
+            echo "배포 실패 ($attempt/3)"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 10)); fi
+          done
+          echo "::error::wrangler pages deploy가 3회 모두 실패했다"
+          exit 1
+
+      # 배포 뒤의 비공개 확인 — 위와 같은 판정. 200이면 Access가 꺼진 것 → 실패. 302/401/403만 통과.
+      - name: 배포 후 비공개 확인 (인증 없이 curl -sI)
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          WEB_DASH_URL: ${{ vars.WEB_DASH_URL }}
+        run: |
+          code=000
+          for attempt in 1 2 3; do
+            code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_DASH_URL" 2>/dev/null || true)"
+            if [ "$code" != "000" ]; then break; fi
+            echo "응답을 받지 못했다 ($attempt/3)"
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          case "$code" in
+            302|401|403)
+              echo "비공개 확인 통과 — 인증 없는 요청이 $code 로 막혔다"
+              ;;
+            200)
+              echo "::error::비공개 확인 실패 — 인증 없이 200이 왔다. Cloudflare Access가 꺼져 있다. 방금 배포한 화면이 공개 상태일 수 있다"
+              exit 1
+              ;;
+            *)
+              echo "::error::비공개 확인 실패 — 예상 밖의 응답 $code (302/401/403이어야 통과, 확인하지 못한 것은 통과가 아니다)"
+              exit 1
+              ;;
+          esac
+
+      # 여기까지 왔다 = 배포와 비공개 확인이 둘 다 통과했다. 그때만 표식을 남긴다.
+      - name: 배포 표식 남기기
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          FINGERPRINT: ${{ steps.sha.outputs.fingerprint }}
+          INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
+        run: |
+          mkdir -p .deploy-marker
+          echo "$FINGERPRINT" > .deploy-marker/fingerprint.txt
+          echo "배포·비공개 확인 통과 (input_sha ${INPUT_SHA:0:12})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 표식 저장
+        if: steps.plan.outputs.deploy == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .deploy-marker
+          key: web-deployed-v3-${{ github.run_id }}-${{ github.run_attempt }}
