@@ -449,20 +449,58 @@ def compute_measures(got: dict[str, Input]) -> dict[str, int]:
     return m
 
 
+# 코어 = status가 「편입」·「보유」인 것만이다 — fundamentals_pipeline/s9ac_core_screen.py의 CORE_STATUS와 같은 정의.
+# 사람은 관찰 · 대기 종목도 같은 파일에 적는다. 행 수(22)를 코어로 세면 코어가 아닌 것이 코어로 보인다(그쪽에서
+# 이미 한 번 잡은 버그). 시험이 두 정의가 같은지 그 파일에서 읽어 맞댄다.
+CORE_STATUS = ("편입", "보유")
+KNOWN_STATUS = CORE_STATUS + ("대기", "관찰", "제외")     # 그쪽이 아는 값. 빈 값도 허용(미기재)
+NO_STATUS = "미기재"
+
+
+def core_status_map(rows: list[dict]) -> dict[str, str]:
+    """티커 → status. 같은 티커가 겹치면 마지막 행이 이긴다(s9ac의 read_by_ticker와 같은 규칙)."""
+    out: dict[str, str] = {}
+    for r in rows:
+        t = (r.get("ticker") or "").strip()
+        if t:
+            out[t] = (r.get("status") or "").strip()
+    return out
+
+
+def status_order(present: set[str]) -> list[str]:
+    """화면·계산 순서: 코어 값 → 나머지 아는 값 → 미기재 → 정의 밖 값(가나다)."""
+    known = [x for x in KNOWN_STATUS if x in present]
+    other = sorted(present - set(KNOWN_STATUS) - {NO_STATUS})
+    return known + ([NO_STATUS] if NO_STATUS in present else []) + other
+
+
+def core_statuses(opt: dict[str, Input | None]) -> dict[str, str] | None:
+    """티커 → status(미기재는 「미기재」). 못 읽은 입력이면 None."""
+    inp = opt.get("core_watch")
+    if not inp:
+        return None
+    return {t: (st or NO_STATUS) for t, st in core_status_map(inp.rows).items()}
+
+
 def funnel_sets(got: dict[str, Input], opt: dict[str, Input | None]) -> dict[str, set[str] | None]:
     """퍼널 단계별 고유 티커 집합. 못 읽은 선택 입력은 None(0이 아니다 — 「입력 없음」과 「0종목」을 섞지 않는다).
 
+    core = 편입·보유, core_other = 그 밖의 status(대기 · 관찰 · 제외 · 미기재 · 정의 밖) — 분류에 세지 않는다.
     티커는 문자열 그대로 센다 — 도쿄·서울 코드의 앞자리 0(`009540`)을 숫자로 바꾸지 않는다.
     """
     def ts(k: str) -> set[str] | None:
         return tickers(opt[k].rows, "ticker") if opt.get(k) else None
+    cs = core_statuses(opt)
     return {"universe": tickers(got["universe"].rows, "ticker"),
-            "core": ts("core_watch"), "priceonly": ts("priceonly"), "deep": ts("deep_index")}
+            "core": None if cs is None else {t for t, st in cs.items() if st in CORE_STATUS},
+            "core_other": None if cs is None else {t for t, st in cs.items() if st not in CORE_STATUS},
+            "priceonly": ts("priceonly"), "deep": ts("deep_index")}
 
 
 def funnel_measures(got: dict[str, Input], opt: dict[str, Input | None]) -> dict[str, int]:
     """퍼널 띠의 숫자. 읽지 못한 단계의 키는 **만들지 않는다**(화면은 「—」).
 
+    코어 = status가 편입·보유인 고유 티커 · 상태 분포 = 티커별 status(대기 · 관찰은 분류에 세지 않는다).
     등록 = 유니버스 ∪ 가격전용 — 가격전용은 유니버스에 없는 종목이라 유니버스만으로는 등록을 다 못 센다.
     분류 = (코어 ∪ 가격전용) ∩ 등록 · 미분류 = 등록 − 분류. 분모가 가격전용에 기대므로 두 명단이 다 있어야 잰다.
     """
@@ -470,8 +508,12 @@ def funnel_measures(got: dict[str, Input], opt: dict[str, Input | None]) -> dict
     uni, core, po, deep = sets["universe"], sets["core"], sets["priceonly"], sets["deep"]
     assert uni is not None
     m: dict[str, int] = {"funnel.universe": len(uni)}
-    if core is not None:
+    cs = core_statuses(opt)
+    if core is not None and cs is not None:
         m["funnel.core"] = len(core)
+        m["funnel.core.excluded"] = len(sets["core_other"] or set())
+        for st in status_order(set(cs.values())):
+            m[f"funnel.core.status.{st}"] = sum(1 for v in cs.values() if v == st)
     if po is not None:
         m["funnel.priceonly"] = len(po)
     if deep is not None:
@@ -487,18 +529,31 @@ def funnel_measures(got: dict[str, Input], opt: dict[str, Input | None]) -> dict
 
 
 def funnel_warnings(got: dict[str, Input], opt: dict[str, Input | None]) -> list[str]:
-    """코어 명단이 등록 밖 티커를 가리키면 경고 — 분류 숫자가 분모 밖 종목을 세지 않게 알린다.
+    """코어 명단의 이상을 경고로 남긴다 — 정의 밖 status · 겹친 티커 · 등록 밖 코어.
 
     심층분석 승인은 누적이라 등록과의 교집합을 계산하지 않는다 — 등록에서 빠진 종목도 승인 수에 그대로 든다.
     """
+    out: list[str] = []
+    inp = opt.get("core_watch")
+    if inp:
+        path = OPTIONAL_INPUTS["core_watch"]["path"]
+        cs = core_statuses(opt) or {}
+        strange = sorted({v for v in cs.values() if v not in KNOWN_STATUS and v != NO_STATUS})
+        if strange:
+            who = sorted(t for t, v in cs.items() if v in strange)
+            out.append(f"{path}: 정의 밖 status 값 {strange} ({len(who)}종목 {who}) — 코어에 세지 않는다"
+                       f"(아는 값: {' · '.join(KNOWN_STATUS)})")
+        tks = [(r.get("ticker") or "").strip() for r in inp.rows if (r.get("ticker") or "").strip()]
+        dup = sorted({t for t in tks if tks.count(t) > 1})
+        if dup:
+            out.append(f"{path}: 티커가 겹치는 행 {dup} — 마지막 행의 status를 쓴다")
     sets = funnel_sets(got, opt)
     uni, po, core = sets["universe"], sets["priceonly"], sets["core"]
-    if uni is None or po is None or core is None:
-        return []
-    extra = sorted(core - (uni | po))
-    if not extra:
-        return []
-    return [f"코어 명단에 등록(유니버스 ∪ 가격전용) 밖 티커 {len(extra)}개 {extra} — 분류에서는 뺀다(코어 수에는 든다)"]
+    if uni is not None and po is not None and core is not None:
+        extra = sorted(core - (uni | po))
+        if extra:
+            out.append(f"코어 명단에 등록(유니버스 ∪ 가격전용) 밖 티커 {len(extra)}개 {extra} — 분류에서는 뺀다(코어 수에는 든다)")
+    return out
 
 
 def gate_rows(root: Path) -> tuple[list[dict], str | None]:
@@ -649,9 +704,27 @@ def render_funnel(got: dict[str, Input], opt: dict[str, Input | None], why: dict
     else:
         head2 = '<b class="f-num f-na">—</b> <span class="f-miss">코어·가격전용 두 명단이 있어야 잰다</span>'
     core_a = (f'<a href="#stocks-table" data-goto="stocks" data-target="stocks-table">코어 {_num(m, "funnel.core")}</a>')
+    # 코어 = 편입·보유. 대기·관찰 등은 분류에 세지 않는다 — 분포를 옆에 보이고 빠진 종목은 펼쳐서 보인다
+    cs = core_statuses(opt)
+    core_dist = core_out = ""
+    if cs is not None:
+        order = status_order(set(cs.values()))
+        parts = [f'<span class="f-out">{esc(st)} {_num(m, f"funnel.core.status.{st}")}</span>' if st not in CORE_STATUS
+                 else f'{esc(st)} {_num(m, f"funnel.core.status.{st}")}' for st in order]
+        left = [esc(st) for st in order if st not in CORE_STATUS]
+        note = f' <span class="f-out">— 분류에 세지 않음: {"·".join(left)}</span>' if left else ""
+        core_dist = f'<div class="f-dist">상태 {" · ".join(parts)}{note}</div>'
+        if left:
+            rank = {st: i for i, st in enumerate(order)}
+            items = "".join(
+                f'<li><code>{esc(t)}</code> {esc(names.get(t) or "—")} <span class="muted">· {esc(cs[t])}</span></li>'
+                for t in sorted(sets["core_other"] or set(), key=lambda t: (rank[cs[t]], t)))
+            core_out = (f'<details class="f-list"><summary>분류에서 빠진 코어 명단 {_num(m, "funnel.core.excluded")}종목 '
+                        f'({"·".join(left)})</summary><ul>{items}</ul></details>')
     s2 = ('<li class="stage" data-stage="classified">'
           f'<div class="f-head"><span class="f-name">분류</span> {head2}</div>'
           f'<div class="f-sub">{core_a} · 가격전용 {_num(m, "funnel.priceonly")}</div>'
+          + core_dist + core_out
           + _tlist(f'가격전용 {_num(m, "funnel.priceonly")}종목 목록', sets["priceonly"], names)
           + _src_line(*o["core_watch"], today) + _src_line(*o["priceonly"], today) + '</li>')
 
@@ -1049,7 +1122,7 @@ def make_fixture(root: Path, asof: date) -> None:
            "확인불가": []})
     # 선택 입력 — 가격전용 「0056」은 앞자리 0이 살아 있어야 하는 코드
     wcsv(OPTIONAL_INPUTS["core_watch"]["path"], ["ticker", "status", "since", "memo"],
-         [["AAA", "편입", d, ""], ["BBB", "대기", d, ""]])
+         [["AAA", "편입", d, ""], ["BBB", "대기", d, ""], ["CCC", "보유", d, ""]])
     wcsv(OPTIONAL_INPUTS["priceonly"]["path"], ["ticker", "name", "name_ko", "ref_price_date"],
          [["0056", "Yuanta High Dividend", "원타 고배당", d]])
     wcsv(OPTIONAL_INPUTS["deep_index"]["path"], ["ticker", "analyzed_on", "skill_score"],

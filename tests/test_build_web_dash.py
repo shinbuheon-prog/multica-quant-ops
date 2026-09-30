@@ -495,14 +495,31 @@ def read_tickers(root: Path, key: str) -> set[str]:
     return {r["ticker"].strip() for r in read_csv(root / bw.OPTIONAL_INPUTS[key]["path"]) if r["ticker"].strip()}
 
 
+CORE_DEF = {"편입", "보유"}      # s9ac_core_screen.py의 CORE_STATUS — 아래 시험이 그 파일에서 읽어 맞댄다
+
+
+def core_status_by_ticker(root: Path) -> dict[str, str]:
+    """core_watch.csv를 직접 읽은 티커 → status(빈 값은 「미기재」). 겹치면 마지막 행이 이긴다."""
+    out: dict[str, str] = {}
+    for r in read_csv(root / bw.OPTIONAL_INPUTS["core_watch"]["path"]):
+        if r["ticker"].strip():
+            out[r["ticker"].strip()] = r["status"].strip() or "미기재"
+    return out
+
+
 def funnel_expect(root: Path) -> dict[str, int]:
     uni = {r["ticker"] for r in read_csv(root / bw.INPUTS["universe"]["path"])}
-    core, po, deep = (read_tickers(root, k) for k in OPT_KEYS)
+    st = core_status_by_ticker(root)
+    core = {t for t, v in st.items() if v in CORE_DEF}
+    po, deep = read_tickers(root, "priceonly"), read_tickers(root, "deep_index")
     reg = uni | po
     cls = (core | po) & reg
-    return {"funnel.universe": len(uni), "funnel.core": len(core), "funnel.priceonly": len(po),
-            "funnel.approved": len(deep), "funnel.registered": len(reg), "funnel.classified": len(cls),
-            "funnel.unclassified": len(reg - cls)}
+    out = {"funnel.universe": len(uni), "funnel.core": len(core), "funnel.core.excluded": len(st) - len(core),
+           "funnel.priceonly": len(po), "funnel.approved": len(deep), "funnel.registered": len(reg),
+           "funnel.classified": len(cls), "funnel.unclassified": len(reg - cls)}
+    for v, n in Counter(st.values()).items():
+        out[f"funnel.core.status.{v}"] = n
+    return out
 
 
 def funnel_html(html: str) -> str:
@@ -596,6 +613,9 @@ def test_optional_input_unreadable_is_dash_and_warning_not_failure(fixture_root,
         assert k not in shown and k not in meta["measures"], f"{k}는 0이 아니라 없어야 한다"
     if key != "deep_index":
         assert "funnel.classified" not in shown and "funnel.unclassified" not in shown
+    if key == "core_watch":   # 상태 분포 · 빠진 명단 키도 함께 없다(0이 아니다)
+        assert not [k for k in meta["measures"] if k.startswith("funnel.core")]
+        assert "f-dist" not in funnel_html(html) and "분류에서 빠진 코어" not in funnel_html(html)
     assert f'<code>{spec["path"]}</code> · <span class="f-miss">입력 없음</span>' in funnel_html(html)
     assert "—" in funnel_html(html)
     assert (tmp_path / "d" / "index.html").is_file()
@@ -619,7 +639,8 @@ def test_held_is_always_dash_and_no_position_reading(fixture_root, tmp_path, rea
         html = (out / "index.html").read_text(encoding="utf-8")
         s5 = stage_html(html, "held")
         assert '<b class="f-num f-na">—</b>' in s5 and "data-measure" not in s5
-        assert not any("held" in k or "보유" in k for k in measures_in(html))
+        # 「보유」 단계의 숫자는 없다. (코어 status 값 「보유」의 분포 키 funnel.core.status.보유는 별개다)
+        assert not any("held" in k or k.startswith(("funnel.보유", "보유")) for k in measures_in(html))
     assert all("position" not in sp["path"] and "포지션" not in sp["path"] for sp in bw.OPTIONAL_INPUTS.values())
 
 
@@ -672,7 +693,7 @@ def test_core_outside_registry_is_warned_and_not_classified(fixture_root):
     m = meta["measures"]
     assert any("ZZZ9" in w and "코어" in w and "분류에서는 뺀다" in w for w in meta["warnings"])
     assert m["funnel.classified"] + m["funnel.unclassified"] == m["funnel.registered"]
-    assert m["funnel.core"] == len(read_tickers(fixture_root, "core_watch"))      # 코어 수에는 든다
+    assert m["funnel.core"] == funnel_expect(fixture_root)["funnel.core"]         # 코어 수에는 든다(편입·보유)
 
 
 def test_approved_is_cumulative_no_registry_intersection(fixture_root, tmp_path):
@@ -722,3 +743,94 @@ def test_no_hardcoded_funnel_numbers_in_renderer():
     src = TOOL.read_text(encoding="utf-8")
     body = src.split("def render_funnel")[1].split("def render_overview")[0]
     assert not re.search(r"(?<![\w.#-])\d{2,}(?![\w.%-])", re.sub(r"px|#[0-9a-f]{3,6}", "", body)), "퍼널 렌더러에 숫자 리터럴"
+
+
+# ⑫-b 코어 = 편입·보유 (PR #54 리뷰, 2026-09-30) ─────────────────────────────
+def test_core_definition_matches_s9ac_core_screen():
+    """렌더러의 코어 정의가 코어 워크플로의 CORE_STATUS와 같다 — 한쪽만 바뀌면 화면 숫자가 어긋난다."""
+    src = (REPO / "fundamentals_pipeline" / "s9ac_core_screen.py").read_text(encoding="utf-8")
+    mo = re.search(r"CORE_STATUS\s*=\s*\{([^}]*)\}", src)
+    assert mo, "s9ac_core_screen.py에서 CORE_STATUS를 못 찾았다"
+    assert set(re.findall(r"'([^']+)'", mo.group(1))) == set(bw.CORE_STATUS) == CORE_DEF
+
+
+def test_core_counts_only_active_status_real(real_build):
+    out, meta = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+    rows = read_csv(REPO / bw.OPTIONAL_INPUTS["core_watch"]["path"])
+    st = core_status_by_ticker(REPO)
+    core = {t for t, v in st.items() if v in CORE_DEF}
+    assert len(core) < len({r["ticker"] for r in rows}), "실제 파일에 대기·관찰이 섞여 있어야 이 시험이 의미가 있다"
+    assert shown["funnel.core"] == len(core) == sum(1 for r in rows if r["status"].strip() in CORE_DEF)
+    for v, n in Counter(st.values()).items():
+        assert shown[f"funnel.core.status.{v}"] == n, v
+    assert shown["funnel.core.excluded"] == len(st) - len(core)
+    # 분류 = 코어 + 가격전용(대기·관찰은 안 센다) · 미분류 = 등록 − 분류
+    po = read_tickers(REPO, "priceonly")
+    uni = {r["ticker"] for r in read_csv(REPO / bw.INPUTS["universe"]["path"])}
+    assert shown["funnel.classified"] == len((core | po) & (uni | po))
+    assert shown["funnel.unclassified"] == len(uni | po) - shown["funnel.classified"]
+    assert not [w for w in meta["warnings"] if "정의 밖" in w or "겹치는" in w], meta["warnings"]
+
+
+def test_status_distribution_and_excluded_list_are_visible(real_build):
+    out, _ = real_build
+    s2 = stage_html((out / "index.html").read_text(encoding="utf-8"), "classified")
+    st = core_status_by_ticker(REPO)
+    dist = re.search(r'<div class="f-dist">.*?</div>', s2, re.S).group(0)
+    for v in set(st.values()):
+        assert v in dist
+    assert "분류에 세지 않음" in dist
+    not_core = sorted(t for t, v in st.items() if v not in CORE_DEF)
+    lst = re.search(r'<details class="f-list"><summary>분류에서 빠진 코어 명단.*?</details>', s2, re.S).group(0)
+    assert sorted(re.findall(r"<li><code>([^<]+)</code>", lst)) == not_core
+    for t in not_core:
+        assert f"· {st[t]}</span>" in lst
+    assert not [t for t, v in st.items() if v in CORE_DEF and f"<code>{t}</code>" in lst]
+    assert 'data-goto="stocks" data-target="stocks-table">코어' in s2         # 코어 클릭은 종목 표 탭 그대로
+
+
+def test_fixture_core_counts_by_status(fixture_root, tmp_path):
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    m = meta["measures"]
+    exp = funnel_expect(fixture_root)
+    assert (m["funnel.core"], m["funnel.core.excluded"]) == (exp["funnel.core"], exp["funnel.core.excluded"])
+    assert m["funnel.core.excluded"] >= 1 and m["funnel.core"] >= 2      # 합성 입력에 편입·보유·대기가 다 있다
+
+
+def test_unknown_status_warns_and_is_not_core(fixture_root):
+    p = fixture_root / bw.OPTIONAL_INPUTS["core_watch"]["path"]
+    p.write_bytes(p.read_bytes() + "QQQ1,편입중,2026-09-30,\r\n".encode())
+    before = funnel_expect(fixture_root)
+    meta = bw.build(fixture_root, None, DAY)
+    assert any("정의 밖 status" in w and "편입중" in w and "QQQ1" in w for w in meta["warnings"]), meta["warnings"]
+    assert meta["measures"]["funnel.core"] == before["funnel.core"]                  # 코어에 안 센다
+    assert meta["measures"]["funnel.core.status.편입중"] == 1
+
+
+def test_blank_status_is_shown_but_not_warned(fixture_root):
+    p = fixture_root / bw.OPTIONAL_INPUTS["core_watch"]["path"]
+    p.write_bytes(p.read_bytes() + "QQQ2,,2026-09-30,\r\n".encode())
+    meta = bw.build(fixture_root, None, DAY)
+    assert meta["measures"]["funnel.core.status.미기재"] == 1
+    assert not any("정의 밖" in w for w in meta["warnings"])
+
+
+def test_missing_status_column_makes_core_dash_and_warns(fixture_root, tmp_path):
+    spec = bw.OPTIONAL_INPUTS["core_watch"]
+    p = fixture_root / spec["path"]
+    p.write_text(raw(p).replace("status", "상태", 1), encoding="utf-8-sig", newline="")
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert any(spec["path"] in w and "status" in w for w in meta["warnings"]), meta["warnings"]
+    assert not [k for k in meta["measures"] if k.startswith("funnel.core")]
+    assert "funnel.classified" not in meta["measures"]
+
+
+def test_duplicate_ticker_last_row_wins_and_warns(fixture_root):
+    p = fixture_root / bw.OPTIONAL_INPUTS["core_watch"]["path"]
+    p.write_bytes(p.read_bytes() + "AAA,대기,2026-09-30,\r\n".encode())          # AAA: 편입 → 대기
+    meta = bw.build(fixture_root, None, DAY)
+    assert any("겹치는" in w and "AAA" in w for w in meta["warnings"]), meta["warnings"]
+    assert meta["measures"]["funnel.core"] == funnel_expect(fixture_root)["funnel.core"]
+    assert "AAA" not in {t for t, v in core_status_by_ticker(fixture_root).items() if v in CORE_DEF}
