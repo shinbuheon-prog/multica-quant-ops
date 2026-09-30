@@ -21,12 +21,16 @@
 | 보조 입력(건전성)에 빠진 유니버스 티커 | 경고 — 화면에 티커를 적는다 |
 | 산출물에 포지션 열 · 이메일 · 토큰 모양 문자열 | 실패 (§5 결정 ② · §3-3) |
 
-`kill_status.csv`에는 날짜 열이 없다. 같은 워크플로(run-pipeline)가 쓰는 `run_summary.json`의
-`measured_on`을 빌려 쓰고 화면에 「(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)」으로 밝힌다.
+신선도는 **계산일**로 잰다. 계산일이 없는 입력(`kill_status.csv` — 날짜 열 없음)과 가진 날짜가 계산일이
+아닌 입력(`health_generated.csv` — `asof`는 재무 기준일)은 같은 워크플로(run-pipeline)의 `run_summary.json`
+`measured_on`을 빌리고 화면에 「(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)」으로 밝히며,
+원래 날짜는 옆에 병기한다(설계 §2-3 일반 규칙).
 
 ## 사람 값과 계산 값
 
 `COLUMN_KIND`가 화면에 나가는 모든 열을 식별 · 사람 · 계산 · 수집 중 하나로 **근거와 함께** 적는다.
+사람 값이 보이는 표(종목 표 · 우선순위 큐)에는 채점일을 「n일 전 · 사람」으로 붙인다 — 큐는 candidates에
+채점일이 없어 종목 표에서 티커로 붙인다.
 표에 없는 열은 「미분류」로 보인다 — 조용히 계산으로 치지 않는다. 시험이 실제 입력의 모든 열이
 분류돼 있는지 센다(`tests/test_build_web_dash.py`).
 
@@ -422,6 +426,12 @@ def render_template(name: str, **vals: str) -> str:
     return out
 
 
+def human_age_cell(v: str, today: date) -> str:
+    """사람 값의 나이 — 「n일 전 · 사람」(설계 §2-3). 채점일이 없으면 「—」(미채점)."""
+    d = parse_date(v)
+    return f'{esc(v)} <span class="age">{age_text(d, today)} · 사람</span>' if d else "—"
+
+
 def kind_chip(kind: str) -> str:
     cls = {HUMAN: "human", CALC: "calc", COLLECT: "collect", IDENT: "ident"}.get(kind, "unclassified")
     return f'<span class="chip k-{cls}">{esc(kind)}</span>'
@@ -514,9 +524,17 @@ def _kcls(c: str) -> str:
     return {HUMAN: "human", CALC: "calc", COLLECT: "collect", IDENT: "ident"}.get(column_kind(c), "unclassified")
 
 
-QUEUE_COLS = ["티커", "종목명", "구분", "태그", "판정", "투자점수", "매력도", "건전성v2등급", "킬상태",
+# 채점일은 candidates.csv에 없다 — 종목 표(sheet_export)에서 티커로 붙인다. 판정·투자점수가 사람 값이라
+# 그 나이(「n일 전 · 사람」)를 옆에 보이지 않으면 오래된 판단이 지금 값처럼 보인다(설계 §2-3 · 리뷰 P2, 2026-09-30).
+QUEUE_COLS = ["티커", "종목명", "구분", "태그", "판정", "투자점수", "채점일", "매력도", "건전성v2등급", "킬상태",
               "관심신호", "52주낙폭%", "50일선%", "200일선%", "P/S백분위", "P/E백분위", "기준종가",
               "컨센서스목표주가"]
+
+
+def queue_rows(got: dict[str, Input]) -> list[dict]:
+    """큐 행 — candidates 원행에 종목 표의 채점일을 티커로 붙인 것. 종목 표에 없는 티커는 빈 값(미채점)."""
+    scored = {r["티커"]: r.get("채점일", "") for r in got["sheet_export"].rows}
+    return [dict(r, 채점일=scored.get(r["티커"], "")) for r in got["candidates"].rows]
 
 
 def render_queue(got, today) -> str:
@@ -530,8 +548,12 @@ def render_queue(got, today) -> str:
     def attrs(r):
         return (f' data-market="{esc(r["구분"])}" data-tags="{esc(" ".join(tag_axes(r.get("태그", ""))))}"')
 
+    rows = queue_rows(got)
+
     def cell(c, r):
         v = r.get(c, "")
+        if c == "채점일":
+            return human_age_cell(v, today)
         if c == "킬상태" and r["티커"] in kill_by:
             detail = " · ".join(f"{k} {n}" for k, n in sorted(kill_by[r["티커"]].items()))
             return f'{esc(v) or "—"} <span class="muted">({esc(detail)})</span>'
@@ -545,7 +567,7 @@ def render_queue(got, today) -> str:
         asof=esc(cand.asof), age=age_text(cand.asof, today),
         stale='<span class="badge stale">낡음</span>' if is_stale(cand.asof, today) else "",
         market_options=opts, tag_chips=chips,
-        table=table(cand.rows, QUEUE_COLS, core=set(QUEUE_COLS), row_attrs=attrs, cell=cell),
+        table=table(rows, QUEUE_COLS, core=set(QUEUE_COLS), row_attrs=attrs, cell=cell),
         count=f'<span data-measure="queue.n">{len(tickers(cand.rows, "티커"))}</span>',
     )
 
@@ -561,8 +583,7 @@ def render_stocks(got, today) -> str:
     def cell(c, r):
         v = r.get(c, "")
         if c == "채점일":
-            d = parse_date(v)
-            return f'{esc(v)} <span class="age">{age_text(d, today)} · 사람</span>' if d else "—"
+            return human_age_cell(v, today)
         return esc(v)
 
     unclassified = [c for c in cols if column_kind(c) == UNCLASSIFIED]
@@ -701,7 +722,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                                       if parse_date(r["run_date"]) == got["changes"].asof]},
         "queue.json": {"asof": got["candidates"].asof.isoformat(),
                        "columns": {c: column_kind(c) for c in QUEUE_COLS},
-                       "rows": [{c: r.get(c, "") for c in QUEUE_COLS} for r in got["candidates"].rows]},
+                       "rows": [{c: r.get(c, "") for c in QUEUE_COLS} for r in queue_rows(got)]},
         "stocks.json": {"asof": got["sheet_export"].asof.isoformat(),
                         "columns": {c: column_kind(c) for c in got["sheet_export"].header},
                         "rows": got["sheet_export"].rows},

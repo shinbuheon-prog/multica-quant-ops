@@ -14,6 +14,8 @@
   ⑧ 관문 표는 입력 파일이 없으면 「미측정」
   ⑨ 산출물에 포지션 열 · 이메일 · 토큰이 없다 — 입력에 섞여 들어오면 빌드가 멈춘다
   ⑩ _headers가 페이지 · data/* · build.json을 재검증시킨다
+  ⑪ (리뷰 P2) 표 정렬은 ISO 날짜를 시간순으로, 값 전체가 숫자일 때만 숫자로 비교한다 — base.html의 비교 JS를 Node로 실행
+     · 우선순위 큐에도 사람 값의 나이(채점일 「n일 전 · 사람」)가 붙는다
 """
 
 import csv
@@ -21,6 +23,7 @@ import importlib.util
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -403,3 +406,77 @@ def test_headers_revalidate_data(real_build):
 def test_dist_is_gitignored():
     r = subprocess.run(["git", "-C", str(REPO), "check-ignore", "-q", "web/dist/index.html"])
     assert r.returncode == 0, "web/dist/는 커밋하지 않는다(.gitignore)"
+
+
+# ⑪ 리뷰 P2 (2026-09-30) ─────────────────────────────────────────────────
+def _sort_js() -> str:
+    text = (REPO / "web" / "templates" / "base.html").read_text(encoding="utf-8")
+    m = re.search(r"// <sort-key>(.*?)// </sort-key>", text, re.S)
+    assert m, "base.html에 정렬 비교 구간 표식이 없다"
+    return m.group(1)
+
+
+def _js_sort(values: list[str], direction: int = 1) -> list[str]:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — 정렬 비교 JS를 실행할 수 없다")
+    script = _sort_js() + (
+        f"\nvar vs = {json.dumps(values, ensure_ascii=False)};"
+        f"\nvs.sort(function (a, b) {{ return cmpVals(a, b, {direction}); }});"
+        "\nprocess.stdout.write(JSON.stringify(vs));")
+    r = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_sort_iso_dates_chronologically():
+    dates = ["2026-09-25", "2026-08-28", "2026-09-05", "", "2025-12-31"]
+    assert _js_sort(dates) == ["2025-12-31", "2026-08-28", "2026-09-05", "2026-09-25", ""]
+    assert _js_sort(dates, -1) == ["2026-09-25", "2026-09-05", "2026-08-28", "2025-12-31", ""]
+
+
+def test_sort_dates_with_age_suffix():
+    # 채점일 칸의 data-v는 날짜 원문이다 — 뒤에 글이 붙어도 날짜 앞부분으로 시간순
+    vals = ["2026-09-05 x", "2026-06-30 y", "2026-09-01 z"]
+    assert _js_sort(vals) == ["2026-06-30 y", "2026-09-01 z", "2026-09-05 x"]
+
+
+def test_sort_numbers_only_when_whole_value_is_numeric():
+    assert _js_sort(["10", "9", "-1.5", "1,200", "$35.27", "8.9%"]) == \
+        ["-1.5", "8.9%", "9", "10", "$35.27", "1,200"]
+    # 숫자로 시작하지만 숫자 형식이 아닌 값은 숫자로 읽지 않는다(날짜가 2026이 되던 경로)
+    node_check = _sort_js() + "\nprocess.stdout.write(JSON.stringify([num('2026-09-25'), num('3/8 · 논지'), num('12.5')]));"
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음")
+    r = subprocess.run([node, "-e", node_check], capture_output=True, text=True, timeout=30)
+    assert json.loads(r.stdout) == [None, None, 12.5]
+
+
+def test_queue_shows_human_value_age(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    queue = html.split('id="panel-queue"')[1].split('id="panel-stocks"')[0]
+    th = re.search(r'<th class="([^"]*)" data-col="채점일"', queue)
+    assert th and "k-human" in th.group(1), "큐에 채점일(사람) 열이 없다"
+
+    scored = {r["티커"]: r["채점일"] for r in read_csv(REPO / "ops" / "quant" / "sheet_export_generated.csv")}
+    cand = read_csv(REPO / "ops" / "quant" / "candidates.csv")
+    col = bw.QUEUE_COLS.index("채점일")
+    rows = re.findall(r"<tr data-market[^>]*>(.*?)</tr>", queue, re.S)
+    assert len(rows) == len(cand)
+    checked = 0
+    for r, tr in zip(cand, rows):
+        cell = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)[col]
+        d = scored.get(r["티커"], "")
+        if d:
+            age = (DAY - date.fromisoformat(d)).days
+            assert f"{d} <span class=\"age\">{age}일 전 · 사람</span>" in cell, r["티커"]
+            checked += 1
+        else:
+            assert cell == "—", r["티커"]
+    assert checked > 0
+
+    snap = json.loads((out / "data" / "queue.json").read_text(encoding="utf-8"))
+    assert snap["columns"]["채점일"] == "사람"
+    assert [x["채점일"] for x in snap["rows"]] == [scored.get(r["티커"], "") for r in cand]
