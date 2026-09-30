@@ -1,8 +1,9 @@
 """웹 배포 워크플로(.github/workflows/deploy-web.yml) 구조 검사 — W1-2.
 
 설계도 §3-2(워크플로) · §3-3(비공개 확인) · §17 ⑦(성공 조건 · 중복 방지)이 워크플로 파일에 실제로 들어
-있는지 센다. Actions를 돌리는 시험이 아니다 — 파일 구조(트리거 · 조건 · 필수 단계 · 순서)와, 비공개 확인
-단계의 셸 본문을 가짜 curl로 실행해 상태 코드별 판정만 본다.
+있는지 센다. Actions를 돌리는 시험이 아니다 — 파일 구조(트리거 · 조건 · 필수 단계 · 순서)와, job의 if 식을
+이벤트별로 평가한 결과, 배포 전 공개 확인·배포 후 비공개 확인 단계의 셸 본문을 가짜 curl로 실행해 상태 코드별
+판정만 본다. 표식 캐시(같은 날 겹친 트리거를 건너뜀)는 키 구성만 본다 — 캐시 적중은 Actions에서만 확인된다.
 """
 
 from __future__ import annotations
@@ -58,19 +59,64 @@ def test_push_는_렌더러와_web_경로만_그리고_main만(wf):
     assert p["branches"] == ["main"]
 
 
-def test_수동_실행과_강제_입력이_있고_예약은_없다(wf):
+def test_수동_실행과_강제_입력이_있다(wf):
     t = triggers(wf)
     assert "workflow_dispatch" in t
     assert t["workflow_dispatch"]["inputs"]["force"]["type"] == "boolean"
-    assert "schedule" not in t
 
 
-# ── 성공 조건 · 중복 방지 (§17 ⑦) ─────────────────────────────────────────────
-def test_workflow_run_은_success_일_때만(wf):
-    cond = wf["jobs"]["deploy"]["if"]
+def test_예약은_하루_한_번_하나만(wf):
+    sched = triggers(wf)["schedule"]
+    assert len(sched) == 1
+    minute, hour, dom, month, dow = sched[0]["cron"].split()
+    # 분·시는 고정 숫자 하나, 나머지는 매일 — 하루 1회보다 잦게 돌지 않는다
+    assert minute.isdigit() and hour.isdigit()
+    assert (dom, month, dow) == ("*", "*", "*")
+
+
+# ── 성공 조건 · main 한정 (§17 ⑦) ─────────────────────────────────────────────
+def eval_if(expr: str, *, event: str, ref: str = "refs/heads/main",
+            conclusion: str | None = None, head_branch: str | None = None) -> bool:
+    """job의 if 식(&& || == != 와 github.* 문맥만 쓴다)을 파이썬으로 옮겨 평가한다."""
+    ctx = {
+        "github.event_name": event,
+        "github.ref": ref,
+        "github.event.workflow_run.conclusion": conclusion,
+        "github.event.workflow_run.head_branch": head_branch,
+    }
+    py = " ".join(expr.split())
+    names = set(re.findall(r"github(?:\.\w+)+", py))
+    assert names <= set(ctx), f"시험이 모르는 문맥: {names - set(ctx)}"
+    py = re.sub(r"github(?:\.\w+)+", lambda m: f"ctx[{m.group(0)!r}]", py)
+    py = py.replace("&&", " and ").replace("||", " or ")
+    return bool(eval(py, {"__builtins__": {}}, {"ctx": ctx}))  # noqa: S307 — 워크플로 자기 식만
+
+
+MAIN, FEATURE = "refs/heads/main", "refs/heads/claude/other"
+IF_CASES = [
+    # (설명, 인자, 배포 여부)
+    ("run-pipeline 성공 · main", dict(event="workflow_run", conclusion="success", head_branch="main"), True),
+    ("run-pipeline 실패 · main", dict(event="workflow_run", conclusion="failure", head_branch="main"), False),
+    ("run-pipeline 취소 · main", dict(event="workflow_run", conclusion="cancelled", head_branch="main"), False),
+    ("run-pipeline 성공 · 다른 브랜치", dict(event="workflow_run", conclusion="success", head_branch="claude/x"), False),
+    ("push main", dict(event="push", ref=MAIN), True),
+    ("push 다른 브랜치", dict(event="push", ref=FEATURE), False),
+    ("수동 main", dict(event="workflow_dispatch", ref=MAIN), True),
+    ("수동 다른 브랜치", dict(event="workflow_dispatch", ref=FEATURE), False),
+    ("예약 main", dict(event="schedule", ref=MAIN), True),
+]
+
+
+@pytest.mark.parametrize("why,args,expected", IF_CASES, ids=[c[0] for c in IF_CASES])
+def test_배포_조건_식을_평가하면(wf, why, args, expected):
+    assert eval_if(wf["jobs"]["deploy"]["if"], **args) is expected, why
+
+
+def test_배포_조건에_필요한_문구가_그대로_있다(wf):
+    cond = " ".join(wf["jobs"]["deploy"]["if"].split())
     assert "github.event.workflow_run.conclusion == 'success'" in cond
-    # push · 수동은 막지 않는다
-    assert "github.event_name != 'workflow_run'" in cond
+    assert "github.event.workflow_run.head_branch == 'main'" in cond
+    assert "github.ref == 'refs/heads/main'" in cond
 
 
 def test_concurrency_그룹이_있고_진행중_배포는_끊지_않는다(wf):
@@ -83,26 +129,54 @@ def test_권한은_읽기만(wf):
     assert wf["permissions"] == {"contents": "read"}
 
 
+def named(steps: list[dict], prefix: str) -> dict:
+    hits = [s for s in steps if s.get("name", "").startswith(prefix)]
+    assert len(hits) == 1, f"{prefix!r} 단계가 {len(hits)}개"
+    return hits[0]
+
+
 def test_입력해시가_같으면_빌드_배포_확인을_건너뛴다(steps):
     plan = next(s for s in steps if s.get("id") == "plan")
     assert "CACHE_HIT" in plan["env"] and "FORCE" in plan["env"]
-    # 표식 조회는 키에 input_sha와 렌더러 해시를 넣는다
     prev = next(s for s in steps if s.get("id") == "prev")
     assert prev["with"]["lookup-only"] is True
-    assert "steps.sha.outputs.input_sha" in prev["with"]["key"]
-    assert "steps.sha.outputs.renderer" in prev["with"]["key"]
-    gated = [next(s for s in steps if s.get("name") == "빌드"),
+    gated = [named(steps, "빌드"),
+             named(steps, "배포 전 공개 확인"),
              steps[step_index(steps, "wrangler pages deploy")],
-             steps[step_index(steps, "curl -sI")],
+             named(steps, "배포 후 비공개 확인"),
              steps[step_index(steps, "actions/cache/save")]]
     for s in gated:
         assert s["if"] == "steps.plan.outputs.deploy == 'true'", f"건너뛰기 조건 없음: {s.get('name')}"
 
 
-def test_표식은_배포와_확인이_통과한_뒤에만_저장된다(steps):
+def test_표식_키에_입력해시_렌더러_UTC날짜가_들어간다(steps):
+    prev = next(s for s in steps if s.get("id") == "prev")
+    save = steps[step_index(steps, "actions/cache/save")]
+    for s in (prev, save):
+        key = s["with"]["key"]
+        assert "steps.sha.outputs.input_sha" in key
+        assert "steps.sha.outputs.renderer" in key
+        assert "steps.today.outputs.today" in key
+    assert prev["with"]["key"] == save["with"]["key"]  # 조회한 키로 저장한다
+
+
+def test_오늘은_한_번_UTC로_정해_검사_해시_빌드가_같은_날을_본다(steps):
+    today = next(s for s in steps if s.get("id") == "today")
+    assert "date -u" in today["run"]
+    order = [steps.index(today), step_index(steps, "tools/build_web_dash.py --check")]
+    assert order == sorted(order)
+    check = steps[step_index(steps, "tools/build_web_dash.py --check")]
+    assert '--today "$TODAY"' in check["run"] and "steps.today.outputs.today" in check["env"]["TODAY"]
+    sha = next(s for s in steps if s.get("id") == "sha")
+    assert "steps.today.outputs.today" in sha["env"]["TODAY"] and 'os.environ["TODAY"]' in sha["run"]
+    build = named(steps, "빌드")
+    assert '--today "$TODAY"' in build["run"] and "steps.today.outputs.today" in build["env"]["TODAY"]
+
+
+def test_표식은_배포와_두_확인이_통과한_뒤에만_저장된다(steps):
     save = step_index(steps, "actions/cache/save")
     assert save > step_index(steps, "wrangler pages deploy")
-    assert save > step_index(steps, "curl -sI")
+    assert save > step_index(steps, "배포 후 비공개 확인")
     s = steps[save]
     assert "always()" not in s["if"] and "failure()" not in s["if"]  # 기본 success() — 앞 단계 실패 시 안 남는다
 
@@ -111,7 +185,7 @@ def test_입력해시_계산에_시각과_커밋을_섞지_않는다():
     # 해시 계산은 build_web_dash.input_sha가 한다 — 워크플로가 시각·SHA를 더하지 않는다
     text = WORKFLOW.read_text(encoding="utf-8")
     sha_block = text.split("입력 해시 계산", 1)[1].split("직전 배포와 같은지", 1)[0]
-    for banned in ("github.sha", "date ", "built_at", "git_sha", "github.run"):
+    for banned in ("github.sha", "$(date", "built_at", "git_sha", "github.run", "datetime.now"):
         assert banned not in sha_block
 
 
@@ -121,10 +195,20 @@ def test_필수_단계가_순서대로_있다(steps):
         step_index(steps, "actions/checkout"),
         step_index(steps, "tools/build_web_dash.py --check"),
         next(i for i, s in enumerate(steps) if s.get("name") == "빌드"),
+        step_index(steps, "배포 전 공개 확인"),
         step_index(steps, "wrangler pages deploy"),
-        step_index(steps, "curl -sI"),
+        step_index(steps, "배포 후 비공개 확인"),
     ]
-    assert order == sorted(order) and len(set(order)) == 5
+    assert order == sorted(order) and len(set(order)) == 6
+
+
+def test_배포_전_확인이_실패하면_배포에_이르지_못한다(steps):
+    pre = named(steps, "배포 전 공개 확인")
+    deploy = steps[step_index(steps, "wrangler pages deploy")]
+    assert not pre.get("continue-on-error")
+    # 배포 단계는 「앞 단계가 성공했을 때」(기본 success())만 돈다 — always()·failure() 등으로 우회하지 않는다
+    assert deploy["if"] == "steps.plan.outputs.deploy == 'true'"
+    assert not deploy.get("continue-on-error")
 
 
 def test_배포는_web_dist_를_운영_브랜치로_올린다(steps):
@@ -135,13 +219,12 @@ def test_배포는_web_dist_를_운영_브랜치로_올린다(steps):
     assert "--branch main" in run
 
 
-# ── 비공개 확인 (§3-3) ────────────────────────────────────────────────────────
-def curl_step(steps: list[dict]) -> dict:
-    return steps[step_index(steps, "curl -sI")]
+# ── 공개 확인 · 비공개 확인 (§3-3) — 배포 앞·뒤 같은 판정 ──────────────────────
+CHECK_STEPS = ["배포 전 공개 확인", "배포 후 비공개 확인"]
 
 
-def run_private_check(tmp_path: Path, steps: list[dict], codes: list[str]) -> subprocess.CompletedProcess:
-    """가짜 curl이 codes를 차례로 돌려주는 상태로 비공개 확인 단계의 셸 본문을 실행한다."""
+def run_check(tmp_path: Path, step: dict, codes: list[str]) -> subprocess.CompletedProcess:
+    """가짜 curl이 codes를 차례로 돌려주는 상태로 확인 단계의 셸 본문을 실행한다."""
     tmp_path = Path(tempfile.mkdtemp(dir=tmp_path))  # 같은 tmp_path로 여러 번 불러도 겹치지 않게
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -162,43 +245,61 @@ def run_private_check(tmp_path: Path, steps: list[dict], codes: list[str]) -> su
     sleep.write_text("#!/bin/sh\nexit 0\n")
     sleep.chmod(sleep.stat().st_mode | stat.S_IEXEC)
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "WEB_DASH_URL": "https://비밀.example"}
-    return subprocess.run(["bash", "-e", "-c", curl_step(steps)["run"]], env=env, capture_output=True,
+    return subprocess.run(["bash", "-e", "-c", step["run"]], env=env, capture_output=True,
                           text=True, timeout=30)
 
 
+@pytest.mark.parametrize("which", CHECK_STEPS)
 @pytest.mark.parametrize("code", ["302", "401", "403"])
-def test_비공개_확인_302_401_403_은_통과(tmp_path, steps, code):
-    r = run_private_check(tmp_path, steps, [code])
+def test_확인_302_401_403_은_통과(tmp_path, steps, which, code):
+    r = run_check(tmp_path, named(steps, which), [code])
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_비공개_확인_200_은_실패(tmp_path, steps):
-    r = run_private_check(tmp_path, steps, ["200"])
+@pytest.mark.parametrize("which", CHECK_STEPS)
+def test_확인_200_은_실패(tmp_path, steps, which):
+    r = run_check(tmp_path, named(steps, which), ["200"])
     assert r.returncode == 1
     assert "Access가 꺼져" in r.stdout
 
 
+def test_배포_전_확인의_200_실패는_배포하지_않는다고_말한다(tmp_path, steps):
+    r = run_check(tmp_path, named(steps, "배포 전 공개 확인"), ["200"])
+    assert r.returncode == 1 and "배포하지 않는다" in r.stdout
+
+
+@pytest.mark.parametrize("which", CHECK_STEPS)
 @pytest.mark.parametrize("code", ["404", "500", "301", "000"])
-def test_비공개_확인_그_밖의_응답과_연결실패는_통과가_아니다(tmp_path, steps, code):
-    assert run_private_check(tmp_path, steps, [code]).returncode == 1
+def test_확인_그_밖의_응답과_연결실패는_통과가_아니다(tmp_path, steps, which, code):
+    assert run_check(tmp_path, named(steps, which), [code]).returncode == 1
 
 
-def test_비공개_확인_연결실패는_재시도하고_뒤에_302면_통과(tmp_path, steps):
-    assert run_private_check(tmp_path, steps, ["000", "000", "302"]).returncode == 0
+@pytest.mark.parametrize("which", CHECK_STEPS)
+def test_확인_연결실패는_재시도하고_뒤에_302면_통과(tmp_path, steps, which):
+    assert run_check(tmp_path, named(steps, which), ["000", "000", "302"]).returncode == 0
 
 
-def test_비공개_확인은_주소와_응답_머리를_로그에_찍지_않는다(tmp_path, steps):
+@pytest.mark.parametrize("which", CHECK_STEPS)
+def test_확인은_주소와_응답_머리를_로그에_찍지_않는다(tmp_path, steps, which):
     for codes in (["302"], ["200"], ["000"]):
-        r = run_private_check(tmp_path, steps, codes)
+        r = run_check(tmp_path, named(steps, which), codes)
         assert "비밀.example" not in r.stdout + r.stderr
 
 
-def test_비공개_확인은_리다이렉트를_따라가지_않고_인증을_싣지_않는다(steps):
-    run = curl_step(steps)["run"]
+@pytest.mark.parametrize("which", CHECK_STEPS)
+def test_확인은_리다이렉트를_따라가지_않고_인증을_싣지_않는다(steps, which):
+    run = named(steps, which)["run"]
     assert "curl -sI" in run
     assert " -L" not in run and "--location" not in run
     for banned in ("Authorization", "CLOUDFLARE_API_TOKEN", "-H ", "--cookie", "-u "):
         assert banned not in run
+
+
+def test_확인_단계는_Variable_만_받고_Secret_은_받지_않는다(steps):
+    for which in CHECK_STEPS:
+        env = named(steps, which)["env"]
+        assert list(env) == ["WEB_DASH_URL"]
+        assert "vars.WEB_DASH_URL" in env["WEB_DASH_URL"]
 
 
 # ── 값을 로그에 찍지 않는다 ───────────────────────────────────────────────────

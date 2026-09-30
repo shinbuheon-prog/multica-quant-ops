@@ -3,17 +3,28 @@
 # ★ 설계: docs/AI투자시스템_3층구조_설계도_20260929.md §3-2(워크플로) · §3-3(비공개 확인) · §17 ⑦(성공 조건 · 중복 방지)
 #
 # ★ 하는 일
-#   체크아웃 → 입력 검사(--check) → 입력 해시 → (직전 배포와 같으면 여기서 끝) → 빌드 → 배포 → 비공개 확인
+#   체크아웃 → 오늘(UTC) → 입력 검사(--check) → 입력 해시 → (직전 배포와 같으면 여기서 끝)
+#   → 빌드 → **배포 전 공개 확인** → 배포 → 배포 후 비공개 확인
 #
 # ★ 정해 둔 것
-#   · run-pipeline이 **success**로 끝난 회차에만 뜬다. 실패한 파이프라인의 산출물은 올리지 않는다(§17 ⑦).
+#   · run-pipeline이 **success**로 끝났고 **main**에서 돈 회차에만 뜬다. 실패한 파이프라인의 산출물은
+#     올리지 않는다(§17 ⑦). 수동 실행·push·예약도 main일 때만 배포한다 — 다른 브랜치의 코드가 운영 주소를
+#     덮지 못한다.
 #   · 같은 입력이면 빌드·배포를 건너뛴다. 「직전 배포」는 Actions 캐시의 표식(키에 input_sha)으로 안다 —
 #     운영 주소는 Access 뒤라 build.json을 인증 없이 읽을 수 없다. 표식은 **배포와 비공개 확인이 둘 다
 #     통과한 뒤에만** 남기므로, 확인에 실패한 입력은 다음 회차에 다시 시도된다.
 #   · 입력 해시에는 빌드 시각·커밋 SHA가 없다(build_web_dash.py의 input_sha). 그런데 렌더러·템플릿만
 #     바뀌면 입력은 그대로여도 화면이 달라진다 — 그래서 표식 키에 렌더러·템플릿 해시를 함께 넣는다.
-#   · 배포가 끝난 뒤 인증 없이 운영 주소를 쳐서 200이면 실패, 302/401/403이면 통과, 그 밖은 실패다.
-#     Access가 꺼지면 다음 배포가 막힌다(§3-3). 확인을 못 한 것(네트워크 오류)도 통과가 아니다.
+#   · 비공개 확인은 **배포 앞뒤로 두 번** 한다. 인증 없이 운영 주소를 쳐서 200이면 실패, 302/401/403이면
+#     통과, 그 밖은 실패다(§3-3). 앞의 확인이 200이면 **배포하지 않는다** — Access가 꺼진 채 데이터를 올려
+#     공개 상태로 두지 않기 위해서다. 뒤의 확인은 배포가 Access를 건드리지 않았음을 다시 본다.
+#     확인을 못 한 것(네트워크 오류)도 통과가 아니다.
+#   · **낡음 고정 방지(예약).** 화면의 「낡음」·「n일 전」은 빌드한 날을 기준으로 잰다. 입력이 안 바뀌거나
+#     파이프라인이 멈추면 같은 화면이 그대로 남아 그 표시가 얼어붙는다. 그래서 하루 1회 예약을 두고 표식
+#     키에 UTC 날짜를 넣었다 — 입력이 같아도 **날짜가 바뀌면 다시 배포**하고, 같은 날 겹친 트리거는 건너뛴다.
+#     (입력이 바뀌면 날짜와 상관없이 배포한다. 날짜 키가 더하는 것은 「변화 없는 날의 하루 1회 갱신」뿐이다.)
+#     ★ Actions 분량을 확인한 뒤 이 예약(on.schedule)의 유지 여부를 정한다 — 지우면 날짜 키만 남고
+#       나머지는 그대로 돈다.
 #   · 값(Secret · Variable)은 로그에 찍지 않는다. Secret은 쓰는 단계의 env에만 넣고, run 본문에 ${{ }}를
 #     쓰지 않으며, curl 오류 출력은 버리고 상태 코드만 남긴다.
 #     (wrangler는 배포 결과로 프로젝트 이름·미리보기 주소를 스스로 출력한다 — 그것은 막지 못한다.)
@@ -28,6 +39,10 @@ on:
   workflow_run:
     workflows: ["Run pipeline"]
     types: [completed]
+  # 하루 1회 — 21:30 UTC 시세 수집 뒤, 목요일 22:00 UTC run-pipeline 앞뒤와 겹치지 않게 23:17 UTC.
+  # 분량 확인 뒤 유지 여부 결정(머리 주석 「낡음 고정 방지」).
+  schedule:
+    - cron: "17 23 * * *"
   push:
     branches: [main]
     paths:
@@ -50,8 +65,12 @@ concurrency:
 
 jobs:
   deploy:
-    # 파이프라인이 실패·취소로 끝난 회차에는 배포하지 않는다.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # workflow_run: 파이프라인이 success로 끝난 main 회차만. 그 밖(push·수동·예약): main일 때만.
+    if: >-
+      (github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_branch == 'main')
+      || (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -83,8 +102,15 @@ jobs:
             *) echo "::error::WEB_DASH_URL은 https://로 시작해야 한다"; exit 1 ;;
           esac
 
+      # 「오늘」은 한 번만 정한다 — 검사·해시·빌드·표식 키가 자정을 걸쳐 서로 다른 날을 보지 않게.
+      - name: 오늘(UTC) 정하기
+        id: today
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: 입력 검사 (build_web_dash.py --check)
-        run: python3 tools/build_web_dash.py --check
+        env:
+          TODAY: ${{ steps.today.outputs.today }}
+        run: python3 tools/build_web_dash.py --check --today "$TODAY"
 
       # build(root, None, today)는 아무것도 쓰지 않고 meta만 돌려준다 — 빌드 전에 해시를 얻는 길이다.
       # renderer = 표식 키의 한 부분 — 렌더러·템플릿이 바뀌면 입력이 같아도 다시 배포한다.
@@ -92,13 +118,15 @@ jobs:
         id: sha
         env:
           RENDERER_HASH: ${{ hashFiles('tools/build_web_dash.py', 'web/templates/**') }}
+          TODAY: ${{ steps.today.outputs.today }}
         run: |
           input_sha="$(python3 - <<'PY'
           import sys
-          from datetime import datetime, timezone
+          import os
+          from datetime import date
           sys.path.insert(0, "tools")
           import build_web_dash as b
-          print(b.build(b.REPO, None, datetime.now(timezone.utc).date())["input_sha"])
+          print(b.build(b.REPO, None, date.fromisoformat(os.environ["TODAY"]))["input_sha"])
           PY
           )"
           case "$input_sha" in
@@ -108,13 +136,13 @@ jobs:
           echo "input_sha=$input_sha" >> "$GITHUB_OUTPUT"
           echo "renderer=$RENDERER_HASH" >> "$GITHUB_OUTPUT"
 
-      # 표식이 있으면 = 같은 입력 · 같은 렌더러를 이미 배포하고 확인까지 마쳤다.
+      # 표식이 있으면 = 같은 입력 · 같은 렌더러 · **같은 날**에 이미 배포하고 확인까지 마쳤다.
       - name: 직전 배포와 같은지 본다
         id: prev
         uses: actions/cache/restore@v4
         with:
           path: .deploy-marker
-          key: web-deployed-v1-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}
+          key: web-deployed-v2-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}-${{ steps.today.outputs.today }}
           lookup-only: true
 
       - name: 건너뛸지 정한다
@@ -126,7 +154,7 @@ jobs:
         run: |
           if [ "$CACHE_HIT" = "true" ] && [ "$FORCE" != "true" ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "입력이 직전 배포와 같아 빌드·배포를 건너뛴다 (input_sha ${INPUT_SHA:0:12})" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "입력·렌더러·날짜(UTC)가 직전 배포와 같아 빌드·배포를 건너뛴다 (input_sha ${INPUT_SHA:0:12})" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
@@ -135,8 +163,9 @@ jobs:
         if: steps.plan.outputs.deploy == 'true'
         env:
           INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
+          TODAY: ${{ steps.today.outputs.today }}
         run: |
-          python3 tools/build_web_dash.py
+          python3 tools/build_web_dash.py --today "$TODAY"
           built="$(python3 -c "import json;print(json.load(open('web/dist/build.json'))['input_sha'])")"
           if [ "$built" != "$INPUT_SHA" ]; then
             echo "::error::빌드의 input_sha가 사전 계산과 다르다 — 입력이 도중에 바뀌었다"
@@ -147,6 +176,35 @@ jobs:
         if: steps.plan.outputs.deploy == 'true'
         with:
           node-version: "20"
+
+      # 배포 앞의 공개 확인 — 인증 없이 운영 주소를 쳐서 200이면 **배포하지 않고** 실패한다.
+      # Access가 꺼진 채 데이터를 올리면 그 순간부터 공개다. 302/401/403만 통과(그 밖·연결 실패도 통과 아님).
+      # 응답 머리(Location 등)와 주소는 찍지 않는다 — 상태 코드만 본다. 000(연결 실패)만 재시도한다.
+      - name: 배포 전 공개 확인 (인증 없이 curl -sI)
+        if: steps.plan.outputs.deploy == 'true'
+        env:
+          WEB_DASH_URL: ${{ vars.WEB_DASH_URL }}
+        run: |
+          code=000
+          for attempt in 1 2 3; do
+            code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_DASH_URL" 2>/dev/null || true)"
+            if [ "$code" != "000" ]; then break; fi
+            echo "응답을 받지 못했다 ($attempt/3)"
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          case "$code" in
+            302|401|403)
+              echo "배포 전 확인 통과 — 인증 없는 요청이 $code 로 막혀 있다"
+              ;;
+            200)
+              echo "::error::배포 전 확인 실패 — 인증 없이 200이 왔다. Cloudflare Access가 꺼져 있다. 배포하지 않는다"
+              exit 1
+              ;;
+            *)
+              echo "::error::배포 전 확인 실패 — 예상 밖의 응답 $code (302/401/403이어야 통과, 확인하지 못한 것은 통과가 아니다). 배포하지 않는다"
+              exit 1
+              ;;
+          esac
 
       # 3회 재시도(refresh-daily-prices.yml 관례). --branch main = 운영 배포.
       - name: 배포 (wrangler pages deploy)
@@ -167,9 +225,8 @@ jobs:
           echo "::error::wrangler pages deploy가 3회 모두 실패했다"
           exit 1
 
-      # 인증 없이 운영 주소를 친다. 200이면 Access가 꺼진 것 → 실패. 302/401/403만 통과.
-      # 응답 머리(Location 등)는 찍지 않는다 — 상태 코드만 본다. 000(연결 실패)만 재시도한다.
-      - name: 비공개 확인 (인증 없이 curl -sI)
+      # 배포 뒤의 비공개 확인 — 위와 같은 판정. 200이면 Access가 꺼진 것 → 실패. 302/401/403만 통과.
+      - name: 배포 후 비공개 확인 (인증 없이 curl -sI)
         if: steps.plan.outputs.deploy == 'true'
         env:
           WEB_DASH_URL: ${{ vars.WEB_DASH_URL }}
@@ -210,4 +267,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .deploy-marker
-          key: web-deployed-v1-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}
+          key: web-deployed-v2-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}-${{ steps.today.outputs.today }}
