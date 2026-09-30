@@ -137,6 +137,35 @@ INPUTS: dict[str, dict] = {
         "date": ("key", "checked_on"), "date_label": "checked_on",
     },
 }
+# ── 선택 입력 (W1-4 퍼널 띠) ───────────────────────────────────────────────
+# 사람 소유 파일의 **레포 사본**이다. 기기 원본과 다르거나 없을 수 있으므로 필수가 아니다:
+# 없음 · 빈 파일 · 필수 열 부족이면 그 단계를 「—」로 보이고 경고에 남긴다(빌드는 성공).
+# cols = 퍼널이 쓰는 필수 열(부분집합 규칙은 INPUTS와 같다) · known = 계약 시점의 나머지 열.
+# stale_badge = 낡음 배지를 다는가 — core_watch의 since는 편입일이라 오래됐다고 낡은 것이 아니다.
+OPTIONAL_INPUTS: dict[str, dict] = {
+    "core_watch": {
+        "path": "ops/ledgers/core_watch.csv", "kind": "csv", "label": "코어 명단",
+        "cols": ["ticker", "status", "since"], "known": ["memo"], "legacy_encoding": True,
+        "date": ("col_max", "since"), "date_label": "마지막 편입일", "stale_badge": False,
+    },
+    "priceonly": {
+        "path": "ops/ledgers/watchlist_priceonly.csv", "kind": "csv", "label": "가격전용 명단",
+        "cols": ["ticker", "name", "ref_price_date"],
+        "known": ["name_ko", "exchange", "gf_symbol", "currency", "basket", "basket_name", "ref_price",
+                  "ref_price_note", "target_price", "target_price_date", "target_price_note", "note",
+                  "skill_score", "deep_analysis", "nbim_flag"],
+        "date": ("col_max", "ref_price_date"), "date_label": "가격일", "stale_badge": True,
+        "legacy_encoding": True,
+    },
+    "deep_index": {
+        "path": "ops/ledgers/deep_analysis_index.csv", "kind": "csv", "label": "심층분석 승인(누적)",
+        "cols": ["ticker", "analyzed_on"], "known": ["skill_score", "skill_verdict", "file", "note"],
+        "date": ("col_max", "analyzed_on"), "date_label": "마지막 분석일", "stale_badge": True,
+        "legacy_encoding": True,
+    },
+}
+COPY_NOTE = "레포 사본 기준"
+
 # 관문 도구(roadmap_gate)가 읽는 파일 — 없으면 그 관문이 「미측정」이 된다. input_sha에도 들어간다.
 GATE_FILES = ["ops/ledgers/loop_health.json", "ops/ledgers/routines.json",
               "ops/ledgers/assets.jsonl", "ops/ledgers/manual_time_log.csv"]
@@ -233,6 +262,7 @@ class Input:
     asof: date | None = None
     date_label: str = ""
     new_cols: list[str] = field(default_factory=list)
+    encoding: str = "utf-8-sig"
 
     @property
     def sha256(self) -> str:
@@ -261,7 +291,18 @@ def _read(root: Path, key: str, spec: dict) -> Input:
     if not raw.strip():
         raise BuildError(f"{spec['path']}: 빈 파일(0바이트)")
     inp = Input(key, spec["path"], spec["label"], raw, date_label=spec["date_label"])
-    text = raw.decode("utf-8-sig")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # 사람 소유 파일은 사람의 도구가 저장한다 — Excel이 CP949로 저장한 전례가 있다
+        # (fundamentals_pipeline/s9z_human_loop.py). 필수 입력(기계 산출물)은 UTF-8이 아니면 실패로 둔다.
+        if not spec.get("legacy_encoding"):
+            raise BuildError(f"{spec['path']}: UTF-8이 아니다") from None
+        try:
+            text = raw.decode("cp949")
+        except UnicodeDecodeError:
+            raise BuildError(f"{spec['path']}: UTF-8도 CP949도 아니다") from None
+        inp.encoding = "cp949"
     if spec["kind"] == "csv":
         reader = csv.reader(io.StringIO(text, newline=""))
         rows = list(reader)
@@ -341,6 +382,33 @@ def load_inputs(root: Path) -> tuple[dict[str, Input], list[str]]:
     return got, warnings
 
 
+def load_optional(root: Path) -> tuple[dict[str, Input | None], dict[str, str], list[str]]:
+    """선택 입력을 읽는다. 못 읽어도 실패하지 않는다 — 이유를 남기고 그 입력은 None.
+
+    돌려주는 것: (입력 또는 None, 못 읽은 이유, 경고). 기준일을 못 읽으면 입력은 살리되 asof=None이다.
+    """
+    got: dict[str, Input | None] = {}
+    why: dict[str, str] = {}
+    warnings: list[str] = []
+    for key, spec in OPTIONAL_INPUTS.items():
+        try:
+            inp = _read(root, key, spec)
+        except BuildError as e:
+            got[key] = None
+            why[key] = str(e).split(": ", 1)[-1]
+            warnings.append(f"{spec['path']}: 선택 입력을 못 읽었다 ({why[key]}) — 퍼널의 그 단계를 「—」로 보인다")
+            continue
+        inp.asof = _asof(inp, spec, {})
+        if inp.encoding != "utf-8-sig":
+            warnings.append(f"{spec['path']}: UTF-8이 아니라 {inp.encoding}로 읽었다 — 사람 파일이 다른 도구로 저장됐다")
+        if inp.asof is None:
+            warnings.append(f"{spec['path']}: 기준일({spec['date_label']})을 못 읽었다 — 숫자는 보이되 기준일은 「불명」")
+        if inp.new_cols:
+            warnings.append(f"{spec['path']}: 계약에 없는 새 열 {len(inp.new_cols)}개 — 퍼널은 쓰지 않는다")
+        got[key] = inp
+    return got, why, warnings
+
+
 # ── 계산 (개요 타일 — 전부 입력에서) ────────────────────────────────────────
 TAG_AXES = ["조정", "저평가", "추세"]
 
@@ -379,6 +447,113 @@ def compute_measures(got: dict[str, Input]) -> dict[str, int]:
     last = max(parse_date(r["run_date"]) for r in ch if parse_date(r["run_date"]))
     m["changes.latest"] = sum(1 for r in ch if parse_date(r["run_date"]) == last)
     return m
+
+
+# 코어 = status가 「편입」·「보유」인 것만이다 — fundamentals_pipeline/s9ac_core_screen.py의 CORE_STATUS와 같은 정의.
+# 사람은 관찰 · 대기 종목도 같은 파일에 적는다. 행 수(22)를 코어로 세면 코어가 아닌 것이 코어로 보인다(그쪽에서
+# 이미 한 번 잡은 버그). 시험이 두 정의가 같은지 그 파일에서 읽어 맞댄다.
+CORE_STATUS = ("편입", "보유")
+KNOWN_STATUS = CORE_STATUS + ("대기", "관찰", "제외")     # 그쪽이 아는 값. 빈 값도 허용(미기재)
+NO_STATUS = "미기재"
+
+
+def core_status_map(rows: list[dict]) -> dict[str, str]:
+    """티커 → status. 같은 티커가 겹치면 마지막 행이 이긴다(s9ac의 read_by_ticker와 같은 규칙)."""
+    out: dict[str, str] = {}
+    for r in rows:
+        t = (r.get("ticker") or "").strip()
+        if t:
+            out[t] = (r.get("status") or "").strip()
+    return out
+
+
+def status_order(present: set[str]) -> list[str]:
+    """화면·계산 순서: 코어 값 → 나머지 아는 값 → 미기재 → 정의 밖 값(가나다)."""
+    known = [x for x in KNOWN_STATUS if x in present]
+    other = sorted(present - set(KNOWN_STATUS) - {NO_STATUS})
+    return known + ([NO_STATUS] if NO_STATUS in present else []) + other
+
+
+def core_statuses(opt: dict[str, Input | None]) -> dict[str, str] | None:
+    """티커 → status(미기재는 「미기재」). 못 읽은 입력이면 None."""
+    inp = opt.get("core_watch")
+    if not inp:
+        return None
+    return {t: (st or NO_STATUS) for t, st in core_status_map(inp.rows).items()}
+
+
+def funnel_sets(got: dict[str, Input], opt: dict[str, Input | None]) -> dict[str, set[str] | None]:
+    """퍼널 단계별 고유 티커 집합. 못 읽은 선택 입력은 None(0이 아니다 — 「입력 없음」과 「0종목」을 섞지 않는다).
+
+    core = 편입·보유, core_other = 그 밖의 status(대기 · 관찰 · 제외 · 미기재 · 정의 밖) — 분류에 세지 않는다.
+    티커는 문자열 그대로 센다 — 도쿄·서울 코드의 앞자리 0(`009540`)을 숫자로 바꾸지 않는다.
+    """
+    def ts(k: str) -> set[str] | None:
+        return tickers(opt[k].rows, "ticker") if opt.get(k) else None
+    cs = core_statuses(opt)
+    return {"universe": tickers(got["universe"].rows, "ticker"),
+            "core": None if cs is None else {t for t, st in cs.items() if st in CORE_STATUS},
+            "core_other": None if cs is None else {t for t, st in cs.items() if st not in CORE_STATUS},
+            "priceonly": ts("priceonly"), "deep": ts("deep_index")}
+
+
+def funnel_measures(got: dict[str, Input], opt: dict[str, Input | None]) -> dict[str, int]:
+    """퍼널 띠의 숫자. 읽지 못한 단계의 키는 **만들지 않는다**(화면은 「—」).
+
+    코어 = status가 편입·보유인 고유 티커 · 상태 분포 = 티커별 status(대기 · 관찰은 분류에 세지 않는다).
+    등록 = 유니버스 ∪ 가격전용 — 가격전용은 유니버스에 없는 종목이라 유니버스만으로는 등록을 다 못 센다.
+    분류 = (코어 ∪ 가격전용) ∩ 등록 · 미분류 = 등록 − 분류. 분모가 가격전용에 기대므로 두 명단이 다 있어야 잰다.
+    """
+    sets = funnel_sets(got, opt)
+    uni, core, po, deep = sets["universe"], sets["core"], sets["priceonly"], sets["deep"]
+    assert uni is not None
+    m: dict[str, int] = {"funnel.universe": len(uni)}
+    cs = core_statuses(opt)
+    if core is not None and cs is not None:
+        m["funnel.core"] = len(core)
+        m["funnel.core.excluded"] = len(sets["core_other"] or set())
+        for st in status_order(set(cs.values())):
+            m[f"funnel.core.status.{st}"] = sum(1 for v in cs.values() if v == st)
+    if po is not None:
+        m["funnel.priceonly"] = len(po)
+    if deep is not None:
+        m["funnel.approved"] = len(deep)
+    if po is not None:
+        reg = uni | po
+        m["funnel.registered"] = len(reg)
+        if core is not None:
+            cls = (core | po) & reg
+            m["funnel.classified"] = len(cls)
+            m["funnel.unclassified"] = len(reg - cls)
+    return m
+
+
+def funnel_warnings(got: dict[str, Input], opt: dict[str, Input | None]) -> list[str]:
+    """코어 명단의 이상을 경고로 남긴다 — 정의 밖 status · 겹친 티커 · 등록 밖 코어.
+
+    심층분석 승인은 누적이라 등록과의 교집합을 계산하지 않는다 — 등록에서 빠진 종목도 승인 수에 그대로 든다.
+    """
+    out: list[str] = []
+    inp = opt.get("core_watch")
+    if inp:
+        path = OPTIONAL_INPUTS["core_watch"]["path"]
+        cs = core_statuses(opt) or {}
+        strange = sorted({v for v in cs.values() if v not in KNOWN_STATUS and v != NO_STATUS})
+        if strange:
+            who = sorted(t for t, v in cs.items() if v in strange)
+            out.append(f"{path}: 정의 밖 status 값 {strange} ({len(who)}종목 {who}) — 코어에 세지 않는다"
+                       f"(아는 값: {' · '.join(KNOWN_STATUS)})")
+        tks = [(r.get("ticker") or "").strip() for r in inp.rows if (r.get("ticker") or "").strip()]
+        dup = sorted({t for t in tks if tks.count(t) > 1})
+        if dup:
+            out.append(f"{path}: 티커가 겹치는 행 {dup} — 마지막 행의 status를 쓴다")
+    sets = funnel_sets(got, opt)
+    uni, po, core = sets["universe"], sets["priceonly"], sets["core"]
+    if uni is not None and po is not None and core is not None:
+        extra = sorted(core - (uni | po))
+        if extra:
+            out.append(f"코어 명단에 등록(유니버스 ∪ 가격전용) 밖 티커 {len(extra)}개 {extra} — 분류에서는 뺀다(코어 수에는 든다)")
+    return out
 
 
 def gate_rows(root: Path) -> tuple[list[dict], str | None]:
@@ -466,7 +641,115 @@ def measure_span(key: str, m: dict[str, int], label: str) -> str:
     return f'{esc(label)} <b data-measure="{esc(key)}">{m.get(key, 0)}</b>'
 
 
-def render_overview(got, m, gates, gate_asof, warnings, today) -> str:
+def _src_line(spec: dict, inp: Input | None, why: str, today: date, *, copy: bool = True) -> str:
+    """단계 숫자 옆의 원천 · 기준일. 선택 입력이 없으면 이유를 적는다."""
+    path = f'<code>{esc(spec["path"])}</code>'
+    tail = f" · {COPY_NOTE}" if copy else ""
+    if inp is None:
+        return f'<div class="f-src">{path} · <span class="f-miss">입력 없음</span> ({esc(why)}){tail}</div>'
+    if inp.asof is None:
+        date_txt = f'{esc(spec["date_label"])} 불명'
+        badge = ""
+    else:
+        date_txt = f'{esc(spec["date_label"])} {esc(inp.asof)} · {age_text(inp.asof, today)}'
+        badge = '<span class="badge stale">낡음</span>' if spec.get("stale_badge", True) and is_stale(inp.asof, today) else ""
+    return f'<div class="f-src">{path} · {date_txt}{badge}{tail}</div>'
+
+
+def _num(m: dict[str, int], key: str) -> str:
+    """단계 숫자 — 키가 없으면(읽지 못함) 0이 아니라 「—」."""
+    if key not in m:
+        return '<b class="f-num f-na">—</b>'
+    return f'<b class="f-num" data-measure="{esc(key)}">{m[key]}</b>'
+
+
+def _tlist(label_html: str, tks: set[str] | None, names: dict[str, str]) -> str:
+    """종목 표에 없는 단계의 목록 — 그 단계 안에서 펼친다(새 탭 · 열 계약 변경 없음)."""
+    if not tks:
+        return ""
+    items = "".join(f'<li><code>{esc(t)}</code> {esc(names.get(t) or "—")}</li>' for t in sorted(tks))
+    return f'<details class="f-list"><summary>{label_html}</summary><ul>{items}</ul></details>'
+
+
+def render_funnel(got: dict[str, Input], opt: dict[str, Input | None], why: dict[str, str],
+                  m: dict[str, int], today: date) -> str:
+    sets = funnel_sets(got, opt)
+    names = {r["ticker"]: r.get("name", "") for r in got["universe"].rows}
+    if opt.get("priceonly"):
+        for r in opt["priceonly"].rows:
+            names.setdefault(r["ticker"], (r.get("name_ko") or r.get("name") or "").strip())
+    u_spec, c_spec = INPUTS["universe"], INPUTS["candidates"]
+    o = {k: (OPTIONAL_INPUTS[k], opt.get(k), why.get(k, "")) for k in OPTIONAL_INPUTS}
+    have_po = "funnel.registered" in m
+
+    # ① 등록 — 종목 표에는 유니버스만 있다(가격전용은 ②에서 펼친다)
+    if have_po:
+        reg_num = _num(m, "funnel.registered")
+        reg_sub = (f'유니버스 {_num(m, "funnel.universe")} + 가격전용 {_num(m, "funnel.priceonly")} '
+                   f'<span class="muted">· 종목 표는 유니버스만</span>')
+    else:
+        reg_num = f'<b class="f-num" data-measure="universe.n">{m["universe.n"]}</b>'
+        reg_sub = '<span class="f-miss">가격전용 사본 없음 — 유니버스만 센 값</span>'
+    s1 = ('<li class="stage" data-stage="registered">'
+          f'<a class="f-head" href="#stocks-table" data-goto="stocks" data-target="stocks-table">'
+          f'<span class="f-name">등록</span> {reg_num}</a>'
+          f'<div class="f-sub">{reg_sub}</div>'
+          f'{_src_line(u_spec, got["universe"], "", today, copy=False)}'
+          f'{_src_line(*o["priceonly"], today)}</li>')
+
+    # ② 분류 — 분모(등록)와 미분류를 같이 보인다
+    if "funnel.classified" in m:
+        head2 = (f'{_num(m, "funnel.classified")} <span class="f-of">/ {_num(m, "funnel.registered")} · '
+                 f'미분류 {_num(m, "funnel.unclassified")}</span>')
+    else:
+        head2 = '<b class="f-num f-na">—</b> <span class="f-miss">코어·가격전용 두 명단이 있어야 잰다</span>'
+    core_a = (f'<a href="#stocks-table" data-goto="stocks" data-target="stocks-table">코어 {_num(m, "funnel.core")}</a>')
+    # 코어 = 편입·보유. 대기·관찰 등은 분류에 세지 않는다 — 분포를 옆에 보이고 빠진 종목은 펼쳐서 보인다
+    cs = core_statuses(opt)
+    core_dist = core_out = ""
+    if cs is not None:
+        order = status_order(set(cs.values()))
+        parts = [f'<span class="f-out">{esc(st)} {_num(m, f"funnel.core.status.{st}")}</span>' if st not in CORE_STATUS
+                 else f'{esc(st)} {_num(m, f"funnel.core.status.{st}")}' for st in order]
+        left = [esc(st) for st in order if st not in CORE_STATUS]
+        note = f' <span class="f-out">— 분류에 세지 않음: {"·".join(left)}</span>' if left else ""
+        core_dist = f'<div class="f-dist">상태 {" · ".join(parts)}{note}</div>'
+        if left:
+            rank = {st: i for i, st in enumerate(order)}
+            items = "".join(
+                f'<li><code>{esc(t)}</code> {esc(names.get(t) or "—")} <span class="muted">· {esc(cs[t])}</span></li>'
+                for t in sorted(sets["core_other"] or set(), key=lambda t: (rank[cs[t]], t)))
+            core_out = (f'<details class="f-list"><summary>분류에서 빠진 코어 명단 {_num(m, "funnel.core.excluded")}종목 '
+                        f'({"·".join(left)})</summary><ul>{items}</ul></details>')
+    s2 = ('<li class="stage" data-stage="classified">'
+          f'<div class="f-head"><span class="f-name">분류</span> {head2}</div>'
+          f'<div class="f-sub">{core_a} · 가격전용 {_num(m, "funnel.priceonly")}</div>'
+          + core_dist + core_out
+          + _tlist(f'가격전용 {_num(m, "funnel.priceonly")}종목 목록', sets["priceonly"], names)
+          + _src_line(*o["core_watch"], today) + _src_line(*o["priceonly"], today) + '</li>')
+
+    # ③ 투자대기 — 큐 탭
+    tags = " · ".join(measure_span(f"queue.tag.{a}", m, a) for a in TAG_AXES + ["기타"])
+    s3 = ('<li class="stage" data-stage="queue">'
+          '<a class="f-head" href="#queue-table" data-goto="queue" data-target="queue-table">'
+          f'<span class="f-name">투자대기</span> <b class="f-num" data-measure="queue.n">{m["queue.n"]}</b></a>'
+          f'<div class="f-sub">{tags}</div>'
+          f'{_src_line(c_spec, got["candidates"], "", today, copy=False)}</li>')
+
+    # ④ 심층분석 승인(누적) — 종목 표에 없다 → 목록을 그 안에서 펼친다
+    s4 = ('<li class="stage" data-stage="approved">'
+          f'<div class="f-head"><span class="f-name">심층분석 승인(누적)</span> {_num(m, "funnel.approved")}</div>'
+          + _tlist(f'승인 {_num(m, "funnel.approved")}종목 목록', sets["deep"], names)
+          + _src_line(*o["deep_index"], today) + '</li>')
+
+    # ⑤ 보유 — 웹은 포지션을 읽지 않는다(설계 §5 결정 ②). 계산도 입력도 없다.
+    s5 = ('<li class="stage" data-stage="held">'
+          '<div class="f-head"><span class="f-name">보유</span> <b class="f-num f-na">—</b></div>'
+          '<div class="f-sub muted">웹은 포지션을 읽지 않는다 (설계 §5 결정 ②)</div></li>')
+    return f'<ol class="funnel" aria-label="종목 퍼널">{s1}{s2}{s3}{s4}{s5}</ol>'
+
+
+def render_overview(got, opt, why, m, gates, gate_asof, warnings, today) -> str:
     kill_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("kill.status."))
     grade_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("health.grade."))
     routine_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m)
@@ -491,6 +774,7 @@ def render_overview(got, m, gates, gate_asof, warnings, today) -> str:
     return render_template(
         "overview",
         freshness=freshness_band(got, warnings, today),
+        funnel=render_funnel(got, opt, why, m, today),
         tiles=tiles,
         gate_rows=gate_tr,
         gate_asof=esc(gate_asof or "미측정"),
@@ -631,7 +915,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     """입력 **내용만**으로 만든 해시. 빌드 시각 · 커밋 SHA는 섞지 않는다 — 같은 입력이면 같은 값(§17 ⑦)."""
     h = hashlib.sha256()
     parts = {inp.path: inp.sha256 for inp in got.values()}
-    for rel in GATE_FILES:
+    for rel in GATE_FILES + [sp["path"] for sp in OPTIONAL_INPUTS.values()]:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -672,7 +956,10 @@ def dumps(obj) -> str:
 def build(root: Path, out: Path | None, today: date, now: datetime | None = None) -> dict:
     """입력을 검사하고, out이 있으면 굽는다. build.json 내용을 돌려준다."""
     got, warnings = load_inputs(root)
+    opt, why, opt_warnings = load_optional(root)
+    warnings = warnings + opt_warnings + funnel_warnings(got, opt)
     m = compute_measures(got)
+    m.update(funnel_measures(got, opt))
     gates, gate_asof = gate_rows(root)
     uni_n = m["universe.n"]
     meta = {
@@ -688,6 +975,14 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                 "age_days": (today - i.asof).days if i.asof else None, "stale": is_stale(i.asof, today),
                 "new_cols": i.new_cols}
             for k, i in got.items()},
+        "optional_inputs": {
+            k: ({"path": OPTIONAL_INPUTS[k]["path"], "present": True, "sha256": i.sha256, "rows": len(i.rows),
+                 "asof": i.asof.isoformat() if i.asof else None, "asof_from": i.date_label,
+                 "age_days": (today - i.asof).days if i.asof else None,
+                 "stale": (is_stale(i.asof, today) if OPTIONAL_INPUTS[k].get("stale_badge", True) else None),
+                 "new_cols": i.new_cols, "note": COPY_NOTE}
+                if i else {"path": OPTIONAL_INPUTS[k]["path"], "present": False, "why": why[k], "note": COPY_NOTE})
+            for k, i in opt.items()},
         "measures": m,
     }
     if out is None:
@@ -697,7 +992,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     meta["git_sha"] = git_sha(root)
 
     panels = {
-        "overview": render_overview(got, m, gates, gate_asof, warnings, today),
+        "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today),
         "ops": render_ops(got, m, today),
@@ -825,6 +1120,13 @@ def make_fixture(root: Path, asof: date) -> None:
           {"checked_on": d, "루틴": [{"id": "r1", "이름": "시세", "주기": "daily", "상태": "정상"},
                                      {"id": "r2", "이름": "백업", "주기": "weekly", "상태": "기록없음"}],
            "확인불가": []})
+    # 선택 입력 — 가격전용 「0056」은 앞자리 0이 살아 있어야 하는 코드
+    wcsv(OPTIONAL_INPUTS["core_watch"]["path"], ["ticker", "status", "since", "memo"],
+         [["AAA", "편입", d, ""], ["BBB", "대기", d, ""], ["CCC", "보유", d, ""]])
+    wcsv(OPTIONAL_INPUTS["priceonly"]["path"], ["ticker", "name", "name_ko", "ref_price_date"],
+         [["0056", "Yuanta High Dividend", "원타 고배당", d]])
+    wcsv(OPTIONAL_INPUTS["deep_index"]["path"], ["ticker", "analyzed_on", "skill_score"],
+         [["AAA", d, "7.0"], ["0056", d, "6.0"]])
 
 
 def self_test() -> int:

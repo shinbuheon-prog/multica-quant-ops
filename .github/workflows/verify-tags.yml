@@ -119,6 +119,10 @@ on:
       - 'ops/signals/local_change_events.csv'
       - 'ops/ledgers/loop_health.json'
       - 'ops/ledgers/manual_time_log.csv'
+      # 개요 퍼널 띠의 선택 입력 — 사람 소유 파일의 레포 사본 (2026-09-30, W1-4)
+      - 'ops/ledgers/core_watch.csv'
+      - 'ops/ledgers/watchlist_priceonly.csv'
+      - 'ops/ledgers/deep_analysis_index.csv'
       # 간접으로 읽는 것 (리뷰 P2, 2026-09-30) — 두 시험을 strace로 추적해 실제로 여는 파일과 대조했다.
       #   tools/roadmap_gate.py  : 렌더러가 매 빌드마다 불러 쓴다(gate_rows)
       #   ops/analysis/self_diagnosis_*.md : roadmap_gate가 파일 **이름**의 날짜만 센다(본문은 안 읽음)
@@ -225,6 +229,10 @@ on:
       - 'ops/signals/local_change_events.csv'
       - 'ops/ledgers/loop_health.json'
       - 'ops/ledgers/manual_time_log.csv'
+      # 개요 퍼널 띠의 선택 입력 — 사람 소유 파일의 레포 사본 (2026-09-30, W1-4)
+      - 'ops/ledgers/core_watch.csv'
+      - 'ops/ledgers/watchlist_priceonly.csv'
+      - 'ops/ledgers/deep_analysis_index.csv'
       # 간접으로 읽는 것 (리뷰 P2, 2026-09-30) — 두 시험을 strace로 추적해 실제로 여는 파일과 대조했다.
       #   tools/roadmap_gate.py  : 렌더러가 매 빌드마다 불러 쓴다(gate_rows)
       #   ops/analysis/self_diagnosis_*.md : roadmap_gate가 파일 **이름**의 날짜만 센다(본문은 안 읽음)
