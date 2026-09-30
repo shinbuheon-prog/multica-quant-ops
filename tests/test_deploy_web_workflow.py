@@ -8,9 +8,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 import stat
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -21,6 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "deploy-web.yml"
 PIPELINE = ROOT / ".github" / "workflows" / "run-pipeline.yml"
+VERIFY_TAGS = ROOT / ".github" / "workflows" / "verify-tags.yml"
 
 
 @pytest.fixture(scope="module")
@@ -436,3 +439,59 @@ def test_설정_확인_단계는_이름만_말한다(tmp_path, steps):
 def test_빌드_산출물은_gitignore_에_있다():
     lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "web/dist/" in lines
+
+
+# ── verify-tags.yml의 paths가 렌더러 시험이 읽는 파일을 빠짐없이 덮는다 (W1-3 리뷰 P2) ──────────────
+def path_regex(glob: str) -> re.Pattern:
+    """GitHub 경로 필터의 글롭: `**`는 `/`를 넘고 `*`는 넘지 않는다."""
+    out, i = "", 0
+    while i < len(glob):
+        if glob[i:i + 2] == "**":
+            out, i = out + ".*", i + 2
+        elif glob[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        else:
+            out, i = out + re.escape(glob[i]), i + 1
+    return re.compile("^" + out + "$")
+
+
+def load_renderer():
+    spec = importlib.util.spec_from_file_location("build_web_dash_paths_check", ROOT / "tools" / "build_web_dash.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # @dataclass가 모듈을 찾는다
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def renderer_reads() -> list[str]:
+    """렌더러 시험이 직접·간접으로 읽는 저장소 파일(코드에서 읽어 온다 — 손으로 적은 목록이 낡지 않게)."""
+    mod = load_renderer()
+    reads = [spec["path"] for spec in mod.INPUTS.values()]          # 입력 8개
+    reads += list(mod.GATE_FILES)                                     # 관문 집계 · input_sha
+    reads += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "web" / "templates").glob("*.html"))]
+    reads += [
+        "tools/build_web_dash.py",
+        "tools/roadmap_gate.py",                       # gate_rows()가 불러 쓴다
+        "ops/analysis/self_diagnosis_20260101.md",     # roadmap_gate가 이름의 날짜만 센다(이 이름은 글롭 확인용)
+        ".gitignore",                                  # test_dist_is_gitignored (git check-ignore)
+        "pyproject.toml", "tests/conftest.py",         # pytest 설정
+        "tests/test_build_web_dash.py", "tests/test_deploy_web_workflow.py",
+        ".github/workflows/deploy-web.yml", ".github/workflows/run-pipeline.yml", "requirements-dev.txt",
+    ]
+    return reads
+
+
+@pytest.mark.parametrize("event", ["push", "pull_request"])
+def test_verify_tags_paths가_렌더러_시험이_읽는_파일을_덮는다(event):
+    wf = yaml.safe_load(VERIFY_TAGS.read_text(encoding="utf-8"))
+    patterns = [path_regex(g) for g in triggers(wf)[event]["paths"]]
+    missing = [rel for rel in renderer_reads() if not any(r.match(rel) for r in patterns)]
+    assert not missing, f"verify-tags.yml {event}.paths에 빠진 파일: {missing}"
+
+
+def test_paths_글롭_해석은_GitHub_규칙을_따른다():
+    assert path_regex("web/templates/**").match("web/templates/base.html")
+    assert path_regex("ops/analysis/self_diagnosis_*.md").match("ops/analysis/self_diagnosis_20260929.md")
+    assert not path_regex("ops/analysis/self_diagnosis_*.md").match("ops/analysis/deep/self_diagnosis_1.md")
+    assert not path_regex("ops/quant/*.csv").match("ops/quant/sub/x.csv")
