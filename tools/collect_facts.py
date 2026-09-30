@@ -111,6 +111,21 @@ def sec_fetcher(cik10):
     return _get_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json')
 
 
+def zero_row_reason(doc):
+    """행이 0개일 때 왜 0개인지 한 줄로 적는다. 0행은 실패가 아니라서 이 줄이 없으면 로그에 안 남는다.
+
+    ★ CCJ(캐나다 발행인)가 이렇게 조용히 빠졌다 — `us-gaap` 노드가 없으면 rows_from_facts가 빈 목록을
+      돌려주고, 뒤 단계(derive·health)는 facts에 있는 종목만 돌아 아무 데도 경고가 안 남았다.
+      IFRS 발행인이면 `ifrs-full` 노드가 있을 것이라는 것은 아직 추정이다 — 그래서 있는 노드 이름만 적는다.
+    """
+    nodes = sorted((doc.get('facts') or {}).keys())
+    if not nodes:
+        return 'facts 노드 없음'
+    if 'us-gaap' not in nodes:
+        return 'us-gaap 노드 없음 · 있는 노드: ' + ', '.join(nodes)
+    return 'us-gaap은 있으나 CONCEPTS 태그에 걸린 값이 없음'
+
+
 def rows_from_facts(ticker, doc):
     """companyfacts 문서 → 우리가 쓰는 항목만 (접수번호까지 그대로) 뽑는다.
 
@@ -231,6 +246,14 @@ def _self_test():
     chk('gzip 본문을 푼다', decode_body(gzip.compress('{"a":1}'.encode())), '{"a":1}')
     chk('안 눌린 본문도 그대로 읽는다', decode_body(b'{"a":1}'), '{"a":1}')
     chk('빈 문서는 빈 결과', rows_from_facts('X', {}), [])
+    ifrs = {'facts': {'ifrs-full': {'Assets': {'units': {'CAD': []}}}}}
+    chk('us-gaap 없이 ifrs-full만 있으면 0행이고 이유에 노드 이름이 나온다',
+        (rows_from_facts('CCJ', ifrs), zero_row_reason(ifrs)),
+        ([], 'us-gaap 노드 없음 · 있는 노드: ifrs-full'))
+    chk('facts가 통째로 없어도 이유를 적는다', zero_row_reason({}), 'facts 노드 없음')
+    chk('us-gaap은 있는데 태그가 안 걸리면 그렇게 적는다',
+        zero_row_reason({'facts': {'us-gaap': {'Foo': {}}}}),
+        'us-gaap은 있으나 CONCEPTS 태그에 걸린 값이 없음')
     chk('헤더에 접수번호·양식·접수일이 있다',
         [c for c in ('accn', 'form', 'filed') if c not in HEADER], [])
     print(f'\n  OK {ok} · NG {ng}')
@@ -259,7 +282,7 @@ def main(argv=None):
         pairs = pairs[:a.limit]
     print(f'대상 {len(pairs)}종목 (universe.csv의 cik 기준)\n')
 
-    all_rows, failed = [], []
+    all_rows, failed, zero = [], [], []
     for i, (ticker, cik10) in enumerate(pairs, 1):
         try:
             doc = sec_fetcher(cik10)
@@ -273,6 +296,10 @@ def main(argv=None):
                               == (r['concept'], r['start'], r['end'])) > 1})
         all_rows.extend(rows)
         print(f'  [{i}/{len(pairs)}] {ticker:<6} {len(rows):>5}행 · 재공시된 (항목·기간) {n_multi}')
+        if not rows:
+            reason = zero_row_reason(doc)
+            zero.append(ticker)
+            print(f'  ⚠ {ticker} 0행 — {reason}')
         time.sleep(SLEEP)
 
     all_rows = dedupe(all_rows)
@@ -283,6 +310,10 @@ def main(argv=None):
     print(f'\n합계 {len(all_rows)}행 · (종목·항목·기간) {len(keys)}조합 '
           f'· 그중 두 번 이상 공시된 조합 {multi}')
     print(f'실패 {len(failed)}종목' + (': ' + ', '.join(t for t, _ in failed) if failed else ''))
+
+    if zero:
+        print(f'⚠ 0행 {len(zero)}종목: ' + ', '.join(zero)
+              + ' — 실패로 세지 않지만 뒤 단계(derive·health)에서 조용히 빠진다')
 
     if a.dry_run:
         print('\n--dry-run — 파일을 쓰지 않았습니다.')
