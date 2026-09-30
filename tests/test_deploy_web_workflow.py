@@ -135,11 +135,7 @@ def named(steps: list[dict], prefix: str) -> dict:
     return hits[0]
 
 
-def test_입력해시가_같으면_빌드_배포_확인을_건너뛴다(steps):
-    plan = next(s for s in steps if s.get("id") == "plan")
-    assert "CACHE_HIT" in plan["env"] and "FORCE" in plan["env"]
-    prev = next(s for s in steps if s.get("id") == "prev")
-    assert prev["with"]["lookup-only"] is True
+def test_건너뛰기_조건이_빌드_두_확인_배포_표식_저장에_걸린다(steps):
     gated = [named(steps, "빌드"),
              named(steps, "배포 전 공개 확인"),
              steps[step_index(steps, "wrangler pages deploy")],
@@ -149,15 +145,93 @@ def test_입력해시가_같으면_빌드_배포_확인을_건너뛴다(steps):
         assert s["if"] == "steps.plan.outputs.deploy == 'true'", f"건너뛰기 조건 없음: {s.get('name')}"
 
 
-def test_표식_키에_입력해시_렌더러_UTC날짜가_들어간다(steps):
+MARKER_PREFIX = "web-deployed-v3-"
+
+
+def test_표식은_가장_최근_것을_복원해_지금_운영_중인_배포를_뜻한다(steps):
     prev = next(s for s in steps if s.get("id") == "prev")
-    save = steps[step_index(steps, "actions/cache/save")]
-    for s in (prev, save):
-        key = s["with"]["key"]
-        assert "steps.sha.outputs.input_sha" in key
-        assert "steps.sha.outputs.renderer" in key
-        assert "steps.today.outputs.today" in key
-    assert prev["with"]["key"] == save["with"]["key"]  # 조회한 키로 저장한다
+    assert prev["uses"].startswith("actions/cache/restore@")
+    w = prev["with"]
+    # 저장된 적 없는 키(run_id로 유일) → 항상 미적중, 접두사 복원이 가장 최근 표식을 고른다
+    assert w["key"].startswith(MARKER_PREFIX + "probe-") and "github.run_id" in w["key"]
+    assert w["restore-keys"].strip() == MARKER_PREFIX
+    assert "lookup-only" not in w  # 내용(지문)을 읽어야 하므로 조회만 하지 않는다
+    # 조회 키에 입력·렌더러·날짜를 넣지 않는다 — 넣으면 A→B→A에서 A의 옛 표식이 적중한다
+    for banned in ("input_sha", "renderer", "today"):
+        assert banned not in w["key"]
+
+
+def test_표식은_배포마다_유일한_키로_저장된다(steps):
+    save = steps[step_index(steps, "actions/cache/save")]["with"]
+    assert save["key"].startswith(MARKER_PREFIX)
+    assert "github.run_id" in save["key"] and "github.run_attempt" in save["key"]
+    for banned in ("input_sha", "renderer", "today"):
+        assert banned not in save["key"]
+    assert save["path"] == ".deploy-marker"
+
+
+def test_지문은_입력해시_렌더러해시_UTC날짜로_이루어진다(steps):
+    sha = next(s for s in steps if s.get("id") == "sha")
+    assert 'echo "fingerprint=$input_sha.$RENDERER_HASH.$TODAY"' in sha["run"]
+
+
+def run_shell(step: dict, cwd: Path, env_extra: dict[str, str]) -> subprocess.CompletedProcess:
+    env = {**os.environ, "GITHUB_OUTPUT": str(cwd / "out.txt"), "GITHUB_STEP_SUMMARY": str(cwd / "sum.txt"),
+           **env_extra}
+    (cwd / "out.txt").write_text("")
+    (cwd / "sum.txt").write_text("")
+    return subprocess.run(["bash", "-e", "-c", step["run"]], cwd=cwd, env=env, capture_output=True,
+                          text=True, timeout=30)
+
+
+def plan_deploy(tmp_path: Path, steps: list[dict], *, marker: str | None, current: str,
+                force: str = "") -> str:
+    cwd = Path(tempfile.mkdtemp(dir=tmp_path))
+    if marker is not None:
+        (cwd / ".deploy-marker").mkdir()
+        (cwd / ".deploy-marker" / "fingerprint.txt").write_text(marker + "\n")
+    plan = next(s for s in steps if s.get("id") == "plan")
+    r = run_shell(plan, cwd, {"FINGERPRINT": current, "FORCE": force, "INPUT_SHA": "a" * 40})
+    assert r.returncode == 0, r.stdout + r.stderr
+    out = (cwd / "out.txt").read_text()
+    assert out.strip() in ("deploy=true", "deploy=false")
+    return out.strip().split("=")[1]
+
+
+A, B = "sha-A.render-1.2026-09-30", "sha-B.render-1.2026-09-30"
+
+
+def test_표식이_없으면_배포한다(tmp_path, steps):
+    assert plan_deploy(tmp_path, steps, marker=None, current=A) == "true"
+
+
+def test_표식이_비어_있으면_배포한다(tmp_path, steps):
+    assert plan_deploy(tmp_path, steps, marker="", current=A) == "true"
+
+
+def test_지금_운영_중인_것과_지문이_같으면_건너뛴다(tmp_path, steps):
+    assert plan_deploy(tmp_path, steps, marker=A, current=A) == "false"
+
+
+def test_롤백_A에서_B로_배포한_뒤_A로_되돌리면_다시_배포한다(tmp_path, steps):
+    # 마지막으로 성공한 배포의 표식은 B다. 지금 입력이 옛 A로 돌아왔으면 A는 배포돼야 한다
+    assert plan_deploy(tmp_path, steps, marker=B, current=A) == "true"
+
+
+def test_날짜만_다르면_다시_배포한다(tmp_path, steps):
+    assert plan_deploy(tmp_path, steps, marker="sha-A.render-1.2026-09-29", current=A) == "true"
+
+
+def test_force_는_같은_지문이어도_배포한다(tmp_path, steps):
+    assert plan_deploy(tmp_path, steps, marker=A, current=A, force="true") == "true"
+    assert plan_deploy(tmp_path, steps, marker=A, current=A, force="false") == "false"
+
+
+def test_표식_기록_단계는_지문을_그대로_적는다(tmp_path, steps):
+    cwd = Path(tempfile.mkdtemp(dir=tmp_path))
+    r = run_shell(named(steps, "배포 표식 남기기"), cwd, {"FINGERPRINT": A, "INPUT_SHA": "b" * 40})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (cwd / ".deploy-marker" / "fingerprint.txt").read_text().strip() == A
 
 
 def test_오늘은_한_번_UTC로_정해_검사_해시_빌드가_같은_날을_본다(steps):
@@ -181,12 +255,12 @@ def test_표식은_배포와_두_확인이_통과한_뒤에만_저장된다(step
     assert "always()" not in s["if"] and "failure()" not in s["if"]  # 기본 success() — 앞 단계 실패 시 안 남는다
 
 
-def test_입력해시_계산에_시각과_커밋을_섞지_않는다():
+def test_입력해시_계산에_시각과_커밋을_섞지_않는다(steps):
     # 해시 계산은 build_web_dash.input_sha가 한다 — 워크플로가 시각·SHA를 더하지 않는다
-    text = WORKFLOW.read_text(encoding="utf-8")
-    sha_block = text.split("입력 해시 계산", 1)[1].split("직전 배포와 같은지", 1)[0]
+    sha = next(s for s in steps if s.get("id") == "sha")
+    body = sha["run"] + " ".join(str(v) for v in sha["env"].values())
     for banned in ("github.sha", "$(date", "built_at", "git_sha", "github.run", "datetime.now"):
-        assert banned not in sha_block
+        assert banned not in body
 
 
 # ── 필수 단계와 순서 (§3-2) ───────────────────────────────────────────────────

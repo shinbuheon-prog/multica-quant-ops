@@ -95,6 +95,13 @@ on:
       - 'share/**'
       - 'tools/check_share_*.py'
       - 'tests/test_share_*.py'
+      # 웹 배포 워크플로 — 「main에서만 배포 · 배포 전 공개 확인 · 표식」이 구조로 지켜지는지 센다 (2026-09-30).
+      # 여기 없으면 이 시험이 **어느 CI에서도 안 돈다** — 워크플로만 고쳐도 떠야 한다.
+      # run-pipeline.yml은 시험이 workflow_run이 부르는 이름을 대조하려고 읽는다.
+      - '.github/workflows/deploy-web.yml'
+      - '.github/workflows/run-pipeline.yml'
+      - 'tests/test_deploy_web_workflow.py'
+      - 'requirements-dev.txt'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -166,6 +173,13 @@ on:
       - 'share/**'
       - 'tools/check_share_*.py'
       - 'tests/test_share_*.py'
+      # 웹 배포 워크플로 — 「main에서만 배포 · 배포 전 공개 확인 · 표식」이 구조로 지켜지는지 센다 (2026-09-30).
+      # 여기 없으면 이 시험이 **어느 CI에서도 안 돈다** — 워크플로만 고쳐도 떠야 한다.
+      # run-pipeline.yml은 시험이 workflow_run이 부르는 이름을 대조하려고 읽는다.
+      - '.github/workflows/deploy-web.yml'
+      - '.github/workflows/run-pipeline.yml'
+      - 'tests/test_deploy_web_workflow.py'
+      - 'requirements-dev.txt'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
@@ -208,6 +222,12 @@ jobs:
       # 없으므로 여기서 센다 — 설명이 절차를 요약하면 본문이 안 읽힌다.
       - name: 스킬 앞머리 규격 · 루틴↔스킬 대조
         run: PYTHONPATH=src python -m pytest tests/test_skill_frontmatter.py tests/test_check_project_skills.py -q
+
+      # ★ 2026-09-30 — 웹 배포 워크플로 구조 · 배포 앞뒤 확인 셸 · 건너뛰기 판정.
+      #   PyYAML이 필요하다(requirements-dev.txt). 워크플로를 실제로 돌리는 시험이 아니다 —
+      #   Cloudflare·Actions에서의 동작은 수동 실행으로 확인한다.
+      - name: 웹 배포 워크플로 구조
+        run: PYTHONPATH=src python -m pytest tests/test_deploy_web_workflow.py -q
 
       - name: 병합 도구 자체검사
         run: python tools/merge_routines.py --self-test

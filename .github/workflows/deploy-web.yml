@@ -10,20 +10,28 @@
 #   · run-pipeline이 **success**로 끝났고 **main**에서 돈 회차에만 뜬다. 실패한 파이프라인의 산출물은
 #     올리지 않는다(§17 ⑦). 수동 실행·push·예약도 main일 때만 배포한다 — 다른 브랜치의 코드가 운영 주소를
 #     덮지 못한다.
-#   · 같은 입력이면 빌드·배포를 건너뛴다. 「직전 배포」는 Actions 캐시의 표식(키에 input_sha)으로 안다 —
-#     운영 주소는 Access 뒤라 build.json을 인증 없이 읽을 수 없다. 표식은 **배포와 비공개 확인이 둘 다
-#     통과한 뒤에만** 남기므로, 확인에 실패한 입력은 다음 회차에 다시 시도된다.
+#   · workflow_run은 「파이프라인이 성공으로 끝났다」는 **신호**이고, 올라가는 내용은 job이 시작할 때의
+#     main HEAD다(다른 트리거와 같다). 실패한 파이프라인은 산출물을 커밋하지 않고(run-pipeline.yml의
+#     커밋 단계는 앞 단계가 성공했을 때만 돈다), 올리기 전에 입력 검사(--check)가 한 번 더 막는다. 그 회차가
+#     푸시한 커밋 하나에 묶어 올리려면 run-pipeline이 푸시한 SHA를 알려 줘야 한다 — 설계도 §3-6 「알려진 한계」.
+#   · 같은 입력이면 빌드·배포를 건너뛴다. 「직전 배포」는 Actions 캐시의 표식으로 안다 — 운영 주소는
+#     Access 뒤라 build.json을 인증 없이 읽을 수 없다. 표식은 **배포와 두 확인이 모두 통과한 뒤에만** 남기므로,
+#     확인에 실패한 입력은 다음 회차에 다시 시도된다.
+#   · 표식은 「지금 운영에 올라 있는 것」이어야 한다. 캐시 항목은 지워지지 않는 기록이라, 입력 지문을 키로
+#     쓰면 A→B→A로 되돌렸을 때 A의 옛 키가 적중해 배포를 건너뛰고 B가 계속 운영된다. 그래서 배포마다
+#     **유일한 키**(run_id)로 저장하고, 조회는 접두사(restore-keys)로 **가장 최근 표식**을 복원해 그 안의
+#     지문(입력 해시 · 렌더러 해시 · UTC 날짜)이 지금과 같은지 비교한다. 동시 실행은 concurrency가 줄 세운다.
 #   · 입력 해시에는 빌드 시각·커밋 SHA가 없다(build_web_dash.py의 input_sha). 그런데 렌더러·템플릿만
-#     바뀌면 입력은 그대로여도 화면이 달라진다 — 그래서 표식 키에 렌더러·템플릿 해시를 함께 넣는다.
+#     바뀌면 입력은 그대로여도 화면이 달라진다 — 그래서 표식 지문에 렌더러·템플릿 해시를 함께 넣는다.
 #   · 비공개 확인은 **배포 앞뒤로 두 번** 한다. 인증 없이 운영 주소를 쳐서 200이면 실패, 302/401/403이면
 #     통과, 그 밖은 실패다(§3-3). 앞의 확인이 200이면 **배포하지 않는다** — Access가 꺼진 채 데이터를 올려
 #     공개 상태로 두지 않기 위해서다. 뒤의 확인은 배포가 Access를 건드리지 않았음을 다시 본다.
 #     확인을 못 한 것(네트워크 오류)도 통과가 아니다.
 #   · **낡음 고정 방지(예약).** 화면의 「낡음」·「n일 전」은 빌드한 날을 기준으로 잰다. 입력이 안 바뀌거나
 #     파이프라인이 멈추면 같은 화면이 그대로 남아 그 표시가 얼어붙는다. 그래서 하루 1회 예약을 두고 표식
-#     키에 UTC 날짜를 넣었다 — 입력이 같아도 **날짜가 바뀌면 다시 배포**하고, 같은 날 겹친 트리거는 건너뛴다.
-#     (입력이 바뀌면 날짜와 상관없이 배포한다. 날짜 키가 더하는 것은 「변화 없는 날의 하루 1회 갱신」뿐이다.)
-#     ★ Actions 분량을 확인한 뒤 이 예약(on.schedule)의 유지 여부를 정한다 — 지우면 날짜 키만 남고
+#     지문에 UTC 날짜를 넣었다 — 입력이 같아도 **날짜가 바뀌면 다시 배포**하고, 같은 날 겹친 트리거는 건너뛴다.
+#     (입력이 바뀌면 날짜와 상관없이 배포한다. 지문의 날짜가 더하는 것은 「변화 없는 날의 하루 1회 갱신」뿐이다.)
+#     ★ Actions 분량을 확인한 뒤 이 예약(on.schedule)의 유지 여부를 정한다 — 지우면 지문의 날짜만 남고
 #       나머지는 그대로 돈다.
 #   · 값(Secret · Variable)은 로그에 찍지 않는다. Secret은 쓰는 단계의 env에만 넣고, run 본문에 ${{ }}를
 #     쓰지 않으며, curl 오류 출력은 버리고 상태 코드만 남긴다.
@@ -102,7 +110,7 @@ jobs:
             *) echo "::error::WEB_DASH_URL은 https://로 시작해야 한다"; exit 1 ;;
           esac
 
-      # 「오늘」은 한 번만 정한다 — 검사·해시·빌드·표식 키가 자정을 걸쳐 서로 다른 날을 보지 않게.
+      # 「오늘」은 한 번만 정한다 — 검사·해시·빌드·표식 지문이 자정을 걸쳐 서로 다른 날을 보지 않게.
       - name: 오늘(UTC) 정하기
         id: today
         run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
@@ -113,7 +121,7 @@ jobs:
         run: python3 tools/build_web_dash.py --check --today "$TODAY"
 
       # build(root, None, today)는 아무것도 쓰지 않고 meta만 돌려준다 — 빌드 전에 해시를 얻는 길이다.
-      # renderer = 표식 키의 한 부분 — 렌더러·템플릿이 바뀌면 입력이 같아도 다시 배포한다.
+      # fingerprint = 입력 해시 · 렌더러 해시 · UTC 날짜. 렌더러·템플릿이 바뀌면 입력이 같아도 다시 배포한다.
       - name: 입력 해시 계산
         id: sha
         env:
@@ -135,26 +143,31 @@ jobs:
           esac
           echo "input_sha=$input_sha" >> "$GITHUB_OUTPUT"
           echo "renderer=$RENDERER_HASH" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$input_sha.$RENDERER_HASH.$TODAY" >> "$GITHUB_OUTPUT"
 
-      # 표식이 있으면 = 같은 입력 · 같은 렌더러 · **같은 날**에 이미 배포하고 확인까지 마쳤다.
-      - name: 직전 배포와 같은지 본다
+      # 가장 최근 표식(= 마지막으로 성공한 배포)을 .deploy-marker/에 복원한다. key는 저장된 적 없는 값이라
+      # 항상 미적중이고, restore-keys 접두사가 가장 최근에 만들어진 표식을 고른다.
+      - name: 직전 배포 표식 복원
         id: prev
         uses: actions/cache/restore@v4
         with:
           path: .deploy-marker
-          key: web-deployed-v2-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}-${{ steps.today.outputs.today }}
-          lookup-only: true
+          key: web-deployed-v3-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            web-deployed-v3-
 
       - name: 건너뛸지 정한다
         id: plan
         env:
-          CACHE_HIT: ${{ steps.prev.outputs.cache-hit }}
+          FINGERPRINT: ${{ steps.sha.outputs.fingerprint }}
           FORCE: ${{ inputs.force }}
           INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
         run: |
-          if [ "$CACHE_HIT" = "true" ] && [ "$FORCE" != "true" ]; then
+          last=""
+          if [ -f .deploy-marker/fingerprint.txt ]; then last="$(cat .deploy-marker/fingerprint.txt)"; fi
+          if [ -n "$last" ] && [ "$last" = "$FINGERPRINT" ] && [ "$FORCE" != "true" ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "입력·렌더러·날짜(UTC)가 직전 배포와 같아 빌드·배포를 건너뛴다 (input_sha ${INPUT_SHA:0:12})" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "지금 운영 중인 배포와 입력·렌더러·날짜(UTC)가 같아 빌드·배포를 건너뛴다 (input_sha ${INPUT_SHA:0:12})" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
@@ -256,10 +269,11 @@ jobs:
       - name: 배포 표식 남기기
         if: steps.plan.outputs.deploy == 'true'
         env:
+          FINGERPRINT: ${{ steps.sha.outputs.fingerprint }}
           INPUT_SHA: ${{ steps.sha.outputs.input_sha }}
         run: |
           mkdir -p .deploy-marker
-          echo "$INPUT_SHA" > .deploy-marker/input_sha.txt
+          echo "$FINGERPRINT" > .deploy-marker/fingerprint.txt
           echo "배포·비공개 확인 통과 (input_sha ${INPUT_SHA:0:12})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 표식 저장
@@ -267,4 +281,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .deploy-marker
-          key: web-deployed-v2-${{ steps.sha.outputs.input_sha }}-${{ steps.sha.outputs.renderer }}-${{ steps.today.outputs.today }}
+          key: web-deployed-v3-${{ github.run_id }}-${{ github.run_attempt }}

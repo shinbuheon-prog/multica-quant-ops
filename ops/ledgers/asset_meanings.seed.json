@@ -6606,8 +6606,8 @@
   },
   {
    "경로": ".github/workflows/deploy-web.yml",
-   "의미": "웹 대시보드 배포 워크플로(W1-2) — main에서 돈 run-pipeline success 회차 · main의 tools/build_web_dash.py·web/** push · 수동 실행 · 하루 1회 예약(23:17 UTC)에 뜬다(모두 main일 때만). 배포 설정(Secret 2·Variable 2) 확인 → 오늘(UTC) 정하기 → build_web_dash.py --check → 입력 해시 → 직전 배포(Actions 캐시 표식: input_sha+렌더러 해시+UTC 날짜)와 같으면 빌드·배포·확인을 건너뜀(수동 force로 우회) → 빌드 → **배포 전 공개 확인**(인증 없는 curl -sI, 200이면 배포하지 않고 실패) → wrangler pages deploy web/dist(3회 재시도) → **배포 후 비공개 확인**(302/401/403 통과, 200·그 밖은 실패) → 둘 다 통과한 뒤에만 표식 저장. 예약은 입력이 안 바뀌어도 화면의 낡음·n일 전이 얼어붙지 않게 하루 1회 재배포하려는 것(Actions 분량 확인 뒤 유지 여부 결정). concurrency 그룹 deploy-web(진행 중 배포는 끊지 않음), 권한 contents read. Secret·Variable 값은 run 본문에 쓰지 않고 로그에 찍지 않는다",
-   "아닌것": "빌드 도구가 아니다(tools/build_web_dash.py) · 레포에 쓰지 않는다 · 확인과 배포 사이에 꺼지는 Access는 못 막는다(배포 후 확인이 잡는다 — 설계 §3-6) · 미리보기 주소는 확인하지 않는다 · 실제로 돈 결과가 아니다(수동 실행 1회로 확인 전까지 미확인)",
+   "의미": "웹 대시보드 배포 워크플로(W1-2) — main에서 돈 run-pipeline success 회차 · main의 tools/build_web_dash.py·web/** push · 수동 실행 · 하루 1회 예약(23:17 UTC)에 뜬다(모두 main일 때만). 배포 설정(Secret 2·Variable 2) 확인 → 오늘(UTC) 정하기 → build_web_dash.py --check → 입력 해시 → 직전 배포(Actions 캐시 표식 = 마지막으로 성공한 배포의 지문 input_sha+렌더러 해시+UTC 날짜, 배포마다 유일한 키로 저장하고 접두사로 가장 최근 것을 복원)와 같으면 빌드·배포·확인을 건너뜀(수동 force로 우회) → 빌드 → **배포 전 공개 확인**(인증 없는 curl -sI, 200이면 배포하지 않고 실패) → wrangler pages deploy web/dist(3회 재시도) → **배포 후 비공개 확인**(302/401/403 통과, 200·그 밖은 실패) → 둘 다 통과한 뒤에만 표식 저장. 예약은 입력이 안 바뀌어도 화면의 낡음·n일 전이 얼어붙지 않게 하루 1회 재배포하려는 것(Actions 분량 확인 뒤 유지 여부 결정). concurrency 그룹 deploy-web(진행 중 배포는 끊지 않음), 권한 contents read. Secret·Variable 값은 run 본문에 쓰지 않고 로그에 찍지 않는다",
+   "아닌것": "빌드 도구가 아니다(tools/build_web_dash.py) · 레포에 쓰지 않는다 · 확인과 배포 사이에 꺼지는 Access는 못 막는다(배포 후 확인이 잡는다 — 설계 §3-6) · 미리보기 주소는 확인하지 않는다 · 실제로 돈 결과가 아니다(수동 실행 1회로 확인 전까지 미확인) · workflow_run의 내용을 그 회차가 푸시한 커밋에 묶지 않는다(job 시작 시점의 main HEAD 배포 — 설계 §3-6)",
    "근거": ".github/workflows/deploy-web.yml 머리글 · tests/test_deploy_web_workflow.py · 설계도 §3-2·§3-3·§3-6·§17 ⑦",
    "파일": "deploy-web.yml",
    "블록": "H",
@@ -6617,8 +6617,8 @@
   },
   {
    "경로": "tests/test_deploy_web_workflow.py",
-   "의미": "deploy-web.yml 구조 검사 — 트리거(workflow_run은 run-pipeline 완료만·push는 두 경로+main·수동 force·예약은 하루 1회 하나)·job의 if 식을 이벤트별로 평가(success이고 main인 workflow_run만, push·수동·예약은 main만)·concurrency·읽기 권한·건너뛰기 조건이 빌드·두 확인·배포·표식 저장에 걸림·표식 키에 입력 해시+렌더러 해시+UTC 날짜·오늘을 한 번 정해 검사·해시·빌드가 같은 날을 봄·표식은 배포와 두 확인 뒤에만·필수 단계 순서(배포 전 확인은 배포 앞)·배포 전 공개 확인과 배포 후 비공개 확인의 셸 본문을 가짜 curl로 실행해 302/401/403 통과·200과 그 밖 실패·연결 실패 재시도·주소를 찍지 않음·값을 찍지 않고 run에 표현식이 없음. PyYAML 필요(requirements-dev.txt)",
-   "아닌것": "Actions·Cloudflare에서 실제로 도는지 보는 시험이 아니다 — 표식 캐시 적중(같은 날 겹친 트리거 건너뜀)은 키 구성만 보고, 실제 적중은 수동 실행으로 확인한다",
+   "의미": "deploy-web.yml 구조 검사 — 트리거(workflow_run은 run-pipeline 완료만·push는 두 경로+main·수동 force·예약은 하루 1회 하나)·job의 if 식을 이벤트별로 평가(success이고 main인 workflow_run만, push·수동·예약은 main만)·concurrency·읽기 권한·건너뛰기 조건이 빌드·두 확인·배포·표식 저장에 걸림·표식은 가장 최근 것을 복원하고 배포마다 유일한 키로 저장(지문에 입력 해시+렌더러 해시+UTC 날짜)·건너뛰기 판정 셸을 실제로 실행(표식 없음·같음·다름·롤백 A→B→A·force)·오늘을 한 번 정해 검사·해시·빌드가 같은 날을 봄·표식은 배포와 두 확인 뒤에만·필수 단계 순서(배포 전 확인은 배포 앞)·배포 전 공개 확인과 배포 후 비공개 확인의 셸 본문을 가짜 curl로 실행해 302/401/403 통과·200과 그 밖 실패·연결 실패 재시도·주소를 찍지 않음·값을 찍지 않고 run에 표현식이 없음. PyYAML 필요(requirements-dev.txt)",
+   "아닌것": "Actions·Cloudflare에서 실제로 도는지 보는 시험이 아니다 — 캐시 복원·저장 자체(접두사 복원이 가장 최근 것을 고르는지)는 Actions에서만 확인되므로 수동 실행으로 본다. verify-tags.yml이 돌린다(requirements-dev.txt의 PyYAML 필요)",
    "근거": "tests/test_deploy_web_workflow.py 머리 docstring",
    "파일": "test_deploy_web_workflow.py",
    "블록": "H",
