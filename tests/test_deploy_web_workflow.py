@@ -468,6 +468,7 @@ def renderer_reads() -> list[str]:
     """렌더러 시험이 직접·간접으로 읽는 저장소 파일(코드에서 읽어 온다 — 손으로 적은 목록이 낡지 않게)."""
     mod = load_renderer()
     reads = [spec["path"] for spec in mod.INPUTS.values()]          # 입력 8개
+    reads += [spec["path"] for spec in mod.OPTIONAL_INPUTS.values()]  # 선택 입력 3개(W1-4 퍼널 띠 — 레포 사본)
     reads += list(mod.GATE_FILES)                                     # 관문 집계 · input_sha
     reads += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "web" / "templates").glob("*.html"))]
     reads += [

@@ -16,6 +16,10 @@
   ⑩ _headers가 페이지 · data/* · build.json을 재검증시킨다
   ⑪ (리뷰 P2) 표 정렬은 ISO 날짜를 시간순으로, 값 전체가 숫자일 때만 숫자로 비교한다 — base.html의 비교 JS를 Node로 실행
      · 우선순위 큐에도 사람 값의 나이(채점일 「n일 전 · 사람」)가 붙는다
+  ⑫ (W1-4) 개요 퍼널 띠 — 등록(유니버스 ∪ 가격전용) → 분류(분모 · 미분류) → 투자대기 → 심층분석 승인(누적) → 보유 「—」
+     · 숫자는 세 명단을 **따로 읽어** 센 값과 같다(리터럴 없음) · 티커는 문자열(앞자리 0)
+     · 명단은 선택 입력 — 없음 · 빈 파일 · 열 부족이면 그 단계 「—」 + 경고, 빌드는 성공
+     · core_watch(편입일)는 낡음 배지 없음 · 세 파일 모두 「레포 사본 기준」 · 새 탭 · 열 계약 변경 없음
 """
 
 import csv
@@ -480,3 +484,196 @@ def test_queue_shows_human_value_age(real_build):
     snap = json.loads((out / "data" / "queue.json").read_text(encoding="utf-8"))
     assert snap["columns"]["채점일"] == "사람"
     assert [x["채점일"] for x in snap["rows"]] == [scored.get(r["티커"], "") for r in cand]
+
+
+# ⑫ 퍼널 띠 (W1-4) ────────────────────────────────────────────────────────
+OPT_KEYS = ["core_watch", "priceonly", "deep_index"]
+
+
+def read_tickers(root: Path, key: str) -> set[str]:
+    """렌더러를 거치지 않고 csv를 직접 읽어 센다 — 화면 숫자와 맞대는 정답지."""
+    return {r["ticker"].strip() for r in read_csv(root / bw.OPTIONAL_INPUTS[key]["path"]) if r["ticker"].strip()}
+
+
+def funnel_expect(root: Path) -> dict[str, int]:
+    uni = {r["ticker"] for r in read_csv(root / bw.INPUTS["universe"]["path"])}
+    core, po, deep = (read_tickers(root, k) for k in OPT_KEYS)
+    reg = uni | po
+    cls = (core | po) & reg
+    return {"funnel.universe": len(uni), "funnel.core": len(core), "funnel.priceonly": len(po),
+            "funnel.approved": len(deep), "funnel.registered": len(reg), "funnel.classified": len(cls),
+            "funnel.unclassified": len(reg - cls)}
+
+
+def funnel_html(html: str) -> str:
+    return re.search(r'<ol class="funnel".*?</ol>', html, re.S).group(0)
+
+
+def stage_html(html: str, stage: str) -> str:
+    return re.search(rf'<li class="stage" data-stage="{stage}">.*?(?=<li class="stage"|</ol>)', funnel_html(html), re.S).group(0)
+
+
+def test_funnel_measures_match_separately_read_inputs_real(real_build):
+    out, meta = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+    expect = funnel_expect(REPO)
+    for k, v in expect.items():
+        assert shown.get(k) == v, f"{k}: 화면 {shown.get(k)} · 입력 {v}"
+        assert meta["measures"][k] == v
+    assert shown["queue.n"] == len({r["티커"] for r in read_csv(REPO / bw.INPUTS["candidates"]["path"])})
+    assert not [w for w in meta["warnings"] if "선택 입력" in w], meta["warnings"]
+
+
+def test_funnel_measures_match_fixture(fixture_root, tmp_path):
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+    for k, v in funnel_expect(fixture_root).items():
+        assert shown[k] == v == meta["measures"][k], k
+    # 분류의 분모와 미분류가 같이 보인다: 「분류 a / N · 미분류 b」
+    s2 = stage_html(html, "classified")
+    assert re.search(r"분류.*?funnel\.classified.*?/.*?funnel\.registered.*?미분류.*?funnel\.unclassified", s2, re.S)
+    assert shown["funnel.classified"] + shown["funnel.unclassified"] == shown["funnel.registered"]
+
+
+def test_leading_zero_tickers_survive(fixture_root, tmp_path):
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "<code>0056</code>" in stage_html(html, "classified")
+    assert "<code>0056</code>" in stage_html(html, "approved")
+    assert "<code>56</code>" not in html
+    bw.build(REPO, tmp_path / "real", DAY, NOW)
+    real_html = (tmp_path / "real" / "index.html").read_text(encoding="utf-8")
+    lead0 = [t for t in read_tickers(REPO, "priceonly") if t.startswith("0")]
+    assert lead0 and all(f"<code>{t}</code>" in stage_html(real_html, "classified") for t in lead0)
+
+
+def test_details_lists_hold_ticker_and_name(fixture_root, tmp_path):
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "<li><code>0056</code> 원타 고배당</li>" in stage_html(html, "classified")
+    # 심층분석 승인은 종목 표에 없는 종목(0056)도 이름을 가격전용에서 얻는다
+    s4 = stage_html(html, "approved")
+    assert "<details" in s4 and "<li><code>0056</code> 원타 고배당</li>" in s4
+    assert "<li><code>AAA</code> AAA Inc</li>" in s4
+
+
+def test_clicks_go_to_existing_tables_only(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert 'data-goto="stocks" data-target="stocks-table"' in stage_html(html, "registered")
+    assert 'data-goto="stocks" data-target="stocks-table"' in stage_html(html, "classified")   # 코어
+    assert 'data-goto="queue" data-target="queue-table"' in stage_html(html, "queue")
+    for stage in ("approved", "held"):
+        assert "data-goto" not in stage_html(html, stage)
+    for tab, target in (("stocks", "stocks-table"), ("queue", "queue-table")):
+        assert f'id="{target}"' in html and f'data-tab="{tab}"' in html
+    assert [k for k, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]      # 새 탭 없음
+
+
+@pytest.mark.parametrize("key", OPT_KEYS)
+@pytest.mark.parametrize("mode", ["missing", "empty", "header_only", "col_missing"])
+def test_optional_input_unreadable_is_dash_and_warning_not_failure(fixture_root, tmp_path, key, mode):
+    spec = bw.OPTIONAL_INPUTS[key]
+    p = fixture_root / spec["path"]
+    if mode == "missing":
+        p.unlink()
+    elif mode == "empty":
+        p.write_bytes(b"")
+    elif mode == "header_only":
+        p.write_text(raw(p).split("\r\n")[0] + "\r\n", encoding="utf-8-sig", newline="")
+    else:
+        p.write_text(raw(p).replace(spec["cols"][0], "renamed", 1), encoding="utf-8-sig", newline="")
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)                       # 실패하지 않는다
+    assert any(spec["path"] in w and "선택 입력" in w for w in meta["warnings"]), meta["warnings"]
+    assert meta["optional_inputs"][key]["present"] is False
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+    own = {"core_watch": ["funnel.core"], "priceonly": ["funnel.priceonly", "funnel.registered"],
+           "deep_index": ["funnel.approved"]}[key]
+    for k in own:
+        assert k not in shown and k not in meta["measures"], f"{k}는 0이 아니라 없어야 한다"
+    if key != "deep_index":
+        assert "funnel.classified" not in shown and "funnel.unclassified" not in shown
+    assert f'<code>{spec["path"]}</code> · <span class="f-miss">입력 없음</span>' in funnel_html(html)
+    assert "—" in funnel_html(html)
+    assert (tmp_path / "d" / "index.html").is_file()
+
+
+def test_registered_falls_back_to_universe_when_priceonly_missing(fixture_root, tmp_path):
+    (fixture_root / bw.OPTIONAL_INPUTS["priceonly"]["path"]).unlink()
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    s1 = stage_html(html, "registered")
+    assert 'data-measure="universe.n"' in s1 and "funnel.registered" not in s1
+    assert "가격전용 사본 없음" in s1
+    assert meta["measures"]["universe.n"] == len({r["ticker"] for r in read_csv(fixture_root / bw.INPUTS["universe"]["path"])})
+
+
+def test_held_is_always_dash_and_no_position_reading(fixture_root, tmp_path, real_build):
+    for out in (real_build[0], None):
+        if out is None:
+            bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+            out = tmp_path / "d"
+        html = (out / "index.html").read_text(encoding="utf-8")
+        s5 = stage_html(html, "held")
+        assert '<b class="f-num f-na">—</b>' in s5 and "data-measure" not in s5
+        assert not any("held" in k or "보유" in k for k in measures_in(html))
+    assert all("position" not in sp["path"] and "포지션" not in sp["path"] for sp in bw.OPTIONAL_INPUTS.values())
+
+
+def test_core_since_has_no_stale_badge_but_others_do(fixture_root, tmp_path):
+    later = date.fromordinal(DAY.toordinal() + bw.STALE_DAYS * 3)
+    meta = bw.build(fixture_root, tmp_path / "d", later, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    core_line = re.search(r'<div class="f-src"><code>[^<]*core_watch[^<]*</code>.*?</div>', stage_html(html, "classified")).group(0)
+    assert "마지막 편입일" in core_line and "낡음" not in core_line
+    assert meta["optional_inputs"]["core_watch"]["stale"] is None
+    po_line = re.search(r'<div class="f-src"><code>[^<]*priceonly[^<]*</code>.*?</div>', stage_html(html, "classified")).group(0)
+    assert "가격일" in po_line and "낡음" in po_line and meta["optional_inputs"]["priceonly"]["stale"] is True
+    deep_line = re.search(r'<div class="f-src">.*?</div>', stage_html(html, "approved")).group(0)
+    assert "마지막 분석일" in deep_line and "낡음" in deep_line and meta["optional_inputs"]["deep_index"]["stale"] is True
+
+
+def test_every_optional_source_line_says_repo_copy(real_build):
+    out, meta = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    for spec in bw.OPTIONAL_INPUTS.values():
+        lines = [ln for ln in re.findall(r'<div class="f-src">.*?</div>', funnel_html(html)) if spec["path"] in ln]
+        assert lines and all(bw.COPY_NOTE in ln for ln in lines), spec["path"]
+    for k in OPT_KEYS:
+        assert meta["optional_inputs"][k]["note"] == bw.COPY_NOTE
+
+
+def test_real_optional_inputs_have_no_new_columns(real_build):
+    _, meta = real_build
+    assert all(i["new_cols"] == [] for i in meta["optional_inputs"].values() if i["present"])
+
+
+def test_input_sha_covers_optional_inputs(fixture_root):
+    base = bw.build(fixture_root, None, DAY)["input_sha"]
+    for key in OPT_KEYS:
+        p = fixture_root / bw.OPTIONAL_INPUTS[key]["path"]
+        orig = p.read_bytes()
+        p.write_bytes(orig + b"ZZZ9,x,2026-09-30\r\n" if key != "core_watch" else orig + b"ZZZ9,\xed\x8e\xb8\xec\x9e\x85,2026-09-30,\r\n")
+        assert bw.build(fixture_root, None, DAY)["input_sha"] != base, key
+        p.write_bytes(orig)
+        assert bw.build(fixture_root, None, DAY)["input_sha"] == base
+        p.unlink()
+        assert bw.build(fixture_root, None, DAY)["input_sha"] != base, f"{key} 삭제"
+        p.write_bytes(orig)
+
+
+def test_list_outside_registry_is_warned(fixture_root):
+    p = fixture_root / bw.OPTIONAL_INPUTS["deep_index"]["path"]
+    p.write_bytes(p.read_bytes() + "ZZZ9,2026-09-30,1.0\r\n".encode())
+    meta = bw.build(fixture_root, None, DAY)
+    assert any("ZZZ9" in w and "등록" in w for w in meta["warnings"])
+    assert meta["measures"]["funnel.classified"] + meta["measures"]["funnel.unclassified"] == meta["measures"]["funnel.registered"]
+
+
+def test_no_hardcoded_funnel_numbers_in_renderer():
+    src = TOOL.read_text(encoding="utf-8")
+    body = src.split("def render_funnel")[1].split("def render_overview")[0]
+    assert not re.search(r"(?<![\w.#-])\d{2,}(?![\w.%-])", re.sub(r"px|#[0-9a-f]{3,6}", "", body)), "퍼널 렌더러에 숫자 리터럴"
