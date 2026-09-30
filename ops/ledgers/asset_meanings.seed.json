@@ -2519,7 +2519,7 @@
   },
   {
    "경로": "docs/OPERATIONS.md",
-   "의미": "운영 가이드 — V1 표면(CLI·in-process JSON API 등)을 어떻게 운영하는지, 그리고 「웹 대시보드」 절: 렌더러 → deploy-web.yml → Cloudflare Pages + Access의 구성·트리거(main만)·배포 전후 공개 확인·표식과 하루 1회 예약·수동 실행(force)·실패했을 때 볼 곳(필수 열·기준일·Secret 이름·토큰 권한)·CI 시험(실제 입력이라 필수 열 삭제·티커 불일치면 CI가 빨개지는 것이 의도)",
+   "의미": "운영 가이드 — V1 표면(CLI·in-process JSON API 등)을 어떻게 운영하는지, 그리고 「웹 대시보드」 절: 렌더러 → deploy-web.yml → Cloudflare Pages + Access의 구성·읽는 파일(데이터 경계 — 입력 8개 · 관문 집계용 4종 · 화면에는 집계만, 포지션 파일은 읽지 않음)·트리거(main만)·배포 전후 공개 확인·표식과 하루 1회 예약·수동 실행(force)·실패했을 때 볼 곳(필수 열·기준일·Secret 이름·토큰 권한)·CI 시험(실제 입력이라 필수 열 삭제·티커 불일치면 CI가 빨개지는 것이 의도)",
    "아닌것": "매일 체크리스트가 아니다(OPERATIONS_CHECKLIST.md)",
    "근거": "docs/OPERATIONS.md 머리글 · 「웹 대시보드」 절",
    "블록": "H",
@@ -6617,7 +6617,7 @@
   },
   {
    "경로": "tests/test_deploy_web_workflow.py",
-   "의미": "deploy-web.yml 구조 검사 — 트리거(workflow_run은 run-pipeline 완료만·push는 두 경로+main·수동 force·예약은 하루 1회 하나)·job의 if 식을 이벤트별로 평가(success이고 main인 workflow_run만, push·수동·예약은 main만)·concurrency·읽기 권한·건너뛰기 조건이 빌드·두 확인·배포·표식 저장에 걸림·표식은 가장 최근 것을 복원하고 배포마다 유일한 키로 저장(지문에 입력 해시+렌더러 해시+UTC 날짜)·건너뛰기 판정 셸을 실제로 실행(표식 없음·같음·다름·롤백 A→B→A·force)·오늘을 한 번 정해 검사·해시·빌드가 같은 날을 봄·표식은 배포와 두 확인 뒤에만·필수 단계 순서(배포 전 확인은 배포 앞)·배포 전 공개 확인과 배포 후 비공개 확인의 셸 본문을 가짜 curl로 실행해 302/401/403 통과·200과 그 밖 실패·연결 실패 재시도·주소를 찍지 않음·값을 찍지 않고 run에 표현식이 없음. PyYAML 필요(requirements-dev.txt)",
+   "의미": "deploy-web.yml 구조 검사 — 트리거(workflow_run은 run-pipeline 완료만·push는 두 경로+main·수동 force·예약은 하루 1회 하나)·job의 if 식을 이벤트별로 평가(success이고 main인 workflow_run만, push·수동·예약은 main만)·concurrency·읽기 권한·건너뛰기 조건이 빌드·두 확인·배포·표식 저장에 걸림·표식은 가장 최근 것을 복원하고 배포마다 유일한 키로 저장(지문에 입력 해시+렌더러 해시+UTC 날짜)·건너뛰기 판정 셸을 실제로 실행(표식 없음·같음·다름·롤백 A→B→A·force)·오늘을 한 번 정해 검사·해시·빌드가 같은 날을 봄·표식은 배포와 두 확인 뒤에만·필수 단계 순서(배포 전 확인은 배포 앞)·배포 전 공개 확인과 배포 후 비공개 확인의 셸 본문을 가짜 curl로 실행해 302/401/403 통과·200과 그 밖 실패·연결 실패 재시도·주소를 찍지 않음·값을 찍지 않고 run에 표현식이 없음.·verify-tags.yml의 paths(push·pull_request)가 렌더러 시험이 읽는 파일을 덮는지 대조(렌더러 코드의 INPUTS·GATE_FILES에서 목록을 읽고 roadmap_gate·self_diagnosis·.gitignore·pyproject·conftest 등 간접 의존도 확인). PyYAML 필요(requirements-dev.txt)",
    "아닌것": "Actions·Cloudflare에서 실제로 도는지 보는 시험이 아니다 — 캐시 복원·저장 자체(접두사 복원이 가장 최근 것을 고르는지)는 Actions에서만 확인되므로 수동 실행으로 본다. verify-tags.yml이 돌린다(requirements-dev.txt의 PyYAML 필요)",
    "근거": "tests/test_deploy_web_workflow.py 머리 docstring",
    "파일": "test_deploy_web_workflow.py",

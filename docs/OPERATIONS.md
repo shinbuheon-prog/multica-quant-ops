@@ -162,10 +162,26 @@ Apps Script 연동 절차는 `docs/GAS_DASHBOARD.md`를 참고합니다.
 레포 산출물(Actions가 커밋)  →  tools/build_web_dash.py  →  .github/workflows/deploy-web.yml  →  Cloudflare Pages(+ Access)
 ```
 
-- **렌더러** `tools/build_web_dash.py` — 레포 산출물 8개(`ops/quant/` 의 유니버스 · 종목 지표 · 투자대기 · 킬 기준 · 건전성 v2 · 실행 요약, `ops/signals/local_change_events.csv`, `ops/ledgers/loop_health.json`)만 읽어 `web/dist/`에 굽습니다.
-  `web/dist/`는 커밋하지 않습니다(`.gitignore`). 포지션·회사 자료·이메일·토큰은 읽지도, 올리지도 않습니다.
+- **렌더러** `tools/build_web_dash.py` — 아래 「읽는 파일」만 읽어 `web/dist/`에 굽습니다. `web/dist/`는 커밋하지 않습니다(`.gitignore`).
 - **배포** `deploy-web.yml` — `--check` → 빌드 → `wrangler pages deploy web/dist`(운영 브랜치 `main`).
 - **열람 통제** Cloudflare Access(본인 1명 허용). 웹은 「보는 곳」이라 아무것도 쓰지 않습니다 — 입력 폼이 없습니다.
+
+### 읽는 파일 (데이터 경계)
+
+렌더러가 여는 저장소 파일은 아래가 전부입니다(실제 빌드를 추적해 확인했습니다. 그 밖에 `git_sha`를 적으려고 `.git`의 HEAD 정보를 읽습니다).
+
+| 구분 | 파일 | 무엇을 읽나 |
+|---|---|---|
+| **입력 8개** (`INPUTS`) | `ops/quant/` 의 `universe_generated.csv` · `sheet_export_generated.csv` · `candidates.csv` · `kill_status.csv` · `health_generated.csv` · `run_summary.json`, `ops/signals/local_change_events.csv`, `ops/ledgers/loop_health.json` | 화면의 표 · 타일 · 낡음 판정. 필수 열 · 기준일 · 티커를 검사한다 |
+| **관문 집계용** (`GATE_FILES`와 `tools/roadmap_gate.py`) | `ops/ledgers/routines.json` | 루틴 id와 「기록_없는_이유」가 적혀 있는지 |
+| | `ops/ledgers/assets.jsonl` | 자산 수 · 의미 빈칸 수 · 「지금 없음」 자산 중 의미 빈칸 수 |
+| | `ops/ledgers/manual_time_log.csv` | 가장 최근 주(`week_end` 최대)의 분 합계(기계적 · 판단) |
+| | `ops/analysis/self_diagnosis_*.md` | **파일 이름의 날짜만** 센다(보고 건수 · 연속 주 수). 본문은 열지 않는다 |
+
+- `loop_health.json`은 입력 8개에도 있고 관문의 「밀림 · 임박」 집계에도 쓰입니다. 관문 파일이 없으면 그 관문은 「미측정」이며 통과로 치지 않습니다.
+- **화면에 나오는 것은 관문 표의 집계 결과뿐입니다** — 개수 · 분 · 주 수 · 날짜, 그리고 「증거 없음 · 사유 미기재」 행의 **사유가 없는 루틴 id 목록**. 자산의 경로 · 의미 문구, 손작업 기록의 작업 이름 · 메모, 진단 보고 본문은 화면과 `data/*.json`에 나오지 않습니다(`roadmap_gate`의 `measure` · `judge` 코드와 실제 빌드 산출물로 대조).
+- **포지션 파일은 읽지 않습니다.** 위 표에 없는 파일은 열지 않으며, 산출물에 포지션 열 · 이메일 · 토큰 모양 문자열이 있으면 빌드가 실패합니다. 회사 자료 · 이메일 · 토큰도 읽지도, 올리지도 않습니다.
+- 배포 지문의 **입력 해시**(`input_sha`)는 입력 8개와 관문 파일 3개(`routines.json` · `assets.jsonl` · `manual_time_log.csv`)의 내용으로 계산합니다. **`self_diagnosis_*.md`는 들어가지 않습니다** — 아래 「표식과 하루 1회 예약」.
 
 ### 트리거 — 모두 `main`일 때만 배포합니다
 
@@ -198,6 +214,7 @@ Apps Script 연동 절차는 `docs/GAS_DASHBOARD.md`를 참고합니다.
 - **표식** — 「마지막으로 성공한 배포」의 지문(입력 해시 · 렌더러·템플릿 해시 · UTC 날짜)을 Actions 캐시에 남깁니다.
   운영 주소가 Access 뒤라 `build.json`을 인증 없이 읽을 수 없어서 캐시를 씁니다. 배포와 두 확인이 **모두 통과한 뒤에만** 저장하므로, 확인에 실패한 입력은 다음 회차에 다시 시도됩니다.
 - 지금 지문이 표식과 같으면 빌드 · 배포 · 확인을 건너뜁니다. 입력이 바뀌면 날짜와 상관없이 배포합니다.
+  「입력」은 위 「읽는 파일」의 입력 8개와 관문 파일 3개의 내용입니다. **`self_diagnosis_*.md`는 해시에 들어가지 않아서** 새 보고 파일이 생겨도 지문이 바뀌지 않습니다 — 관문 표의 「자기진단 보고」 행은 다음 날짜 갱신(하루 1회 예약)이나 다른 입력이 바뀔 때 반영됩니다. 바로 반영하려면 수동 실행에서 force를 씁니다.
 - **하루 1회 예약과 날짜** — 화면의 「낡음」 · 「n일 전」은 빌드한 날 기준입니다. 입력이 안 바뀌거나 파이프라인이 멈추면 같은 화면이 그대로 남아 그 표시가 얼어붙으므로, 지문에 UTC 날짜를 넣고 하루 1회 예약을 둡니다. 변화 없는 날에도 하루 1회 다시 배포하고, 같은 날 겹친 트리거는 건너뜁니다.
 - 예약은 Actions 분량을 씁니다. **분량을 확인한 뒤 유지 여부를 결정합니다.** 지우려면 `deploy-web.yml`의 `on.schedule` 블록을 삭제합니다.
 - 표식은 7일 동안 아무도 읽지 않으면 캐시에서 지워집니다 — 그러면 같은 입력이라도 한 번 더 배포합니다(안전한 쪽).
@@ -239,7 +256,7 @@ Actions → **Deploy web** → 실패한 run → 빨간 단계의 이름으로 �
 - `tests/test_build_web_dash.py` — 렌더러 계약.
   **이 시험은 실제 레포 입력을 읽습니다.** 그래서 파이프라인이 필수 열을 지우거나 종목 표와 유니버스의 티커가 어긋나면 **CI가 빨개집니다 — 의도한 동작입니다.** 그 입력으로는 웹이 배포되지 않는다는 뜻이고, 시험이 아니라 입력이 고쳐져야 합니다.
   입력이 낡은 것만으로는 빨개지지 않습니다(「낡음」 배지).
-- **언제 빨개지나** — 렌더러 · 템플릿 · 위 시험 · 입력 파일(`ops/quant/…` 등 8개와 관문 입력)이 바뀐 push · PR · 수동 실행에서 뜹니다. **`Run pipeline`이 기본 `GITHUB_TOKEN`으로 하는 커밋은 다른 워크플로를 깨우지 않으므로**(GitHub의 동작), 파이프라인이 바꾼 입력은 사람의 다음 push · PR이나 `verify-tags`의 수동 실행에서 처음 걸립니다. 그 사이의 배포는 `deploy-web.yml`의 `--check`가 막습니다.
+- **언제 빨개지나** — 렌더러 · 템플릿 · 위 시험 · 「읽는 파일」의 입력 8개와 관문 입력, 그리고 시험이 간접으로 읽는 `tools/roadmap_gate.py` · `ops/analysis/self_diagnosis_*.md` · `.gitignore` · `pyproject.toml` · `tests/conftest.py`가 바뀐 push · PR · 수동 실행에서 뜹니다. `verify-tags.yml`의 `paths`가 이 파일들을 덮는지는 `tests/test_deploy_web_workflow.py`가 렌더러 코드(`INPUTS` · `GATE_FILES`)에서 목록을 읽어 대조하므로, 입력이 늘었는데 `paths`를 안 고치면 그 시험이 빨개집니다. **`Run pipeline`이 기본 `GITHUB_TOKEN`으로 하는 커밋은 다른 워크플로를 깨우지 않으므로**(GitHub의 동작), 파이프라인이 바꾼 입력은 사람의 다음 push · PR이나 `verify-tags`의 수동 실행에서 처음 걸립니다. 그 사이의 배포는 `deploy-web.yml`의 `--check`가 막습니다.
 - 표 정렬 시험 둘은 Node가 필요합니다. `ubuntu-latest`에는 들어 있고, 없으면 그 둘만 건너뜁니다.
 
 ## 텔레그램 알림 운영

@@ -119,6 +119,17 @@ on:
       - 'ops/signals/local_change_events.csv'
       - 'ops/ledgers/loop_health.json'
       - 'ops/ledgers/manual_time_log.csv'
+      # 간접으로 읽는 것 (리뷰 P2, 2026-09-30) — 두 시험을 strace로 추적해 실제로 여는 파일과 대조했다.
+      #   tools/roadmap_gate.py  : 렌더러가 매 빌드마다 불러 쓴다(gate_rows)
+      #   ops/analysis/self_diagnosis_*.md : roadmap_gate가 파일 **이름**의 날짜만 센다(본문은 안 읽음)
+      #   .gitignore             : test_dist_is_gitignored가 git check-ignore로 본다
+      #   pyproject.toml · tests/conftest.py : pytest 설정 — 두 시험이 읽는다
+      # 새 입력이 늘면 tests/test_deploy_web_workflow.py가 이 목록의 빠진 것을 잡는다.
+      - 'tools/roadmap_gate.py'
+      - 'ops/analysis/self_diagnosis_*.md'
+      - '.gitignore'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
   pull_request:
     paths:
       - 'src/multica_quant_ops/tagging/**'
@@ -214,6 +225,17 @@ on:
       - 'ops/signals/local_change_events.csv'
       - 'ops/ledgers/loop_health.json'
       - 'ops/ledgers/manual_time_log.csv'
+      # 간접으로 읽는 것 (리뷰 P2, 2026-09-30) — 두 시험을 strace로 추적해 실제로 여는 파일과 대조했다.
+      #   tools/roadmap_gate.py  : 렌더러가 매 빌드마다 불러 쓴다(gate_rows)
+      #   ops/analysis/self_diagnosis_*.md : roadmap_gate가 파일 **이름**의 날짜만 센다(본문은 안 읽음)
+      #   .gitignore             : test_dist_is_gitignored가 git check-ignore로 본다
+      #   pyproject.toml · tests/conftest.py : pytest 설정 — 두 시험이 읽는다
+      # 새 입력이 늘면 tests/test_deploy_web_workflow.py가 이 목록의 빠진 것을 잡는다.
+      - 'tools/roadmap_gate.py'
+      - 'ops/analysis/self_diagnosis_*.md'
+      - '.gitignore'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
   schedule:
     # 일요일 20:00 UTC — verify-pipeline과 같은 시각대에 둔다.
     - cron: '0 20 * * 0'
