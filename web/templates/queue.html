@@ -1,0 +1,9 @@
+<h2>우선순위 큐 — 투자대기 {{count}}종목</h2>
+<p class="asof">ops/quant/candidates.csv · 가격일 {{asof}} · {{age}} · 계산{{stale}} — 킬상태 괄호는 kill_status.csv 조건 수 · 채점일은 종목 표에서 티커로 붙인 사람 값의 나이</p>
+<p class="legend">열 머리 표시: <span class="chip k-human">사람</span> 사람이 매긴 값 · <span class="chip k-calc">계산</span> 파이프라인 계산 · <span class="chip k-collect">수집</span> 외부 스냅샷 · <span class="chip k-unclassified">미분류</span> 분류표에 없는 열</p>
+<div class="controls">
+  <select id="queue-market" aria-label="구분"><option value="">구분 전체</option>{{market_options}}</select>
+  {{tag_chips}}
+  <span class="muted">보이는 행 <b id="queue-shown"></b></span>
+</div>
+<div class="scroll" id="queue-table">{{table}}</div>

@@ -1,0 +1,12 @@
+<h2>루틴 상태</h2>
+<p class="asof">ops/ledgers/loop_health.json(기기 사본) · checked_on {{lh_asof}} · {{lh_age}}{{lh_stale}} — 「기록없음」은 정상이 아니라 확인하지 못한 것</p>
+<div class="scroll"><table><thead><tr>{{routine_head}}</tr></thead><tbody>{{routine_rows}}</tbody></table></div>
+<h2>성공인데 확인 불가</h2>
+<ul class="plain">{{unknown}}</ul>
+<h2>파이프라인 요약</h2>
+<p class="asof">ops/quant/run_summary.json · measured_on {{rs_asof}} · {{rs_age}}{{rs_stale}} — 돌았는지의 기록이며 기준선(verify_floor) 통과 여부가 아니다</p>
+<p>{{pipeline}}</p>
+<div class="two">
+  <div><h2>터진 층</h2><ul class="plain">{{died}}</ul></div>
+  <div><h2>NG가 난 층</h2><ul class="plain">{{ng}}</ul></div>
+</div>

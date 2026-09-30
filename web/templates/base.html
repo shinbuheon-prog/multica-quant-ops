@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI투자시스템 대시보드</title>
+<style>
+/* 색 토큰은 share/개인데이터태깅_정본.html에서 가져왔다 — 라이트/다크 둘 다 */
+:root {
+  --ground:#F2F3F6; --panel:#FFFFFF; --panel2:#F7F8FA;
+  --ink:#161A22; --ink2:#3C4250; --muted:#5E6575;
+  --line:#D8DCE5; --lineStrong:#B4BCCB;
+  --accent:#2B3A67; --accentSoft:#E7EAF3;
+  --good:#1D6349; --goodSoft:#E1EEE8;
+  --gap:#8C2F39; --gapSoft:#F6E8E9;
+  --human:#74560F; --humanSoft:#F4EEDC;
+  --sans:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:#111319; --panel:#191C24; --panel2:#20242E;
+    --ink:#E9EBF1; --ink2:#C2C7D3; --muted:#959DAF;
+    --line:#2A2F3A; --lineStrong:#3C4350;
+    --accent:#95AADE; --accentSoft:#1D2434;
+    --good:#61BD99; --goodSoft:#14251E;
+    --gap:#E2909A; --gapSoft:#2A191C;
+    --human:#D6BA71; --humanSoft:#241E10;
+  }
+}
+:root[data-theme="dark"] {
+  --ground:#111319; --panel:#191C24; --panel2:#20242E;
+  --ink:#E9EBF1; --ink2:#C2C7D3; --muted:#959DAF;
+  --line:#2A2F3A; --lineStrong:#3C4350;
+  --accent:#95AADE; --accentSoft:#1D2434;
+  --good:#61BD99; --goodSoft:#14251E;
+  --gap:#E2909A; --gapSoft:#2A191C;
+  --human:#D6BA71; --humanSoft:#241E10;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.5; }
+body { overflow-x:hidden; }
+code { font-family:var(--mono); font-size:12px; color:var(--ink2); word-break:break-all; }
+.muted { color:var(--muted); }
+header.top { background:var(--panel); border-bottom:1px solid var(--line); padding:12px 16px 0; position:sticky; top:0; z-index:5; }
+.top-row { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; justify-content:space-between; }
+.top h1 { font-size:17px; margin:0; }
+.not-signal { font-size:12px; color:var(--gap); background:var(--gapSoft); padding:2px 8px; border-radius:4px; white-space:nowrap; }
+nav.tabs { display:flex; gap:2px; margin-top:10px; overflow-x:auto; scrollbar-width:none; }
+nav.tabs button { font:inherit; background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); padding:8px 12px; cursor:pointer; white-space:nowrap; }
+nav.tabs button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+main { max-width:1280px; margin:0 auto; padding:16px; }
+section h2 { font-size:15px; margin:20px 0 8px; }
+section h2:first-child { margin-top:0; }
+.asof { font-size:12px; color:var(--muted); margin:0 0 8px; }
+.badge.stale { display:inline-block; margin-left:6px; font-size:11px; font-weight:600; color:var(--gap); background:var(--gapSoft); border:1px solid var(--gap); padding:0 6px; border-radius:3px; }
+ul.freshness, ul.warnings { list-style:none; padding:0; margin:0 0 12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:6px; }
+li.fresh { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; min-width:0; }
+li.fresh.is-stale { border-color:var(--gap); }
+li.fresh code { display:block; font-size:11px; }
+ul.warnings { grid-template-columns:1fr; }
+li.warn, p.warn { font-size:12px; color:var(--human); background:var(--humanSoft); border-radius:4px; padding:4px 10px; margin:0; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; margin-bottom:8px; }
+.tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-width:0; }
+.t-label { font-size:12px; color:var(--muted); }
+.t-num { font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; }
+.t-sub { font-size:11px; color:var(--ink2); overflow-wrap:anywhere; }
+.slot { border:1px dashed var(--lineStrong); border-radius:8px; padding:8px 12px; color:var(--muted); font-size:12px; margin-bottom:12px; }
+.scroll { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; max-width:100%; }
+table { border-collapse:collapse; width:100%; font-size:12px; }
+th, td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--panel2); position:sticky; top:0; white-space:nowrap; cursor:pointer; user-select:none; }
+td { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+table.sortable tr > :first-child { position:sticky; left:0; background:var(--panel); z-index:1; font-weight:600; }
+table.sortable thead tr > :first-child { background:var(--panel2); z-index:2; }
+th[aria-sort="ascending"]::after { content:" ▲"; } th[aria-sort="descending"]::after { content:" ▼"; }
+.chip { display:inline-block; font-size:10px; font-weight:500; border-radius:3px; padding:0 4px; margin-left:2px; }
+.k-human { color:var(--human); background:var(--humanSoft); }
+.k-calc { color:var(--accent); background:var(--accentSoft); }
+.k-collect { color:var(--good); background:var(--goodSoft); }
+.k-ident { color:var(--muted); background:var(--panel2); }
+.k-unclassified { color:var(--gap); background:var(--gapSoft); }
+th.k-human, th.k-calc, th.k-collect, th.k-ident, th.k-unclassified, td.k-human, td.k-calc, td.k-collect, td.k-ident, td.k-unclassified { background:none; color:inherit; }
+th.k-human { box-shadow: inset 0 -2px 0 var(--human); } th.k-unclassified { box-shadow: inset 0 -2px 0 var(--gap); }
+.age { font-size:11px; color:var(--human); }
+.legend { font-size:12px; color:var(--muted); margin:0 0 8px; }
+.controls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+.controls select, .controls input, .controls button { font:inherit; font-size:12px; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:4px 8px; }
+.controls input { min-width:0; flex:1 1 140px; max-width:260px; }
+.controls button[aria-pressed="true"] { background:var(--accentSoft); border-color:var(--accent); }
+tr.v-통과 .verdict { color:var(--good); } tr.v-미달 .verdict { color:var(--gap); font-weight:600; } tr.v-미측정 .verdict, tr.v-측정불가 .verdict { color:var(--human); }
+tr.st-밀림 td, tr.st-임박 td { color:var(--gap); } tr.st-기록없음 td { color:var(--muted); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.two > div { min-width:0; }
+ul.plain { margin:0; padding-left:18px; font-size:12px; }
+footer { max-width:1280px; margin:0 auto; padding:12px 16px 24px; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+footer a { color:var(--accent); }
+@media (max-width: 640px) { .two { grid-template-columns:1fr; } .t-num { font-size:22px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>AI투자시스템 · 개인 전용</h1>
+    <span class="not-signal">매매 신호 아님 · 판단은 사람</span>
+  </div>
+  <div class="muted" style="font-size:12px">유니버스 {{universe_n}}종목 · 레포 산출물을 Actions가 구운 정적 화면(쓰기 없음)</div>
+  <nav class="tabs" role="tablist">{{nav}}</nav>
+</header>
+<main>
+{{panels}}
+</main>
+<footer>{{footer}}</footer>
+<script>
+(function () {
+  // 탭 전환 — 마지막 탭은 이 기기에서만 기억한다(실패해도 첫 탭으로 뜬다)
+  var tabs = document.querySelectorAll('nav.tabs [role="tab"]');
+  function show(key) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById('panel-' + t.dataset.tab).hidden = !on;
+    });
+    try { localStorage.setItem('dash.tab', key); } catch (e) {}
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); }); });
+  try { var k = localStorage.getItem('dash.tab'); if (k && document.getElementById('panel-' + k)) show(k); } catch (e) {}
+
+  function val(td) { return td.dataset.v !== undefined ? td.dataset.v : td.textContent.trim(); }
+  // 정렬 비교 — 시험(tests/test_build_web_dash.py)이 아래 표식 구간을 꺼내 Node로 돌린다
+  // <sort-key>
+  // 값 **전체**가 숫자 형식일 때만 숫자로 비교한다. 2026-09-25 같은 ISO 날짜를 2026으로 읽으면
+  // 같은 해의 날짜가 모두 같은 값이 되어 정렬이 안 된다(리뷰 P2, 2026-09-30) — 날짜는 사전식이 곧 시간순이다.
+  var NUM_RE = /^[+-]?[$¥₩]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?%?$/;
+  var ISO_RE = /^\d{4}-\d{2}-\d{2}/;
+  function num(v) { var s = String(v).trim(); return NUM_RE.test(s) ? parseFloat(s.replace(/[,$¥₩%]/g, '')) : null; }
+  function cmpVals(x, y, dir) {
+    if (x === '' && y !== '') return 1;   // 빈 값은 방향과 상관없이 맨 아래
+    if (y === '' && x !== '') return -1;
+    var nx = num(x), ny = num(y);
+    if (nx !== null && ny !== null) return (nx - ny) * dir;
+    if (ISO_RE.test(x) && ISO_RE.test(y)) return (x < y ? -1 : x > y ? 1 : 0) * dir;
+    return x.localeCompare(y, 'ko') * dir;
+  }
+  // </sort-key>
+  document.querySelectorAll('table.sortable').forEach(function (tbl) {
+    var ths = tbl.querySelectorAll('thead th');
+    ths.forEach(function (th, i) {
+      th.addEventListener('click', function () {
+        var dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+        ths.forEach(function (x) { x.removeAttribute('aria-sort'); });
+        th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        var body = tbl.tBodies[0], rows = Array.prototype.slice.call(body.rows);
+        rows.sort(function (a, b) {
+          return cmpVals(val(a.cells[i]), val(b.cells[i]), dir);
+        });
+        rows.forEach(function (r) { body.appendChild(r); });
+      });
+    });
+  });
+
+  // 우선순위 큐 필터 — 구분 · 태그 축
+  var q = document.getElementById('queue-table');
+  if (q) {
+    var market = document.getElementById('queue-market');
+    var chips = document.querySelectorAll('.tagchip');
+    function apply() {
+      var on = Array.prototype.filter.call(chips, function (c) { return c.getAttribute('aria-pressed') === 'true'; })
+        .map(function (c) { return c.dataset.tag; });
+      var shown = 0;
+      q.querySelectorAll('tbody tr').forEach(function (tr) {
+        var okM = !market.value || tr.dataset.market === market.value;
+        var tags = (tr.dataset.tags || '').split(' ');
+        var okT = !on.length || on.some(function (t) { return tags.indexOf(t) >= 0; });
+        tr.hidden = !(okM && okT); if (!tr.hidden) shown++;
+      });
+      document.getElementById('queue-shown').textContent = shown;
+    }
+    market.addEventListener('change', apply);
+    chips.forEach(function (c) { c.addEventListener('click', function () {
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); apply(); }); });
+    apply();
+  }
+
+  // 종목 표 — 열 묶음 · 검색
+  var s = document.getElementById('stocks-table');
+  if (s) {
+    var tbl = s.querySelector('table');
+    var views = document.querySelectorAll('[data-view]');
+    function view(v) {
+      views.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === v ? 'true' : 'false'); });
+      // 티커 · 종목명(앞 두 열)은 어느 묶음에서도 남긴다
+      tbl.querySelectorAll('th, td').forEach(function (c) {
+        var cl = c.classList, keep = c.cellIndex < 2 || v === 'all' ||
+          (v === 'core' && cl.contains('core')) ||
+          (v === 'human' && cl.contains('k-human')) ||
+          (v === 'calc' && (cl.contains('k-calc') || cl.contains('k-collect')));
+        c.style.display = keep ? '' : 'none';
+      });
+    }
+    views.forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.view); }); });
+    view('core');
+    var search = document.getElementById('stocks-search');
+    search.addEventListener('input', function () {
+      var w = search.value.trim().toLowerCase(), shown = 0;
+      tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+        tr.hidden = w && tr.textContent.toLowerCase().indexOf(w) < 0; if (!tr.hidden) shown++;
+      });
+      document.getElementById('stocks-shown').textContent = shown;
+    });
+  }
+})();
+</script>
+</body>
+</html>
