@@ -6680,6 +6680,17 @@
   "파일": "test_ops_universe_copy_px_sync.py",
   "적은날": "2026-10-01",
   "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_derive_metrics_ttm.py",
+  "의미": "tools/derive_metrics.py ttm_ex()의 TTM 산출 순서를 못 박는 시험 — 4분기 합이 먼저, 안 되면 직전 연간+올해 누계−전년 동기 누계(XOM 실값 59.727·368.757 손계산), 그것도 안 되면 표시된 연간 폴백, 연간도 없으면 None. 실제 facts.csv에서 hist_multiples의 4분기 합과 값이 같은지도 대조한다 — 연속 4분기에는 항상 Q4가 끼는데 10-K에 Q4 단독 값이 없어 매출 64·OCF 68·순이익 65종목이 낡은 연간 값으로 떨어지던 일에서 나왔다",
+  "아닌것": "점수·등급·후보 게이트를 시험하지 않는다(그건 health_score.py --self-test의 몫). facts.csv나 산출물을 고치지 않는다 — 읽기만 한다",
+  "근거": "tests/test_derive_metrics_ttm.py docstring · tools/derive_metrics.py ttm_ex docstring · ops/metrics/README.md 「TTM 산출 경로 — 2026-10-01 정정」",
+  "블록": "H",
+  "소유자": "사람",
+  "파일": "test_derive_metrics_ttm.py",
+  "적은날": "2026-10-01",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
