@@ -13,6 +13,12 @@
     글자가 거의 없으면(스캔본) OCR이 있으면 돌리고, 없으면 「scan_needs_ocr」로 남긴다. ir_url이 비면 「ir_url 없음」 — 사람이 채운다.
   결과: ops/ir/<TICKER>/<YYYY-MM-DD>_<종류>.txt.gz + ops/ir/ir_index.csv(티커·시장·종류·기간·접수일·출처 URL·파일·글자수·상태).
 
+★ 한 종목이 CIK 둘일 때 (지주회사 전환 · XOM이 첫 사례)
+  ops/facts/cik_predecessors.csv(collect_facts.py와 같은 파일·같은 읽기 함수)에 이전 CIK가 적힌 종목은 두 CIK의 submissions를 모두 받아,
+  종류별로 접수일(filed)이 가장 늦은 것을 고른다(동률이면 현재 CIK). URL은 그 문서를 찾은 CIK로 만든다.
+  이전 법인에만 10-K가 있어 XOM 색인에 10-K가 없었다. 이전 CIK 요청은 재시도하고, 끝내 실패하면 현재 CIK 문서는 그대로 저장하고
+  색인에 doc_type이 빈 「pred_submissions 실패」 줄을 남긴다(종료코드는 0). 같은 종목이 다음에 성공하면 그 줄은 지워진다.
+
 ★ 하지 않는 것
   · 요약·판단하지 않는다. 텍스트만 둔다.
   · 링크를 추측해 만들지 않는다 — IR 페이지에 실제로 있는 링크만 따라간다. 못 찾으면 그렇게 적는다.
@@ -20,10 +26,13 @@
 
 ★ 쓰는 법
   python3 tools/collect_ir.py --self-test
-  python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out ops/ir [--limit 3] [--only US|JP]
+  python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out ops/ir [--limit 3] [--only US|JP] [--ticker XOM]
 """
 import argparse, csv, datetime as dt, gzip, html, io, json, os, re, sys, time, urllib.request, urllib.parse, urllib.error
 from html.parser import HTMLParser
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from collect_facts import fetch_with_retry, load_predecessors  # noqa: E402  (이전 CIK 읽기·재시도는 한 벌만 둔다)
 
 UA = "multica-quant-ops ir-text collector (shin.buheon@classmethod.jp)"
 SLEEP = 0.2
@@ -149,6 +158,16 @@ def sec_pick(doc):
     return pick
 
 
+def merge_picks(picks):
+    """[(cik10, pick)…] (현재 CIK가 먼저) → {종류: (accn, filed, report, primary, cik10)}. 종류별 filed가 가장 늦은 것, 동률이면 앞(현재 CIK)."""
+    out = {}
+    for cik, pick in picks:
+        for key, (accn, filed, report, prim) in pick.items():
+            if key not in out or filed > out[key][1]:
+                out[key] = (accn, filed, report, prim, cik)
+    return out
+
+
 def sec_doc_url(cik10, accn, name):
     return f"https://www.sec.gov/Archives/edgar/data/{int(cik10)}/{accn.replace('-', '')}/{name}"
 
@@ -171,7 +190,7 @@ def sec_exhibit_99(cik10, accn, fetch_json, primary=None):
     return max(htm)[1] if htm else None
 
 
-def collect_us(members, out_dir, fetch_json, fetch_text, today, limit=None, log=print):
+def collect_us(members, out_dir, fetch_json, fetch_text, today, limit=None, log=print, preds=None, sleep_fn=time.sleep):
     rows = []
     done = 0
     for m in members:
@@ -186,14 +205,22 @@ def collect_us(members, out_dir, fetch_json, fetch_text, today, limit=None, log=
         except Exception as e:
             rows.append(dict(ticker=t, market='US', doc_type='', period='', filed='', source_url='', file='', chars='', fetched_on=today, status=f'submissions 실패: {str(e)[:60]}'))
             continue
-        pick = sec_pick(doc)
+        picks = [(cik, sec_pick(doc))]
+        for pc in (preds or {}).get(t, []):
+            try:
+                pdoc = fetch_with_retry(lambda c: fetch_json(f"https://data.sec.gov/submissions/CIK{c}.json"), pc, sleep=sleep_fn)
+            except Exception as e:
+                rows.append(dict(ticker=t, market='US', doc_type='', period='', filed='', source_url='', file='', chars='', fetched_on=today, status=f'pred_submissions 실패: {pc} {str(e)[:50]}'))
+                continue
+            picks.append((pc, sec_pick(pdoc)))
+        pick = merge_picks(picks)
         if not pick:
             rows.append(dict(ticker=t, market='US', doc_type='', period='', filed='', source_url='', file='', chars='', fetched_on=today, status='정기보고 없음'))
-        for key, (accn, filed, report, prim) in pick.items():
+        for key, (accn, filed, report, prim, dcik) in pick.items():
             name = prim
             if key == '8-K-ER':
-                name = sec_exhibit_99(cik, accn, fetch_json, prim) or prim
-            url = sec_doc_url(cik, accn, name)
+                name = sec_exhibit_99(dcik, accn, fetch_json, prim) or prim
+            url = sec_doc_url(dcik, accn, name)
             try:
                 text = html_to_text(fetch_text(url))
             except Exception as e:
@@ -289,6 +316,8 @@ def write_index(out_dir, rows):
     path = os.path.join(out_dir, 'ir_index.csv')
     old = list(csv.DictReader(open(path, encoding='utf-8-sig'))) if os.path.exists(path) else []
     merged = {}
+    have = {r['ticker'] for r in rows if r['doc_type']}
+    old = [r for r in old if r['doc_type'] or r['ticker'] not in have]   # 옛 실패·사유 줄은 같은 종목이 문서를 받으면 지운다
     for r in old + rows:
         merged[(r['ticker'], r['doc_type'])] = r
     out = sorted(merged.values(), key=lambda r: (r['ticker'], r['doc_type']))
@@ -338,6 +367,42 @@ def self_test():
         idx = write_index(td, rows + rows2)
         idx2 = write_index(td, rows[:1])
         chk('색인은 종목·종류별 한 줄로 병합된다', len(idx), len(idx2))
+    # 한 종목 CIK 둘 (XOM 모양) — 합성 JSON
+    def sdoc(forms, accns, fileds, reports, prims, items):
+        return {'filings': {'recent': {'form': forms, 'accessionNumber': accns, 'filingDate': fileds, 'reportDate': reports, 'primaryDocument': prims, 'items': items}}}
+    cur = sdoc(['10-Q', '8-K'], ['c-q', 'c-8k'], ['2026-08-03', '2026-07-31'], ['2026-06-30', '2026-07-31'], ['cq.htm', 'c8.htm'], ['', '2.02'])
+    old = sdoc(['10-K', '10-Q'], ['o-k', 'o-q'], ['2026-02-18', '2026-05-01'], ['2025-12-31', '2026-03-31'], ['ok.htm', 'oq.htm'], ['', ''])
+    mp = merge_picks([('0002115436', sec_pick(cur)), ('0000034088', sec_pick(old))])
+    chk('두 CIK: 10-K는 이전 CIK, 10-Q·8-K는 더 늦은 현재 CIK', {k: (v[0], v[4]) for k, v in mp.items()},
+        {'10-Q': ('c-q', '0002115436'), '8-K-ER': ('c-8k', '0002115436'), '10-K': ('o-k', '0000034088')})
+    tie = merge_picks([('A', sec_pick(sdoc(['10-K'], ['a'], ['2026-01-01'], ['x'], ['a.htm'], ['']))), ('B', sec_pick(sdoc(['10-K'], ['b'], ['2026-01-01'], ['x'], ['b.htm'], [''])))])
+    chk('접수일 동률이면 현재 CIK(앞)', tie['10-K'][4], 'A')
+    with tempfile.TemporaryDirectory() as td:
+        seen = []
+        def fj2(url):
+            seen.append(url)
+            if 'CIK0000034088.json' in url:
+                return old
+            if 'CIK0002115436.json' in url:
+                return cur
+            return {'directory': {'item': [{'name': 'ex99-1.htm'}]}}
+        def ft3(url):
+            return '<html><body>' + ' x' * 1500 + '</body></html>'
+        r3 = collect_us([{'ticker': 'XOM', 'cik': '2115436'}], td, fj2, ft3, '2026-10-01', preds={'XOM': ['0000034088']}, log=lambda *_: None)
+        chk('XOM: 10-K·10-Q·8-K-ER 3종류가 ok', sorted((r['doc_type'], r['status']) for r in r3), [('10-K', 'ok'), ('10-Q', 'ok'), ('8-K-ER', 'ok')])
+        chk('10-K URL은 이전 CIK, 10-Q URL은 현재 CIK 아래', {r['doc_type']: r['source_url'].split('/data/')[1].split('/')[0] for r in r3}, {'10-K': '34088', '10-Q': '2115436', '8-K-ER': '2115436'})
+        chk('10-K 원문 파일이 저장된다', os.path.exists(os.path.join(td, 'XOM', '2026-02-18_10-K.txt.gz')), True)
+        def fj3(url):
+            if 'CIK0000034088.json' in url:
+                raise OSError('403')
+            return cur
+        r4 = collect_us([{'ticker': 'XOM', 'cik': '2115436'}], td, fj3, ft3, '2026-10-01', preds={'XOM': ['0000034088']}, log=lambda *_: None, sleep_fn=lambda *_: None)
+        chk('이전 CIK 실패: 현재 CIK 문서는 받고 사유 줄이 남는다', ([r['doc_type'] for r in r4 if r['status'] == 'ok'], [r['status'].split(' ')[0] for r in r4 if not r['doc_type']]), (['10-Q', '8-K-ER'], ['pred_submissions']))
+        write_index(td, r4)
+        idx3 = write_index(td, r3)
+        chk('다음 실행이 성공하면 옛 실패 줄이 색인에서 사라진다', [r['doc_type'] for r in idx3 if r['ticker'] == 'XOM'], ['10-K', '10-Q', '8-K-ER'])
+        r5 = collect_us([{'ticker': 'AAA', 'cik': '320193'}], td, lambda u: cur, ft3, '2026-10-01', preds=None, log=lambda *_: None)
+        chk('매핑 없는 종목은 지금과 같다(현재 CIK만)', sorted(r['doc_type'] for r in r5), ['10-Q', '8-K-ER'])
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
 
@@ -349,6 +414,8 @@ def main():
     ap.add_argument('--out', default='ops/ir')
     ap.add_argument('--limit', type=int, default=None)
     ap.add_argument('--only', choices=['US', 'JP'], default=None)
+    ap.add_argument('--ticker', default='', help='이 종목만 (쉼표로 여러 개, 미국 SEC)')
+    ap.add_argument('--predecessors', default='ops/facts/cik_predecessors.csv')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
@@ -358,9 +425,17 @@ def main():
     rows = []
     if a.only in (None, 'US'):
         members = [r for r in csv.DictReader(open(a.members, encoding='utf-8-sig')) if r.get('status', 'active') == 'active']
-        print(f"■ 미국 {len(members)}종목 (SEC)")
-        rows += collect_us(members, a.out, fj, get, today, a.limit)
-    if a.only in (None, 'JP') and os.path.exists(a.sources):
+        preds, warns = load_predecessors(a.predecessors, [(r['ticker'].strip(), (r.get('cik') or '').strip().zfill(10)) for r in members if (r.get('cik') or '').strip()])
+        for w in warns:
+            print(f'  ⚠ {w}')
+        want = {t.strip() for t in a.ticker.split(',') if t.strip()}
+        if want:
+            members = [r for r in members if r['ticker'] in want]
+            if want - {r['ticker'] for r in members}:
+                sys.exit(f"--ticker: 명단에 없는 종목 {sorted(want - {r['ticker'] for r in members})}")
+        print(f"■ 미국 {len(members)}종목 (SEC) · 이전 CIK 매핑 {sum(1 for r in members if r['ticker'] in preds)}종목")
+        rows += collect_us(members, a.out, fj, get, today, a.limit, preds=preds)
+    if a.only in (None, 'JP') and not a.ticker and os.path.exists(a.sources):
         sources = list(csv.DictReader(open(a.sources, encoding='utf-8-sig')))
         print(f"■ IR 페이지 {len(sources)}종목")
         rows += collect_ir_pages(sources, a.out, lambda u: get(u, browser=True), lambda u: get(u, binary=True, browser=True), today, a.limit)

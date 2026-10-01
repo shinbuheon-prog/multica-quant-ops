@@ -36,6 +36,16 @@ SEC 제출 인덱스는 무료·공개라 다시 받을 수 있다. 이 스크�
 reportDate가 빈 줄(6-K가 흔히 그렇다)은 애초에 적지 않는다 — 1층에서 파싱 실패로 잡히느니
 여기서 세지 않는 편이 정직하다.
 
+한 종목이 CIK 둘일 때 (지주회사 전환 · XOM이 첫 사례)
+--------------------------------------------------
+`ops/facts/cik_predecessors.csv`(collect_facts.py와 같은 파일·같은 읽기 함수)에 이전 CIK가
+적힌 종목은 현재 CIK와 이전 CIK의 제출 목록을 **둘 다** 받아 합친다. 이전 법인에 10-K 이력이
+남아 있어서, 현재 CIK만 보면 그 접수일이 통째로 빠진다(XOM: 10-Q 1줄뿐이었다).
+  · 중복 키는 접수번호(accession). 같은 접수번호가 양쪽에 있으면 한 줄만 남는다.
+    접수번호가 같은데 reportDate·filingDate가 다르면 현재 CIK 줄을 남기고 「값불일치」로 센다.
+  · 이전 CIK 요청은 재시도한다. 끝내 실패해도 현재 CIK 줄은 그대로 쓰고, 그 종목을
+    「이전 CIK 실패」로 따로 세어 출력한다(종료코드는 0 — 현재 CIK 실패만 실패 종목이다).
+
 실행
 ----
     python3 tools/collect_filings.py --self-test     # 네트워크 없이 로직만
@@ -51,8 +61,12 @@ import gzip
 import json
 import time
 import urllib.request
+import sys
 from collections.abc import Callable
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from collect_facts import fetch_with_retry, load_predecessors  # noqa: E402  (이전 CIK 읽기·재시도는 한 벌만 둔다)
 
 HEADER = "# ticker|form|reportDate|filingDate|accession   (SEC EDGAR submissions)"
 # ★ 2026-09-18 실측 — 6-K는 넣지 않는다.
@@ -138,6 +152,64 @@ def read_universe(path: Path) -> list[tuple[str, str]]:
     return out
 
 
+def merge_by_accession(primary: list[str], extra: list[str]) -> tuple[list[str], int, int]:
+    """(합친 줄, 겹친 접수번호 수, 값불일치 수). 같은 접수번호는 primary(현재 CIK) 줄이 남는다.
+
+    줄 형식은 ticker|form|reportDate|filingDate|accession. 접수번호는 전역에서 유일하다."""
+    seen = {r.split("|")[4]: r for r in primary}
+    out, overlap, mismatch = list(primary), 0, 0
+    for r in extra:
+        an = r.split("|")[4]
+        if an in seen:
+            overlap += 1
+            mismatch += seen[an] != r
+        else:
+            seen[an] = r
+            out.append(r)
+    return sorted(set(out)), overlap, mismatch
+
+
+def rows_for_cik(ticker: str, cik10: str, since: str, sleep: float, fetch: Fetcher,
+                 page_fetch: Callable[[str], dict] = lambda u: _get_json(u)) -> tuple[list[str], int]:
+    """한 CIK의 정기보고서 줄 + 추가로 받은 과거분 페이지 수. 첫 요청이 실패하면 예외."""
+    doc = fetch(cik10)
+    got = rows_from(ticker, doc)
+    # recent 창이 목표 구간을 못 덮으면 과거분 페이지를 더 받는다(서류 많은 회사 대비).
+    pages = 0
+    while got and min(r.split("|")[2] for r in got) > since:
+        names = older_pages(doc)
+        if pages >= len(names):
+            break
+        try:
+            extra = page_fetch(f"https://data.sec.gov/submissions/{names[pages]}")
+        except Exception:
+            break
+        pages += 1
+        got = sorted(set(got) | set(rows_from(ticker, {"filings": {"recent": extra}})))
+        time.sleep(sleep)
+    return got, pages
+
+
+def collect_ticker(ticker: str, cik10: str, preds: list[str], since: str, pause: float, fetch: Fetcher,
+                   page_fetch: Callable[[str], dict], sleep_fn: Callable[[float], None] = time.sleep
+                   ) -> tuple[list[str], list[str], int, int]:
+    """(줄, 실패한 이전 CIK 목록, 겹침, 값불일치). 현재 CIK 실패는 예외 — 호출부가 종목 실패로 센다."""
+    lines, _ = rows_for_cik(ticker, cik10, since, pause, fetch, page_fetch)
+    pred_failed: list[str] = []
+    overlap = mismatch = 0
+    for pc in preds:
+        try:
+            extra, _ = rows_for_cik(ticker, pc, since, pause,
+                                    lambda c: fetch_with_retry(fetch, c, sleep=sleep_fn), page_fetch)
+        except Exception:
+            pred_failed.append(pc)
+            continue
+        lines, o, m = merge_by_accession(lines, extra)
+        overlap += o
+        mismatch += m
+    return lines, pred_failed, overlap, mismatch
+
+
 def self_test() -> int:
     ok = ng = 0
 
@@ -184,6 +256,64 @@ def self_test() -> int:
     check("gzip 본문을 푼다 (Content-Encoding 헤더로)",
           decode_body(gzip.compress(plain), "gzip"), '{"a": 1}')
     check("푼 본문이 JSON으로 파싱된다", json.loads(decode_body(gzip.compress(plain))), {"a": 1})
+
+    # 한 종목 CIK 둘 — 합성 JSON (XOM 모양: 현재 CIK는 10-Q뿐, 이전 CIK에 10-K·옛 10-Q)
+    def sub(forms: list[str], reports: list[str], fileds: list[str], accns: list[str], files: list[str] | None = None) -> dict:
+        d: dict = {"filings": {"recent": {"form": forms, "reportDate": reports, "filingDate": fileds, "accessionNumber": accns}}}
+        if files:
+            d["filings"]["files"] = [{"name": n} for n in files]
+        return d
+
+    cur = sub(["10-Q", "8-K"], ["2026-06-30", "2026-07-31"], ["2026-08-03", "2026-07-31"], ["0000034088-26-000093", "x-8k"])
+    old = sub(["10-K", "10-Q", "10-Q"], ["2025-12-31", "2026-03-31", "2026-06-30"],
+              ["2026-02-18", "2026-05-01", "2026-08-04"], ["0000034088-26-000010", "0000034088-26-000050", "0000034088-26-000093"])
+    mine = rows_from("XOM", cur)
+    merged, overlap, mismatch = merge_by_accession(mine, rows_from("XOM", old))
+    check("두 CIK 합침: 10-K·옛 10-Q가 들어온다 (1줄 → 3줄)", len(merged), 3)
+    check("같은 접수번호는 한 번만 (겹침 1)", overlap, 1)
+    check("접수번호가 같고 filingDate가 다르면 값불일치 1", mismatch, 1)
+    check("값불일치면 현재 CIK 줄이 남는다", "XOM|10-Q|2026-06-30|2026-08-03|0000034088-26-000093" in merged, True)
+    check("이전 CIK가 비면 현재 CIK 줄 그대로", merge_by_accession(mine, [])[0], sorted(mine))
+    check("현재 CIK가 비어도 이전 CIK 줄은 들어온다", len(merge_by_accession([], rows_from("XOM", old))[0]), 3)
+
+    calls: list[str] = []
+    old_p1 = sub(["10-K"], ["2023-12-31"], ["2024-02-20"], ["old-p1"])["filings"]["recent"]
+    old_top = sub(["10-K"], ["2025-12-31"], ["2026-02-18"], ["old-top"], files=["CIK0000034088-submissions-001.json"])
+
+    def fetch_old(cik: str) -> dict:
+        calls.append(cik)
+        return old_top
+
+    def pages_old(url: str) -> dict:
+        calls.append(url)
+        return old_p1
+
+    got, pg = rows_for_cik("XOM", "0000034088", "2024-01-01", 0, fetch_old, pages_old)
+    check("과거분 페이지는 이전 CIK 문서의 이름으로 요청한다",
+          calls, ["0000034088", "https://data.sec.gov/submissions/CIK0000034088-submissions-001.json"])
+    check("과거분까지 합쳐 2줄 · 페이지 1", (len(got), pg), (2, 1))
+
+    def fetch_fail(cik: str) -> dict:
+        raise OSError("boom")
+
+    try:
+        rows_for_cik("XOM", "0000002115", "2024-01-01", 0, fetch_fail)
+        check("현재 CIK 요청 실패는 예외로 올라간다", "no raise", "raise")
+    except OSError:
+        check("현재 CIK 요청 실패는 예외로 올라간다", "raise", "raise")
+
+    # 오케스트레이션: 이전 CIK 실패 → 현재 CIK 줄은 남고 이전 CIK 실패로 집계
+    def fetch_map(cik: str) -> dict:
+        if cik == "0000034088":
+            raise OSError("403")
+        return cur
+
+    lines, pf, ovl, mm = collect_ticker("XOM", "0002115436", ["0000034088"], "2000-01-01", 0, fetch_map, lambda u: {}, sleep_fn=lambda *_: None)
+    check("이전 CIK 실패: 현재 CIK 줄은 남는다", len(lines), 1)
+    check("이전 CIK 실패: 실패 목록에 올라간다", pf, ["0000034088"])
+    lines2, pf2, ovl2, mm2 = collect_ticker("XOM", "0002115436", [], "2000-01-01", 0, lambda c: cur, lambda u: {}, sleep_fn=lambda *_: None)
+    check("이전 CIK 매핑이 없으면 지금과 같다", (len(lines2), pf2, ovl2, mm2), (1, [], 0, 0))
+
     print(f"\n  OK {ok} · NG {ng}")
     return 1 if ng else 0
 
@@ -192,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--universe", default="ops/fundamentals/universe.csv")
     ap.add_argument("--output", default="ops/filings/filings.txt")
+    ap.add_argument("--predecessors", default="ops/facts/cik_predecessors.csv")
+    ap.add_argument("--only", default="", help="이 종목만 (쉼표로 여러 개). 파일을 쓰지 않는다")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--sleep", type=float, default=0.15, help="SEC 권장 10req/s 이하")
     ap.add_argument("--since", default="2023-01-01",
@@ -207,41 +339,46 @@ def main(argv: list[str] | None = None) -> int:
     if not uni_path.exists():
         print(f"유니버스 파일이 없습니다: {uni_path}")
         return 1
-    pairs = read_universe(uni_path)
+    all_pairs = read_universe(uni_path)
+    preds, warns = load_predecessors(args.predecessors, all_pairs)
+    for w in warns:
+        print(f"  ⚠ {w}")
+    pairs = all_pairs
+    if args.only:
+        want = {t.strip() for t in args.only.split(",") if t.strip()}
+        pairs = [p for p in pairs if p[0] in want]
+        missing = sorted(want - {p[0] for p in pairs})
+        if missing:
+            print(f"--only: universe에 없는 종목 {missing}")
+            return 1
+        args.dry_run = True  # 일부 종목만 받은 결과로 filings.txt를 덮어쓰지 않는다
     if args.limit:
         pairs = pairs[: args.limit]
-    print(f"대상 {len(pairs)}종목 (universe.csv의 cik 기준)\n")
+    print(f"대상 {len(pairs)}종목 (universe.csv의 cik 기준) · 이전 CIK 매핑 "
+          f"{sum(1 for t, _ in pairs if t in preds)}종목\n")
 
     lines: list[str] = []
     failed: list[tuple[str, str]] = []
+    pred_failed: list[tuple[str, str]] = []
     thin: list[str] = []
     for i, (ticker, cik10) in enumerate(pairs, 1):
         try:
-            doc = sec_fetcher(cik10)
+            got, pf, overlap, mismatch = collect_ticker(
+                ticker, cik10, preds.get(ticker, []), args.since, args.sleep, sec_fetcher, _get_json)
         except Exception as exc:
             failed.append((ticker, f"{type(exc).__name__}: {exc}"[:110]))
             print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} 실패 — 건너뜀")
             continue
-        got = rows_from(ticker, doc)
-        # recent 창이 목표 구간을 못 덮으면 과거분 페이지를 더 받는다(서류 많은 회사 대비).
-        pages = 0
-        while got and min(r.split("|")[2] for r in got) > args.since:
-            names = older_pages(doc)
-            if pages >= len(names):
-                break
-            try:
-                extra = _get_json(f"https://data.sec.gov/submissions/{names[pages]}")
-            except Exception:
-                break
-            pages += 1
-            got = sorted(set(got) | set(rows_from(ticker, {"filings": {"recent": extra}})))
-            time.sleep(args.sleep)
+        pred_failed.extend((ticker, c) for c in pf)
         lines.extend(got)
         if len(got) < 4:
             thin.append(f"{ticker}({len(got)})")
         span = f"{min(r.split('|')[2] for r in got)}~{max(r.split('|')[2] for r in got)}" if got else "—"
-        print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} {len(got):>4}건 {span}"
-              + (f" (과거분 {pages}쪽 추가)" if pages else ""))
+        extra = ""
+        if ticker in preds:
+            extra = (f" (이전 CIK {len(preds[ticker])}개 · 접수번호 겹침 {overlap} · 값불일치 {mismatch}"
+                     + (f" · 이전 CIK 실패 {len(pf)}" if pf else "") + ")")
+        print(f"  [{i:>3}/{len(pairs)}] {ticker:<8} {len(got):>4}건 {span}{extra}")
         time.sleep(args.sleep)
 
     print(f"\n합계 {len(lines)}건 · 종목 {len({l.split('|')[0] for l in lines})} · 실패 {len(failed)}종목")
@@ -249,6 +386,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"정기보고서가 4건 미만인 종목({len(thin)}): {' '.join(thin)}")
     for t, why in failed:
         print(f"  실패 {t}: {why}")
+    if pred_failed:
+        print(f"이전 CIK 실패 {len(pred_failed)}건 (현재 CIK 줄만 썼다 — 그 종목은 과거 접수일이 비어 있을 수 있다):")
+        for t, c in pred_failed:
+            print(f"  이전 CIK 실패 {t}: {c}")
 
     if args.dry_run:
         print("\n--dry-run 이므로 파일을 쓰지 않았습니다.")
