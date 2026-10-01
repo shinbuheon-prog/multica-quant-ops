@@ -186,11 +186,13 @@ def rows_by_source(ticker, docs, stats=None):
 
     항목마다 태그는 **하나**다. 현재 CIK에 그 항목이 있으면 현재 CIK의 승자 태그, 없으면 이전 CIK
     문서들을 모아 같은 규칙으로 고른다. 이전 CIK에서 다른 태그로 달려 있던 값은 가져오지 않고
-    stats['tag_dropped']로 센다 — 두 계보를 섞으면 가짜 리스테이트먼트가 된다."""
+    stats['tag_dropped']로 센다 — 두 계보를 섞으면 가짜 리스테이트먼트가 된다.
+    항목별 내역(승자 태그·버려진 태그와 행 수·그중 10-K 행)은 stats['concepts'][항목]에 남긴다."""
     gaaps = [_gaap(d) for d in docs]
     out = [[] for _ in docs]
     for concept, tags in CONCEPTS.items():
         tag = _best_tag(ticker, concept, gaaps[:1]) or _best_tag(ticker, concept, gaaps[1:])
+        info = {'winner': tag or '', 'dropped': {}, 'dropped_10k': {}}
         for i, g in enumerate(gaaps):
             for t in tags:
                 node = g.get(t)
@@ -201,6 +203,11 @@ def rows_by_source(ticker, docs, stats=None):
                     out[i].extend(got)
                 elif stats is not None and i:
                     stats['tag_dropped'] = stats.get('tag_dropped', 0) + len(got)
+                    info['dropped'][t] = info['dropped'].get(t, 0) + len(got)
+                    info['dropped_10k'][t] = info['dropped_10k'].get(t, 0) + sum(
+                        1 for r in got if r['form'].startswith('10-K'))
+        if stats is not None and tag:
+            stats.setdefault('concepts', {})[concept] = info
     return out
 
 
@@ -304,8 +311,42 @@ def collect_ticker(ticker, cik10, preds, fetcher, sleep=time.sleep):
     by_src = rows_by_source(ticker, docs, gstats)
     merged, kept, mst = merge_sources(by_src)
     mst['tag_dropped'] = gstats.get('tag_dropped', 0)
+    mst['concepts'] = gstats.get('concepts', {})
     return dict(rows=merged, docs=docs, pred_errors=errors, stats=mst, kept=kept,
                 ciks=[cik10] + list(preds))
+
+
+def annual_periods(rows):
+    """{항목: 10-K 계열 행이 가진 서로 다른 (start, end) 수}. 연간·TTM 복구가 항목별로 되는지 보는 눈금이다."""
+    per = {}
+    for r in rows:
+        if r['form'].startswith('10-K'):
+            per.setdefault(r['concept'], set()).add((r['start'], r['end']))
+    return {c: len(v) for c, v in per.items()}
+
+
+def concept_report(res):
+    """항목별 태그 내역 — 정책 결정 재료(태그 규칙은 바꾸지 않고 보이기만 한다).
+
+    행: dict(concept, winner, dropped(태그→행 수), dropped_rows, dropped_10k_rows, annual_periods).
+    annual_periods는 합친 뒤 그 항목에 남은 10-K 기간 수다. 버려진 행이 없는 항목도 싣는다."""
+    ann = annual_periods(res['rows'])
+    out = []
+    for concept, info in res['stats'].get('concepts', {}).items():
+        out.append(dict(concept=concept, winner=info['winner'], dropped=dict(info['dropped']),
+                        dropped_rows=sum(info['dropped'].values()),
+                        dropped_10k_rows=sum(info['dropped_10k'].values()),
+                        annual_periods=ann.get(concept, 0)))
+    return out
+
+
+def concept_report_lines(res):
+    lines = ['      항목별 태그(현재 CIK 승자 / 버려진 이전 태그[행]) · 버려진 행(그중 10-K) · 합친 뒤 10-K 기간 수']
+    for c in concept_report(res):
+        d = ', '.join(f'{t}[{n}]' for t, n in sorted(c['dropped'].items())) or '-'
+        lines.append(f"      · {c['concept']:<7} {c['winner']} / {d} · 버림 {c['dropped_rows']}"
+                     f"(10-K {c['dropped_10k_rows']}) · 10-K 기간 {c['annual_periods']}")
+    return lines
 
 
 def lineage_rows(ticker, res):
@@ -492,6 +533,44 @@ def _self_test():
     chk('CIK 하나인 종목은 예전 경로와 같은 행 (회귀)',
         [_key(x) for x in collect_ticker('AVAV', 'CUR', [], fetch, sleep=nosleep)['rows']],
         [_key(x) for x in dedupe(rows_from_facts('AVAV', CUR))])
+
+    # 항목별 내역 — REV는 태그가 갈리고(이전 10-K 2기간이 버려진다), NI는 같은 태그로 이어진다
+    NI_T = 'NetIncomeLoss'
+
+    def two(*tags_items):
+        facts = {}
+        for tag, items in tags_items:
+            facts[tag] = {'units': {'USD': [dict(start=i[0], end=i[1], val=i[2], accn=i[3], form=i[4],
+                                                 filed=i[5], fy=2026, fp='Q') for i in items]}}
+        return {'facts': {'us-gaap': facts}}
+    docs['CUR'] = two((NEWTAG, [('2026-04-01', '2026-06-30', 300, 'N-1', '10-Q', '2026-08-03')]),
+                      (NI_T, [('2026-04-01', '2026-06-30', 30, 'N-2', '10-Q', '2026-08-03')]))
+    docs['OLD'] = two((REVT, [('2024-01-01', '2024-12-31', 700, 'O-0', '10-K', '2025-02-18'),
+                              ('2025-01-01', '2025-12-31', 800, 'O-9', '10-K/A', '2026-02-18'),
+                              ('2026-01-01', '2026-03-31', 200, 'O-1', '10-Q', '2026-05-04')]),
+                      (NI_T, [('2024-01-01', '2024-12-31', 70, 'O-3', '10-K', '2025-02-18'),
+                              ('2025-01-01', '2025-12-31', 80, 'O-4', '10-K', '2026-02-18')]))
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    rep = {c['concept']: c for c in concept_report(r)}
+    chk('항목별 내역: 태그가 갈린 REV — 승자·버려진 태그와 행 수·그중 10-K·남은 10-K 기간',
+        (rep['REV']['winner'], rep['REV']['dropped'], rep['REV']['dropped_rows'],
+         rep['REV']['dropped_10k_rows'], rep['REV']['annual_periods']), (NEWTAG, {REVT: 3}, 3, 2, 0))
+    chk('항목별 내역: 같은 태그로 이어진 NI — 버린 것 없고 이전 10-K 2기간이 남는다',
+        (rep['NI']['winner'], rep['NI']['dropped'], rep['NI']['dropped_rows'], rep['NI']['annual_periods']),
+        (NI_T, {}, 0, 2))
+    chk('항목별 버린 행의 합 = 전체 tag_dropped 수',
+        sum(c['dropped_rows'] for c in rep.values()), r['stats']['tag_dropped'])
+    chk('값이 없는 항목은 보고에 안 나온다', sorted(rep), ['NI', 'REV'])
+    lines = concept_report_lines(r)
+    chk('로그 줄: 머리 1줄 + 항목마다 1줄, REV 줄에 태그·버림·10-K 기간이 나온다',
+        (len(lines), 'REV' in lines[2] or 'REV' in lines[1], NEWTAG in ''.join(lines), f'{REVT}[3]' in ''.join(lines),
+         '버림 3(10-K 2)' in ''.join(lines), '10-K 기간 0' in ''.join(lines)), (3, True, True, True, True, True))
+    docs['CUR'] = {}
+    r0 = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('현재 CIK에 항목이 없으면 버림 0·이전 태그가 승자·10-K 기간이 그대로 센다',
+        {c['concept']: (c['winner'], c['dropped_rows'], c['annual_periods']) for c in concept_report(r0)},
+        {'REV': (REVT, 0, 2), 'NI': (NI_T, 0, 2)})
+    docs['CUR'], docs['OLD'] = CUR, OLD
 
     # 재시도 — 이전 CIK
     calls, naps = {'OLD': 0}, []
@@ -680,6 +759,8 @@ def main(argv=None):
             parts = ' + '.join(f"{c} {len(k)}행" for c, k in zip(res['ciks'], res['kept']))
             print(f'      CIK 합치기: {parts} → 합 {len(rows)}행 '
                   f'(중복 {st["dup"]} · 값불일치 {st["conflict"]} · 다른 태그라 버린 이전 CIK 행 {st["tag_dropped"]})')
+            for line in concept_report_lines(res):
+                print(line)
             for r_ in lr:
                 print(f'      · {r_["role"]:<11} {r_["cik"]} {r_["status"]:<12} '
                       f'기간말 {r_["first_end"] or "-"}~{r_["last_end"] or "-"} · 양식 {r_["forms"] or "-"}'
