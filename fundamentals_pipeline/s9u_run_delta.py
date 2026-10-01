@@ -196,10 +196,16 @@ else:
 
 # ★ 줄어든 항목마다 이유가 적혀 있는가. 이유에는 **줄어든 뒤의 값**이 있어야 하고
 #   실제와 다르면 깨진다 — 「앞으로 줄어도 됨」 같은 백지수표를 막는다.
+# ★ 2026-10-01 — 대장(run_shrink_reasons.json의 _설명)과 이 층의 안내문은 「도착값」이라고 적으라는데
+#   여기서는 'to'만 읽어서, 시킨 대로 적은 이유가 영영 설명으로 안 쳐졌다. 「도착값」을 읽고,
+#   'to'는 예전에 그렇게 적은 항목을 위한 호환으로만 남긴다(둘 다 있으면 「도착값」이 이긴다).
+def _arrival(r):
+    return r['도착값'] if '도착값' in r else r.get('to')
+
 unexplained = []
 for k, a, b in fell:
     r = reasons.get(k)
-    if not r or r.get('to') != b:
+    if not r or _arrival(r) != b:
         unexplained.append(f"{k} {a}→{b}")
 chk("줄어든 지표마다 이유가 적혀 있다 (줄어든 것 자체는 실패가 아니다 — "
     "이유를 안 적은 것이 실패다)", sorted(unexplained), [])
@@ -248,7 +254,7 @@ _p, _n = {'a': 10, 'b': 5}, {'a': 9, 'b': 5}
 _fell = sorted(k for k in _n if k in _p and _n[k] < _p[k])
 chk("한 지표만 줄면 그것만 골라낸다", _fell, ['a'])
 chk("이유의 도착값이 실제와 다르면 설명으로 안 쳐 준다",
-    ({'a': {'to': 8}}.get('a', {}).get('to') != 9), True)
+    (_arrival({'도착값': 8}) != 9, _arrival({'to': 8}) != 9, _arrival({'도착값': 9}) != 9), (True, True, False))
 chk("이번 회차에서 지표를 하나 이상 실제로 읽었다 (빈 목록을 통과시키지 않는다)",
     len(now) > 5, True)
 # ★ 2026-09-09 코덱스 코드감사 재발방지 시험 — 사라진 지표가 재실행에도 계속 잡히는지

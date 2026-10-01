@@ -106,14 +106,26 @@ def _tail(node):
             return t, root
     return None, None
 
+# ★ 2026-10-01 — 「시험 뒤 원본으로 되돌려 쓰기」는 생산이 아니다.
+#   9v층 자체 시험은 unscored_reasons.json(사람이 넣는 원천)에서 한 건을 빼 쓰고, 시험이 끝나면
+#   읽어 둔 원본을 그대로 되돌려 쓴다. 층이 끝났을 때 파일은 시험 전과 같다(9v가 그걸 검사한다).
+#   그런데 이 쓰기를 생산으로 세면 9v가 그 파일의 「생산자」가 되고, 9v보다 앞에서 원천을
+#   읽는 9층이 「생산자보다 먼저 읽는다」로 잡혔다(거짓 양성 — Run #12 NG 1).
+#   이름 단위 예외(BASELINE_OK)에 넣지 않고 **그 줄에 표지를 단 쓰기만** 뺀다 — 같은 파일을
+#   진짜로 새로 쓰는 층이 나중에 생기면 그 쓰기는 표지가 없으니 여전히 생산자로 잡힌다.
+RESTORE_MARK = '9y:시험후복원'
+RESTORE_WRITES = []                            # (스크립트, 파일명, 줄) — 표지로 생산자에서 뺀 쓰기
+
 def scan(path):
     p = f'{BASE}/{path}'
     if not os.path.exists(p):
         return set(), set(), 0, {}
     try:
-        tree = ast.parse(open(p, encoding='utf-8', errors='ignore').read())
+        _src = open(p, encoding='utf-8', errors='ignore').read()
+        tree = ast.parse(_src)
     except SyntaxError:
         return set(), set(), 1, {}
+    _lines = _src.splitlines()
     const = {}
     for n in tree.body:                       # 모듈 최상위 대입만 (지역 변수는 안 따라간다)
         if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
@@ -136,6 +148,9 @@ def scan(path):
         if not name or '.' not in name:
             unknown += 1
             continue
+        if mode in 'wa' and RESTORE_MARK in _lines[n.lineno - 1]:
+            RESTORE_WRITES.append((path, name, n.lineno))
+            continue
         (writes if mode in 'wa' else reads).add(name)
         roots.setdefault(name, set()).add(root)
     return reads, writes, unknown, roots
@@ -153,6 +168,11 @@ print(f"     읽기 {_tot_r}건 · 쓰기 {_tot_w}건 · 변수로 조립돼 못
 print("     ★ 못 읽은 경로는 0으로 안 센다 — 정적 분석의 한계를 숫자로 남긴다.")
 chk("읽기·쓰기를 하나 이상 뽑았다 (정규식이 깨지면 그래프가 조용히 빈다)",
     _tot_r > 0 and _tot_w > 0, True)
+# 표지는 「읽어 둔 원본을 되돌린다」는 뜻이라, 같은 층이 그 파일을 읽지 않으면 표지가 거짓이다.
+print(f"     시험 후 복원 표지({RESTORE_MARK})로 생산자에서 뺀 쓰기 {len(RESTORE_WRITES)}건: "
+      + (' · '.join(sorted({f'{os.path.basename(s)}→{f}' for s, f, _ in RESTORE_WRITES})) or '없음'))
+chk("복원 표지를 단 쓰기는 같은 층이 그 파일을 읽는 자리에만 있다 (안 읽고 덮어쓰면 복원이 아니라 생산이다)",
+    sorted(f"{os.path.basename(s)}:{ln} {f}" for s, f, ln in RESTORE_WRITES if f not in G[s]['reads']), [])
 
 
 # ═════════════════════════════ 3. 「읽는 것보다 먼저 돈다」를 값으로 검사

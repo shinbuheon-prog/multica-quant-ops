@@ -138,12 +138,13 @@ if rows:
     _tk = _victim['대상'] if _victim['종류'] == '채점보류' else None
     if _tk and _tk in _real.get('종목', {}):
         _real['종목'].pop(_tk)
-        open(f'{BASE}/unscored_reasons.json', 'w', encoding='utf-8').write(
+        # 아래 두 쓰기는 시험용 — 끝나면 원본으로 되돌린다. 9y층이 생산자로 세지 않도록 표지를 단다.
+        open(f'{BASE}/unscored_reasons.json', 'w', encoding='utf-8').write(  # 9y:시험후복원
             json.dumps(_real, ensure_ascii=False, indent=1))
         try:
             _after, _ = collect()
         finally:
-            open(f'{BASE}/unscored_reasons.json', 'w', encoding='utf-8').write(_bak)
+            open(f'{BASE}/unscored_reasons.json', 'w', encoding='utf-8').write(_bak)  # 9y:시험후복원
         chk(f"{_tk}를 원천에서 지우면 큐가 정확히 1건 줄어든다", len(rows) - len(_after), 1)
         chk("원천 파일이 시험 전과 똑같이 되돌아왔다 (시험이 데이터를 안 망가뜨린다)",
             json.dumps(json.load(open(f'{BASE}/unscored_reasons.json', encoding='utf-8')),

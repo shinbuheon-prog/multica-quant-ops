@@ -105,14 +105,26 @@ def main():
           f" (그중 {len(blocked)}개는 위 FIXED에 막혀 있다)")
 
     print("\n② 틀렸던 것 대장 — 지목한 검사가 코드에 실제로 있는가")
+    # ★ 2026-10-01 — 대장이 지목한 검사 중 일부는 작업 공간(BASE)이 아니라 레포 루트의 tests/·tools/에 있다
+    #   (test_discord_notify.py · tools/check_constraints_ledger.py 등 11건, Run #12 NG 1). BASE에서만 찾으면
+    #   실재하는 검사를 「없다」고 했다. 레포 클론 경로를 아는 경우(QUANT_REPO 또는 Actions의 GITHUB_WORKSPACE)
+    #   그 루트 · tests/ · tools/ 에서도 찾는다. 모르면 예전처럼 BASE만 본다 — 못 찾은 것을 있다고 하지 않는다.
+    _REPO_ROOTS = [r for r in dict.fromkeys((os.environ.get('QUANT_REPO', '').strip(),
+                                             os.environ.get('GITHUB_WORKSPACE', '').strip()))
+                   if r and os.path.isdir(r)]
+    _REPO_SUBDIRS = ('tests', 'tools')
+    print("    찾는 자리: BASE" + ''.join(f" · {r} (루트·tests/·tools/)" for r in _REPO_ROOTS)
+          + ("" if _REPO_ROOTS else " — 레포 경로 모름(QUANT_REPO·GITHUB_WORKSPACE 없음)"))
     lying, unguarded = [], []
     for d in defects:
         g = d.get('막는 검사')
         if not g:
             unguarded.append(d['id'])
             continue
-        p = os.path.join(BASE, g['파일'])
-        if not os.path.exists(p) or g['문구'] not in open(p, encoding='utf-8').read():
+        _cands = [os.path.join(BASE, g['파일'])]
+        for _r in _REPO_ROOTS:
+            _cands += [os.path.join(_r, g['파일'])] + [os.path.join(_r, sub, g['파일']) for sub in _REPO_SUBDIRS]
+        if not any(os.path.exists(p) and g['문구'] in open(p, encoding='utf-8').read() for p in _cands):
             lying.append(f"{d['id']} → {g['파일']}")
     # 대장이 거짓말을 하는 것만 NG다. '아직 못 막는다'는 사실은 드러내되 세우지 않는다.
     chk('대장이 지목했으나 코드에 없는 검사', sorted(lying), [])
