@@ -145,6 +145,43 @@ def zero_row_reason(doc):
     return 'us-gaap은 있으나 CONCEPTS 태그에 걸린 값이 없음'
 
 
+def _span(it):
+    """값 하나의 기간 종류 — 시점형(start 없음) · 연간(350~380일) · 분기(80~100일) · 기타."""
+    if not it.get('start') or not it.get('end'):
+        return 'inst'
+    d = (dt.date.fromisoformat(it['end']) - dt.date.fromisoformat(it['start'])).days
+    return 'Y' if 350 <= d <= 380 else 'Q' if 80 <= d <= 100 else 'etc'
+
+
+def ifrs_diag_lines(doc):
+    """us-gaap이 없는 문서의 us-gaap 아닌 노드(ifrs-full 등)를 태그별 한 줄로 요약한다 — 진단 전용.
+
+    ★ 2026-10-01 A단계: CCJ에 어떤 ifrs-full 태그가 어떤 단위·양식·기간 길이로 있는지 **보기 위한** 것이다.
+      행을 만들지 않고 값도 싣지 않는다(출력 파일 불변). 연간(Y)뿐인지 분기(Q)가 있는지가 핵심 질문이다.
+      형식: 노드:태그  단위=행수 · 시점/연간/분기/기타 · 양식 · 최근 기간말"""
+    lines = []
+    for node in sorted((doc.get('facts') or {})):
+        if node in ('us-gaap', 'dei'):
+            continue
+        tags = (doc['facts'][node] or {})
+        lines.append(f'      [{node}] 태그 {len(tags)}개')
+        for tag in sorted(tags):
+            units, forms, spans, last = {}, {}, {}, ''
+            for unit, items in (tags[tag].get('units') or {}).items():
+                for it in items:
+                    units[unit] = units.get(unit, 0) + 1
+                    forms[it.get('form', '') or '-'] = forms.get(it.get('form', '') or '-', 0) + 1
+                    k = _span(it)
+                    spans[k] = spans.get(k, 0) + 1
+                    last = max(last, it.get('end', '') or '')
+            lines.append(
+                f'        {node}:{tag}  '
+                + ','.join(f'{u}={n}' for u, n in sorted(units.items())) + ' · '
+                + '/'.join(f'{k}{spans[k]}' for k in ('inst', 'Y', 'Q', 'etc') if k in spans) + ' · '
+                + ','.join(f'{f}:{n}' for f, n in sorted(forms.items())) + f' · 최근 {last or "-"}')
+    return lines
+
+
 def _items(ticker, concept, tag, node):
     got = []
     for unit, items in (node.get('units') or {}).items():
@@ -463,6 +500,15 @@ def _self_test():
     chk('us-gaap 없이 ifrs-full만 있으면 0행이고 이유에 노드 이름이 나온다',
         (rows_from_facts('CCJ', ifrs), zero_row_reason(ifrs)),
         ([], 'us-gaap 노드 없음 · 있는 노드: ifrs-full'))
+    diag = ifrs_diag_lines({'facts': {'dei': {'X': {}}, 'ifrs-full': {
+        'Assets': {'units': {'CAD': [dict(end='2025-12-31', val=1, accn='a', form='40-F')]}},
+        'Revenue': {'units': {'CAD': [dict(start='2025-01-01', end='2025-12-31', val=1, accn='a', form='40-F'),
+                                      dict(start='2025-10-01', end='2025-12-31', val=1, accn='b', form='6-K')]}}}}})
+    chk('ifrs 진단: 노드·태그·단위·기간종류·양식·최근 기간말을 한 줄로', diag, [
+        '      [ifrs-full] 태그 2개',
+        '        ifrs-full:Assets  CAD=1 · inst1 · 40-F:1 · 최근 2025-12-31',
+        '        ifrs-full:Revenue  CAD=2 · Y1/Q1 · 40-F:1,6-K:1 · 최근 2025-12-31'])
+    chk('ifrs 진단은 us-gaap·dei 노드를 건너뛴다', ifrs_diag_lines({'facts': {'us-gaap': {'A': {}}}}), [])
     chk('facts가 통째로 없어도 이유를 적는다', zero_row_reason({}), 'facts 노드 없음')
     chk('us-gaap은 있는데 태그가 안 걸리면 그렇게 적는다',
         zero_row_reason({'facts': {'us-gaap': {'Foo': {}}}}),
@@ -774,6 +820,8 @@ def main(argv=None):
             reason = zero_row_reason(res['docs'][0])
             zero.append(ticker)
             print(f'  ⚠ {ticker} 0행 — {reason}')
+            for line in ifrs_diag_lines(res['docs'][0]):
+                print(line)
         time.sleep(SLEEP)
 
     all_rows = dedupe(all_rows)
