@@ -73,10 +73,11 @@
  ],
  "_grades_설명": "v1의 등급↔점수 실측 경계(A 85~100 · B 70~84 · C 56~67 · D 40~52 · F ≤38)에 맞춘 것.",
  "not_applicable": {
-  "_설명": "산업기업 루브릭이 안 맞는 업종 — 사람이 적는다(judgment_scores.csv score_basis 의 bank/reserve 표기 + unscored_reasons.json 의 은행 구조 사유를 그대로 옮김). 파이프라인은 여기 있는 종목을 자동 판정하지 않고 「모델 비적용」으로 비운다.",
+  "_설명": "산업기업 루브릭이 안 맞는 업종 — 사람이 적는다(judgment_scores.csv score_basis 의 bank/reserve 표기 + unscored_reasons.json 의 은행 구조 사유를 그대로 옮김). 파이프라인은 여기 있는 종목을 자동 판정하지 않고 「모델 비적용」으로 비운다. SEC companyfacts에 us-gaap이 없어 derived 행 자체가 없는 40-F 제출사도 여기 적는다(health_score.py가 행을 만든다). ★ 여기 있는 종목은 derived에 값이 생겨도 계속 비운다 — 수집기가 ifrs-full을 읽게 되면 그 종목을 이 목록에서 같이 뺀다.",
   "JPM": "은행 — score_basis rubric_1of5_bank_not_applicable",
   "MUFG": "은행 — score_basis rubric_1of5_bank_not_applicable",
   "CRCL": "준비금 구조 — score_basis rubric_1of5_reserve_structure_not_applicable",
-  "SOFI": "은행지주 · 비분류 대차대조표(ASC 942) — unscored_reasons.json 사유"
+  "SOFI": "은행지주 · 비분류 대차대조표(ASC 942) — unscored_reasons.json 사유",
+  "CCJ": "SEC companyfacts에 us-gaap 없음(40-F 제출사 · 있는 노드 dei·ifrs-full, collect-facts 2026-10-01 로그 확인) — 건전성 v2는 us-gaap 재무로만 계산하므로 산출하지 않음"
  }
 }
