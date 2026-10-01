@@ -6658,7 +6658,29 @@
    "소유자": "세션",
    "적은날": "2026-10-01",
    "적은이": "세션"
-  }
+  },
+ {
+  "경로": "ops/quant/judgment_scores_proposed_a9.csv",
+  "의미": "A9 승인 종목 채점 제안본 — 시트에서 승인돼 quality_approved.csv에 적힌 종목만, 사업질=승인값·건전성=v1 없으면 v2·나머지=순위 백분위로 다섯 항목을 낸다. 파이프라인이 매 실행 다시 쓴다",
+  "아닌것": "사람 소유 judgment_scores.csv가 아니다 — 덮지 않으려고 제안본으로 옆에 둔다. 승인 위임 행 추가는 quality_drafts.py --compose만 한다",
+  "근거": ".github/workflows/run-pipeline.yml 「A9 사업질 초안 검사 · 승인 종목 채점 제안」 단계 주석 · tools/rubric_score.py --approved-only",
+  "블록": "H",
+  "소유자": "파이프라인",
+  "파일": "judgment_scores_proposed_a9.csv",
+  "적은날": "2026-10-01",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_ops_universe_copy_px_sync.py",
+  "의미": "수집기가 읽는 사본 ops/fundamentals/universe.csv의 px_obs가 prices_long_history.csv의 티커별 행 수와 같은지 두 CSV를 읽어 대조한다 — 사본이 0층 산출물보다 낡아 11종목의 px_obs가 0이던 일에서 나왔다",
+  "아닌것": "사본을 고치지 않는다 — 어긋남을 알리기만 한다. 실행 뒤 산출물을 읽는 시험이 아니다",
+  "근거": "tests/test_ops_universe_copy_px_sync.py docstring · .github/workflows/run-pipeline.yml PX-SYNC 주석",
+  "블록": "H",
+  "소유자": "사람",
+  "파일": "test_ops_universe_copy_px_sync.py",
+  "적은날": "2026-10-01",
+  "적은이": "세션"
+ }
  ],
  "_고친날": "2026-09-23"
 }
