@@ -19,13 +19,25 @@
   · 단위를 환산하지 않는다. unit을 그대로 싣는다(USD · USD/shares 등).
   · 한 종목이 실패하면 그 사실을 세고 넘어간다. 실패를 0으로 채우지 않는다.
 
+★ 한 종목이 CIK 둘일 때 (지주회사 전환 · XOM이 첫 사례)
+  `ops/facts/cik_predecessors.csv`에 「이전 CIK」를 적어 두면 현재 CIK와 이전 CIK를 **둘 다** 받아 합친다.
+  universe.csv에는 열을 더하지 않는다 — 그 파일은 s0_universe가 사람 소유 명단에서 매번 다시 만든다.
+  · 항목(concept)의 태그는 **현재 CIK의 승자 태그**를 따른다(계보를 섞지 않는다). 현재 CIK에 그 항목이
+    없을 때만 이전 CIK끼리 모은 값에서 같은 규칙으로 고른다.
+  · 중복은 (항목·태그·start·end·접수번호·unit)이 같으면 한 번만 — 현재 CIK 값이 먼저 남는다.
+    키는 같은데 값이 다르면 현재 CIK 값을 남기고 「값불일치」로 센다.
+  · 이전 CIK 요청은 재시도한다. 끝내 실패하면 그 종목은 실패로 세지만 **현재 CIK 행은 그대로 쓴다**.
+  · 이력과 현재의 이음매는 facts.csv 열을 늘리지 않고 옆 파일 `ops/facts/cik_lineage.csv`에 숫자로만 적는다.
+
 ★ 쓰는 법
       python3 tools/collect_facts.py --self-test     # 네트워크 없이 검증
       python3 tools/collect_facts.py --limit 3 --dry-run
+      python3 tools/collect_facts.py --only XOM      # 한 종목만 받아 로그만 본다(파일 안 씀)
       python3 tools/collect_facts.py                 # 전 종목 → ops/facts/facts.csv
 """
 import argparse
 import csv
+import datetime as dt
 import gzip
 import json
 import os
@@ -42,6 +54,13 @@ REPO = os.path.dirname(HERE)
 UNIVERSE = 'ops/fundamentals/universe.csv'
 OUT_DIR = os.path.join(REPO, 'ops', 'facts')
 OUT_CSV = os.path.join(OUT_DIR, 'facts.csv')
+PREDECESSORS = os.path.join('ops', 'facts', 'cik_predecessors.csv')
+LINEAGE_CSV = os.path.join(OUT_DIR, 'cik_lineage.csv')
+PRED_COLS = ['ticker', 'predecessor_cik', 'successor_cik', 'basis']
+LINEAGE_COLS = ['ticker', 'cik', 'role', 'status', 'rows', 'forms', 'first_end', 'last_end',
+                'overlap_rows', 'gap_days']
+PRED_TRIES = 3        # 이전 CIK 요청 시도 횟수
+PRED_BACKOFF = 2      # 초 — 2, 4
 UA = "multica-quant-ops xbrl fact vintages (shin.buheon@classmethod.jp)"
 SLEEP = 0.15          # SEC 권고 10req/s 아래로 넉넉히
 
@@ -126,8 +145,67 @@ def zero_row_reason(doc):
     return 'us-gaap은 있으나 CONCEPTS 태그에 걸린 값이 없음'
 
 
+def _items(ticker, concept, tag, node):
+    got = []
+    for unit, items in (node.get('units') or {}).items():
+        for it in items:
+            if it.get('val') is None or not it.get('accn'):
+                continue
+            got.append(dict(ticker=ticker, concept=concept, tag=tag, unit=unit,
+                            start=it.get('start', '') or '', end=it.get('end', '') or '',
+                            val=it['val'], accn=it['accn'], form=it.get('form', '') or '',
+                            filed=it.get('filed', '') or '', fy=it.get('fy', '') or '',
+                            fp=it.get('fp', '') or ''))
+    return got
+
+
+def _gaap(doc):
+    return ((doc.get('facts') or {}).get('us-gaap') or {})
+
+
+def _best_tag(ticker, concept, gaaps):
+    """gaaps(문서 하나 이상)의 값을 태그별로 모아 가장 최근까지 오는 태그 하나를 고른다.
+    (가장 늦은 기간말, 행 수)가 큰 쪽 — 기존 규칙 그대로다. 없으면 None."""
+    best = None
+    for tag in CONCEPTS[concept]:
+        got = []
+        for g in gaaps:
+            node = g.get(tag)
+            if node:
+                got.extend(_items(ticker, concept, tag, node))
+        if not got:
+            continue
+        cand = (max(r['end'] for r in got), len(got), tag)
+        if best is None or cand[:2] > best[:2]:
+            best = cand
+    return best[2] if best else None
+
+
+def rows_by_source(ticker, docs, stats=None):
+    """docs[0]이 현재 CIK, 나머지는 이전 CIK. 문서마다 행 목록을 돌려준다(현재 CIK가 앞).
+
+    항목마다 태그는 **하나**다. 현재 CIK에 그 항목이 있으면 현재 CIK의 승자 태그, 없으면 이전 CIK
+    문서들을 모아 같은 규칙으로 고른다. 이전 CIK에서 다른 태그로 달려 있던 값은 가져오지 않고
+    stats['tag_dropped']로 센다 — 두 계보를 섞으면 가짜 리스테이트먼트가 된다."""
+    gaaps = [_gaap(d) for d in docs]
+    out = [[] for _ in docs]
+    for concept, tags in CONCEPTS.items():
+        tag = _best_tag(ticker, concept, gaaps[:1]) or _best_tag(ticker, concept, gaaps[1:])
+        for i, g in enumerate(gaaps):
+            for t in tags:
+                node = g.get(t)
+                if not node:
+                    continue
+                got = _items(ticker, concept, t, node)
+                if t == tag:
+                    out[i].extend(got)
+                elif stats is not None and i:
+                    stats['tag_dropped'] = stats.get('tag_dropped', 0) + len(got)
+    return out
+
+
 def rows_from_facts(ticker, doc):
-    """companyfacts 문서 → 우리가 쓰는 항목만 (접수번호까지 그대로) 뽑는다.
+    """companyfacts 문서 하나 → 우리가 쓰는 항목만 (접수번호까지 그대로) 뽑는다.
 
     한 항목(concept)에 여러 태그 후보가 있으면 **기간말이 가장 최근까지 오는 태그** 하나만
     쓴다. 둘을 섞으면 같은 분기가 두 계보로 갈려 가짜 리스테이트먼트가 되므로 섞지는 않는다.
@@ -139,45 +217,139 @@ def rows_from_facts(ticker, doc):
       대시보드가 「표준 매출 태그가 통하는 종목이 25개 중 15개로 오히려 소수」라고 적어 둔
       그 함정이다. 태그 목록 순서에 기대지 않고 **데이터가 어디까지 살아 있는지**로 고른다.
     """
-    gaap = ((doc.get('facts') or {}).get('us-gaap') or {})
-    out = []
-    for concept, tags in CONCEPTS.items():
-        best = None                # (가장 늦은 기간말, 행 수, 태그, 행들)
-        for tag in tags:
-            node = gaap.get(tag)
-            if not node:
-                continue
-            got = []
-            for unit, items in (node.get('units') or {}).items():
-                for it in items:
-                    if it.get('val') is None or not it.get('accn'):
-                        continue
-                    got.append(dict(ticker=ticker, concept=concept, tag=tag, unit=unit,
-                                    start=it.get('start', '') or '', end=it.get('end', '') or '',
-                                    val=it['val'], accn=it['accn'], form=it.get('form', '') or '',
-                                    filed=it.get('filed', '') or '', fy=it.get('fy', '') or '',
-                                    fp=it.get('fp', '') or ''))
-            if not got:
-                continue
-            cand = (max(r['end'] for r in got), len(got), tag, got)
-            if best is None or cand[:2] > best[:2]:
-                best = cand
-        if best:
-            out.extend(best[3])    # 한 항목에 한 태그 — 계보를 섞지 않는다
-    return out
+    return rows_by_source(ticker, [doc])[0]
+
+
+def _key(r):
+    return (r['ticker'], r['concept'], r['tag'], r['start'], r['end'], r['accn'], r['unit'])
+
+
+def _sort(rows):
+    rows.sort(key=lambda r: (r['ticker'], r['concept'], r['end'], r['start'], r['filed'], r['accn']))
+    return rows
 
 
 def dedupe(rows):
-    """(종목·항목·start·end·accn·unit)이 같으면 한 행. 정렬은 접수일 순."""
+    """(종목·항목·태그·start·end·접수번호·unit)이 같으면 한 행. 정렬은 접수일 순.
+
+    항목마다 태그가 하나라 태그를 키에 넣어도 한 CIK 안의 결과는 예전과 같다."""
     seen, out = set(), []
     for r in rows:
-        k = (r['ticker'], r['concept'], r['start'], r['end'], r['accn'], r['unit'])
+        k = _key(r)
         if k in seen:
             continue
         seen.add(k)
         out.append(r)
-    out.sort(key=lambda r: (r['ticker'], r['concept'], r['end'], r['start'], r['filed'], r['accn']))
+    return _sort(out)
+
+
+def merge_sources(by_source):
+    """문서별 행 목록(현재 CIK가 앞)을 한 목록으로. 앞에서 본 행이 이긴다.
+
+    돌려주는 것: (행들, 출처별 남은 행 목록, 통계). 통계의 dup은 이미 있던 키가 다시 나온 수,
+    conflict는 그중 값이 다른 수(현재 CIK 값을 남겼다), overlap[i]는 i번째 출처 행 중 앞 출처와 겹친 수(같은 출처 안의 반복은 dup에만 센다)."""
+    seen, kept = {}, [[] for _ in by_source]
+    st = {'dup': 0, 'conflict': 0, 'overlap': [0] * len(by_source)}
+    for i, rows in enumerate(by_source):
+        for r in rows:
+            k = _key(r)
+            if k in seen:
+                src, val = seen[k]
+                st['dup'] += 1
+                if src != i:
+                    st['overlap'][i] += 1
+                if val != r['val']:
+                    st['conflict'] += 1
+                continue
+            seen[k] = (i, r['val'])
+            kept[i].append(r)
+    merged = _sort([r for part in kept for r in part])
+    return merged, kept, st
+
+
+def form_counts(rows):
+    c = {}
+    for r in rows:
+        c[r['form']] = c.get(r['form'], 0) + 1
+    return ';'.join(f'{f or "?"}:{n}' for f, n in sorted(c.items()))
+
+
+def fetch_with_retry(fetcher, cik10, tries=PRED_TRIES, backoff=PRED_BACKOFF, sleep=time.sleep):
+    """이전 CIK 요청 — 일시 오류를 흡수한다. 마지막 시도도 실패하면 예외를 그대로 올린다."""
+    for n in range(1, tries + 1):
+        try:
+            return fetcher(cik10)
+        except (urllib.error.URLError, urllib.error.HTTPError, ValueError, OSError):
+            if n == tries:
+                raise
+            sleep(backoff * (2 ** (n - 1)))
+
+
+def collect_ticker(ticker, cik10, preds, fetcher, sleep=time.sleep):
+    """한 종목을 받아 합친다. 현재 CIK 요청이 실패하면 예외(호출부가 종목 실패로 센다).
+
+    돌려주는 것: dict(rows, docs, pred_errors, stats, kept).
+    이전 CIK가 끝내 실패해도 현재 CIK 행은 rows에 그대로 있다 — pred_errors가 비지 않았을 뿐이다."""
+    cur = fetcher(cik10)
+    docs, errors = [cur], {}
+    for pc in preds:
+        try:
+            docs.append(fetch_with_retry(fetcher, pc, sleep=sleep))
+        except (urllib.error.URLError, urllib.error.HTTPError, ValueError, OSError) as e:
+            docs.append({})
+            errors[pc] = f'{type(e).__name__}: {e}'
+        if sleep is time.sleep:
+            time.sleep(SLEEP)
+    gstats = {}
+    by_src = rows_by_source(ticker, docs, gstats)
+    merged, kept, mst = merge_sources(by_src)
+    mst['tag_dropped'] = gstats.get('tag_dropped', 0)
+    return dict(rows=merged, docs=docs, pred_errors=errors, stats=mst, kept=kept,
+                ciks=[cik10] + list(preds))
+
+
+def lineage_rows(ticker, res):
+    """cik_lineage.csv 행들 — 판정어 없이 숫자만. gap_days = 현재 CIK 첫 기간말 − 이전 CIK 마지막 기간말
+    (음수면 기간이 겹친다). 이전 CIK 행에만 적는다."""
+    out = []
+    ends = [[r['end'] for r in part if r['end']] for part in res['kept']]
+    for i, cik in enumerate(res['ciks']):
+        role = 'current' if i == 0 else 'predecessor'
+        status = 'fetch_failed' if cik in res['pred_errors'] else 'ok'
+        gap = ''
+        if i and ends[i] and ends[0]:
+            gap = (dt.date.fromisoformat(min(ends[0])) - dt.date.fromisoformat(max(ends[i]))).days
+        out.append(dict(ticker=ticker, cik=cik, role=role, status=status, rows=len(res['kept'][i]),
+                        forms=form_counts(res['kept'][i]),
+                        first_end=min(ends[i]) if ends[i] else '', last_end=max(ends[i]) if ends[i] else '',
+                        overlap_rows=res['stats']['overlap'][i], gap_days=gap))
     return out
+
+
+def load_predecessors(path, universe_pairs):
+    """{ticker: [이전 CIK…]}, 경고 목록. 머리글이 다르거나 predecessor==successor면 멈춘다(SystemExit).
+    successor_cik가 universe의 cik와 다르거나 ticker가 universe에 없는 행은 경고하고 건너뛴다."""
+    if not os.path.exists(path):
+        return {}, []
+    cur = dict(universe_pairs)
+    out, warn = {}, []
+    with open(path, encoding='utf-8-sig', newline='') as fo:
+        rd = csv.DictReader(fo)
+        if [c.strip() for c in (rd.fieldnames or [])] != PRED_COLS:
+            raise SystemExit(f'{path}: 머리글이 기대와 다르다 — {rd.fieldnames} (기대 {PRED_COLS})')
+        for ln, r in enumerate(rd, 2):
+            t = (r['ticker'] or '').strip()
+            pc = (r['predecessor_cik'] or '').strip().zfill(10)
+            sc = (r['successor_cik'] or '').strip().zfill(10)
+            if pc == sc:
+                raise SystemExit(f'{path}:{ln} {t}: predecessor_cik와 successor_cik가 같다')
+            if t not in cur:
+                warn.append(f'{path}:{ln} {t}: universe에 없는 종목 — 건너뜀')
+            elif cur[t] != sc:
+                warn.append(f'{path}:{ln} {t}: successor_cik {sc} != universe cik {cur[t]} — 건너뜀')
+            else:
+                out.setdefault(t, []).append(pc)
+    return out, warn
 
 
 def load_universe(path):
@@ -256,8 +428,155 @@ def _self_test():
         'us-gaap은 있으나 CONCEPTS 태그에 걸린 값이 없음')
     chk('헤더에 접수번호·양식·접수일이 있다',
         [c for c in ('accn', 'form', 'filed') if c not in HEADER], [])
+
+    # ───────── CIK 둘 (지주회사 전환) — 합성 문서, 네트워크 없음
+    import tempfile
+
+    def D(tag, *items):
+        return {'facts': {'us-gaap': {tag: {'units': {'USD': [
+            dict(start=i[0], end=i[1], val=i[2], accn=i[3], form=i[4], filed=i[5], fy=2026, fp='Q')
+            for i in items]}}}}}
+
+    REVT = 'Revenues'
+    CUR = D(REVT, ('2026-04-01', '2026-06-30', 300, 'N-1', '10-Q', '2026-08-03'),
+            ('2026-01-01', '2026-03-31', 200, 'O-1', '10-Q', '2026-05-04'))   # O-1은 이전 CIK와 겹친다
+    OLD = D(REVT, ('2026-01-01', '2026-03-31', 200, 'O-1', '10-Q', '2026-05-04'),
+            ('2025-01-01', '2025-12-31', 800, 'O-0', '10-K', '2026-02-18'))
+    docs = {'CUR': CUR, 'OLD': OLD}
+    def fetch(cik):
+        return docs[cik]
+
+    def nosleep(_):
+        return None
+
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('CIK 둘: 겹치는 접수번호는 한 번만 (3행 = 현재 2 + 이전 고유 1)', len(r['rows']), 3)
+    chk('연간(10-K)이 이전 CIK에서 채워진다', sorted(x['form'] for x in r['rows']), ['10-K', '10-Q', '10-Q'])
+    chk('중복·값불일치 수', (r['stats']['dup'], r['stats']['conflict']), (1, 0))
+    chk('현재 CIK 행이 합친 결과에 전부 남는다 (정답지: 현행 행 ⊂ 합친 행)',
+        {_key(x) for x in rows_from_facts('XOM', CUR)} <= {_key(x) for x in r['rows']}, True)
+    lr = lineage_rows('XOM', r)
+    chk('이음매 표: 역할·행수·겹침', [(x['role'], x['rows'], x['overlap_rows']) for x in lr],
+        [('current', 2, 0), ('predecessor', 1, 1)])
+    chk('이음매 표: 이전 CIK 마지막 기간말과 현재 첫 기간말의 간격(일, 음수는 겹침)', lr[1]['gap_days'], 90)
+
+    OLD_BAD = D(REVT, ('2026-01-01', '2026-03-31', 999, 'O-1', '10-Q', '2026-05-04'))
+    docs['OLD'] = OLD_BAD
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('키는 같고 값이 다르면 현재 CIK 값을 남기고 값불일치로 센다',
+        ([x['val'] for x in r['rows'] if x['accn'] == 'O-1'], r['stats']['conflict']), ([200], 1))
+    docs['OLD'] = OLD
+
+    docs['OLD'] = {}
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('이전 CIK가 비어 있으면 현재 CIK 행 그대로', len(r['rows']), 2)
+    docs['OLD'] = OLD
+    docs['CUR'] = {}
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('현재 CIK가 비어 있으면 이전 CIK 행이 남는다', len(r['rows']), 2)
+    chk('두 쪽 다 비면 0행', len(collect_ticker('XOM', 'E1', ['E2'], lambda c: {}, sleep=nosleep)['rows']), 0)
+    docs['CUR'] = CUR
+
+    # 태그 갈림 — 현재 CIK의 승자 태그를 따르고 이전 CIK의 다른 태그 행은 섞지 않는다
+    NEWTAG = 'RevenueFromContractWithCustomerExcludingAssessedTax'
+    docs['CUR'] = D(NEWTAG, ('2026-04-01', '2026-06-30', 300, 'N-1', '10-Q', '2026-08-03'))
+    docs['OLD'] = D(REVT, ('2025-01-01', '2025-12-31', 800, 'O-0', '10-K', '2026-02-18'))
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('태그가 갈리면 항목당 태그 하나 (현재 CIK 승자)', {x['tag'] for x in r['rows']}, {NEWTAG})
+    chk('버린 이전 CIK 행을 센다', r['stats']['tag_dropped'], 1)
+    docs['CUR'] = {}
+    r = collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)
+    chk('현재 CIK에 항목이 없으면 이전 CIK의 태그로 고른다', {x['tag'] for x in r['rows']}, {REVT})
+    docs['CUR'], docs['OLD'] = CUR, OLD
+
+    chk('CIK 하나인 종목은 예전 경로와 같은 행 (회귀)',
+        [_key(x) for x in collect_ticker('AVAV', 'CUR', [], fetch, sleep=nosleep)['rows']],
+        [_key(x) for x in dedupe(rows_from_facts('AVAV', CUR))])
+
+    # 재시도 — 이전 CIK
+    calls, naps = {'OLD': 0}, []
+
+    def flaky(cik):
+        if cik == 'OLD':
+            calls['OLD'] += 1
+            if calls['OLD'] < 3:
+                raise urllib.error.URLError('일시 오류')
+            return OLD
+        return CUR
+    r = collect_ticker('XOM', 'CUR', ['OLD'], flaky, sleep=naps.append)
+    chk('이전 CIK는 두 번 실패해도 세 번째에 받는다', (calls['OLD'], r['pred_errors'], len(r['rows'])), (3, {}, 3))
+    chk('재시도 사이에 2초 · 4초 쉰다', naps, [PRED_BACKOFF, PRED_BACKOFF * 2])
+
+    calls, naps = {'OLD': 0}, []
+
+    def dead(cik):
+        if cik == 'OLD':
+            calls['OLD'] += 1
+            raise urllib.error.HTTPError('u', 503, 'busy', None, None)
+        return CUR
+    r = collect_ticker('XOM', 'CUR', ['OLD'], dead, sleep=naps.append)
+    chk('이전 CIK가 끝내 실패해도 현재 CIK 행은 보존된다 (실패 3회 시도)',
+        (calls['OLD'], len(r['rows']), sorted(x['accn'] for x in r['rows']), list(r['pred_errors'])),
+        (PRED_TRIES, 2, ['N-1', 'O-1'], ['OLD']))
+    chk('끝내 실패한 이전 CIK는 이음매 표에 fetch_failed로 남는다',
+        [(x['role'], x['status'], x['rows']) for x in lineage_rows('XOM', r)],
+        [('current', 'ok', 2), ('predecessor', 'fetch_failed', 0)])
+
+    def cur_dead(cik):
+        raise urllib.error.URLError('x') if cik == 'CUR' else OLD
+    try:
+        collect_ticker('XOM', 'CUR', ['OLD'], cur_dead, sleep=nosleep)
+        chk('현재 CIK 요청이 실패하면 종목 실패(예외)', 'no error', 'raised')
+    except urllib.error.URLError:
+        chk('현재 CIK 요청이 실패하면 종목 실패(예외)', 'raised', 'raised')
+
+    # 매핑 파일 — CRLF 원문을 읽고, 틀린 행은 건너뛰거나 멈춘다
+    with tempfile.TemporaryDirectory() as td:
+        mp = os.path.join(td, 'm.csv')
+        hdr = ','.join(PRED_COLS)
+
+        def wr(*lines):
+            with open(mp, 'w', encoding='utf-8', newline='') as fo:
+                fo.write('\r\n'.join([hdr, *lines]) + '\r\n')
+        uni = [('XOM', '0000000002'), ('AAA', '0000000009')]
+        wr('XOM,1,2,근거', 'XOM,0000000005,0000000002,체인', 'ZZZ,3,4,없는 종목', 'AAA,7,8,successor 불일치')
+        m, w = load_predecessors(mp, uni)
+        chk('매핑: 자릿수를 맞추고(zfill) 한 종목에 이전 CIK 여럿을 받는다', m, {'XOM': ['0000000001', '0000000005']})
+        chk('매핑: 없는 종목·successor 불일치는 경고하고 건너뛴다', len(w), 2)
+        wr('XOM,2,2,같은 CIK')
+        try:
+            load_predecessors(mp, uni)
+            chk('매핑: predecessor == successor면 멈춘다', 'no exit', 'exit')
+        except SystemExit:
+            chk('매핑: predecessor == successor면 멈춘다', 'exit', 'exit')
+        with open(mp, 'w', encoding='utf-8', newline='') as fo:
+            fo.write('ticker,cik\r\nXOM,1\r\n')
+        try:
+            load_predecessors(mp, uni)
+            chk('매핑: 머리글이 다르면 멈춘다', 'no exit', 'exit')
+        except SystemExit:
+            chk('매핑: 머리글이 다르면 멈춘다', 'exit', 'exit')
+        chk('매핑 파일이 없으면 빈 매핑', load_predecessors(os.path.join(td, 'none.csv'), uni), ({}, []))
+        lp = os.path.join(td, 'l.csv')
+        _write_csv(lp, LINEAGE_COLS, lineage_rows('XOM', collect_ticker('XOM', 'CUR', ['OLD'], fetch, sleep=nosleep)))
+        raw = open(lp, 'rb').read()
+        chk('이음매 표는 CRLF로 쓴다', (b'\r\n' in raw, raw.count(b'\n') == raw.count(b'\r\n')), (True, True))
+        repo_map = os.path.join(REPO, PREDECESSORS)
+        if os.path.exists(repo_map):
+            raw = open(repo_map, 'rb').read()
+            m, w = load_predecessors(repo_map, load_universe(os.path.join(REPO, UNIVERSE)))
+            chk('레포 매핑 파일: CRLF · 경고 없음 · XOM이 들어 있다',
+                (raw.count(b'\n') == raw.count(b'\r\n') > 0, w, 'XOM' in m), (True, [], True))
     print(f'\n  OK {ok} · NG {ng}')
     return 1 if ng else 0
+
+
+def _write_csv(path, cols, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='') as fo:
+        w = csv.DictWriter(fo, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
 
 
 def main(argv=None):
@@ -265,9 +584,12 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--limit', type=int, default=0, help='앞에서 N종목만 (연기 시험용)')
+    ap.add_argument('--only', default='', help='이 종목만 (쉼표로 여러 개). 파일을 쓰지 않는다')
     ap.add_argument('--dry-run', action='store_true', help='파일을 쓰지 않는다')
     ap.add_argument('--universe', default=UNIVERSE)
+    ap.add_argument('--predecessors', default=PREDECESSORS)
     ap.add_argument('--out', default=OUT_CSV)
+    ap.add_argument('--lineage', default=LINEAGE_CSV)
     a = ap.parse_args(argv)
 
     if a.self_test:
@@ -277,27 +599,55 @@ def main(argv=None):
         print(f'유니버스 파일이 없습니다 — {a.universe}')
         print('레포 기준 상대경로입니다. 레포 루트에서 돌리고 있는지 확인하십시오.')
         return 1
-    pairs = load_universe(a.universe)
+    all_pairs = load_universe(a.universe)
+    preds, warns = load_predecessors(a.predecessors, all_pairs)
+    for w in warns:
+        print(f'  ⚠ {w}')
+    pairs = all_pairs
+    if a.only:
+        want = {t.strip() for t in a.only.split(',') if t.strip()}
+        pairs = [p for p in pairs if p[0] in want]
+        missing = sorted(want - {p[0] for p in pairs})
+        if missing:
+            print(f'--only: universe에 없는 종목 {missing}')
+            return 1
+        a.dry_run = True       # 일부 종목만 받은 결과로 facts.csv를 덮어쓰지 않는다
     if a.limit:
         pairs = pairs[:a.limit]
-    print(f'대상 {len(pairs)}종목 (universe.csv의 cik 기준)\n')
+    print(f'대상 {len(pairs)}종목 (universe.csv의 cik 기준) · 이전 CIK 매핑 '
+          f'{sum(1 for t, _ in pairs if t in preds)}종목\n')
 
-    all_rows, failed, zero = [], [], []
+    all_rows, failed, zero, lineage = [], [], [], []
     for i, (ticker, cik10) in enumerate(pairs, 1):
         try:
-            doc = sec_fetcher(cik10)
+            res = collect_ticker(ticker, cik10, preds.get(ticker, []), sec_fetcher)
         except (urllib.error.URLError, urllib.error.HTTPError, ValueError, OSError) as e:
             failed.append((ticker, f'{type(e).__name__}: {e}'))
             print(f'  [{i}/{len(pairs)}] {ticker:<6} 실패 — {type(e).__name__}')
             continue
-        rows = dedupe(rows_from_facts(ticker, doc))
+        rows = res['rows']
         n_multi = len({(r['concept'], r['start'], r['end']) for r in rows
                        if sum(1 for x in rows if (x['concept'], x['start'], x['end'])
                               == (r['concept'], r['start'], r['end'])) > 1})
         all_rows.extend(rows)
         print(f'  [{i}/{len(pairs)}] {ticker:<6} {len(rows):>5}행 · 재공시된 (항목·기간) {n_multi}')
+        if len(res['ciks']) > 1:
+            lr = lineage_rows(ticker, res)
+            lineage.extend(lr)
+            st = res['stats']
+            parts = ' + '.join(f"{c} {len(k)}행" for c, k in zip(res['ciks'], res['kept']))
+            print(f'      CIK 합치기: {parts} → 합 {len(rows)}행 '
+                  f'(중복 {st["dup"]} · 값불일치 {st["conflict"]} · 다른 태그라 버린 이전 CIK 행 {st["tag_dropped"]})')
+            for r_ in lr:
+                print(f'      · {r_["role"]:<11} {r_["cik"]} {r_["status"]:<12} '
+                      f'기간말 {r_["first_end"] or "-"}~{r_["last_end"] or "-"} · 양식 {r_["forms"] or "-"}'
+                      f' · 겹친 행 {r_["overlap_rows"]}'
+                      + (f' · gap {r_["gap_days"]}일' if r_['gap_days'] != '' else ''))
+            for pc, err in res['pred_errors'].items():
+                failed.append((ticker, f'이전 CIK {pc} 끝내 실패({PRED_TRIES}회): {err}'))
+                print(f'  ⚠ {ticker} 이전 CIK {pc} 실패 — 현재 CIK 행만 썼다(시계열이 비어 있을 수 있다): {err}')
         if not rows:
-            reason = zero_row_reason(doc)
+            reason = zero_row_reason(res['docs'][0])
             zero.append(ticker)
             print(f'  ⚠ {ticker} 0행 — {reason}')
         time.sleep(SLEEP)
@@ -309,7 +659,7 @@ def main(argv=None):
                        if (r['ticker'], r['concept'], r['start'], r['end']) == k) > 1)
     print(f'\n합계 {len(all_rows)}행 · (종목·항목·기간) {len(keys)}조합 '
           f'· 그중 두 번 이상 공시된 조합 {multi}')
-    print(f'실패 {len(failed)}종목' + (': ' + ', '.join(t for t, _ in failed) if failed else ''))
+    print(f'실패 {len(failed)}건' + (': ' + ', '.join(f'{t}({m[:40]})' for t, m in failed) if failed else ''))
 
     if zero:
         print(f'⚠ 0행 {len(zero)}종목: ' + ', '.join(zero)
@@ -318,12 +668,10 @@ def main(argv=None):
     if a.dry_run:
         print('\n--dry-run — 파일을 쓰지 않았습니다.')
         return 0
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    with open(a.out, 'w', encoding='utf-8', newline='') as fo:
-        w = csv.DictWriter(fo, fieldnames=HEADER)
-        w.writeheader()
-        w.writerows(all_rows)
+    _write_csv(a.out, HEADER, all_rows)
     print(f'저장: {a.out}')
+    _write_csv(a.lineage, LINEAGE_COLS, lineage)
+    print(f'저장: {a.lineage} ({len(lineage)}행)')
     return 1 if (failed and not all_rows) else 0
 
 
