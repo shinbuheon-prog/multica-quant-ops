@@ -68,7 +68,10 @@ for path in sorted(glob.glob(f'{BASE}/filings/*.txt')):
 
 print("① 공시일 레지스트리")
 chk("파싱 실패 0건", len(bad_lines), 0)
-chk("공시일을 가진 종목 69개", len({k[0] for k in FIL}), 69)
+# ★ 2026-10-01 — 종목 수를 상수로 박지 않는다(5층 _N_MEMBERS와 같은 방식). 명단은 universe_members.csv 한 곳이고,
+#   ISRG 편입(70종목)에서 상수가 낡아 NG가 났다 — 명단이 늘면 검사도 같이 는다.
+_N_MEMBERS = sum(1 for r in csv.DictReader(open(f'{BASE}/universe_members.csv', encoding='utf-8-sig')) if (r.get('ticker') or '').strip())
+chk("공시일을 가진 종목 수 = 명단 파일(universe_members.csv) 종목 수", len({k[0] for k in FIL}), _N_MEMBERS)
 n_fil = sum(len(v) for v in FIL.values())
 print(f"     정기보고서 {n_fil}건 · 고유 (종목,기간말) {len(FIL)}건")
 # 접수일 ≥ 기간말은 예외 없이 성립해야 한다
@@ -364,7 +367,7 @@ print(f"     최신 종가 전용 prices_latest.csv {len(latest_rows)}종목 "
 
 print("\n③ 가격 — 수정주가")
 UNI = [r['ticker'] for r in csv.DictReader(open(f'{OUT}/universe.csv', encoding='utf-8-sig'))]
-chk("유니버스 69종목", len(UNI), 69)
+chk("유니버스 종목 수 = 명단 파일(universe_members.csv) 종목 수", len(UNI), _N_MEMBERS)
 nopx = sorted(set(UNI) - set(px))
 print(f"     가격 보유 {len(px)}/51 · 없는 종목: {' · '.join(nopx) or '없음'}")
 # ★ 종목 목록을 검사에 박지 않는다. 데이터가 도착할 때마다 검사가 깨지고,

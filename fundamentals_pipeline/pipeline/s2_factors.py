@@ -76,7 +76,9 @@ print(f"     윈저 절단 개수(n=20/30/40): "
       + ' · '.join(f'{n}→{_winsor_symmetric(n)[0]}개씩' for n in (20, 30, 40)))
 
 print(f"① point-in-time 절단 (기준일 {ASOF})")
-chk("유니버스가 단일 출처 (0층에서 읽음)", len(SECTOR), 69)
+# ★ 2026-10-01 — 종목 수를 상수로 박지 않는다(5층 _N_MEMBERS와 같은 방식). 명단은 universe_members.csv 한 곳.
+_N_MEMBERS = sum(1 for r in csv.DictReader(open('/home/claude/universe_members.csv', encoding='utf-8-sig')) if (r.get('ticker') or '').strip())
+chk("유니버스가 단일 출처 (0층에서 읽음 · 명단 파일 종목 수와 같다)", len(SECTOR), _N_MEMBERS)
 # ★ 생존편향 관문 — 기준일에 감시 대상이던 종목만 쓴다
 IN_UNI = {t for t in SECTOR if WATCH_ADDED[t] <= ASOF.isoformat()}
 # 유니버스는 기준일에 따라 달라진다 — 그게 이 관문의 존재 이유다.
@@ -87,7 +89,7 @@ IN_UNI = {t for t in SECTOR if WATCH_ADDED[t] <= ASOF.isoformat()}
 print(f"     기준일 {ASOF} 유니버스 {len(IN_UNI)}종목 "
       f"(전체 {len(SECTOR)}종목 중 감시 시작 전 {len(SECTOR)-len(IN_UNI)}종목 제외)")
 chk("기준일 유니버스가 전체보다 작거나 같다", len(IN_UNI) <= len(SECTOR), True)
-chk("오늘 기준이면 69종목 전부", len(IN_UNI), 69)
+chk("오늘 기준이면 명단 파일 종목 전부", len(IN_UNI), _N_MEMBERS)
 chk("행 합계 보존", len(visible) + len(future) + len(unknown), len(P))
 print(f"     가시 {len(visible)}행 · 미래 {len(future)}행 · 공시일 불명 {len(unknown)}행")
 chk("가시 행의 공시일이 전부 기준일 이하",
