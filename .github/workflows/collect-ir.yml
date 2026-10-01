@@ -54,16 +54,21 @@ jobs:
       # 스캔본 PDF는 드물다. tesseract는 무거워 기본으로 안 넣는다 — 색인에 scan_needs_ocr 가 뜨면 그때 붙인다.
 
       - name: 받기
+        env:
+          IN_ONLY: ${{ inputs.only }}
+          IN_LIMIT: ${{ inputs.limit }}
+          IN_TICKER: ${{ inputs.ticker }}
+          IN_SMOKE: ${{ inputs.smoke }}
         run: |
           set -o pipefail
           ARGS=""
-          [ -n "${{ inputs.only }}" ]  && ARGS="$ARGS --only ${{ inputs.only }}"
-          [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
-          [ -n "${{ inputs.ticker }}" ] && ARGS="$ARGS --ticker ${{ inputs.ticker }}"
+          [ -n "$IN_ONLY" ]  && ARGS="$ARGS --only $IN_ONLY"
+          [ -n "$IN_LIMIT" ] && ARGS="$ARGS --limit $IN_LIMIT"
+          [ -n "$IN_TICKER" ] && ARGS="$ARGS --ticker $IN_TICKER"
           OUT=ops/ir
-          if [ "${{ inputs.smoke }}" = "true" ]; then OUT="$RUNNER_TEMP/ir_smoke"; fi
+          if [ "$IN_SMOKE" = "true" ]; then OUT="$RUNNER_TEMP/ir_smoke"; fi
           python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out "$OUT" $ARGS
-          if [ "${{ inputs.smoke }}" = "true" ]; then
+          if [ "$IN_SMOKE" = "true" ]; then
             echo "── smoke: 레포에 쓰지 않았다. 임시 색인:"; cat "$OUT/ir_index.csv"
           fi
 

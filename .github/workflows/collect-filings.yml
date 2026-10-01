@@ -47,9 +47,11 @@ jobs:
 
       - name: Smoke (3 tickers, no write)
         if: inputs.mode == 'smoke'
+        env:
+          IN_ONLY: ${{ inputs.only }}
         run: |
-          if [ -n "${{ inputs.only }}" ]; then
-            python3 tools/collect_filings.py --only "${{ inputs.only }}"
+          if [ -n "$IN_ONLY" ]; then
+            python3 tools/collect_filings.py --only "$IN_ONLY"
           else
             python3 tools/collect_filings.py --limit 3 --dry-run
           fi
