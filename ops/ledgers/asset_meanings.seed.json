@@ -6625,6 +6625,17 @@
    "소유자": "세션",
    "적은날": "2026-09-30",
    "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_health_score_not_applicable.py",
+   "의미": "건전성 v2 「모델 비적용」 계약 시험 — derived에 행이 없는 부적용 종목(CCJ)도 행이 나온다 · derived에 있는 부적용 종목은 중복되지 않는다 · _설명 키는 행이 되지 않는다 · 일반 종목 점수는 그대로다 · 실제 health_rubric.json에 CCJ와 사유가 있다",
+   "아닌것": "CCJ의 건전성을 평가하거나 점수를 내는 시험이 아니다 — 비적용 행이 나오는 규칙만 본다",
+   "근거": "tests/test_health_score_not_applicable.py 머리 docstring · 2026-10-01 collect-facts 로그(CCJ us-gaap 없음 · 노드 dei·ifrs-full)",
+   "파일": "test_health_score_not_applicable.py",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-01",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
