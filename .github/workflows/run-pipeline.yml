@@ -218,6 +218,9 @@ jobs:
           python3 tools/candidates.py --self-test | tail -1
           python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv --judgment ops/ledgers/judgment_scores.csv --hist ops/quant/hist_multiples.csv --out ops/quant/candidates.csv | head -3
           cp out/universe.csv     ops/quant/universe_generated.csv
+          # ★ 2026-10-01 PX-SYNC — 수집기 넷이 읽는 사본(ops/fundamentals/universe.csv)에도 같은 산출물을 되쓴다.
+          #   0층은 이 사본을 읽지 않는다(입력은 universe_members·panel_merged·prices_long) — 순환 없음. sheet_export.csv는 그대로 둔다.
+          cp out/universe.csv     ops/fundamentals/universe.csv
           if [ -f out/watchlist_priceonly_export.csv ]; then cp out/watchlist_priceonly_export.csv ops/quant/watchlist_priceonly_export_generated.csv; fi
           cp "$GITHUB_WORKSPACE/ops/quant/run_summary.json" out/ 2>/dev/null || true
           for f in view_data.json signals.json ic_meta.json attention.json mcap.csv run_summary.json; do
@@ -230,6 +233,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ops/quant ops/metrics ops/signals
+          git add ops/fundamentals/universe.csv
           if git diff --cached --quiet; then
             echo "바뀐 것이 없어 커밋하지 않습니다."
             exit 0
