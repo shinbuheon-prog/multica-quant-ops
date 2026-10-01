@@ -6636,6 +6636,28 @@
    "소유자": "세션",
    "적은날": "2026-10-01",
    "적은이": "세션"
+  },
+  {
+   "경로": "ops/facts/cik_predecessors.csv",
+   "의미": "한 종목이 CIK 둘일 때(지주회사 전환) 이전 CIK를 적은 매핑 — collect_facts가 현재 CIK와 이전 CIK를 둘 다 받아 합친다. 열은 ticker·predecessor_cik·successor_cik·basis. XOM 한 행(옛 법인 Exxon Mobil Corp 0000034088 → ExxonMobil Holdings Corp 0002115436). 전환 사실은 8-K 항목 코드로 추정했고 문서 본문은 읽지 않았다",
+   "아닌것": "universe.csv의 열이 아니다(그 파일은 s0_universe가 사람 소유 명단에서 매번 다시 만든다). 종목 편입은 tools/add_ticker.py의 일이고 이 파일은 그것이 쓰지 않는다",
+   "근거": "tools/collect_facts.py 머리 docstring 「한 종목이 CIK 둘일 때」 + 이 파일의 basis 열",
+   "파일": "cik_predecessors.csv",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-01",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/facts/cik_lineage.csv",
+   "의미": "한 종목이 CIK 둘일 때(지주회사 전환) 현재 CIK와 이전 CIK가 어떻게 이어지는지 적은 이음매 표 — collect_facts가 facts.csv와 같이 쓴다(facts.csv 열은 늘리지 않는다). 종목×CIK 한 행: ticker·cik·role(current/predecessor)·status(ok/fetch_failed)·rows·forms(양식별 건수)·first_end·last_end·overlap_rows·gap_days(현재 첫 기간말−이전 마지막 기간말, 음수는 겹침). 숫자만 있고 판정어는 없다. 지금은 XOM 두 행",
+   "아닌것": "재무 값이 아니다(값은 facts.csv). 이전 CIK 매핑 원본도 아니다(그것은 cik_predecessors.csv). 사람이 적는 파일이 아니라 수집 때마다 다시 쓰인다",
+   "근거": "tools/collect_facts.py 머리 docstring 「한 종목이 CIK 둘일 때」 + LINEAGE_COLS",
+   "파일": "cik_lineage.csv",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-01",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
