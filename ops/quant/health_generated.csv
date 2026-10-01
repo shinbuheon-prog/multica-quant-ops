@@ -67,5 +67,5 @@ TENB,2026-06-30,20,F,5/5,유동성 0(current_ratio 0.79) · 레버리지 0(debt_
 TSLA,2026-06-30,92.9,A,5/5,유동성 19(current_ratio 1.94) · 레버리지 18.4(debt_to_equity 0.70) · 이자감당 20(interest_coverage 12.88) · 지급능력 20(altman_z 14.13) · 현금창출 15.5(ocf_margin 0.16),,75,+17.9
 TWST,2026-06-30,59.9,C,5/5,유동성 20(current_ratio 2.67) · 레버리지 19.9(debt_to_equity 0.51) · 이자감당 0(interest_coverage -4698.59) · 지급능력 20(altman_z 27.56) · 현금창출 0(ocf_margin -0.13),,92,-32.1
 VRT,2026-06-30,74.9,B,5/5,유동성 9.6(current_ratio 1.38) · 레버리지 5.3(debt_to_equity 2.34) · 이자감당 20(interest_coverage 21.25) · 지급능력 20(altman_z 6.74) · 현금창출 20(ocf_margin 0.21),,80,-5.1
-XOM,2026-06-30,,,2/5,유동성 5.6(current_ratio 1.13) · 레버리지 18(debt_to_equity 0.75) · 이자감당 — · 지급능력 — · 현금창출 —,산출불가 2/5 (잰 항목이 3개 미만),,
+XOM,2026-06-30,65.3,C,3/5,유동성 5.6(current_ratio 1.13) · 레버리지 18(debt_to_equity 0.75) · 이자감당 — · 지급능력 — · 현금창출 15.6(ocf_margin 0.16),3/5 항목으로 환산,,
 CCJ,,,,0/5,,"모델 비적용 — SEC companyfacts에 us-gaap 없음(40-F 제출사 · 있는 노드 dei·ifrs-full, collect-facts 2026-10-01 로그 확인) — 건전성 v2는 us-gaap 재무로만 계산하므로 산출하지 않음",,

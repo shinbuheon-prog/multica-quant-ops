@@ -43,12 +43,13 @@
    "kill_near": []
   },
   "AMZN": {
-   "n": 2,
+   "n": 3,
    "on": [
+    "킬",
     "ARK",
     "논지"
    ],
-   "kill": "판정불가",
+   "kill": "미발동",
    "kill_fired": [],
    "kill_near": []
   },
@@ -372,12 +373,13 @@
    "kill_near": []
   },
   "MSFT": {
-   "n": 2,
+   "n": 3,
    "on": [
+    "킬",
     "코어",
     "논지"
    ],
-   "kill": "판정불가",
+   "kill": "미발동",
    "kill_fired": [],
    "kill_near": []
   },
@@ -412,12 +414,13 @@
    "kill_near": []
   },
   "NTRA": {
-   "n": 2,
+   "n": 3,
    "on": [
+    "킬",
     "ARK",
     "코어"
    ],
-   "kill": "판정불가",
+   "kill": "미발동",
    "kill_fired": [],
    "kill_near": []
   },
