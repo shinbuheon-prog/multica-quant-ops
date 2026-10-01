@@ -205,7 +205,13 @@ def main():
         all('값' not in x for x in out['미수집'])
         and len(out['미수집']) == len(SERIES_UNAVAILABLE) + len(_all_missing), True)
     from macro_collect import SERIES as _SER
-    chk(f"{len(_SER)}개 시리즈 전부 최신값이 있다 (macro_collect.SERIES와 같은 집합)", sorted(out['시리즈']), sorted(_SER))
+    # macro_series.csv의 lei_role이 「LEI 아님」으로 시작하는 시리즈(wti·usdkrw)는 리서치 대조용으로
+    # 기기·사람이 대장에 얹은 것이라 macro_collect.SERIES에 없는 것이 정상이다 — 비교에서 뺀다.
+    _non_lei = sorted(s for s, r in META.items() if r.get('lei_role', '').startswith('LEI 아님'))
+    if _non_lei:
+        print(f"  --  비교에서 제외한 시리즈(lei_role「LEI 아님」): {' · '.join(_non_lei)}")
+    chk(f"{len(_SER)}개 시리즈 전부 최신값이 있다 (macro_collect.SERIES와 같은 집합 · LEI 아님 제외)",
+        sorted(s for s in out['시리즈'] if s not in _non_lei), sorted(_SER))
     chk("신선도 상수가 sla.json과 같다 (정책은 한 곳)",
         {i['id']: i['허용일'] for i in json.load(open(f'{BASE}/sla.json', encoding='utf-8'))['항목']
          if i['id'] in ('macro_fetch', 'macro_obs')},
