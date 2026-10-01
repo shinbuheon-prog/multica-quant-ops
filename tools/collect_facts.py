@@ -530,6 +530,48 @@ def _self_test():
     except urllib.error.URLError:
         chk('현재 CIK 요청이 실패하면 종목 실패(예외)', 'raised', 'raised')
 
+    # main() 종료코드 — 이전 CIK가 끝내 실패하면 현재 CIK 행이 있어도 비0 (커밋 단계 미실행의 근거)
+    with tempfile.TemporaryDirectory() as td:
+        up, mp2, op, lp2 = (os.path.join(td, n) for n in ('u.csv', 'm.csv', 'f.csv', 'l.csv'))
+        with open(up, 'w', encoding='utf-8', newline='') as fo:
+            fo.write('ticker,cik\r\nXOM,0000000002\r\n')
+        with open(mp2, 'w', encoding='utf-8', newline='') as fo:
+            fo.write(','.join(PRED_COLS) + '\r\nXOM,0000000001,0000000002,시험\r\n')
+        real_fetcher, real_sleep, real_nap = sec_fetcher, time.sleep, globals()['SLEEP']
+        argv = ['--universe', up, '--predecessors', mp2, '--out', op, '--lineage', lp2]
+
+        def run(fetcher, extra=()):
+            globals()['sec_fetcher'] = fetcher
+            time.sleep = lambda _s: None
+            globals()['SLEEP'] = 0
+            import contextlib
+            import io
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    return main(argv + list(extra))
+                finally:
+                    globals()['sec_fetcher'] = real_fetcher
+                    time.sleep = real_sleep
+                    globals()['SLEEP'] = real_nap
+
+        def pred_dead(cik):
+            if cik == '0000000001':
+                raise urllib.error.URLError('끝내 실패')
+            return CUR
+        rc = run(pred_dead)
+        kept_rows = list(csv.DictReader(open(op, encoding='utf-8-sig')))
+        chk('이전 CIK 끝내 실패 → 종료코드 1', rc, 1)
+        chk('  그래도 현재 CIK 행은 로컬 출력에 보존된다', sorted(r['accn'] for r in kept_rows), ['N-1', 'O-1'])
+        chk('  이음매 표에 fetch_failed가 남는다',
+            [(r['role'], r['status']) for r in csv.DictReader(open(lp2, encoding='utf-8-sig'))],
+            [('current', 'ok'), ('predecessor', 'fetch_failed')])
+        chk('  smoke(--only, 파일 안 씀)도 같은 종료코드', run(pred_dead, ['--only', 'XOM']), 1)
+
+        def both_ok(cik):
+            return OLD if cik == '0000000001' else CUR
+        chk('이전 CIK가 성공하면 종료코드 0', run(both_ok), 0)
+        chk('  합친 행이 쓰인다 (현재 2 + 이전 고유 1)', len(list(csv.DictReader(open(op, encoding='utf-8-sig')))), 3)
+
     # 매핑 파일 — CRLF 원문을 읽고, 틀린 행은 건너뛰거나 멈춘다
     with tempfile.TemporaryDirectory() as td:
         mp = os.path.join(td, 'm.csv')
@@ -617,7 +659,7 @@ def main(argv=None):
     print(f'대상 {len(pairs)}종목 (universe.csv의 cik 기준) · 이전 CIK 매핑 '
           f'{sum(1 for t, _ in pairs if t in preds)}종목\n')
 
-    all_rows, failed, zero, lineage = [], [], [], []
+    all_rows, failed, zero, lineage, pred_failed = [], [], [], [], []
     for i, (ticker, cik10) in enumerate(pairs, 1):
         try:
             res = collect_ticker(ticker, cik10, preds.get(ticker, []), sec_fetcher)
@@ -645,6 +687,7 @@ def main(argv=None):
                       + (f' · gap {r_["gap_days"]}일' if r_['gap_days'] != '' else ''))
             for pc, err in res['pred_errors'].items():
                 failed.append((ticker, f'이전 CIK {pc} 끝내 실패({PRED_TRIES}회): {err}'))
+                pred_failed.append(ticker)
                 print(f'  ⚠ {ticker} 이전 CIK {pc} 실패 — 현재 CIK 행만 썼다(시계열이 비어 있을 수 있다): {err}')
         if not rows:
             reason = zero_row_reason(res['docs'][0])
@@ -667,11 +710,18 @@ def main(argv=None):
 
     if a.dry_run:
         print('\n--dry-run — 파일을 쓰지 않았습니다.')
-        return 0
+        return 1 if pred_failed else 0
     _write_csv(a.out, HEADER, all_rows)
     print(f'저장: {a.out}')
     _write_csv(a.lineage, LINEAGE_COLS, lineage)
     print(f'저장: {a.lineage} ({len(lineage)}행)')
+    # ★ 이전 CIK가 끝내 실패하면 현재 CIK 행이 있어도 종료코드는 비0이다. 파일은 위에서 이미 로컬에 썼지만
+    #   종료코드가 0이면 collect-facts.yml 커밋 단계가 이력 없는 facts.csv를 그대로 올린다
+    #   (Codex P1) — 연간·TTM이 빈 채로 main에 들어가는 것이 이 변경이 막으려던 상태다.
+    if pred_failed:
+        print(f'⚠ 이전 CIK 실패 {len(set(pred_failed))}종목({", ".join(sorted(set(pred_failed)))}) — '
+              '종료코드 1 (커밋 단계가 돌지 않는다). 현재 CIK 행은 로컬 파일에 남아 있다.')
+        return 1
     return 1 if (failed and not all_rows) else 0
 
 
