@@ -6691,6 +6691,17 @@
    "소유자": "세션",
    "적은날": "2026-10-01",
    "적은이": "세션"
+  },
+  {
+   "경로": "docs/계획서_CCJ_B단계_ifrs수집_20261001.md",
+   "의미": "CCJ B단계(수집기가 ifrs-full을 읽게 하는 변경)의 계획서 — 전달받은 smoke #17 판정(연간 전용·CAD·40-F만·Liabilities 합계 없음)과 collect_facts CONCEPTS 항목별 ifrs 태그 대조표(확인 ✔/미확인 ?), 연간 전용이 건전성 5항목에 미치는 영향, derive에 새로 만들 ttm_basis 열, CAD 처리 두 안과 권고(환산 없음+단위 일치 검사), B1~D 단계·시험·되돌리기, 사용자 결정 6건",
+   "아닌것": "구현이 아니다(코드·정책 파일 변경 없음, 사용자 승인 전) · smoke 로그 원문을 세션이 읽은 것이 아니라 사용자가 전달한 판정이다 · ?로 표시한 태그는 로그 재확인 전까지 확정이 아니다 · ttm_basis는 현재 레포에 없는 이름이다(이 계획이 새로 정함)",
+   "근거": "docs/계획서_CCJ_B단계_ifrs수집_20261001.md 머리글 · tools/collect_facts.py CONCEPTS · tools/derive_metrics.py ttm()/liab_at()/altman_z() · ops/ledgers/health_rubric.json items · 2026-10-01 사용자 전달(Collect XBRL facts #17 판정)",
+   "파일": "계획서_CCJ_B단계_ifrs수집_20261001.md",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-01",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
