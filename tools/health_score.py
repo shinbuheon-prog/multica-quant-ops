@@ -101,6 +101,14 @@ def run(derived_rows, rubric, judgment_rows=None):
                         basis=basis, note=why,
                         v1='' if v1 is None else f'{v1:g}',
                         diff='' if (pts is None or v1 is None) else f'{pts - v1:+g}'))
+    # ★ 부적용 목록에 있는데 derived에 행이 없는 종목(CCJ — us-gaap이 없어 facts·derived에서 빠진다)도
+    #   「모델 비적용」 행을 낸다. 안 내면 웹이 「유니버스 중 N종목 없음」으로 조용한 누락과 구분 못 한다.
+    #   asof는 재무제표 기준일이라 지어내지 않고 비운다. 목록은 사람이 적으므로 다른 종목의 누락은 계속 드러난다.
+    seen = {d['ticker'] for d in derived_rows}
+    for t in sorted(na):
+        if t not in seen:
+            out.append(dict(ticker=t, asof='', health_v2='', grade_v2='', n_items='0/%d' % len(rubric['items']),
+                            basis='', note='모델 비적용 — ' + na[t], v1='', diff=''))
     return out
 
 
@@ -134,6 +142,15 @@ def self_test():
     chk('잰 항목이 부족하면 점수 없음', (R['BB']['health_v2'], R['BB']['note'][:4]), ('', '산출불가'))
     chk('잰 항목만으로 환산한다 (10+20)/40 = 75 · B', (R['CC']['health_v2'], R['CC']['grade_v2'], R['CC']['n_items']), ('75', 'B', '2/3'))
     chk('부적용 업종은 계산하지 않는다', (R['BANK']['health_v2'], R['BANK']['note'][:6]), ('', '모델 비적용'))
+    rows2 = run([{'ticker': 'AA', 'cr': '3', 'de': '0.1', 'ic': '20'},
+                 {'ticker': 'BANK', 'cr': '9', 'de': '9', 'ic': '9'}],
+                dict(rub, not_applicable={'_설명': 'x', 'BANK': '은행', 'NOFACTS': 'us-gaap 없음'}))
+    R2 = {r['ticker']: r for r in rows2}
+    chk('derived에 없는 부적용 종목도 행을 낸다 (asof·점수는 비운다)',
+        (R2['NOFACTS']['health_v2'], R2['NOFACTS']['asof'], R2['NOFACTS']['note']), ('', '', '모델 비적용 — us-gaap 없음'))
+    chk('derived에 있는 부적용 종목은 중복되지 않는다', [r['ticker'] for r in rows2].count('BANK'), 1)
+    chk('부적용 목록의 _설명 키는 행이 되지 않는다', '_설명' in R2, False)
+    chk('일반 종목 점수는 그대로다', R2['AA']['health_v2'], R['AA']['health_v2'])
     chk('근거에 항목·비율이 적힌다', '유동성 20(cr 3.00)' in R['AA']['basis'], True)
     print(f'  OK {OK} · NG {NG}')
     return NG == 0

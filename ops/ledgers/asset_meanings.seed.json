@@ -6627,6 +6627,17 @@
    "적은이": "세션"
   },
   {
+   "경로": "tests/test_health_score_not_applicable.py",
+   "의미": "건전성 v2 「모델 비적용」 계약 시험 — derived에 행이 없는 부적용 종목(CCJ)도 행이 나온다 · derived에 있는 부적용 종목은 중복되지 않는다 · _설명 키는 행이 되지 않는다 · 일반 종목 점수는 그대로다 · 실제 health_rubric.json에 CCJ와 사유가 있다",
+   "아닌것": "CCJ의 건전성을 평가하거나 점수를 내는 시험이 아니다 — 비적용 행이 나오는 규칙만 본다",
+   "근거": "tests/test_health_score_not_applicable.py 머리 docstring · 2026-10-01 collect-facts 로그(CCJ us-gaap 없음 · 노드 dei·ifrs-full)",
+   "파일": "test_health_score_not_applicable.py",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-01",
+   "적은이": "세션"
+  },
+  {
    "경로": "ops/facts/cik_predecessors.csv",
    "의미": "한 종목이 CIK 둘일 때(지주회사 전환) 이전 CIK를 적은 매핑 — collect_facts가 현재 CIK와 이전 CIK를 둘 다 받아 합친다. 열은 ticker·predecessor_cik·successor_cik·basis. XOM 한 행(옛 법인 Exxon Mobil Corp 0000034088 → ExxonMobil Holdings Corp 0002115436). 전환 사실은 8-K 항목 코드로 추정했고 문서 본문은 읽지 않았다",
    "아닌것": "universe.csv의 열이 아니다(그 파일은 s0_universe가 사람 소유 명단에서 매번 다시 만든다). 종목 편입은 tools/add_ticker.py의 일이고 이 파일은 그것이 쓰지 않는다",
