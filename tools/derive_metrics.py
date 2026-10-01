@@ -201,6 +201,34 @@ def ttm_ex(d, con, asof):
     return fv, TTM_BASIS_FY_FALLBACK, fen
 
 
+def avg_pair(d, con, asof):
+    """합산할 수 없는 값(가중평균 주식수)의 (이번, 전년) 비교쌍 — 같은 기간끼리 맞댄다.
+
+    ★ 평균은 더하거나 빼면 뜻이 없다(FY+YTD−전년YTD를 적용하면 ALAB이 183.5M vs 205.7M으로 나왔다 —
+      실제는 올해 누계 평균 182.254M vs 전년 동기 누계 178.281M, 즉 늘었다. Codex 리뷰 2026-10-01).
+      그래서 ① 이번 누계(연간이 asof에 끝났으면 그 연간)의 평균 ② 전년 같은 기간의 평균을 그대로 비교한다.
+      전년 동기 누계가 없으면 직전 연간 대 그 전 연간, 그것도 없으면 (None, None).
+    """
+    ys = sorted(((en, st, v) for (c, st, en), v in d['dur'].items()
+                 if c == con and en <= asof and Y_MIN <= days(st, en) <= Y_MAX))
+    if not ys:
+        return None, None
+    fen, fst, fv = ys[-1]
+
+    def annual_before(end):
+        return next((v for (e, st, v) in reversed(ys) if abs(days(e, end) - 365) <= 6), None)
+
+    if abs(days(fen, asof)) <= 5:
+        return fv, annual_before(fen)
+    ytd = [v for (c, st, en), v in d['dur'].items()
+           if c == con and en == asof and 0 <= days(fen, st) <= 5]
+    py = [v for (c, st, en), v in d['dur'].items()
+          if c == con and abs(days(st, fst)) <= 5 and abs(days(en, asof) - 365) <= 6]
+    if ytd and py:
+        return ytd[0], py[0]
+    return fv, annual_before(fen)
+
+
 def ttm(d, con, asof):
     """ttm_ex의 값만. 근거가 필요하면 ttm_ex를 부른다."""
     return ttm_ex(d, con, asof)[0]
@@ -274,7 +302,7 @@ def piotroski(d, asof, prev_asof):
     cr1 = div(I('CA', prev_asof), I('CL', prev_asof))
     items['6_유동비율증가'] = (cr0 > cr1) if None not in (cr0, cr1) else None
 
-    sh0, sh1 = ttm(d, 'SH', asof), ttm(d, 'SH', prev_asof)
+    sh0, sh1 = avg_pair(d, 'SH', asof)          # 가중평균 주식수는 더할 수 없다 — 같은 기간끼리 비교
     items['7_주식수안늘음'] = (sh0 <= sh1) if None not in (sh0, sh1) else None
 
     gp0, gp1 = ttm(d, 'GP', asof), ttm(d, 'GP', prev_asof)

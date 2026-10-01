@@ -109,3 +109,27 @@ def test_matches_hist_multiples_quarter_sum_on_real_facts():
             assert abs(sum(q[e][0] for e in ends) - v) <= 1e-3 * max(1.0, abs(v)), (t, con)
             checked += 1
     assert checked >= 20            # 대조가 실제로 일어났다(빈 통과 방지)
+
+
+def test_weighted_average_shares_are_compared_not_summed():
+    """가중평균 주식수는 비가산 — FY+YTD−전년YTD를 쓰면 증가가 감소로 뒤집힌다(Codex 리뷰, ALAB 실측)."""
+    d = dm.load([_row("SH", "2025-01-01", "2025-06-30", 178281), _row("SH", "2025-01-01", "2025-12-31", 179551),
+                 _row("SH", "2026-01-01", PERIOD_END, 182254)])["X"]
+    assert dm.avg_pair(d, "SH", PERIOD_END) == (182254, 178281)        # 올해 누계 평균 vs 전년 동기 누계 평균
+    assert dm.ttm_ex(d, "SH", PERIOD_END)[0] != 182254                  # 합산식은 여전히 쓸 수 없는 값을 낸다 — 주식수에 쓰지 않는다
+
+
+def test_avg_pair_uses_annual_when_fy_ends_on_asof_and_falls_back_to_annual_pair():
+    d = dm.load([_row("SH", "2024-07-01", "2025-06-30", 100), _row("SH", "2025-07-01", PERIOD_END, 110)])["X"]
+    assert dm.avg_pair(d, "SH", PERIOD_END) == (110, 100)
+    d2 = dm.load([_row("SH", "2024-01-01", "2024-12-31", 90), _row("SH", "2025-01-01", "2025-12-31", 95)])["X"]
+    assert dm.avg_pair(d2, "SH", PERIOD_END) == (95, 90)                # 누계가 없으면 직전 연간 대 그 전 연간
+    assert dm.avg_pair(dm.load([_row("REV", "2025-01-01", "2025-12-31", 1)])["X"], "SH", PERIOD_END) == (None, None)
+
+
+@pytest.mark.skipif(not FACTS.exists(), reason="facts.csv 없음")
+def test_alab_piotroski_item7_shares_increased_on_real_facts():
+    D = dm.load(list(csv.DictReader(open(FACTS, encoding="utf-8-sig"))))
+    cur, prior = dm.avg_pair(D["ALAB"], "SH", dm.latest_inst(D["ALAB"], "ASSETS")[0])
+    assert (cur, prior) == (182254000.0, 178281000.0)
+    assert cur > prior                                                  # 주식수가 늘었다 → 항목 7은 0점
