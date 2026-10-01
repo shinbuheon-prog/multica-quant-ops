@@ -23,6 +23,10 @@ on:
         default: smoke
         type: choice
         options: [smoke, full]
+      only:
+        description: "티커 하나만(예 XOM) — 이전 CIK 합치기 확인용. 비우면 smoke는 3종목. 이 값이 있으면 파일을 쓰지 않는다"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -43,7 +47,12 @@ jobs:
 
       - name: Smoke (3 tickers, no write)
         if: inputs.mode == 'smoke'
-        run: python3 tools/collect_filings.py --limit 3 --dry-run
+        run: |
+          if [ -n "${{ inputs.only }}" ]; then
+            python3 tools/collect_filings.py --only "${{ inputs.only }}"
+          else
+            python3 tools/collect_filings.py --limit 3 --dry-run
+          fi
 
       - name: Collect (all tickers)
         if: inputs.mode == 'full'

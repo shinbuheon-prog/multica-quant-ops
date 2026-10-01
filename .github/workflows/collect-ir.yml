@@ -24,6 +24,13 @@ on:
       limit:
         description: "종목 수 제한 (비우면 전부) — 처음엔 3으로 시험"
         default: ""
+      ticker:
+        description: "티커 하나만(예 XOM, 미국) — 이전 CIK 합치기 확인용"
+        default: ""
+      smoke:
+        description: "true = 임시 폴더에 받아 색인만 로그로 보고 레포에는 안 쓴다"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -52,13 +59,22 @@ jobs:
           ARGS=""
           [ -n "${{ inputs.only }}" ]  && ARGS="$ARGS --only ${{ inputs.only }}"
           [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
-          python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out ops/ir $ARGS
+          [ -n "${{ inputs.ticker }}" ] && ARGS="$ARGS --ticker ${{ inputs.ticker }}"
+          OUT=ops/ir
+          if [ "${{ inputs.smoke }}" = "true" ]; then OUT="$RUNNER_TEMP/ir_smoke"; fi
+          python3 tools/collect_ir.py --members ops/ledgers/universe_members.csv --sources ops/ledgers/ir_sources.csv --out "$OUT" $ARGS
+          if [ "${{ inputs.smoke }}" = "true" ]; then
+            echo "── smoke: 레포에 쓰지 않았다. 임시 색인:"; cat "$OUT/ir_index.csv"
+          fi
 
       - name: 색인 요약
+        env:
+          SMOKE: ${{ inputs.smoke }}
         run: |
           python3 - <<'PY'
           import csv, collections
-          rows = list(csv.DictReader(open('ops/ir/ir_index.csv', encoding='utf-8-sig')))
+          import os
+          rows = list(csv.DictReader(open(os.path.join(os.environ['RUNNER_TEMP'], 'ir_smoke', 'ir_index.csv') if os.environ.get('SMOKE') == 'true' else 'ops/ir/ir_index.csv', encoding='utf-8-sig')))
           c = collections.Counter(r['status'].split(' ')[0].split(':')[0] for r in rows)
           print(f"색인 {len(rows)}줄 · " + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
           for r in rows:
@@ -67,6 +83,7 @@ jobs:
           PY
 
       - name: 레포에 커밋
+        if: ${{ !inputs.smoke }}
         run: |
           set -e
           git config user.name  "github-actions[bot]"
