@@ -84,6 +84,21 @@ def score_row(d, rubric):
     return pts, grade_of(pts, rubric['grades']), n, total, basis, ('' if n == total else f'{n}/{total} 항목으로 환산')
 
 
+# 항목(metric)이 읽는 TTM 재료 — derived.csv ttm_basis 열의 키와 같다
+METRIC_TTM_INPUTS = {'interest_coverage': ('OI', 'INT'), 'altman_z': ('OI', 'REV'), 'ocf_margin': ('OCF', 'REV')}
+
+
+def fallback_items(d, rubric):
+    """점수에 쓰인 항목 중 TTM이 아니라 연간 폴백(낡은 값)으로 만든 것의 이름. ttm_basis 열이 없으면 빈 목록."""
+    basis = dict(p.split('=', 1) for p in (d.get('ttm_basis') or '').split() if '=' in p)
+    out = []
+    for name, spec in rubric['items'].items():
+        ins = METRIC_TTM_INPUTS.get(spec['metric'], ())
+        if num(d.get(spec['metric'])) is not None and any(basis.get(c, '').startswith('FY폴백') for c in ins):
+            out.append(name)
+    return out
+
+
 def run(derived_rows, rubric, judgment_rows=None):
     J = {r['ticker']: r for r in (judgment_rows or [])}
     na = {k: v for k, v in rubric.get('not_applicable', {}).items() if not k.startswith('_')}
@@ -95,6 +110,9 @@ def run(derived_rows, rubric, judgment_rows=None):
                             basis='', note='모델 비적용 — ' + na[t], v1='', diff=''))
             continue
         pts, g, n, total, basis, why = score_row(d, rubric)
+        fb = fallback_items(d, rubric)
+        if fb:
+            why = (why + ' · ' if why else '') + '연간 폴백(TTM 아님): ' + '·'.join(fb)
         v1 = num((J.get(t) or {}).get('health_points'))
         out.append(dict(ticker=t, asof=d.get('asof', ''),
                         health_v2='' if pts is None else f'{pts:g}', grade_v2=g, n_items=f'{n}/{total}',
@@ -151,6 +169,11 @@ def self_test():
     chk('derived에 있는 부적용 종목은 중복되지 않는다', [r['ticker'] for r in rows2].count('BANK'), 1)
     chk('부적용 목록의 _설명 키는 행이 되지 않는다', '_설명' in R2, False)
     chk('일반 종목 점수는 그대로다', R2['AA']['health_v2'], R['AA']['health_v2'])
+    rub4 = dict(rub, items=dict(rub['items'], 이자감당=dict(rub['items']['이자감당'], metric='interest_coverage')))
+    R4 = {r['ticker']: r for r in run([{'ticker': 'FB', 'cr': '3', 'de': '0.1', 'interest_coverage': '20', 'ttm_basis': 'OI=FY폴백(2025-12-31) INT=FY+YTD'},
+                                       {'ticker': 'OK', 'cr': '3', 'de': '0.1', 'interest_coverage': '20', 'ttm_basis': 'OI=FY+YTD INT=4Q'}], rub4)}
+    chk('연간 폴백으로 만든 항목은 사유에 표시한다', R4['FB']['note'], '연간 폴백(TTM 아님): 이자감당')
+    chk('폴백이 없으면 표시도 없다', R4['OK']['note'], '')
     chk('근거에 항목·비율이 적힌다', '유동성 20(cr 3.00)' in R['AA']['basis'], True)
     print(f'  OK {OK} · NG {NG}')
     return NG == 0

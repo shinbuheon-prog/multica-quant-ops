@@ -22,7 +22,7 @@
 ★ 무엇을 계산하는가
     유동비율      = 유동자산 / 유동부채
     부채자본비율   = 총부채 / 자기자본
-    이자보상배율   = 영업이익 / 이자비용            (둘 다 TTM)
+    이자보상배율   = 영업이익 / 이자비용            (둘 다 TTM — 안 될 때만 표시된 연간 폴백, ttm_ex 참고)
     Altman Z     = 1.2·X1 + 1.4·X2 + 3.3·X3 + 0.6·X4 + 1.0·X5   (상장 제조업 판)
                    X1 운전자본/자산 · X2 이익잉여금/자산 · X3 EBIT/자산
                    X4 시가총액/총부채 · X5 매출/자산
@@ -63,7 +63,7 @@ Y_MIN, Y_MAX = 350, 380         # 연간으로 볼 기간 길이(일)
 COLS = ['ticker', 'asof', 'current_ratio', 'debt_to_equity', 'interest_coverage',
         'ocf_margin', 'ocf_to_ni',   # 2026-09-26 건전성 v2 「현금창출」 재료 — OCF TTM ÷ 매출 TTM · OCF TTM ÷ 순이익 TTM
         'altman_z', 'altman_z_note', 'piotroski_f', 'piotroski_scaled',
-        'piotroski_detail', 'note']
+        'piotroski_detail', 'note', 'ttm_basis']
 
 # ★ Piotroski 환산 — 2026-09-19 사람이 정함: **잰 것만으로 비례 환산한다**
 #   9개 중 일부를 못 재는 종목이 있다. 못 잰 걸 0점으로 세면 「나쁜 회사」와 「모르는 회사」가
@@ -153,11 +153,24 @@ def latest_inst(d, con):
     return (ks[-1][1], d['inst'][ks[-1]]) if ks else (None, None)
 
 
-def ttm(d, con, asof):
-    """asof 이전(포함)으로 끝나는 인접 4분기 합. 창이 안 차면 None — 부분 합을 만들지 않는다.
+TTM_BASIS_4Q = '4Q'              # 인접 4분기 합
+TTM_BASIS_FY_YTD = 'FY+YTD'      # 직전 연간 + 올해 누계 − 전년 동기 누계 (= Q4를 연간−9개월로 파생한 4분기 합과 같다)
+TTM_BASIS_FY_ASOF = 'FY=asof'    # 연간 기간말이 asof와 같은 날 — 연간 값이 곧 TTM
+TTM_BASIS_FY_FALLBACK = 'FY폴백'  # 위가 다 안 될 때 마지막 연간 값 — TTM이 아니다, 낡았다
+TTM_BASIS_NONE = '없음'
 
-    연간(350~380일) 값이 그 자리에 있으면 그것을 쓴다. 분기를 못 모으는 종목이 있고,
-    그때 「없다」고 하는 것보다 연간 값을 쓰는 편이 정직하다(어느 쪽인지는 밖에서 안 물어본다).
+
+def ttm_ex(d, con, asof):
+    """asof 기준 TTM → (값, 근거, 연간기간말). 값이 없으면 (None, '없음', None).
+
+    ★ 2026-10-01 정정 — 연속 4분기에는 항상 Q4가 끼는데 10-K에는 Q4 단독 값이 없다. 그래서 예전 방식은
+      69종목 중 매출 64·OCF 68·순이익 65종목이 「마지막 연간 값」으로 떨어졌고, 그 값은 asof보다
+      0~273일 낡았다(조사: docs 조사계획서). 순서를 바꾼다:
+        ① 인접 4분기 합                          → '4Q'
+        ② 직전 연간 + 올해 누계 − 전년 동기 누계 → 'FY+YTD' (연간 기간말이 asof와 같으면 'FY=asof')
+        ③ 위가 안 되면 마지막 연간 값, **그리고 그렇다고 표시** → 'FY폴백'
+        ④ 연간도 없으면 None
+      ③은 값이 TTM이 아님을 근거 열(ttm_basis)에 남긴다 — 어느 쪽인지 밖에서 물을 수 있게 한다.
     """
     qs = sorted(((st, en, v) for (c, st, en), v in d['dur'].items()
                  if c == con and en <= asof and Q_MIN <= days(st, en) <= Q_MAX),
@@ -168,12 +181,57 @@ def ttm(d, con, asof):
             win.append(v)
             cur = st
             if len(win) == 4:
-                return sum(win)
+                return sum(win), TTM_BASIS_4Q, None
         else:
             break
-    ys = sorted(((en, v) for (c, st, en), v in d['dur'].items()
+    ys = sorted(((en, st, v) for (c, st, en), v in d['dur'].items()
                  if c == con and en <= asof and Y_MIN <= days(st, en) <= Y_MAX))
-    return ys[-1][1] if ys else None
+    if not ys:
+        return None, TTM_BASIS_NONE, None
+    fen, fst, fv = ys[-1]
+    if abs(days(fen, asof)) <= 5:
+        return fv, TTM_BASIS_FY_ASOF, fen
+    # 올해 누계: 연간이 끝난 다음 날 시작해 asof에 끝난다. 전년 동기 누계: 연간과 같은 날 시작해 정확히 1년 전 asof 무렵에 끝난다.
+    ytd = [v for (c, st, en), v in d['dur'].items()
+           if c == con and en == asof and 0 <= days(fen, st) <= 5]
+    py = [v for (c, st, en), v in d['dur'].items()
+          if c == con and abs(days(st, fst)) <= 5 and abs(days(en, asof) - 365) <= 6]
+    if ytd and py:
+        return fv + ytd[0] - py[0], TTM_BASIS_FY_YTD, fen
+    return fv, TTM_BASIS_FY_FALLBACK, fen
+
+
+def avg_pair(d, con, asof):
+    """합산할 수 없는 값(가중평균 주식수)의 (이번, 전년) 비교쌍 — 같은 기간끼리 맞댄다.
+
+    ★ 평균은 더하거나 빼면 뜻이 없다(FY+YTD−전년YTD를 적용하면 ALAB이 183.5M vs 205.7M으로 나왔다 —
+      실제는 올해 누계 평균 182.254M vs 전년 동기 누계 178.281M, 즉 늘었다. Codex 리뷰 2026-10-01).
+      그래서 ① 이번 누계(연간이 asof에 끝났으면 그 연간)의 평균 ② 전년 같은 기간의 평균을 그대로 비교한다.
+      전년 동기 누계가 없으면 직전 연간 대 그 전 연간, 그것도 없으면 (None, None).
+    """
+    ys = sorted(((en, st, v) for (c, st, en), v in d['dur'].items()
+                 if c == con and en <= asof and Y_MIN <= days(st, en) <= Y_MAX))
+    if not ys:
+        return None, None
+    fen, fst, fv = ys[-1]
+
+    def annual_before(end):
+        return next((v for (e, st, v) in reversed(ys) if abs(days(e, end) - 365) <= 6), None)
+
+    if abs(days(fen, asof)) <= 5:
+        return fv, annual_before(fen)
+    ytd = [v for (c, st, en), v in d['dur'].items()
+           if c == con and en == asof and 0 <= days(fen, st) <= 5]
+    py = [v for (c, st, en), v in d['dur'].items()
+          if c == con and abs(days(st, fst)) <= 5 and abs(days(en, asof) - 365) <= 6]
+    if ytd and py:
+        return ytd[0], py[0]
+    return fv, annual_before(fen)
+
+
+def ttm(d, con, asof):
+    """ttm_ex의 값만. 근거가 필요하면 ttm_ex를 부른다."""
+    return ttm_ex(d, con, asof)[0]
 
 
 # ═══════════════════════════════════════════════ 비율
@@ -244,7 +302,7 @@ def piotroski(d, asof, prev_asof):
     cr1 = div(I('CA', prev_asof), I('CL', prev_asof))
     items['6_유동비율증가'] = (cr0 > cr1) if None not in (cr0, cr1) else None
 
-    sh0, sh1 = ttm(d, 'SH', asof), ttm(d, 'SH', prev_asof)
+    sh0, sh1 = avg_pair(d, 'SH', asof)          # 가중평균 주식수는 더할 수 없다 — 같은 기간끼리 비교
     items['7_주식수안늘음'] = (sh0 <= sh1) if None not in (sh0, sh1) else None
 
     gp0, gp1 = ttm(d, 'GP', asof), ttm(d, 'GP', prev_asof)
@@ -259,6 +317,18 @@ def piotroski(d, asof, prev_asof):
     for k, v in items.items():
         detail[k] = ('?' if v is None else ('1' if v else '0'))
     return (sum(1 for v in scored if v) if scored else None), len(scored), detail
+
+
+TTM_BASIS_CONCEPTS = ('REV', 'OCF', 'NI', 'OI', 'INT')
+
+
+def ttm_basis_text(d, asof):
+    """산출 비율의 TTM이 어떤 경로로 만들어졌는지 — 예: 'REV=FY+YTD OCF=FY+YTD NI=FY폴백(2025-12-31)'."""
+    out = []
+    for con in TTM_BASIS_CONCEPTS:
+        _v, b, fen = ttm_ex(d, con, asof)
+        out.append(f'{con}={b}' + (f'({fen})' if b == TTM_BASIS_FY_FALLBACK else ''))
+    return ' '.join(out)
 
 
 def derive(D, mcaps=None):
@@ -279,11 +349,12 @@ def derive(D, mcaps=None):
         oi, ie = ttm(d, 'OI', asof), ttm(d, 'INT', asof)
         ic = div(oi, abs(ie) if ie is not None else None)
         z, znote = altman_z(d, asof, mcaps.get(t))
-        # 현금창출(건전성 v2) — 둘 다 TTM. 순이익이 0 이하면 OCF/NI는 뜻이 없어 비운다(음수 나누기 금지).
+        # 현금창출(건전성 v2) — 둘 다 TTM (경로는 ttm_basis 열 · 폴백이면 연간 값). 순이익이 0 이하면 OCF/NI는 뜻이 없어 비운다(음수 나누기 금지).
         ocf, rev, ni = ttm(d, 'OCF', asof), ttm(d, 'REV', asof), ttm(d, 'NI', asof)
         ocf_m = div(ocf, rev) if (rev is not None and rev > 0) else None
         ocf_ni = div(ocf, ni) if (ni is not None and ni > 0) else None
         pf, pn, pdet = (piotroski(d, asof, prev) if prev else (None, 0, {}))
+        basis = ttm_basis_text(d, asof)
 
         # 비례 환산 (위 설명 참고). 원시 n/m은 그대로 두고 옆 칸에 적는다.
         scaled = (round(pf / pn * PIOTROSKI_ITEMS, 1)
@@ -311,6 +382,7 @@ def derive(D, mcaps=None):
             'piotroski_scaled': '' if scaled is None else f'{scaled:.1f}',
             'piotroski_detail': ' '.join(f'{k}={v}' for k, v in sorted(pdet.items())),
             'note': ' · '.join(why),
+            'ttm_basis': basis,
         })
     return out
 
