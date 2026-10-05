@@ -175,9 +175,12 @@ python3 build_deep_card.py
 echo "════ 9ag층 관심종목 스킬점수·심층분석 병합 (Drive 업로드용 export, 원본 미변경) ════"; python3 s9ag_watchlist_deep.py | tail -9
 # ★ 2026-09-07 저녁 신설: 상수를 흔들어 **판정이 얼마나 움직이는가**를 잰다.
 #   경계 시험(판정이 어떻게 행동하나)·뮤테이션(검사가 잡나)과 묻는 것이 다르다.
+# ★ 순서 주의: 이 층은 재현 가능성 시험보다 **앞**에서 돈다. 재현 가능성 시험은 대상 층의 산출물이
+#   디스크에 이미 있어야 「산출물을 하나 이상 갖는다」를 센다. 이 층이 뒤에 있으면 새로 세운 작업 공간
+#   (러너·부트스트랩 직후)에서는 민감도 산출물이 아직 없어 0개로 잡혀 시험이 깨졌다.
+echo "════ 루브릭 상수 민감도 (이 숫자를 바꾸면 무엇이 얼마나 움직이나) ════"; python3 rubric_sensitivity.py | tail -8
 # ★ 2026-09-07 저녁 신설: 「입력이 같으면 같은 결과인가」. 상태를 안 쌓는 층만 두 번 돌려 대조한다.
 echo "════ 재현 가능성 (같은 입력으로 두 번 돌려 같은가) ════"; python3 reproducibility_test.py | tail -6
-echo "════ 루브릭 상수 민감도 (이 숫자를 바꾸면 무엇이 얼마나 움직이나) ════"; python3 rubric_sensitivity.py | tail -8
 echo "════ 루브릭 경계 시험 (판정에 일부러 이상한 입력을 먹인다) ════"; python3 rubric_edge_test.py | tail -4
 echo "════ 뮤테이션 테스트 (검사가 오류를 잡는가) ════"; python3 mutation_test.py | tail -4
 echo "════ GAS 수치 검증 (시트 밖에서) ════";   node gas_verify.js | tail -3
