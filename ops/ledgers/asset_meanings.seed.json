@@ -6735,6 +6735,28 @@
   "파일": "doc_lost.proposal_s9s.json",
   "적은날": "2026-10-02",
   "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/panel_merged.proposed_ntsk_xom.csv",
+  "의미": "panel_merged.csv에 사람이 붙일 NTSK 4분기 1행 + XOM 9행(헤더 포함 11줄)의 제안 — 세션이 ops/facts/facts.csv 원 숫자에서 계산했다(4분기는 연간−9개월 누계). s2층 「8분기 미만」 검사의 NTSK·XOM NG를 푸는 것이 목적",
+  "아닌것": "정본이 아니다. 사람이 검토하기 전에는 panel_merged.csv에 들어가 있지 않다 — 세션이 만든 값이고 SEC 원문과 2회 대조하지 못했다",
+  "근거": "파일 note 열 머리말 · 옆 문서 panel_merged.proposed_ntsk_xom.md(계산식·출처) · 스크래치 s2 전 NG 5 → 후 NG 4(8분기 검사 통과)",
+  "블록": "H",
+  "소유자": "세션",
+  "파일": "panel_merged.proposed_ntsk_xom.csv",
+  "적은날": "2026-10-05",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/panel_merged.proposed_ntsk_xom.md",
+  "의미": "panel_merged.proposed_ntsk_xom.csv 각 행의 계산식·출처(facts.csv 항목·기간·접수번호)·만들지 않은 분기와 이유·스크래치 효과 검증 결과·사람이 판단할 것",
+  "아닌것": "원장이나 데이터가 아니다. 제안 행의 설명서이며 값의 정본은 facts.csv와 SEC 원문이다",
+  "근거": "문서 본문(계산식 표 · 효과 검증 절)",
+  "블록": "H",
+  "소유자": "세션",
+  "파일": "panel_merged.proposed_ntsk_xom.md",
+  "적은날": "2026-10-05",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
