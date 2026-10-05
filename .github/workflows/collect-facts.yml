@@ -36,7 +36,8 @@ permissions:
 
 jobs:
   facts:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
