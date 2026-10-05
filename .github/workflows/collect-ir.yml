@@ -37,7 +37,8 @@ permissions:
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +47,7 @@ jobs:
           python-version: "3.11"
 
       - name: 자체검사 (네트워크 없음)
+        shell: bash   # 기본 -eo pipefail — | tail 이 자체검사의 종료코드를 덮지 않게
         run: python3 tools/collect_ir.py --self-test | tail -1
 
       - name: PDF 추출기 (도쿄 決算短信용)

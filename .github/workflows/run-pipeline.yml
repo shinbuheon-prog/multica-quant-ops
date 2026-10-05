@@ -28,7 +28,8 @@ permissions:
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +72,7 @@ jobs:
       - name: 건전성 v2 (층 돌리기 전 — 시트가 읽도록)
         run: |
           set -e
+          set -o pipefail   # 파이프(| tail · | head) 앞 명령의 실패(자체검사 포함)가 삼켜지지 않게
           python3 tools/derive_metrics.py --facts ops/facts/facts.csv --out /tmp/derived_pre.csv --mcap ops/quant/mcap.csv | tail -2
           python3 tools/health_score.py --self-test | tail -1
           python3 tools/health_score.py --derived /tmp/derived_pre.csv --rubric ops/ledgers/health_rubric.json \
@@ -130,16 +132,19 @@ jobs:
 
       - name: 재무비율 계산 (SEC 원문에서)
         run: |
+          set -o pipefail   # | tail 이 앞 명령(자체검사·계산)의 종료코드를 덮지 않게
           python3 tools/derive_metrics.py --self-test | tail -2
           python3 tools/derive_metrics.py --facts ops/facts/facts.csv \
                   --out ops/metrics/derived.csv | tail -6
 
       - name: 건전성 v2 (이번 회차 비율로 다시 — 레포에 남길 판)
         run: |
+          set -o pipefail   # | head 가 앞 명령의 종료코드를 덮지 않게
           python3 tools/health_score.py --derived ops/metrics/derived.csv --rubric ops/ledgers/health_rubric.json \
                   --judgment ops/ledgers/judgment_scores.csv --out ops/quant/health_generated.csv | head -4
 
       - name: 킬기준 판정 (레포에 남길 판)
+        shell: bash   # 기본 -eo pipefail — | head 가 kill_check 의 종료코드를 덮지 않게
         run: python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out ops/quant/kill_status.csv | head -3
 
       - name: 산출물 모으기
