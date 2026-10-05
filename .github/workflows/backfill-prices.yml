@@ -1,4 +1,4 @@
-# 장기 가격 이력 백필 — 손으로만 돌린다 (2026-09-18 신설)
+# 장기 가격 이력 백필 — 1500일 본 실행은 손으로, 30일 증분은 매주 자동 (2026-09-18 신설 · 2026-10-05 증분 추가)
 #
 # 왜 있나
 # -------
@@ -8,7 +8,7 @@
 # 한 줄씩 — 2026-09-18 실측으로 `prices_av_backup.csv`의 종목당 관측치 중앙값은 2일).
 #
 # 이 워크플로는 그 한 번을 메운다. 날마다 도는 워크플로는 **건드리지 않는다** — 출력
-# 파일이 다르고(`prices_long_history.csv`), 실행도 손으로만 한다.
+# 파일이 다르다(`prices_long_history.csv`). 본 실행(전체 이력)은 손으로만 하고, 증분은 아래 schedule이 맡는다.
 #
 # Yahoo는 공식 API가 아니다(레포의 providers/yahoo.py 머리말 참고). 종목 하나가 실패해도
 # 나머지는 저장되고, 스크립트가 실패 종목을 목록으로 보고한다.
@@ -22,6 +22,10 @@
 name: Backfill long price history
 
 on:
+  # 매주 증분 — Run pipeline(목 22:00 UTC)이 읽는 시세 이력이 7일 넘게 낡으면 s2가 종목을 횡단면에서 뺀다(2026-10-05).
+  # 추가 전용·중복 거부라 최근 30거래일만 다시 받아도 안전하다. 이 줄이 없으면 이력은 손으로만 갱신된다.
+  schedule:
+    - cron: "0 20 * * 4"        # 목요일 20:00 UTC — Run pipeline(22:00)보다 앞
   workflow_dispatch:
     inputs:
       mode:
@@ -62,24 +66,24 @@ jobs:
           python3 tools/backfill_prices.py \
             --tickers-file ops/tickers.txt \
             --tickers-file ops/tickers_jp.txt \
-            --days "${{ inputs.days }}" \
+            --days "${{ inputs.days || '30' }}" \
             --limit 3 \
             --dry-run
 
       - name: Backfill (all tickers)
-        if: inputs.mode == 'full'
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
         run: |
           python3 tools/backfill_prices.py \
             --tickers-file ops/tickers.txt \
             --tickers-file ops/tickers_jp.txt \
-            --days "${{ inputs.days }}" \
+            --days "${{ inputs.days || '30' }}" \
             --output ops/prices/prices_long_history.csv
 
       # 2026-09-18 수정: 먼저 `git add` 한 뒤 **스테이지된** 변경을 본다.
       # `git diff`(작업트리↔인덱스)는 추적되지 않는 새 파일을 아예 보지 않으므로,
       # 첫 실행에서 "바뀐 것이 없다"고 판단해 파일을 버리고 끝나 버린다.
       - name: Commit history
-        if: inputs.mode == 'full'
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
         run: |
           if [ ! -f ops/prices/prices_long_history.csv ]; then
             echo "::warning::이력 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."
