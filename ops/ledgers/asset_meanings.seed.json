@@ -6779,6 +6779,237 @@
    "경로": "ops/tickers_cn.txt",
    "적은날": "2026-10-08",
    "적은이": "세션"
+  },
+  {
+   "파일": "밸류에이션워크북_자동갱신_설계",
+   "블록": "H",
+   "의미": "기기 02_밸류에이션워크북의 워크북을 정기 자동 갱신하는 구조 설계 문서(작성 2026-09-05) — 워크북 → valuation_manifest.json → sheet_export.csv 4열(목표주가·투자기간·논지·킬기준) → 통합 대시보드",
+   "아닌것": "구현이 아니다 — 문서가 스스로 「설계만 다룬다, 구현은 별도 세션에서」라고 적는다",
+   "소유자": "사람",
+   "근거": "기기 파일 머리글 1~5행 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "GAP_2026-09-05_75종목현황",
+   "블록": "H",
+   "의미": "baskets.csv 75종목과 extract_manifest.py의 WORKBOOKS 45종목을 대조해, 워크북이 없는 30종목을 그룹 A(심층분석 있음 15)·그룹 B(정량 채점만 15)로 나눈 현황",
+   "아닌것": "지금 현황이 아니다 — 제목과 본문이 2026-09-05 대조 결과라고 적는 그 시점의 기록이다",
+   "소유자": "사람",
+   "근거": "기기 파일 제목 · 머리글 1~4행 · ## 절 제목 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "AUDIT_2026-09-05_방법론일관성",
+   "블록": "H",
+   "의미": "밸류에이션 워크북 45개(extract_manifest.py WORKBOOKS 전량)를 audit_consistency.py로 5개 항목 점검한 방법론 일관성 감사의 실행 결과(2026-09-05)",
+   "아닌것": "워크북을 고친 기록이 아니다 — 문서가 「스크립트는 읽기만 하고 고치지 않는다」고 적는다",
+   "소유자": "사람",
+   "근거": "기기 파일 머리글 1~5행 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "score_history",
+   "블록": "H",
+   "의미": "9w층(s9w_score_history.py)이 회차 간 judgment_scores.csv를 대조해 한 줄씩 덧붙이는 채점 이력의 기기 원본 — 열: 바뀐날·ticker·항목·이전값·새값·진폭·scored_on_이전·scored_on_새값·비고",
+   "아닌것": "점수 자체가 아니고 판정도 아니다 — 진폭이 큰 것이 좋은지 나쁜지는 사람이 본다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/s9w_score_history.py docstring · 33행(HIST) + 기기 파일 머리 행 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "manual_dcf",
+   "블록": "H",
+   "의미": "수작업 DCF 상세가 있는 종목의 명단(열: ticker·detail_file) — judgment_scores.csv의 detail_file 열이 빈 종목만 s9g가 이 파일로 채운다",
+   "아닌것": "DCF 값이 아니다. 사람 파일(judgment_scores.csv)에 값이 있으면 그쪽이 이긴다",
+   "소유자": "사람",
+   "근거": "fundamentals_pipeline/s9g_ticker_detail.py#49 · #60-61 + 기기 파일 머리 행 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "doc_lost",
+   "블록": "H",
+   "의미": "9s층이 지키는 문서 중 원본이 유실된 것의 명단 — 기기 06_데이터·대장에 있는 원본이고, 레포 ops/ledgers/doc_lost.json이 그 사본이다",
+   "아닌것": "면제 목록이 아니다 — 되찾으면 지워야 다음 유실을 다시 잡는다. 레포 사본이 아니다",
+   "소유자": "사람",
+   "근거": "레포 사본의 씨앗 행(파일 _설명) + ops/ledgers/MANIFEST.csv doc_lost.json 행(911바이트, 기기 파일과 같은 크기) + 프로젝트 지침 「06_데이터·대장이 원본」",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "009540",
+   "블록": "H",
+   "의미": "종목 009540의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "010140",
+   "블록": "H",
+   "의미": "종목 010140의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "012450",
+   "블록": "H",
+   "의미": "종목 012450의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "022100",
+   "블록": "H",
+   "의미": "종목 022100의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "090360",
+   "블록": "H",
+   "의미": "종목 090360의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "2802",
+   "블록": "H",
+   "의미": "종목 2802의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "307950",
+   "블록": "H",
+   "의미": "종목 307950의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "4004",
+   "블록": "H",
+   "의미": "종목 4004의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "5801",
+   "블록": "H",
+   "의미": "종목 5801의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "5802",
+   "블록": "H",
+   "의미": "종목 5802의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "6268",
+   "블록": "H",
+   "의미": "종목 6268의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "6324",
+   "블록": "H",
+   "의미": "종목 6324의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "6503",
+   "블록": "H",
+   "의미": "종목 6503의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "6674",
+   "블록": "H",
+   "의미": "종목 6674의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "6762",
+   "블록": "H",
+   "의미": "종목 6762의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "ARQQ",
+   "블록": "H",
+   "의미": "종목 ARQQ의 건전성·밸류에이션 상세 복원본(기기 06_데이터·대장/detail_inputs/researched) — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·FCF·valuation_graham",
+   "아닌것": "새로 조사한 값이 아니다 — restored_from 칸이 있는 복원본이다",
+   "소유자": "사람",
+   "근거": "기기 파일의 최상위 키 · 사용자 허락(게이트 주의 뒤)으로 2026-10-06 세션이 기기 파일을 읽음",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
+  },
+  {
+   "파일": "desk.json",
+   "블록": "H",
+   "의미": "기기(Desktop\\AI투자시스템)의 파일 메타데이터 목록 — 상대 경로·이름·확장자·바이트·만든 날·고친 날·부모 폴더. ops\\scan-desk.ps1이 내보내고 outside --source desk가 원장과의 차를 내는 입력이다 (2026-10-06 판: 파일 473개, 이름 차단으로 떨군 것 0)",
+   "아닌것": "백업이 아니다 — 내용은 담지 않는다. 원장도 아니다: 여기 있다고 등록된 것이 아니고, 들이는 것은 고른 것만이다. 손으로 고치지 않고 다시 내보내 통째로 간다",
+   "소유자": "사람",
+   "근거": "ops/scan-desk.ps1 머리글 · 파일 _설명·_주의 + src/multica_quant_ops/tagging/scanners/desk.py docstring",
+   "경로": "ops/ledgers/scans/desk.json",
+   "적은날": "2026-10-06",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

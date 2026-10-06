@@ -94,6 +94,25 @@ def test_unknown_value_checks_within_a_category(tmp_path: Path) -> None:
     assert vocab.unknown_value("kind", "고아입력") is True, "갈래가 다르면 같은 이름도 남이다"
 
 
+def test_a_category_prefixed_key_declares_the_bare_value(tmp_path: Path) -> None:
+    """자리 `desk`는 스코프 `desk`와 키가 겹쳐 `locus_desk`로 적는다 — 그 키가 값 `desk`의 선언이다."""
+    path = _write(tmp_path, {"desk": _term(갈래="scope"), "locus_desk": _term(갈래="locus")})
+    vocab = load_vocab(path)
+
+    assert vocab.unknown_value("locus", "desk") is False
+    assert vocab.unknown_value("scope", "desk") is False
+    assert vocab.unknown_value("kind", "desk") is True, "접두는 그 갈래에서만 선언이다"
+    assert vocab.unknown_value("locus", "repo") is True, "안 적은 값까지 풀어 주지 않는다"
+
+
+def test_the_shipped_vocabulary_declares_every_locus_the_code_can_emit() -> None:
+    """기기 자산을 처음 들인 날(2026-10-06) 검사 ①이 locus=desk를 모른다고 막았다."""
+    from multica_quant_ops.tagging.models import Locus
+
+    vocab = load_vocab(REAL_VOCAB)
+    assert [locus.value for locus in Locus if vocab.unknown_value("locus", locus.value)] == []
+
+
 def test_a_term_without_a_category_is_a_vocabulary_defect(tmp_path: Path) -> None:
     path = tmp_path / "v.json"
     path.write_text(json.dumps({"어휘": {"가": {"정의": "x"}}}, ensure_ascii=False), encoding="utf-8")
