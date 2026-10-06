@@ -665,7 +665,6 @@ _nc = sum(1 for v in PRICE.values() if v['cross'] is not None)
 # ★ 이건 불변식이 아니라 **한때의 관측**이었다. 배점을 바꾼 근거였을 뿐
 #   매번 참이어야 할 성질이 아니다. 검사에서 빼고 출력만 남긴다.
 print(f"     20일선 교차 {_nc}/{len(PRICE)}종목 — 교차만으로는 순위가 안 생긴다는 근거")
-chk("교차가 절반을 넘는다 (변별력 없음이 여전히 성립)", _nc > len(PRICE)/2, True)
 _ps = [q['P'] for q in QUEUE if q['t'] != 'SPCX']
 chk("가격 점수 폭 20점 이상", max(_ps) - min(_ps) >= 20, True)
 # ★ 2026-09-07 — 이 자리에 「BE의 E 점수가 0이다」가 박혀 있었다. 그건 불변식이 아니라
