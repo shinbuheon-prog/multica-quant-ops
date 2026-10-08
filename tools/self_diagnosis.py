@@ -163,11 +163,11 @@ def section_inputs(root: Path, today: date) -> dict:
         meta = None
     if meta is not None:
         rows = []
-        for group in ("inputs", "optional_inputs"):
+        for group in ("inputs", "optional_inputs", "price_inputs"):  # 사람 파일은 optional_inputs뿐
             for key, i in meta[group].items():
-                if group == "optional_inputs" and not i.get("present"):
+                if group != "inputs" and not i.get("present"):
                     rows.append({"key": key, "path": i["path"], "asof": None, "age": None, "stale": None,
-                                 "note": f"없음 ({i.get('why')})", "human": True})
+                                 "note": f"없음 ({i.get('why')})", "human": group == "optional_inputs"})
                     continue
                 rows.append({"key": key, "path": i["path"], "asof": i.get("asof"), "age": i.get("age_days"),
                              "stale": i.get("stale"), "note": i.get("asof_from", ""),

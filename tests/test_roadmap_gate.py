@@ -112,6 +112,15 @@ def test_연속_주_수는_간격이_8일을_넘으면_끊긴다() -> None:
     assert rg.consecutive_weeks([]) == 0
 
 
+def test_한_주에_보고가_여러_개여도_한_주로_센다() -> None:
+    # 재실행 · 수동 실행으로 월~목 네 개 — 4주가 아니라 1주
+    same_week = [date(2026, 10, 5), date(2026, 10, 6), date(2026, 10, 7), date(2026, 10, 8)]
+    assert rg.consecutive_weeks(same_week) == 1
+    # 요일이 바뀌어도 이어진 주면 이어진다(금 → 다음 주 월) · 빈 주가 끼면 끊긴다
+    assert rg.consecutive_weeks([date(2026, 10, 9), date(2026, 10, 12)]) == 2
+    assert rg.consecutive_weeks([date(2026, 10, 9), date(2026, 10, 19)]) == 1
+
+
 def test_진단_보고_파일이_있으면_연속_주를_잰다(tmp_path: Path) -> None:
     root = _build(tmp_path, states={}, reasons={}, assets=[_asset("x", meaning="뜻")])
     d = root / "ops" / "analysis"

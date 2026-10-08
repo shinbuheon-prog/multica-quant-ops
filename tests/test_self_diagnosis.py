@@ -210,6 +210,11 @@ def test_실제_레포_입력으로_웹_신선도를_잰다():
     assert rc == 0
     web = text.split("### 웹 대시보드 입력")[1].split("###")[0]
     assert "| universe |" in web and not web.lstrip().startswith("미측정")
+    # 시세 입력(build.json price_inputs)도 기계 산출물로 센다 — 빠지면 시세가 멈춰도 보고가 조용하다(PR #101 Codex 리뷰)
+    for key, path in (("daily_prices", "ops/prices/daily_prices.csv"),
+                      ("long_history", "ops/prices/prices_long_history.csv")):
+        assert f"| {key} | {path} |" in web
+        assert f"입력 {path} 기준일" in text.split("## ⑥")[1]
 
 
 # ── 워크플로 구조 ─────────────────────────────────────────────────────────────
