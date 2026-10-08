@@ -116,6 +116,26 @@ tr.st-밀림 td, tr.st-임박 td { color:var(--gap); } tr.st-기록없음 td { c
 .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .two > div { min-width:0; }
 ul.plain { margin:0; padding-left:18px; font-size:12px; }
+/* 종목 상세(W2-1) — 티커 버튼과 대화상자 */
+button.tk { font:inherit; font-weight:600; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+dialog#detail { width:min(960px, calc(100vw - 24px)); max-height:calc(100vh - 32px); padding:0; border:1px solid var(--lineStrong); border-radius:10px; background:var(--ground); color:var(--ink); }
+dialog#detail::backdrop { background:rgba(10,12,18,.45); }
+.d-bar { position:sticky; top:0; z-index:2; display:flex; gap:10px; align-items:center; background:var(--panel); border-bottom:1px solid var(--line); padding:8px 14px; font-size:12px; }
+.d-bar #detail-title { font-weight:600; margin-right:auto; }
+.d-bar button { white-space:nowrap; font:inherit; font-size:12px; color:var(--ink); background:var(--panel2); border:1px solid var(--line); border-radius:4px; padding:3px 10px; cursor:pointer; }
+#detail-body { padding:12px 14px 16px; }
+.detail h3 { margin:0 0 6px; font-size:16px; }
+.d-facts { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; margin:0 0 10px; }
+.d-facts div { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 8px; min-width:0; }
+.d-facts dt { font-size:11px; color:var(--muted); } .d-facts dd { margin:0; font-size:13px; overflow-wrap:anywhere; }
+.d-sec { margin-top:12px; } .d-sec h4 { margin:0 0 2px; font-size:13px; }
+.d-src { margin:0 0 4px; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+.d-note { font-size:12px; margin:6px 0 0; overflow-wrap:anywhere; }
+.d-none { font-size:12px; margin:0; }
+table.mini td { white-space:normal; max-width:none; overflow-wrap:break-word; }
+table.mini td:first-child { white-space:nowrap; }
+table.mini th { cursor:default; }
+@media (max-width: 640px) { .d-bar .muted { display:none; } .d-facts { grid-template-columns:1fr 1fr; } }
 footer { max-width:1280px; margin:0 auto; padding:12px 16px 24px; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
 footer a { color:var(--accent); }
 @media (max-width: 640px) { .two { grid-template-columns:1fr; } .t-num { font-size:22px; } }
@@ -212,6 +232,24 @@ footer a { color:var(--accent); }
     chips.forEach(function (c) { c.addEventListener('click', function () {
       c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); apply(); }); });
     apply();
+  }
+
+  // 종목 상세 — 티커 버튼 → 숨겨 둔 <template id="d-티커">를 대화상자에 복사해 연다(새 탭 없음)
+  var dlg = document.getElementById('detail');
+  if (dlg) {
+    var bodyEl = document.getElementById('detail-body');
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button.tk');
+      if (!b) return;
+      var tpl = document.getElementById('d-' + b.dataset.t);
+      if (!tpl) return;
+      bodyEl.innerHTML = '';
+      bodyEl.appendChild(tpl.content.cloneNode(true));
+      document.getElementById('detail-title').textContent = '종목 상세 — ' + b.dataset.t;
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    });
+    document.getElementById('detail-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
   }
 
   // 종목 표 — 열 묶음 · 검색
