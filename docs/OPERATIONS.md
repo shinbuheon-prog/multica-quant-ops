@@ -262,6 +262,16 @@ Actions → **Deploy web** → 실패한 run → 빨간 단계의 이름으로 �
 - **언제 빨개지나** — 렌더러 · 템플릿 · 위 시험 · 「읽는 파일」의 입력 8개와 관문 입력, 그리고 시험이 간접으로 읽는 `tools/roadmap_gate.py` · `ops/analysis/self_diagnosis_*.md` · `.gitignore` · `pyproject.toml` · `tests/conftest.py`가 바뀐 push · PR · 수동 실행에서 뜹니다. `verify-tags.yml`의 `paths`가 이 파일들을 덮는지는 `tests/test_deploy_web_workflow.py`가 렌더러 코드(`INPUTS` · `GATE_FILES`)에서 목록을 읽어 대조하므로, 입력이 늘었는데 `paths`를 안 고치면 그 시험이 빨개집니다. **`Run pipeline`이 기본 `GITHUB_TOKEN`으로 하는 커밋은 다른 워크플로를 깨우지 않으므로**(GitHub의 동작), 파이프라인이 바꾼 입력은 사람의 다음 push · PR이나 `verify-tags`의 수동 실행에서 처음 걸립니다. 그 사이의 배포는 `deploy-web.yml`의 `--check`가 막습니다.
 - 표 정렬 시험 둘은 Node가 필요합니다. `ubuntu-latest`에는 들어 있고, 없으면 그 둘만 건너뜁니다.
 
+## 원장 재스캔 봇 (`rescan-ledger.yml`, D-3)
+
+`ops/ledgers/assets.jsonl`은 레포 파일의 지문을 담아서 파일이 바뀔 때마다 낡습니다. main이 움직이면 이 워크플로가 `tagging.cli scan --write`를 돌려 **원장 한 파일만** 바뀌었을 때만 봇이 커밋합니다(로드맵 P4 A안, 2026-09-29 승인). 본체는 `tools/rescan_ledger_bot.sh`, 시험은 `tests/test_rescan_ledger_workflow.py`.
+
+- **언제 뜨나** — main push(원장 한 파일만 바뀐 push는 제외) · main에 커밋하는 봇 워크플로 8개의 완료(`workflow_run`, 성공·실패 무관) · 수동 실행. 봇 커밋은 `GITHUB_TOKEN`이라 push로 다른 워크플로를 깨우지 않으므로 봇은 `workflow_run`으로 따로 듣습니다.
+- **커밋하는 경우** — 스캔 뒤 바뀐 파일이 원장 하나뿐이고, `tagging.cli verify`가 NG 0이고, 두 번 돌려 같은 바이트일 때. 메시지는 `ledger: assets.jsonl 지문 재스캔 [ledger-rescan] [skip ci]`.
+- **실패로 두는 경우(커밋 안 함)** — ① 새 파일이 들어와 의미 빈칸이 생김(⑥기준선 `max_unmeaning 0`) — 봇은 의미를 짓지 않습니다. 사람·세션이 `/ledger` 순서로 씨앗 표에 적어 push하면 다음 실행이 통과합니다 ② 원장 밖 파일이 바뀜 ③ 두 번 스캔이 다름 ④ push 거절 → `pull --rebase` 후 한 번 재시도도 실패 · rebase 충돌.
+- **루프 가드** — `GITHUB_TOKEN` push는 새 이벤트를 안 만듦 · `paths-ignore`에 원장 · job `if`가 `[ledger-rescan]` 표식을 건너뜀 · `[skip ci]` · 자기 이름은 `workflow_run` 목록에 없음.
+- **여전히 사람 몫** — PR 브랜치의 원장(Verify tags는 PR에서도 돕니다 — PR은 지금처럼 `/ledger`로 맞춥니다) · 새 파일의 의미. 봇 커밋 자체에는 Verify tags가 뜨지 않습니다(`GITHUB_TOKEN` · `[skip ci]`) — 봇이 같은 verify와 재현성 검사를 커밋 전에 돌립니다.
+
 ## 텔레그램 알림 운영
 
 대시보드 export를 텔레그램으로 요약 전송하려면:

@@ -102,6 +102,11 @@ on:
       - '.github/workflows/run-pipeline.yml'
       - 'tests/test_deploy_web_workflow.py'
       - 'requirements-dev.txt'
+      # 원장 재스캔 봇 (D-3 · 2026-10-08) — 워크플로 구조와 봇 셸을 임시 git 레포에서 실제로 돌린다.
+      # 커밋하는 봇 목록을 대조하려고 다른 워크플로도 읽으므로 .github/workflows/** 전체가 바뀔 때 뜬다.
+      - '.github/workflows/**'
+      - 'tools/rescan_ledger_bot.sh'
+      - 'tests/test_rescan_ledger_workflow.py'
       # 웹 렌더러 — tests/test_build_web_dash.py는 **실제 레포 입력**을 읽는다 (2026-09-30, W1-3).
       # 파이프라인이 필수 열을 지우거나 종목 표와 유니버스의 티커가 어긋나면 이 시험이 빨개진다 — 의도한 동작이다
       # (그 입력으로는 웹이 배포되지 않는다). 그래서 렌더러·템플릿뿐 아니라 입력 파일이 바뀔 때도 떠야 한다.
@@ -218,6 +223,11 @@ on:
       - '.github/workflows/run-pipeline.yml'
       - 'tests/test_deploy_web_workflow.py'
       - 'requirements-dev.txt'
+      # 원장 재스캔 봇 (D-3 · 2026-10-08) — 워크플로 구조와 봇 셸을 임시 git 레포에서 실제로 돌린다.
+      # 커밋하는 봇 목록을 대조하려고 다른 워크플로도 읽으므로 .github/workflows/** 전체가 바뀔 때 뜬다.
+      - '.github/workflows/**'
+      - 'tools/rescan_ledger_bot.sh'
+      - 'tests/test_rescan_ledger_workflow.py'
       # 웹 렌더러 — tests/test_build_web_dash.py는 **실제 레포 입력**을 읽는다 (2026-09-30, W1-3).
       # 파이프라인이 필수 열을 지우거나 종목 표와 유니버스의 티커가 어긋나면 이 시험이 빨개진다 — 의도한 동작이다
       # (그 입력으로는 웹이 배포되지 않는다). 그래서 렌더러·템플릿뿐 아니라 입력 파일이 바뀔 때도 떠야 한다.
@@ -305,6 +315,12 @@ jobs:
       #   Cloudflare·Actions에서의 동작은 수동 실행으로 확인한다.
       - name: 웹 배포 워크플로 구조
         run: PYTHONPATH=src python -m pytest tests/test_deploy_web_workflow.py -q
+
+      # ★ 2026-10-08 (D-3) — 원장 재스캔 봇. 트리거 · 권한 · 루프 가드(if 식 평가) · 듣는 봇 목록이
+      #   「main에 커밋하는 워크플로 전부」와 같은지, 그리고 봇 셸을 가짜 태깅 CLI로 실제로 돌려
+      #   「원장 한 파일만 커밋 · 다른 파일이 바뀌면 커밋 안 함 · verify NG면 커밋 안 함 · push 재시도 1회」를 본다.
+      - name: 원장 재스캔 봇 구조 · 셸
+        run: PYTHONPATH=src python -m pytest tests/test_rescan_ledger_workflow.py -q
 
       # ★ 2026-09-30 (W1-3) — 웹 렌더러. **실제 레포 입력**으로 계약을 잰다: 필수 열이 없거나 종목 표와 유니버스의
       #   고유 티커가 어긋나면 여기서 빨개진다(의도한 동작 — 그 입력은 웹에 배포되지 않는다).
