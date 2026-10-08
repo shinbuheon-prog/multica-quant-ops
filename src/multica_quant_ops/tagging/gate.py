@@ -21,6 +21,16 @@
 
 폴더를 주면 그 아래 자산 전부를 보고 **가장 나쁜 판정**을 낸다.
 
+## 기기 경로 (2026-10-08)
+
+레포 밖 경로는 전에는 무조건 「원장 밖」이었다 — 기기 자산(`desk:`)을 들여도 경로로 물으면 못 찾아서
+`desk:doc_lost` 같은 id로만 물을 수 있었다. 이제 경로의 **꼬리**를 기기 목록(`scans/desk.json`의 상대 경로)과
+맞춰 본다. `…/AI투자시스템/06_데이터·대장/doc_lost.json`이든 윈도 경로 `C:…06_데이터·대장…doc_lost.json`이든
+꼬리 `06_데이터·대장/doc_lost.json`이 목록에 있으면 그 파일이다. 가장 긴 꼬리가 먼저 이긴다.
+
+기기는 고른 것만 들이므로(전수 등록이 아니다) **폴더는 조심한다** — 그 아래 목록 파일 중 하나라도
+원장에 없으면 주의다. 레포 폴더처럼 「등록된 것만 보고 허용」하면 안 본 파일까지 허용하게 된다.
+
 ## 하지 않는 것
 
 - 막지 않는다 — 판정만 낸다. 멈추는 것은 부르는 쪽(세션 규칙·스킬)의 일이다
@@ -31,6 +41,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,14 +113,46 @@ def _relative(target: str, root: Path) -> str:
     return path.as_posix().removeprefix("./")
 
 
-def judge(target: str, assets: Sequence[Asset], purpose: str, root: Path) -> Verdict:
+_ASSET_ID = re.compile(r"^[a-z]+:(?![\\/])")  # repo:… · desk:… — 드라이브 문자(C:\ · C:/)는 아니다
+_DRIVE = re.compile(r"^[A-Za-z]:[\\/]")  # 윈도 절대 경로
+
+
+def _desk_match(target: str, desk_files: Sequence[str]) -> str | None:
+    """경로 꼬리 중 기기 목록에 파일이나 폴더로 있는 가장 긴 것. 없으면 None."""
+    parts = [p for p in target.replace("\\", "/").split("/") if p]
+    known = set(desk_files)
+    for i in range(len(parts)):
+        tail = "/".join(parts[i:])
+        if tail in known or any(f.startswith(tail + "/") for f in known):
+            return tail
+    return None
+
+
+def _judge_desk(target: str, tail: str, assets: Sequence[Asset], purpose: str,
+                desk_files: Sequence[str]) -> Verdict:
+    files = [tail] if tail in set(desk_files) else [f for f in desk_files if f.startswith(tail + "/")]
+    owner = {m: a for a in assets if a.asset_id.startswith("desk:") for m in a.rule.members}
+    loose = [f for f in files if f not in owner]
+    if loose:
+        head = "원장 밖" if len(files) == 1 else f"기기 폴더 아래 원장 밖 파일 {len(loose)}/{len(files)}개"
+        return Verdict(target, CAUTION, f"{head} — 무엇인지 모르는 자료다. 사람에게 묻는다 (기기: {tail})")
+    wanted = list({owner[f].asset_id: owner[f] for f in files}.values())
+    level, reason = max((judge_asset(a, purpose) for a in wanted), key=lambda r: LEVELS.index(r[0]))
+    if len(wanted) > 1:
+        reason = f"자산 {len(wanted)}개 {'전부' if level == ALLOW else '중 가장 나쁜 것'} — {reason}"
+    return Verdict(target, level, f"{reason} (기기: {wanted[0].asset_id if len(wanted) == 1 else tail})",
+                   assets=len(wanted))
+
+
+def judge(target: str, assets: Sequence[Asset], purpose: str, root: Path,
+          desk_files: Sequence[str] = ()) -> Verdict:
     if purpose not in PURPOSES:
         raise ValueError(f"용도는 {PURPOSES} 중 하나입니다: {purpose}")
     word = blocked_word(target)
     if word:
         return Verdict(target, BLOCK, f"이름에 「{word}」 — 고객 자료로 보인다")
 
-    if ":" in target.split("/", 1)[0]:  # 자산 id를 그대로 준 경우 (repo:… · drive:… · desk:…)
+    if _ASSET_ID.match(target):  # 자산 id를 그대로 준 경우 (repo:… · drive:… · desk:…)
         wanted = [a for a in assets if a.asset_id == target]
         prefix = ""
     else:
@@ -118,6 +161,14 @@ def judge(target: str, assets: Sequence[Asset], purpose: str, root: Path) -> Ver
         exact = by_path.get(rel)
         wanted = [exact] if exact else [a for p, a in by_path.items() if p.startswith(rel + "/")]
         prefix = rel
+
+    # 레포 밖 절대 경로(리눅스 /… · 윈도 C:\…)만 기기와 맞춘다. 레포 상대 경로가 원장에 없을 때 기기 뿌리의
+    # 같은 이름 파일(README.md 등)로 잘못 넘어가지 않게 한다.
+    outside = prefix.startswith(("/", "..")) or bool(_DRIVE.match(target))
+    if not wanted and desk_files and outside:
+        tail = _desk_match(target, desk_files)
+        if tail:
+            return _judge_desk(target, tail, assets, purpose, desk_files)
 
     if not wanted:
         where = f" (레포 밖: {prefix})" if prefix.startswith(("/", "..")) else ""
@@ -130,8 +181,9 @@ def judge(target: str, assets: Sequence[Asset], purpose: str, root: Path) -> Ver
     return Verdict(target, level, reason, assets=len(wanted))
 
 
-def judge_all(targets: Iterable[str], assets: Sequence[Asset], purpose: str, root: Path) -> list[Verdict]:
-    return [judge(t, assets, purpose, root) for t in targets]
+def judge_all(targets: Iterable[str], assets: Sequence[Asset], purpose: str, root: Path,
+              desk_files: Sequence[str] = ()) -> list[Verdict]:
+    return [judge(t, assets, purpose, root, desk_files) for t in targets]
 
 
 def exit_code(verdicts: Sequence[Verdict]) -> int:
