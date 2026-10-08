@@ -1,0 +1,5 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path,decision,decided_on,note
+2026-10-08,session,5706,확인요청,"관심종목 가격전용 표의 영문 사명 'Mitsui Kinzoku Company, Limited'가 현재 사명과 맞는지 확인 — 맞으면 승인, 틀리면 note에 바른 이름(사람 소유 파일이라 세션이 고치지 않는다)",ops/ledgers/watchlist_priceonly.csv,승인,2026-10-08,
+2026-10-08,session,8306,확인요청,심층분석 색인에는 MUFG_20260908_분석.md가 있는데 레포 ops/analysis/deep에 보고서가 없다 — 승인이면 다음 세션이 기기에서 찾아 레포로 들인다,ops/ledgers/deep_analysis_index.csv,승인,2026-10-08,
+2026-10-08,session,2802,확인요청,심층분석 색인에는 2802_아지노모토_20260908_분석.md가 있는데 레포 ops/analysis/deep에 보고서가 없다 — 승인이면 다음 세션이 기기에서 찾아 레포로 들인다,ops/ledgers/deep_analysis_index.csv,승인,2026-10-08,
+2026-10-08,session,PLTR,확인요청,심층분석 색인에는 PLTR_20260921_분석.md가 있는데 레포 ops/analysis/deep에 보고서가 없다 — 승인이면 다음 세션이 기기에서 찾아 레포로 들인다,ops/ledgers/deep_analysis_index.csv,승인,2026-10-08,
