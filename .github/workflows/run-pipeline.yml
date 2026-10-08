@@ -45,6 +45,46 @@ jobs:
       - name: 종목 명단 네 곳이 서로 맞는지 본다
         run: python3 tools/add_ticker.py --check --no-desk --repo .
 
+      # ★ 2026-10-08 PX-FEED — 산출물 가격일이 09-25에 멈췄다(daily_prices는 10-08).
+      #   층은 prices_long_history.csv만 읽고(0b층이 펼쳐 1층이 읽는다), 그 파일은 Backfill long price
+      #   history가 커밋할 때만 는다. 그 워크플로의 목 20:00 예약은 이 워크플로(22:00)와 **순서가 보장되지
+      #   않는다** — 예약 실행은 몇 시간씩 늦고(10-01 회차는 22:00 예약이 01:18에 커밋), 이 job은 시작할 때
+      #   checkout한 레포만 본다. 그래서 같은 증분 수집을 이 job 안, 작업 공간을 세우기 **전**에 돌린다.
+      #   · 같은 도구·같은 규칙: backfill_prices.py — (종목, 날짜) 추가 전용·중복 거부, 수정주가는 야후 Adj Close,
+      #     비면 비운 채(종가로 채우지 않는다). daily_prices.csv를 이어 붙이지 않는 이유: 그 파일은 종목당
+      #     최신 하루 한 줄뿐이라(105행) 10-06~07 같은 빈 날이 남고, 수정주가 열이 없다(Alpha Vantage 행).
+      #   · 실패해도 멈추지 않는다(continue-on-error) — 어제 이력으로 돌고, 아래 가격일 검사가 경고를 낸다.
+      #     출력은 자르지 않는다(실패 종목 전문이 로그에 남게).
+      #   · 늘린 이력은 아래 커밋 단계가 산출물과 **같은 커밋**에 담는다(기준선 미달 회차도 집계와 함께). 산출물
+      #     (특히 ops/fundamentals/universe.csv의 px_obs)이 레포의 이력과 같은 판에서 나와야 사본이 이력보다 앞서지
+      #     않는다(tests/test_ops_universe_copy_px_sync.py). 그래서 Backfill 워크플로의 목 20:00 예약은 지웠다 —
+      #     같은 7MB 파일을 예약 두 개가 쓰면 rebase가 부딪친다. 그쪽은 손으로 돌리는 전체 백필만 남는다.
+      #   · yfinance는 따로 만든 venv에만 깐다 — 층들은 표준 라이브러리만 쓰고, pandas가 끼어들 여지를 남기지 않는다.
+      - name: 장기 시세 증분 (층 돌리기 전 — 같은 job 안에서 순서를 보장한다)
+        continue-on-error: true
+        run: |
+          python3 -m venv /tmp/yf
+          /tmp/yf/bin/pip install --quiet yfinance
+          /tmp/yf/bin/python tools/backfill_prices.py \
+            --tickers-file ops/tickers.txt \
+            --tickers-file ops/tickers_jp.txt \
+            --tickers-file ops/tickers_hk.txt \
+            --tickers-file ops/tickers_cn.txt \
+            --tickers-file ops/tickers_kr.txt \
+            --tickers-file ops/tickers_us_po.txt \
+            --days 30 \
+            --output ops/prices/prices_long_history.csv
+
+      # 층이 읽을 시세가 daily_prices를 따라왔는지 — **종목마다** 그 종목의 daily_prices 날짜와 견준다.
+      # 파일 최대만 보면 한 종목만 받아도 신선해 보인다(backfill_prices.py는 일부 종목이 실패해도 0으로 끝난다).
+      # ★ 문턱 둘 (2026-10-08 결정): 영업일 1일 초과 ~ 3일 = 경고만 · 3일 초과 = 이 단계 실패 → 층을 돌리지 않고
+      #   산출물을 커밋하지 않는다. 바로 멈추지 않는 이유 — 공휴일 달력이 없어 연휴(10-09 한글날 · 10-12 일본
+      #   체육의 날)에 하루이틀 벌어지는 것은 정상이고, 위 증분 수집은 이 워크플로에서 아직 한 번도 돌지 않았다.
+      #   미측정(파일·열 없음)은 경고만이다.
+      - name: 가격일 검사 — 층이 읽을 장기 시세 (종목별 · 3영업일 넘으면 멈춤)
+        id: px_gate
+        run: python3 tools/price_freshness.py --per-ticker ticker --check long_history=ops/prices/prices_long_history.csv:timestamp --block-after 3
+
       - name: /home/claude 자리 만들기
         run: sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
 
@@ -180,9 +220,20 @@ jobs:
         if: failure()
         run: |
           set -e
-          test -f ops/quant/run_summary.json || exit 0
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 맨 앞 「장기 시세 증분」이 늘린 이력은 층의 성패와 무관한 원천이라 남긴다(다음 회차가 다시 받지 않게).
+          git add ops/prices/prices_long_history.csv
+          # 가격일 문턱(px_gate)에서 멈춘 회차는 층이 돌지 않았다 — run_summary.json은 지난 회차 것이라
+          # 「기준선 미달」로 적으면 거짓이 된다. 이력만 남기고 메시지에 멈춘 이유를 적는다.
+          if [ "${{ steps.px_gate.outcome }}" = "failure" ]; then
+            git diff --cached --quiet && exit 0
+            git commit -m "pipeline: 장기 시세가 3영업일 넘게 낡아 층을 멈춤 — 증분 이력만 남긴다 (산출물 없음)"
+            git pull --rebase --autostash
+            git push
+            exit 0
+          fi
+          test -f ops/quant/run_summary.json || exit 0
           git add ops/quant/run_summary.json
           git diff --cached --quiet && exit 0
           OK=$(python3 -c "import json;print(json.load(open('ops/quant/run_summary.json'))['ok'])")
@@ -239,6 +290,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ops/quant ops/metrics ops/signals
           git add ops/fundamentals/universe.csv
+          git add ops/prices/prices_long_history.csv   # 맨 앞 「장기 시세 증분」이 늘린 이력 — 산출물과 같은 판
           if git diff --cached --quiet; then
             echo "바뀐 것이 없어 커밋하지 않습니다."
             exit 0
@@ -247,3 +299,10 @@ jobs:
           git commit -m "pipeline: 주간 실행 산출물 (시트 ${ROWS}행)"
           git pull --rebase --autostash
           git push
+
+      # ★ 2026-10-08 PX-FEED — 산출물 가격일이 daily_prices 최신일보다 영업일 1일 넘게 늦으면 경고한다.
+      #   09-25에 멈춘 다섯 산출물을 아무 단계도 잡지 못했다(자기진단 2026-10-08 보고가 처음 잡음).
+      #   경고만 내고 실패시키지 않는다 — 커밋은 이미 끝났고, 낡았다는 사실을 Actions 화면에 남기는 것이 목적이다.
+      - name: 가격일 검사 — 산출물 다섯 개
+        if: always() && (github.event_name == 'schedule' || inputs.commit)
+        run: python3 tools/price_freshness.py
