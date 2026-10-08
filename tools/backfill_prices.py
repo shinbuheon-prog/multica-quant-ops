@@ -73,8 +73,11 @@ Downloader = Callable[[str, int], list[Bar]]
 
 
 def row_key(symbol: str) -> str:
-    """CSV에 적을 종목 키. 도쿄 `2802.T`는 시트·대시보드가 쓰는 `2802`로 적는다."""
-    return symbol.split(".")[0] if symbol.endswith((".T", ".KS", ".KQ")) else symbol
+    """CSV에 적을 종목 키. 도쿄 `2802.T`는 시트·대시보드가 쓰는 `2802`로 적는다.
+
+    홍콩 `.HK`·상해 `.SS`도 뗀다(2026-10-08) — 매일 시세(providers/yahoo.py row_key)가 이미 떼고 적으므로
+    여기만 붙여 두면 같은 종목이 두 키로 갈린다."""
+    return symbol.split(".")[0] if symbol.endswith((".T", ".KS", ".KQ", ".HK", ".SS")) else symbol
 
 
 def _num(value: object) -> float | None:
@@ -198,6 +201,8 @@ def self_test() -> int:
     check("도쿄 심볼의 행 키는 접미사를 뗀다", row_key("2802.T"), "2802")
     check("미국 심볼은 그대로 쓴다", row_key("AAPL"), "AAPL")
     check("한국 심볼도 접미사를 뗀다", row_key("005930.KS"), "005930")
+    check("홍콩 심볼도 접미사를 뗀다", row_key("9880.HK"), "9880")
+    check("상해 심볼도 접미사를 뗀다", row_key("688521.SS"), "688521")
 
     store: dict[tuple[str, str], list[str]] = {}
     check("처음 병합은 2행을 넣는다", merge(store, "AAPL", fake), 2)
@@ -241,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return self_test()
 
-    files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt"]
+    files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt"]
     symbols: list[str] = []
     for name in files:
         path = Path(name)

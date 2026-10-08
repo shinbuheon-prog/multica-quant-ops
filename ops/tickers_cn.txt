@@ -1,0 +1,13 @@
+# Shanghai-listed price-only watchlist for --provider yahoo (refresh_daily_prices.py, --currency CNY).
+# One Yahoo symbol per line, WITH the .SS suffix; the CSV row key is the bare
+# code (688521) -- see providers/yahoo.py row_key(). Source of truth for the list:
+# watchlist_priceonly.csv (exchange=SHA). Add tickers only with tools/add_ticker.py
+# (--exchange SHA); its --check compares this file with the ledger. Created 2026-10-08.
+# 2026-10-08 편입 — add_ticker.py
+688521.SS
+# 2026-10-08 편입 — add_ticker.py
+688825.SS
+# 2026-10-08 편입 — add_ticker.py
+603986.SS
+# 2026-10-08 편입 — add_ticker.py
+688777.SS

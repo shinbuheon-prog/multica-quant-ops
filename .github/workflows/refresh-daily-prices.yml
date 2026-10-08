@@ -82,6 +82,32 @@ jobs:
             --currency JPY \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::Tokyo step failed -- previous rows carried forward"
 
+      # 2026-10-08: Hong Kong (.HK, HKD) and Shanghai (.SS, CNY) price-only watchlist
+      # via Yahoo -- same contract as the Tokyo step (one file per currency because
+      # --currency labels every row; never fails the job). Row keys drop the suffix
+      # (9880, 688521) like Tokyo/KRX; tools/add_ticker.py --check guards duplicates.
+      - name: Run daily price refresh (Hong Kong, Yahoo)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers_hk.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency HKD \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::Hong Kong step failed -- previous rows carried forward"
+
+      - name: Run daily price refresh (Shanghai, Yahoo)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers_cn.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency CNY \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::Shanghai step failed -- previous rows carried forward"
+
       - name: Commit updated prices
         run: |
           git config user.name "github-actions[bot]"

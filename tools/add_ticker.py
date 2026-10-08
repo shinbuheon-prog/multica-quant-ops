@@ -16,6 +16,11 @@
   도쿄(가격전용, --exchange TYO)
     · 06/watchlist_priceonly.csv + repo/ops/ledgers/watchlist_priceonly.csv  ← 관심종목 대장 (18열)
     · repo/ops/tickers_jp.txt                                              ← Yahoo 시세 수집 목록 (.T)
+  홍콩(가격전용, --exchange HKG) · 상해(가격전용, --exchange SHA) — 2026-10-08 신설
+    · 06/watchlist_priceonly.csv + repo/ops/ledgers/watchlist_priceonly.csv  ← 관심종목 대장 (18열, 통화 HKD·CNY)
+    · repo/ops/tickers_hk.txt (.HK) · repo/ops/tickers_cn.txt (.SS)         ← Yahoo 시세 수집 목록 (통화별 한 파일)
+    · 행 키는 도쿄·한국처럼 접미사를 뗀 코드다(9880 · 688521). 홍콩 4자리는 도쿄와, 상해 6자리는 한국과
+      모양이 같다 — 같은 코드가 이미 대장에 있으면 append_csv가 건너뛰므로, 편입 전에 --check가 겹침을 따로 센다.
   그 다음은 사람이 `tools\\push_results.ps1` 한 번 — 시트는 2시간 내 자동, 목요일 Actions가 층을 돌린다.
 
 ★ 하지 않는 것
@@ -26,6 +31,8 @@
 ★ 쓰는 법
   python3 tools/add_ticker.py --exchange US  --ticker ISRG --name "Intuitive Surgical" --cik 0001035267 --sector heal --fye 12
   python3 tools/add_ticker.py --exchange TYO --ticker 6501 --name "Hitachi, Ltd." --name-ko 히타치제작소 --basket B2
+  python3 tools/add_ticker.py --exchange HKG --ticker 9880 --name "UBTECH Robotics Corp Ltd" --name-ko 유비테크로보틱스 --basket B2
+  python3 tools/add_ticker.py --exchange SHA --ticker 688521 --name "VeriSilicon Microelectronics (Shanghai) Co., Ltd." --basket B1
   python3 tools/add_ticker.py --check            # 명단 네 곳이 서로 맞는지만 본다 (Actions가 매 실행 부른다)
   python3 tools/add_ticker.py --self-test
 """
@@ -39,6 +46,13 @@ MEMBER_COLS = ['ticker', 'name', 'sector', 'cik', 'fye_month', 'watch_added', 'l
 WATCH_COLS = ['ticker', 'name', 'name_ko', 'exchange', 'gf_symbol', 'currency', 'basket', 'basket_name',
               'ref_price', 'ref_price_date', 'ref_price_note', 'target_price', 'target_price_date',
               'target_price_note', 'note', 'skill_score', 'deep_analysis', 'nbim_flag']
+
+# 시세만 보는 거래소 — (코드 모양, 통화, 야후 접미사, 수집 목록, 나라 문구). 한 줄 더하면 편입·검사가 같이 는다.
+PRICE_ONLY = {
+    'TYO': (r'\d{4}[A-Z]?', 'JPY', '.T', 'tickers_jp.txt', '일본 도쿄증권거래소'),
+    'HKG': (r'\d{4,5}', 'HKD', '.HK', 'tickers_hk.txt', '홍콩증권거래소'),
+    'SHA': (r'6\d{5}', 'CNY', '.SS', 'tickers_cn.txt', '중국 상해증권거래소'),
+}
 
 OK = NG = 0
 
@@ -87,11 +101,11 @@ def append_csv(path, row, expect_cols, log):
 
 
 def append_line(path, line, log, comment=None):
-    s = open(path, encoding='utf-8').read()
+    s = open(path, encoding='utf-8').read() if os.path.exists(path) else ''  # 그 거래소 첫 종목이면 목록 파일이 아직 없다
     have = {l.strip() for l in s.splitlines() if l.strip() and not l.startswith('#')}
     if line in have:
         log.append(f'  = {path} — {line} 이미 있음'); return False
-    if not s.endswith('\n'):
+    if s and not s.endswith('\n'):
         s += '\n'
     if comment:
         s += f'# {comment}\n'
@@ -161,19 +175,24 @@ def add_us(a, repo, desk, today, log):
             log.append(f'  = {seed} — {a.ticker} 이미 있음')
 
 
-def add_tyo(a, repo, desk, today, log):
+def add_priceonly(a, repo, desk, today, log, exchange='TYO'):
+    shape, currency, suffix, listfile, where = PRICE_ONLY[exchange]
     if not a.name:
-        raise SystemExit('도쿄 종목은 --name (영문 회사명) 이 필요하다')
-    if not re.fullmatch(r'\d{4}[A-Z]?', a.ticker):
-        raise SystemExit('도쿄 종목 코드는 4자리 숫자(예: 6501)')
+        raise SystemExit(f'{exchange} 종목은 --name (영문 회사명) 이 필요하다')
+    if not re.fullmatch(shape, a.ticker):
+        raise SystemExit(f'{exchange} 종목 코드 모양이 아니다: {a.ticker} (기대 {shape})')
     basket = a.basket or 'B2'
     row = {c: '' for c in WATCH_COLS}
-    row.update(ticker=a.ticker, name=a.name, name_ko=a.name_ko or '', exchange='TYO', gf_symbol=f'TYO:{a.ticker}',
-               currency='JPY', basket=basket, basket_name=BASKET_NAMES.get(basket, ''),
-               note=a.note or f'일본 도쿄증권거래소 상장 · SEC 정기보고 비대상 · {today} 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.')
+    row.update(ticker=a.ticker, name=a.name, name_ko=a.name_ko or '', exchange=exchange, gf_symbol=f'{exchange}:{a.ticker}',
+               currency=currency, basket=basket, basket_name=BASKET_NAMES.get(basket, ''),
+               note=a.note or f'{where} 상장 · SEC 정기보고 비대상 · {today} 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.')
     for base in [p for p in (desk, os.path.join(repo, 'ops', 'ledgers')) if p]:
         append_csv(os.path.join(base, 'watchlist_priceonly.csv'), row, WATCH_COLS, log)
-    append_line(os.path.join(repo, 'ops', 'tickers_jp.txt'), f'{a.ticker}.T', log, comment=f'{today} 편입 — add_ticker.py')
+    append_line(os.path.join(repo, 'ops', listfile), f'{a.ticker}{suffix}', log, comment=f'{today} 편입 — add_ticker.py')
+
+
+def add_tyo(a, repo, desk, today, log):
+    add_priceonly(a, repo, desk, today, log, 'TYO')
 
 
 # ───────────────────────── 검사 — 네 곳이 서로 맞는가
@@ -188,9 +207,16 @@ def check(repo, desk):
     tk = lines(os.path.join(repo, 'ops', 'tickers.txt'))
     chk('universe_members.csv 종목 = ops/tickers.txt 종목 (수집 목록이 명단과 같다)', sorted(members ^ tk), [])
     watch = read_csv(os.path.join(L, 'watchlist_priceonly.csv'))[0]
-    tyo = {r['ticker'].strip() for r in watch if r['exchange'].strip() == 'TYO'}
-    jp = {l[:-2] for l in lines(os.path.join(repo, 'ops', 'tickers_jp.txt')) if l.endswith('.T')}
-    chk('관심종목 대장의 TYO 종목 = ops/tickers_jp.txt (도쿄 시세 수집 목록이 대장과 같다)', sorted(tyo ^ jp), [])
+    for ex, (_, _, suffix, listfile, _) in PRICE_ONLY.items():
+        path = os.path.join(repo, 'ops', listfile)
+        in_ledger = {r['ticker'].strip() for r in watch if r['exchange'].strip() == ex}
+        if not in_ledger and not os.path.exists(path):
+            continue  # 그 거래소 종목이 아직 하나도 없다
+        listed = {l[:-len(suffix)] for l in lines(path) if l.endswith(suffix)} if os.path.exists(path) else set()
+        chk(f'관심종목 대장의 {ex} 종목 = ops/{listfile} (시세 수집 목록이 대장과 같다)', sorted(in_ledger ^ listed), [])
+    keys = [r['ticker'].strip() for r in watch if r['ticker'].strip()]
+    chk('관심종목 대장에 같은 코드가 두 번 없다 (홍콩·도쿄 4자리, 상해·한국 6자리는 행 키가 겹칠 수 있다)',
+        sorted({k for k in keys if keys.count(k) > 1}), [])
     chk('유니버스와 관심종목이 겹치지 않는다', sorted(members & {r['ticker'].strip() for r in watch}), [])
     uni = os.path.join(repo, 'ops', 'fundamentals', 'universe.csv')
     if os.path.exists(uni):
@@ -207,6 +233,11 @@ def check(repo, desk):
 
 
 # ───────────────────────── 자체검사
+def _txt(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def self_test():
     global OK, NG
     with tempfile.TemporaryDirectory() as td:
@@ -238,6 +269,21 @@ def self_test():
         chk('도쿄 종목은 세 자리에 들어간다 (06 대장·레포 대장·tickers_jp)', sum(1 for l in log3 if l.startswith('  + ')), 3)
         chk('tickers_jp에 .T 붙은 줄이 생긴다', '6501.T' in open(os.path.join(repo, 'ops', 'tickers_jp.txt')).read(), True)
         chk('넣고 나서도 네 곳이 맞는다', check(repo, desk), True)
+        c = argparse.Namespace(ticker='9880', name='UBTECH Robotics Corp Ltd', name_ko='유비테크로보틱스', basket='B2', note='')
+        log4 = []; add_priceonly(c, repo, desk, '2026-10-08', log4, 'HKG')
+        chk('홍콩 종목은 세 자리에 들어간다 (06 대장·레포 대장·tickers_hk)', sum(1 for l in log4 if l.startswith('  + ')), 3)
+        chk('tickers_hk에 .HK 붙은 줄이 생긴다', '9880.HK' in _txt(os.path.join(repo, 'ops', 'tickers_hk.txt')), True)
+        hk = [r for r in read_csv(os.path.join(desk, 'watchlist_priceonly.csv'))[0] if r['ticker'] == '9880']
+        chk('홍콩 행은 HKG · HKG:9880 · HKD로 적힌다', [(r['exchange'], r['gf_symbol'], r['currency']) for r in hk], [('HKG', 'HKG:9880', 'HKD')])
+        d = argparse.Namespace(ticker='688521', name='VeriSilicon', name_ko='', basket='B1', note='')
+        log5 = []; add_priceonly(d, repo, desk, '2026-10-08', log5, 'SHA')
+        chk('상해 종목은 tickers_cn에 .SS로 들어간다', '688521.SS' in _txt(os.path.join(repo, 'ops', 'tickers_cn.txt')), True)
+        chk('홍콩·상해를 넣고 나서도 맞는다', check(repo, desk), True)
+        try:
+            add_priceonly(argparse.Namespace(ticker='300750', name='CATL', name_ko='', basket='', note=''), repo, desk, '2026-10-08', [], 'SHA')
+            chk('선전(300xxx) 코드는 상해로 받지 않는다', False, True)
+        except SystemExit:
+            chk('선전(300xxx) 코드는 상해로 받지 않는다', True, True)
         try:
             add_us(argparse.Namespace(ticker='X', name='', cik='', sector='', fye='12', filer='yes', note='', basket=''), repo, desk, '2026-09-26', [])
             chk('CIK 없는 미국 종목은 거부한다', False, True)
@@ -254,7 +300,7 @@ def self_test():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--exchange', choices=['US', 'TYO'])
+    ap.add_argument('--exchange', choices=['US', *PRICE_ONLY])
     ap.add_argument('--ticker'); ap.add_argument('--name'); ap.add_argument('--name-ko', dest='name_ko')
     ap.add_argument('--cik'); ap.add_argument('--sector'); ap.add_argument('--fye', default='12')
     ap.add_argument('--filer', default='yes', choices=['yes', 'no']); ap.add_argument('--basket'); ap.add_argument('--note')
@@ -275,7 +321,10 @@ def main():
     a.ticker = a.ticker.strip().upper()
     today = dt.date.today().isoformat()
     log = []
-    (add_us if a.exchange == 'US' else add_tyo)(a, repo, desk, today, log)
+    if a.exchange == 'US':
+        add_us(a, repo, desk, today, log)
+    else:
+        add_priceonly(a, repo, desk, today, log, a.exchange)
     print(f'■ {a.ticker} 편입 ({a.exchange}) — 레포 {repo}' + (f' · 06 {desk}' if desk else ' · 06 없음(레포만)'))
     print('\n'.join(log))
     ok = check(repo, desk)

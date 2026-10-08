@@ -52,7 +52,7 @@ KEYS = os.path.join(BASE, 'valuation_models', 'price_keys.json')
 ARCHIVE = os.path.join(BASE, 'watchlist_archive')
 
 # 통화별 허용 자릿수 — 엔/원은 정수 단위가 정상이고, 소수점이 붙어 있으면 단위를 의심해야 한다.
-CUR_HINT = {'KRW': '원', 'JPY': '엔', 'USD': '$'}
+CUR_HINT = {'KRW': '원', 'JPY': '엔', 'USD': '$', 'HKD': 'HK$', 'CNY': '위안'}
 
 
 def load_keys():
