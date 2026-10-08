@@ -11,17 +11,18 @@ chk('근거 빈칸 거부', diInvalid_({...props[0],evidence_path:''})!=='');
 chk('C: 경로 거부', diInvalid_({...props[0],evidence_path:'C:/x'})!=='');
 chk('kind 어휘 밖 거부', diInvalid_({...props[0],kind:'잡담'})!=='');
 let m=diMerge_([], props);
-chk('빈 탭 → 4행 추가', m.added===4 && m.grid.length===5 && m.grid[0].length===9);
+const N=props.length;
+chk('빈 탭 → 제안 행 전부 추가', m.added===N && m.grid.length===N+1 && m.grid[0].length===9);
 // 사람이 첫 행 승인 + 덧붙인 열 + 날짜값 셀
 const old=m.grid.map(r=>r.slice()); old[0].push('내메모'); for(let i=1;i<old.length;i++) old[i].push('');
 old[1][6]='승인'; old[1][9]='x'; old[2][0]=new Date('2026-10-08T00:00:00Z');
 let m2=diMerge_(old, props);
-chk('다시 새로고침 → 새 행 0 (날짜값 셀도 같은 열쇠)', m2.added===0 && m2.grid.length===5);
+chk('다시 새로고침 → 새 행 0 (날짜값 셀도 같은 열쇠)', m2.added===0 && m2.grid.length===N+1);
 chk('사람 열·덧붙인 열 보존', m2.grid[1][6]==='승인' && m2.grid[0][9]==='내메모' && m2.grid[1][9]==='x');
 let m3=diMerge_(old, props.concat([{...props[0],proposal:'새 제안'}]));
-chk('새 제안 1행만 아래에', m3.added===1 && m3.grid[5][4]==='새 제안' && m3.grid[5][6]==='');
+chk('새 제안 1행만 아래에', m3.added===1 && m3.grid[N+1][4]==='새 제안' && m3.grid[N+1][6]==='');
 const ex=diExportRows_(m2.grid,'2026-10-08');
-chk('내보내기 9열 · 4행', ex.rows.length===5 && ex.rows[0].length===9 && ex.rows[0].join()==='proposed_on,source,ticker,kind,proposal,evidence_path,decision,decided_on,note');
+chk('내보내기 9열 · 제안 행 수', ex.rows.length===N+1 && ex.rows[0].length===9 && ex.rows[0].join()==='proposed_on,source,ticker,kind,proposal,evidence_path,decision,decided_on,note');
 chk('decided_on 채움 1건(2행 8열)', ex.fill.length===1 && ex.fill[0].join()==='2,8,2026-10-08' && ex.rows[1][7]==='2026-10-08');
 chk('키 규칙 = python row_key', diKey_(props[0])===[props[0].proposed_on,props[0].source,props[0].kind,props[0].proposal].join('|'));
 const old2=m.grid.map(r=>r.slice()); old2[2][2]='8306';   // 탭에서 MUFG가 8306으로 바뀐 실제 첫 회차
