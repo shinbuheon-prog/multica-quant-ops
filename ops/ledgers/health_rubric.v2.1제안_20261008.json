@@ -1,0 +1,51 @@
+{
+ "_설명": "결정함 승인(2026-10-08, 건전성 v2 순현금 감점) 에 따른 health_rubric.json 개정 제안(v2.0 → v2.1). 세션은 원본을 고치지 않는다 — 아래 「선행 작업」이 레포에 들어간 뒤 사람이 06_데이터·대장/health_rubric.json 을 바꾼다.",
+ "decision_ref": {
+  "file": "ops/ledgers/decision_inbox.csv",
+  "proposed_on": "2026-10-08",
+  "source": "session",
+  "kind": "규칙",
+  "ticker": "",
+  "decision": "승인",
+  "decided_on": "2026-10-08"
+ },
+ "evidence": "ops/metrics/derived.csv AAPL 행(asof 2026-06-27: current_ratio 1.0033 · debt_to_equity 2.5646 · interest_coverage 39.37 · altman_z 13.52 · ocf_margin 0.3143) + ops/analysis/deep/AAPL_20261008_분석.md(순현금 62,173백만 USD)",
+ "target": {
+  "file": "06_데이터·대장/health_rubric.json",
+  "where": "items.레버리지 · version"
+ },
+ "before": {
+  "레버리지": {
+   "metric": "debt_to_equity",
+   "low": 0.5,
+   "high": 3.0,
+   "invert": true,
+   "points": 20
+  }
+ },
+ "after": {
+  "version": "v2.1",
+  "레버리지": {
+   "metric": "net_debt_to_ebitda",
+   "low": 1.0,
+   "high": 4.0,
+   "invert": true,
+   "points": 20,
+   "net_cash_full": true,
+   "읽는_법": "(총차입금 − 현금·단기투자)÷EBITDA TTM. 순현금(분자 ≤ 0)이면 만점 20점, 1.0배 이하 20점, 4.0배 이상 0점, 사이는 직선. EBITDA ≤ 0 이면 0점"
+  }
+ },
+ "선행_작업(Claude Code)": [
+  "수집: SEC companyfacts에서 차입금(LongTermDebt · LongTermDebtCurrent · CommercialPaper 등) · 현금(CashAndCashEquivalents · MarketableSecuritiesCurrent) · 감가상각(DepreciationDepletionAndAmortization) TTM을 읽어 derived.csv에 net_debt · ebitda_ttm · net_debt_to_ebitda 열 추가",
+  "tools/health_score.py item_points: invert 항목에서 「val < 0 → 0점(자본잠식)」 규칙이 순현금(음수)을 0점으로 만든다 — net_cash_full 이 참이면 음수를 만점으로 처리하는 분기 추가, self_test에 순현금 사례 추가",
+  "METRIC_TTM_INPUTS에 net_debt_to_ebitda 재료 등록(폴백 표시용)",
+  "은행 등 not_applicable 목록은 그대로"
+ ],
+ "AAPL_전후(손계산 · 같은 derived 값)": {
+  "v2.0": "유동성 3.4 · 레버리지 3.5 · 이자감당 20 · 지급능력 20 · 현금창출 20 = 66.9 (C)",
+  "v2.1": "유동성 3.4 · 레버리지 20(순현금) · 이자감당 20 · 지급능력 20 · 현금창출 20 = 83.4 (B)"
+ },
+ "범위_밖": "유동성(current_ratio 1.00 → 3.4점) 감점은 이번 승인 범위가 아니다. 순현금 기업의 유동성 항목도 바꿀지는 별도 결정함 제안으로 묻는다.",
+ "투자점수_영향": "없음 — health_rubric.json source 가 아직 v1(사람 점수)이다. v2.1은 시트에서 v1 옆에 나란히 보이는 값만 바뀐다. source 를 v2로 바꾸는 것은 별도 사람 결정.",
+ "적은이": "세션"
+}

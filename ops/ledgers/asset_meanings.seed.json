@@ -7316,6 +7316,28 @@
    "경로": "ops/analysis/deep/AAPL_20261008_분석.md",
    "적은날": "2026-10-08",
    "적은이": "세션"
+  },
+  {
+   "파일": "kill_rules.AAPL-K1제안_20261008.json",
+   "경로": "ops/ledgers/kill_rules.AAPL-K1제안_20261008.json",
+   "의미": "결정함 승인(2026-10-08)에 따른 kill_rules.json AAPL K1 개정 제안 — 「관세 환급 제외 총이익률 < 47%」를 보고 총이익률 < 48%로 근사(threshold 0.47→0.48, note 교체). 사람이 기기 원본 해당 행에 옮겨 적는다",
+   "아닌것": "kill_rules.json 자체가 아니다 — 원본·사본을 고치지 않는다. 사람 원문 source_text는 바꾸지 않는다",
+   "근거": "ops/ledgers/decision_inbox.csv AAPL 규칙 행(승인 2026-10-08) · ops/analysis/deep/AAPL_20261008_분석.md 4Q 가이던스 환급 약 1%p",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "health_rubric.v2.1제안_20261008.json",
+   "경로": "ops/ledgers/health_rubric.v2.1제안_20261008.json",
+   "의미": "결정함 승인(2026-10-08)에 따른 건전성 루브릭 v2.0→v2.1 개정 제안 — 레버리지 항목을 debt_to_equity에서 순차입/EBITDA(순현금 만점)로. 수집·health_score.py 선행 작업 목록과 AAPL 전후 손계산(66.9 C → 83.4 B) 포함",
+   "아닌것": "health_rubric.json 자체가 아니다 — 원본·사본을 고치지 않는다. source(v1/v2) 전환 제안이 아니다. 유동성 항목은 범위 밖",
+   "근거": "ops/ledgers/decision_inbox.csv 건전성 v2 규칙 행(승인 2026-10-08) · ops/metrics/derived.csv AAPL 행 · tools/health_score.py item_points",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
