@@ -23,5 +23,7 @@ chk('새 제안 1행만 아래에', m3.added===1 && m3.grid[5][4]==='새 제안'
 const ex=diExportRows_(m2.grid,'2026-10-08');
 chk('내보내기 9열 · 4행', ex.rows.length===5 && ex.rows[0].length===9 && ex.rows[0].join()==='proposed_on,source,ticker,kind,proposal,evidence_path,decision,decided_on,note');
 chk('decided_on 채움 1건(2행 8열)', ex.fill.length===1 && ex.fill[0].join()==='2,8,2026-10-08' && ex.rows[1][7]==='2026-10-08');
-chk('키 규칙 = python row_key', diKey_(props[0])===[props[0].proposed_on,props[0].source,props[0].ticker,props[0].kind,props[0].proposal].join('|'));
+chk('키 규칙 = python row_key', diKey_(props[0])===[props[0].proposed_on,props[0].source,props[0].kind,props[0].proposal].join('|'));
+const old2=m.grid.map(r=>r.slice()); old2[2][2]='8306';   // 탭에서 MUFG가 8306으로 바뀐 실제 첫 회차
+chk('티커가 바뀌어도 같은 행 — 새 행 0', diMerge_(old2, props).added===0);
 console.log(`ok ${ok} ng ${ng}`); process.exit(ng?1:0);

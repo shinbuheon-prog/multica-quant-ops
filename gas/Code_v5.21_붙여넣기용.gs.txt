@@ -24,7 +24,7 @@ var DECISION_INBOX = {
   EXPORT_NAME: 'decision_inbox.csv', EXPORT_FILE_ID: '',
   COLS: ['proposed_on', 'source', 'ticker', 'kind', 'proposal', 'evidence_path'],
   HUMAN: ['decision', 'decided_on', 'note'],            // 사람이 적는 열 — 새로고침이 지우지 않는다
-  KEY: ['proposed_on', 'source', 'ticker', 'kind', 'proposal'],   // tools/decision_inbox.py row_key 와 같은 규칙
+  KEY: ['proposed_on', 'source', 'kind', 'proposal'],   // tools/decision_inbox.py row_key 와 같은 규칙 · ticker는 뺀다(v5.21.1 — 탭에서 MUFG가 8306으로 바뀌어도 같은 행)
   SOURCES: ['self-diagnosis', 'street-check', 'valuation-checker', 'red-team', 'session'],
   KINDS: ['결함', '규칙', '편입', '확인요청', '삭제제안'],
   DECISIONS: ['승인', '기각', '보류'],

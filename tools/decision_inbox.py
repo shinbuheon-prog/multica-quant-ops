@@ -49,8 +49,12 @@ PROPOSAL_MAX = 300
 
 
 def row_key(r: dict) -> str:
-    """시트가 「이미 있는 행」을 가리는 열쇠 — GAS diKey_와 같은 규칙."""
-    return "|".join((r.get(c) or "").strip() for c in ("proposed_on", "source", "ticker", "kind", "proposal"))
+    """시트가 「이미 있는 행」을 가리는 열쇠 — GAS diKey_와 같은 규칙.
+
+    ticker는 넣지 않는다(2026-10-08 첫 회차: 탭에서 MUFG가 8306으로 바뀌어 내보내졌다 — 티커 표기가 바뀌어도
+    같은 제안이면 같은 행이다). 같은 날 같은 출처의 같은 문장은 티커가 달라도 한 제안으로 본다 — 제안 문장에 티커를 넣는다.
+    """
+    return "|".join((r.get(c) or "").strip() for c in ("proposed_on", "source", "kind", "proposal"))
 
 
 def _read(path: Path) -> tuple[list[str], list[dict]]:
