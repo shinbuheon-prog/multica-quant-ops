@@ -7338,6 +7338,39 @@
    "소유자": "세션",
    "적은날": "2026-10-08",
    "적은이": "세션"
+  },
+  {
+   "파일": "Code_v5.22_붙여넣기용.gs.txt",
+   "경로": "gas/Code_v5.22_붙여넣기용.gs.txt",
+   "의미": "시트 스크립트 맨 끝에 붙이는 v5.22 패치 — 최신 자기진단 보고(ops/analysis/self_diagnosis_<날짜>.md)·같은 날 결정함 제안·local_change_events.csv를 PAT로 읽어 Drive 고정 이름(self_diagnosis_latest.md 등)으로 복사(mirrorSelfDiagnosis_). runAll 재정의 · 금 10시/월 06시 트리거 설치 함수 포함",
+   "아닌것": "보고를 만들거나 해석하지 않는다 — 복사만. 예약 작업이 비공개 레포를 못 읽어서 둔 다리다",
+   "근거": "파일 머리 주석 · 주간점검 예약 지침의 2026-09-19 실측(clone·API 실패) · tests/gas_self_diag_mirror_check.js",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "파일": "gas_self_diag_mirror_check.js",
+   "경로": "tests/gas_self_diag_mirror_check.js",
+   "의미": "GAS v5.22 순수 함수(sdPickLatest_ · sdBanner_ · sdProposedName_)를 node로 검사하는 하네스 — 실제 ops/analysis 목록에서 최신 보고를 찾는지도 본다",
+   "아닌것": "Drive·GitHub를 부르지 않는다",
+   "근거": "tests/test_gas_self_diag_mirror.py가 호출",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "파일": "test_gas_self_diag_mirror.py",
+   "경로": "tests/test_gas_self_diag_mirror.py",
+   "의미": "GAS v5.22 시험 — node 하네스 실행, runAll 재정의가 v5.21 단계를 하나도 빼지 않고 mirror 한 줄만 더하는지",
+   "아닌것": "Apps Script 실행 환경을 흉내 내지 않는다(순수 함수와 소스 대조만)",
+   "근거": "파일 docstring",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
