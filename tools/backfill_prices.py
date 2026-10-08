@@ -246,7 +246,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return self_test()
 
-    files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt"]
+    files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt",
+                                  "ops/tickers_kr.txt", "ops/tickers_us_po.txt"]
     symbols: list[str] = []
     for name in files:
         path = Path(name)

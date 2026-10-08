@@ -108,6 +108,32 @@ jobs:
             --currency CNY \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::Shanghai step failed -- previous rows carried forward"
 
+      # 2026-10-08: Korea (KOSPI .KS / KOSDAQ .KQ, KRW) and the US price-only watchlist
+      # (no suffix, USD — tickers outside the SEC-scored universe above) via Yahoo.
+      # Same contract as Tokyo: one file per currency, never fails the job. These had
+      # no collection list at all before, so their daily price was always empty.
+      - name: Run daily price refresh (Korea, Yahoo)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers_kr.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency KRW \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::Korea step failed -- previous rows carried forward"
+
+      - name: Run daily price refresh (US price-only, Yahoo)
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers_us_po.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency USD \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::US price-only step failed -- previous rows carried forward"
+
       - name: Commit updated prices
         run: |
           git config user.name "github-actions[bot]"
