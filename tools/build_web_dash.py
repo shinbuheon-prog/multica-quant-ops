@@ -62,11 +62,13 @@ import html
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -188,6 +190,18 @@ MARKET_NAMES = {"TYO": "일본·도쿄", "HKG": "홍콩", "SHA": "중국·상해
 PO_COLS = ["티커", "종목명", "시장", "통화", "종가", "가격일", "50일선%", "200일선%", "52주낙폭%", "바구니", "심층분석일"]
 PO_CORE = set(PO_COLS)
 MA_SHORT, MA_LONG, DRAWDOWN_DAYS, DRAWDOWN_MIN_OBS = 50, 200, 365, 120
+
+# ── 종목 상세 (W2-1 · 2026-10-08) ─────────────────────────────────────────────
+# 종목 탭의 티커를 누르면 열리는 상세 — 새 탭이 아니라 대화상자다(로드맵 §7 「탭 추가 금지」).
+# 이미 레포에 있는 근거만 모은다: 킬 기준 · 건전성 v2 · 사업질 · 심층분석 · 월가 대조 · 공시 원문.
+# 상세 입력은 전부 선택이다 — 없거나 못 읽으면 그 절이 「없음」이고 빌드는 성공한다.
+DETAIL_FILES = {
+    "ir": "ops/ir/ir_index.csv",
+    "quality_approved": "ops/ledgers/quality_approved.csv",
+    "quality_dir": "ops/analysis/quality",
+    "street_dir": "ops/analysis/street",
+    "deep_dir": "ops/analysis/deep",
+}
 
 # 관문 도구(roadmap_gate)가 읽는 파일 — 없으면 그 관문이 「미측정」이 된다. input_sha에도 들어간다.
 GATE_FILES = ["ops/ledgers/loop_health.json", "ops/ledgers/routines.json",
@@ -534,6 +548,68 @@ def priceonly_rows(opt: dict[str, Input | None], prices: dict[str, Input | None]
                 if len(window) >= DRAWDOWN_MIN_OBS:
                     row["52주낙폭%"] = _pct(close, max(window + [close]))
         out.append(row)
+    return out
+
+
+def _soft_csv(path: Path) -> list[dict] | None:
+    """상세용 CSV — 없거나 못 읽으면 None. 사람 도구가 CP949로 저장한 전례가 있어 그것도 읽는다."""
+    if not path.is_file():
+        return None
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return None
+    rows = list(csv.DictReader(io.StringIO(text, newline="")))
+    return [{(k or "").strip(): (v or "") for k, v in r.items()} for r in rows]
+
+
+def repo_web(root: Path) -> str | None:
+    """레포의 GitHub 주소 — 상세의 파일 링크가 쓴다. Actions에서는 GITHUB_REPOSITORY, 아니면 origin."""
+    slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not slug:
+        try:
+            url = subprocess.run(["git", "-C", str(root), "remote", "get-url", "origin"], capture_output=True,
+                                 text=True, timeout=10, check=False).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            url = ""
+        mo = re.search(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?$", url)
+        slug = mo.group(1) if mo else ""
+    return f"https://github.com/{slug}" if re.fullmatch(r"[\w.-]+/[\w.-]+", slug) else None
+
+
+def load_details(root: Path) -> dict:
+    """상세 근거를 티커별로 모은다. 키마다 「못 읽음」은 None, 「읽었는데 그 티커 행이 없음」은 빈 목록."""
+    out: dict = {"ir": {}, "quality_approved": {}, "quality_draft": {}, "street": {}, "deep_files": set(),
+                 "present": {}}
+    ir = _soft_csv(root / DETAIL_FILES["ir"])
+    out["present"]["ir"] = ir is not None
+    for r in ir or []:
+        out["ir"].setdefault(r.get("ticker", "").strip(), []).append(r)
+    qa = _soft_csv(root / DETAIL_FILES["quality_approved"])
+    out["present"]["quality_approved"] = qa is not None
+    for r in qa or []:
+        out["quality_approved"].setdefault(r.get("ticker", "").strip(), []).append(r)
+    qd = root / DETAIL_FILES["quality_dir"]
+    out["present"]["quality_draft"] = qd.is_dir()
+    for p in sorted(qd.glob("*.json")) if qd.is_dir() else []:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(d, dict):
+            out["quality_draft"][str(d.get("ticker") or p.stem).strip()] = dict(d, _path=p.relative_to(root).as_posix())
+    sd = root / DETAIL_FILES["street_dir"]
+    out["present"]["street"] = sd.is_dir()
+    for p in sorted(sd.glob("*.csv")) if sd.is_dir() else []:
+        for r in _soft_csv(p) or []:
+            out["street"].setdefault(r.get("ticker", "").strip(), []).append(dict(r, _path=p.relative_to(root).as_posix()))
+    dd = root / DETAIL_FILES["deep_dir"]
+    out["deep_files"] = {p.name for p in dd.glob("*") if p.is_file()} if dd.is_dir() else set()
     return out
 
 
@@ -902,6 +978,9 @@ def render_overview(got, opt, why, m, gates, gate_asof, warnings, today) -> str:
         tile("파이프라인 OK", "pipeline.ok", m, " · ".join(measure_span(f"pipeline.{k}", m, k)
                                                           for k in ("ng", "died", "ran", "skipped", "steps"))),
         tile("루틴", "routine.n", m, routine_sub),
+        *[tile(f"관문 {s - 1}→{s} 통과", f"gate.s{s}.pass", m,
+               f'전체 {measure_span(f"gate.s{s}.n", m, "")}개 중 · 미측정은 통과 아님')
+          for s in sorted({g["stage"] for g in gates}) if s >= 1],
     ])
     gate_tr = "".join(
         f'<tr class="v-{esc(g["verdict"])}"><td>{g["stage"] - 1}→{g["stage"]}</td><td>{esc(g["label"])}</td>'
@@ -1028,6 +1107,8 @@ def render_priceonly(rows: list[dict] | None, prices: dict[str, Input | None], w
             return f'{esc(v)} <span class="age">{age_text(d, today)}</span>{badge}'
         if c == "심층분석일":
             return human_age_cell(v, today)
+        if c == "티커":
+            return tk_cell(v)
         return esc(v) if v != "" else "—"
 
     n = len({r["티커"] for r in rows})
@@ -1037,7 +1118,134 @@ def render_priceonly(rows: list[dict] | None, prices: dict[str, Input | None], w
             f'<div class="scroll" id="priceonly-table">{table(rows, PO_COLS, core=PO_CORE, row_attrs=attrs, cell=cell)}</div>')
 
 
-def render_stocks(got, today, priceonly: str = "") -> str:
+def _link(web: str | None, rel: str, label: str) -> str:
+    """레포 파일 링크. 주소를 모르면 경로만 글자로 — 지어낸 주소를 만들지 않는다."""
+    if not web:
+        return f"<code>{esc(rel)}</code>"
+    return (f'<a href="{esc(web)}/blob/main/{esc(urllib.parse.quote(rel))}" target="_blank" rel="noopener">'
+            f"{esc(label)}</a>")
+
+
+def _ext(url: str, label: str) -> str:
+    u = (url or "").strip()
+    return f'<a href="{esc(u)}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>' if u.startswith("https://") else esc(label)
+
+
+def _sec(title: str, src: str, body: str, n: int | None) -> str:
+    count = "" if n is None else f' <span class="muted">· {n}건</span>'
+    inner = body if body else '<p class="muted d-none">이 종목 행 없음</p>'
+    return f'<section class="d-sec"><h4>{esc(title)}{count}</h4><p class="d-src">{src}</p>{inner}</section>'
+
+
+def _mini(rows: list[list[str]], head: list[str]) -> str:
+    th = "".join(f"<th>{esc(h)}</th>" for h in head)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<div class="scroll"><table class="mini"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def detail_counts(t: str, got, opt, det) -> dict[str, int | None]:
+    """상세 각 절의 행 수 — 화면과 data/detail.json이 같은 값을 쓴다. 입력이 없으면 None."""
+    di = opt.get("deep_index")
+    return {
+        "kill": sum(1 for r in got["kill_status"].rows if r["ticker"] == t),
+        "health": sum(1 for r in got["health"].rows if r["ticker"] == t),
+        "quality": (len(det["quality_approved"].get(t, [])) + (1 if t in det["quality_draft"] else 0))
+        if (det["present"]["quality_approved"] or det["present"]["quality_draft"]) else None,
+        "deep": sum(1 for r in di.rows if r.get("ticker", "").strip() == t) if di is not None else None,
+        "street": len(det["street"].get(t, [])) if det["present"]["street"] else None,
+        "ir": len(det["ir"].get(t, [])) if det["present"]["ir"] else None,
+    }
+
+
+def render_detail(t: str, head: dict, got, opt, det, web: str | None, today: date) -> str:
+    """한 종목의 상세(템플릿 안에 숨겨 두고 대화상자가 꺼내 보인다)."""
+    n = detail_counts(t, got, opt, det)
+    facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in head.items() if v not in ("", None))
+    kill = [r for r in got["kill_status"].rows if r["ticker"] == t]
+    secs = [_sec("킬 기준", f'<code>{esc(got["kill_status"].path)}</code> · 계산(kill_check.py) · '
+                 f'{esc(KILL_DATE_NOTE)}',
+                 _mini([[esc(r["id"]), esc(r["kind"]), esc(r["status"]), esc(r.get("metric", "")),
+                         esc(r.get("detail", ""))] for r in kill], ["id", "종류", "상태", "지표", "값"]) if kill else "",
+                 n["kill"])]
+    hr = [r for r in got["health"].rows if r["ticker"] == t]
+    secs.append(_sec("건전성 v2 근거", f'<code>{esc(got["health"].path)}</code> · 계산(health_score.py) · asof는 재무 기준일',
+                     _mini([[esc(r["grade_v2"]), esc(r["health_v2"]), esc(r["asof"]), esc(r.get("n_items", "")),
+                             esc(r.get("basis", "")), esc(r.get("note", ""))] for r in hr],
+                           ["등급", "점수", "재무 기준일", "항목", "근거", "메모"]) if hr else "", n["health"]))
+    qa, qd = det["quality_approved"].get(t, []), det["quality_draft"].get(t)
+    qbody = ""
+    if qa:
+        qbody += _mini([[esc(r.get("quality", "")), human_age_cell(r.get("approved_on", ""), today),
+                         esc(r.get("axes", "")), esc(r.get("verdict", ""))] for r in qa],
+                       ["사업질", "승인일", "6축", "판정"])
+    if qd:
+        qbody += (f'<p class="d-note">초안 · {esc(qd.get("status", ""))} · {esc(qd.get("drafted_on", ""))} — '
+                  f'{esc(str(qd.get("summary", ""))[:400])} · {_link(web, qd["_path"], "초안 파일")}</p>')
+    secs.append(_sec("사업질", f'<code>{esc(DETAIL_FILES["quality_approved"])}</code>(사람 승인) · '
+                     f'<code>{esc(DETAIL_FILES["quality_dir"])}/</code>(초안 — 점수 아님)', qbody, n["quality"]))
+    di = opt.get("deep_index")
+    deep = [r for r in di.rows if r.get("ticker", "").strip() == t] if di is not None else []
+    drows = []
+    for r in deep:
+        f = (r.get("file") or "").strip()
+        fl = (_link(web, f'{DETAIL_FILES["deep_dir"]}/{f}', f) if f in det["deep_files"]
+              else (f'{esc(f)} <span class="muted">(레포에 없음 — 기기 보관)</span>' if f else "—"))
+        drows.append([human_age_cell(r.get("analyzed_on", ""), today), esc(r.get("skill_score", "")),
+                      esc(r.get("skill_verdict", "")), fl, esc(r.get("note", ""))])
+    secs.append(_sec("심층분석", f'<code>{esc(OPTIONAL_INPUTS["deep_index"]["path"])}</code>({COPY_NOTE}) · 보고서는 '
+                     f'<code>{esc(DETAIL_FILES["deep_dir"])}/</code>',
+                     _mini(drows, ["분석일", "스킬점수", "판정", "보고서", "메모"]) if drows else "", n["deep"]))
+    st = det["street"].get(t, [])
+    secs.append(_sec("월가 대조 스냅샷", f'<code>{esc(DETAIL_FILES["street_dir"])}/</code> · 수집(세션 검색 스냅샷 · 등급은 출처 신뢰도)',
+                     _mini([[esc(r.get("collected_on", "")), esc(r.get("kind", "")), esc(r.get("source_name", "")),
+                             esc(r.get("item_date", "")), _ext(r.get("source_url", ""), r.get("item", "")),
+                             esc(f'{r.get("value", "")} {r.get("unit", "")}'.strip()), esc(r.get("source_grade", ""))]
+                            for r in st], ["수집일", "종류", "출처", "날짜", "항목", "값", "등급"]) if st else "",
+                     n["street"]))
+    ir = det["ir"].get(t, [])
+    irows = []
+    for r in ir:
+        f = (r.get("file") or "").strip()
+        doc = _link(web, f"ops/ir/{f}", f) if f else f'<span class="muted">{esc(r.get("status", ""))}</span>'
+        irows.append([esc(r.get("doc_type", "")), esc(r.get("period", "")), esc(r.get("filed", "")), doc,
+                      _ext(r.get("source_url", ""), "원천"), esc(r.get("fetched_on", ""))])
+    secs.append(_sec("공시 원문", f'<code>{esc(DETAIL_FILES["ir"])}</code> · 수집(collect-ir) · 원문은 .txt.gz',
+                     _mini(irows, ["종류", "기간", "제출일", "파일", "원천", "받은 날"]) if irows else "", n["ir"]))
+    return (f'<template id="d-{esc(t)}"><article class="detail"><header class="d-head"><h3>{esc(t)} '
+            f'<span class="muted">{esc(head.get("종목명", ""))}</span></h3><dl class="d-facts">{facts}</dl></header>'
+            + "".join(secs) + "</article></template>")
+
+
+def render_details(got, opt, det, po_rows, web, today) -> tuple[str, dict]:
+    """종목 탭 두 표의 모든 티커 상세 + data/detail.json용 행 수."""
+    out, counts = [], {}
+    for r in got["sheet_export"].rows:
+        t = r["티커"]
+        head = {"종목명": r.get("종목명", ""), "구분": "SEC 채점", "섹터": esc(r.get("섹터", "")),
+                "기준종가": esc(r.get("기준종가", "")), "가격일": esc(r.get("가격일", "")),
+                "판정": esc(r.get("판정", "")), "투자점수": esc(r.get("투자점수", "")),
+                "채점일": human_age_cell(r.get("채점일", ""), today), "건전성v2": esc(r.get("건전성v2등급", "")),
+                "킬상태": esc(r.get("킬상태", "")), "코어상태": esc(r.get("코어상태", ""))}
+        out.append(render_detail(t, head, got, opt, det, web, today))
+        counts[t] = detail_counts(t, got, opt, det)
+    for r in po_rows or []:
+        t = r["티커"]
+        if t in counts:
+            continue
+        head = {"종목명": r["종목명"], "구분": "가격전용", "시장": esc(r["시장"]),
+                "종가": esc(f'{r["종가"]} {r["통화"]}'.strip()), "가격일": esc(r["가격일"]),
+                "바구니": esc(r["바구니"])}
+        out.append(render_detail(t, head, got, opt, det, web, today))
+        counts[t] = detail_counts(t, got, opt, det)
+    return "".join(out), counts
+
+
+def tk_cell(t: str) -> str:
+    """티커 칸 — 누르면 상세가 열린다. 정렬·검색은 글자(data-v)로 그대로 된다."""
+    return f'<button type="button" class="tk" data-t="{esc(t)}" aria-haspopup="dialog">{esc(t)}</button>'
+
+
+def render_stocks(got, today, priceonly: str = "", details: str = "") -> str:
     sx = got["sheet_export"]
     cols = sx.header
 
@@ -1045,6 +1253,8 @@ def render_stocks(got, today, priceonly: str = "") -> str:
         v = r.get(c, "")
         if c == "채점일":
             return human_age_cell(v, today)
+        if c == "티커" and details:
+            return tk_cell(v)
         return esc(v)
 
     unclassified = [c for c in cols if column_kind(c) == UNCLASSIFIED]
@@ -1058,6 +1268,7 @@ def render_stocks(got, today, priceonly: str = "") -> str:
         ncols=str(len(cols)), unclassified=note,
         table=table(sx.rows, cols, core=set(STOCK_CORE), cell=cell),
         priceonly=priceonly,
+        details=details,
     )
 
 
@@ -1093,7 +1304,10 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     """입력 **내용만**으로 만든 해시. 빌드 시각 · 커밋 SHA는 섞지 않는다 — 같은 입력이면 같은 값(§17 ⑦)."""
     h = hashlib.sha256()
     parts = {inp.path: inp.sha256 for inp in got.values()}
-    for rel in GATE_FILES + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())]:
+    detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
+        p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
+        for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
+    for rel in GATE_FILES + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1143,6 +1357,10 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     if po_rows is not None:
         m["priceonly.rows"] = len({r["티커"] for r in po_rows})
     gates, gate_asof = gate_rows(root)
+    for g in gates:   # 관문 타일 — 단계별 통과 수(미측정 · 측정불가는 통과가 아니다)
+        m[f"gate.s{g['stage']}.n"] = m.get(f"gate.s{g['stage']}.n", 0) + 1
+        m[f"gate.s{g['stage']}.pass"] = m.get(f"gate.s{g['stage']}.pass", 0) + (g["verdict"] == "통과")
+    det = load_details(root)
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1181,10 +1399,11 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     meta["built_at"] = now.isoformat(timespec="seconds")
     meta["git_sha"] = git_sha(root)
 
+    detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
         "queue": render_queue(got, today),
-        "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today)),
+        "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
         "ops": render_ops(got, m, today),
     }
     nav = "".join(
@@ -1216,6 +1435,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                             "columns": {c: column_kind(c) for c in PO_COLS},
                             "rows": [{c: r[c] for c in PO_COLS} | {"stale": r["_stale"]} for r in po_rows]}},
         "ops.json": {"loop_health": got["loop_health"].data, "run_summary": got["run_summary"].data},
+        "detail.json": {"present": det["present"], "counts": detail_counts_by},
     }
     outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}
     outputs.update({f"data/{k}": dumps(v) for k, v in snapshots.items()})

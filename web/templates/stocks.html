@@ -12,3 +12,8 @@
 </div>
 <div class="scroll" id="stocks-table">{{table}}</div>
 {{priceonly}}
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="d-bar"><span id="detail-title">종목 상세</span><span class="muted">레포 근거만 · 매매 신호 아님</span><button type="button" id="detail-close" aria-label="닫기">닫기</button></div>
+  <div id="detail-body"></div>
+</dialog>
+<div id="details" hidden>{{details}}</div>

@@ -980,3 +980,104 @@ def test_input_sha_covers_price_inputs(fixture_root):
     p = fixture_root / bw.PRICE_INPUTS["daily_prices"]["path"]
     p.write_text(raw(p).replace("300.0000", "301.0000"), encoding="utf-8-sig", newline="")
     assert bw.build(fixture_root, None, DAY)["input_sha"] != before
+
+
+# ⑭ ──────────────────────────────────────────────────────────────────────
+# (W2-1, 2026-10-08) 종목 상세 — 티커를 누르면 대화상자(새 탭 아님). 레포에 이미 있는 근거만 모은다.
+#   · 두 표의 모든 티커에 버튼과 상세 템플릿이 있다 · 절마다 행 수는 입력을 따로 읽어 센 값과 같다
+#   · 심층분석 보고서가 레포에 있으면 GitHub 링크, 없으면 「레포에 없음」 글자 — 지어낸 주소가 없다
+#   · 상세 입력이 없어도 빌드는 성공 · 사람 문장은 이스케이프 · 관문 타일은 관문 표와 같은 수
+def _detail(out: Path) -> dict:
+    return json.loads((out / "data" / "detail.json").read_text(encoding="utf-8"))
+
+
+def _tpl(html: str, t: str) -> str:
+    mo = re.search(rf'<template id="d-{re.escape(t)}">(.*?)</template>', html, re.DOTALL)
+    assert mo, t
+    return mo.group(1)
+
+
+def test_every_ticker_has_button_and_detail_real(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    sx = {r["티커"] for r in read_csv(REPO / bw.INPUTS["sheet_export"]["path"])}
+    po = {r["ticker"] for r in read_csv(REPO / bw.OPTIONAL_INPUTS["priceonly"]["path"])}
+    assert set(_detail(out)["counts"]) == sx | po
+    for t in sx | po:
+        assert f'data-t="{t}"' in html
+        _tpl(html, t)
+    assert [k for k, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]      # 새 탭 없음
+    assert '<dialog id="detail"' in html
+
+
+def test_detail_counts_match_inputs_read_separately_real(real_build):
+    out, _ = real_build
+    counts = _detail(out)["counts"]
+    kill = Counter(r["ticker"] for r in read_csv(REPO / bw.INPUTS["kill_status"]["path"]))
+    ir = Counter(r["ticker"] for r in read_csv(REPO / bw.DETAIL_FILES["ir"]))
+    deep = Counter(r["ticker"] for r in read_csv(REPO / bw.OPTIONAL_INPUTS["deep_index"]["path"]))
+    street: Counter = Counter()
+    for p in (REPO / bw.DETAIL_FILES["street_dir"]).glob("*.csv"):
+        street.update(r["ticker"] for r in read_csv(p))
+    for t, c in counts.items():
+        assert c["kill"] == kill[t] and c["ir"] == ir[t] and c["deep"] == deep[t] and c["street"] == street[t], t
+
+
+def test_deep_report_link_opens_a_repo_file_real(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    hrefs = re.findall(r'href="https://github\.com/[^/"]+/[^/"]+/blob/main/(ops/analysis/deep/[^"]+)"', html)
+    assert hrefs, "레포에 있는 심층분석 보고서 링크가 하나는 있어야 한다"
+    from urllib.parse import unquote
+    for h in hrefs:
+        assert (REPO / unquote(h)).is_file(), h
+    rows = read_csv(REPO / bw.OPTIONAL_INPUTS["deep_index"]["path"])
+    missing = [r for r in rows if r["file"] and not (REPO / bw.DETAIL_FILES["deep_dir"] / r["file"]).is_file()]
+    for r in missing:   # 레포에 없는 보고서는 링크가 아니라 글자
+        assert "레포에 없음" in _tpl(html, r["ticker"])
+
+
+def test_detail_without_inputs_builds_and_says_none(fixture_root, tmp_path):
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    d = _detail(tmp_path / "d")
+    assert d["present"] == {"ir": False, "quality_approved": False, "quality_draft": False, "street": False}
+    assert d["counts"]["AAA"]["ir"] is None and d["counts"]["AAA"]["kill"] == 2
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "이 종목 행 없음" in _tpl(html, "CCC") and meta["universe_n"] == 3
+
+
+def test_detail_escapes_human_text_and_no_link_without_repo_web(fixture_root, tmp_path, monkeypatch):
+    p = fixture_root / bw.OPTIONAL_INPUTS["deep_index"]["path"]
+    p.write_text("ticker,analyzed_on,file,note\r\nAAA,2026-09-30,AAA_분석.md,<script>x</script>\r\n",
+                 encoding="utf-8-sig", newline="")
+    (fixture_root / bw.DETAIL_FILES["deep_dir"]).mkdir(parents=True)
+    (fixture_root / bw.DETAIL_FILES["deep_dir"] / "AAA_분석.md").write_text("# 합성\n", encoding="utf-8")
+    monkeypatch.setattr(bw, "repo_web", lambda root: None)
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    t = _tpl((tmp_path / "d" / "index.html").read_text(encoding="utf-8"), "AAA")
+    assert "<script>x" not in t and "&lt;script&gt;" in t
+    assert "github.com" not in t and "<code>ops/analysis/deep/AAA_분석.md</code>" in t
+
+
+def test_repo_web_reads_actions_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo-x")
+    assert bw.repo_web(tmp_path) == "https://github.com/owner/repo-x"
+    monkeypatch.setenv("GITHUB_REPOSITORY", "not a slug; rm")
+    assert bw.repo_web(tmp_path) is None or bw.repo_web(tmp_path).startswith("https://github.com/")
+
+
+def test_gate_tiles_match_gate_table_real(real_build):
+    out, meta = real_build
+    gates = json.loads((out / "data" / "overview.json").read_text(encoding="utf-8"))["gates"]
+    for s in {g["stage"] for g in gates}:
+        assert meta["measures"][f"gate.s{s}.n"] == sum(1 for g in gates if g["stage"] == s)
+        assert meta["measures"][f"gate.s{s}.pass"] == sum(1 for g in gates if g["stage"] == s and g["verdict"] == "통과")
+    shown = measures_in((out / "index.html").read_text(encoding="utf-8"))
+    assert all(shown[f"gate.s{s}.pass"] == meta["measures"][f"gate.s{s}.pass"] for s in {g["stage"] for g in gates} if s >= 1)
+
+
+def test_input_sha_covers_detail_files(fixture_root):
+    before = bw.build(fixture_root, None, DAY)["input_sha"]
+    (fixture_root / bw.DETAIL_FILES["street_dir"]).mkdir(parents=True)
+    (fixture_root / bw.DETAIL_FILES["street_dir"] / "AAA_20260930.csv").write_text("ticker\r\nAAA\r\n", encoding="utf-8")
+    assert bw.build(fixture_root, None, DAY)["input_sha"] != before
