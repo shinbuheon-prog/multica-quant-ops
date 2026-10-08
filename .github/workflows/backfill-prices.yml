@@ -1,4 +1,4 @@
-# 장기 가격 이력 백필 — 1500일 본 실행은 손으로, 30일 증분은 매주 자동 (2026-09-18 신설 · 2026-10-05 증분 추가)
+# 장기 가격 이력 백필 — 손으로 돌리는 전체 백필 (2026-09-18 신설 · 10-05 증분 추가 · 10-08 증분은 Run pipeline 안으로 옮김)
 #
 # 왜 있나
 # -------
@@ -8,7 +8,7 @@
 # 한 줄씩 — 2026-09-18 실측으로 `prices_av_backup.csv`의 종목당 관측치 중앙값은 2일).
 #
 # 이 워크플로는 그 한 번을 메운다. 날마다 도는 워크플로는 **건드리지 않는다** — 출력
-# 파일이 다르다(`prices_long_history.csv`). 본 실행(전체 이력)은 손으로만 하고, 증분은 아래 schedule이 맡는다.
+# 파일이 다르다(`prices_long_history.csv`). 본 실행(전체 이력)은 손으로만 하고, 매주 증분은 run-pipeline.yml이 맡는다.
 #
 # Yahoo는 공식 API가 아니다(레포의 providers/yahoo.py 머리말 참고). 종목 하나가 실패해도
 # 나머지는 저장되고, 스크립트가 실패 종목을 목록으로 보고한다.
@@ -22,10 +22,10 @@
 name: Backfill long price history
 
 on:
-  # 매주 증분 — Run pipeline(목 22:00 UTC)이 읽는 시세 이력이 7일 넘게 낡으면 s2가 종목을 횡단면에서 뺀다(2026-10-05).
-  # 추가 전용·중복 거부라 최근 30거래일만 다시 받아도 안전하다. 이 줄이 없으면 이력은 손으로만 갱신된다.
-  schedule:
-    - cron: "0 20 * * 4"        # 목요일 20:00 UTC — Run pipeline(22:00)보다 앞
+  # ★ 2026-10-08 PX-FEED — 매주 증분(목 20:00 예약, 10-05 추가)은 Run pipeline 안으로 옮겼다.
+  #   두 예약 사이 순서가 보장되지 않았고(예약 실행은 몇 시간씩 늦는다), 파이프라인은 시작할 때 checkout한
+  #   이력만 본다. 이제 run-pipeline.yml의 「장기 시세 증분」 단계가 같은 도구(--days 30)로 받고 산출물과 함께
+  #   커밋한다. 이 워크플로는 손으로 돌리는 smoke·full만 남는다 — 예약을 되살리면 같은 파일을 두 곳이 쓴다.
   workflow_dispatch:
     inputs:
       mode:
@@ -75,7 +75,7 @@ jobs:
             --dry-run
 
       - name: Backfill (all tickers)
-        if: github.event_name == 'schedule' || inputs.mode == 'full'
+        if: inputs.mode == 'full'
         run: |
           python3 tools/backfill_prices.py \
             --tickers-file ops/tickers.txt \
@@ -91,7 +91,7 @@ jobs:
       # `git diff`(작업트리↔인덱스)는 추적되지 않는 새 파일을 아예 보지 않으므로,
       # 첫 실행에서 "바뀐 것이 없다"고 판단해 파일을 버리고 끝나 버린다.
       - name: Commit history
-        if: github.event_name == 'schedule' || inputs.mode == 'full'
+        if: inputs.mode == 'full'
         run: |
           if [ ! -f ops/prices/prices_long_history.csv ]; then
             echo "::warning::이력 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."
