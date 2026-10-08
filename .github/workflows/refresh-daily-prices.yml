@@ -6,7 +6,11 @@ name: Refresh daily prices
 # a batch refresh of every ticker in ops/tickers.txt, committed straight
 # back to the repo as ops/prices/daily_prices.csv.
 #
-# Provider: Alpha Vantage (docs/FUNDAMENTALS_INTEGRATION.md 9-9, 9-10, 9-11, 9-12).
+# Provider (2026-10-08~): Yahoo for the whole US list, Alpha Vantage only as a
+# backup for tickers Yahoo missed (--only-stale) -- see the US steps below.
+# The history below explains why Alpha Vantage was the primary until then.
+#
+# Provider (until 2026-10-08): Alpha Vantage (docs/FUNDAMENTALS_INTEGRATION.md 9-9, 9-10, 9-11, 9-12).
 # Stooq was the original choice because it needed no key, but by 2026-09 it
 # requires passing a JavaScript proof-of-work challenge that only a real
 # browser can complete -- this project does not automate bot-detection
@@ -51,7 +55,28 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run daily price refresh (US, Alpha Vantage)
+      # ★ 2026-10-08 — 미국 70종목의 주 출처를 Yahoo로, Alpha Vantage는 예비로 돌렸다.
+      #   AV 무료 한도(하루 20종목 순환) 때문에 평소에도 70종목 중 20종목만 당일 값이고 50종목은
+      #   1~3영업일 묵은 종가였다(10-01~10-07 매일 같은 분포). 10-07에는 AV가 첫 호출부터 한도로
+      #   거절해 FORM~LHX가 10-01 값에 머물렀다. 검수: AV·Yahoo가 겹치는 310건(70종목, 09-11~10-05)
+      #   종가가 100% 같았고, 장기 시세(prices_long_history)도 이미 Yahoo다.
+      #   · Yahoo 단계: 70종목 전부, 순환 없음. 실패한 종목은 이전 행을 stale=true로 넘긴다.
+      #   · AV 단계(--only-stale): Yahoo가 못 받아 stale이거나 뒤처진 종목만, 오래된 것부터 최대 20.
+      #     Yahoo가 다 받았으면 AV는 한 번도 부르지 않는다. 행의 source가 실제로 받은 쪽을 적는다.
+      #   · 둘 다 실패해도 job을 깨지 않는다(|| echo) — 뒤의 다른 시장·커밋 단계가 돌아야 한다.
+      - name: Run daily price refresh (US, Yahoo — primary)
+        env:
+          PYTHONPATH: src
+        run: |
+          pip install --quiet yfinance || echo "::warning::yfinance install failed -- Yahoo symbols degrade to stale=true; the AV backup and later steps still run"
+          python -m multica_quant_ops.data.refresh_daily_prices \
+            --provider yahoo \
+            --tickers-file ops/tickers.txt \
+            --output ops/prices/daily_prices.csv \
+            --currency USD \
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::US Yahoo step failed -- Alpha Vantage backup below fills what it can"
+
+      - name: Run daily price refresh (US, Alpha Vantage — backup for what Yahoo missed)
         env:
           PYTHONPATH: src
           ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
@@ -59,10 +84,11 @@ jobs:
           ALPHAVANTAGE_API_KEY_3: ${{ secrets.ALPHAVANTAGE_API_KEY_3 }}
         run: |
           python -m multica_quant_ops.data.refresh_daily_prices \
+            --only-stale \
             --tickers-file ops/tickers.txt \
             --output ops/prices/daily_prices.csv \
             --currency USD \
-            --history-file ops/prices/prices_av_backup.csv
+            --history-file ops/prices/prices_av_backup.csv || echo "::warning::US Alpha Vantage backup step failed -- previous rows carried forward"
 
       # 2026-09-12: Tokyo-listed price-only watchlist (9 tickers) via Yahoo.
       # GOOGLEFINANCE("TYO:xxxx") returned NA for all nine in the Cowork sheet and
@@ -74,7 +100,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          pip install --quiet yfinance
+          pip install --quiet yfinance || echo "::warning::yfinance install failed -- Yahoo symbols degrade to stale=true; the AV backup and later steps still run"
           python -m multica_quant_ops.data.refresh_daily_prices \
             --provider yahoo \
             --tickers-file ops/tickers_jp.txt \

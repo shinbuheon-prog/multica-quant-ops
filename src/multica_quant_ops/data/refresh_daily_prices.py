@@ -206,6 +206,34 @@ def select_ticker_batch(tickers: list[str], cursor: int, batch_size: int) -> tup
     return batch, next_cursor
 
 
+def select_not_fresh(
+    tickers: list[str], existing: Mapping[str, "PriceRow"], key_of: Any, limit: int | None
+) -> list[str]:
+    """Tickers in `tickers` whose current row is missing, stale, or older than
+    the newest fresh row among them -- oldest first, at most `limit`.
+
+    This is the backup pass (`--only-stale`, 2026-10-08): the US list is now
+    fetched from Yahoo for all 70 tickers every day, and Alpha Vantage only
+    fills whatever Yahoo could not. Oldest-first (ties in list order) means a
+    multi-day Yahoo outage still cycles through every ticker within AV's daily
+    quota instead of re-fetching the same first N forever.
+    """
+    rows = {t: existing.get(key_of(t)) for t in tickers}
+    fresh_days = [r.trading_day for r in rows.values() if r is not None and not r.stale]
+    newest = max(fresh_days) if fresh_days else None
+
+    def behind(row: "PriceRow | None") -> bool:
+        return row is None or row.stale or (newest is not None and row.trading_day < newest)
+
+    def day_of(row: "PriceRow | None") -> date:
+        return row.trading_day if row is not None else date.min
+
+    picked = [(i, t) for i, t in enumerate(tickers) if behind(rows[t])]
+    picked.sort(key=lambda it: (day_of(rows[it[1]]), it[0]))
+    out = [t for _, t in picked]
+    return out if limit is None else out[: max(limit, 0)]
+
+
 def load_cursor(path: Path) -> int:
     if not path.exists():
         return 0
@@ -414,15 +442,27 @@ def run(
     source_name: str = "stooq",
     currency: str = "",
     history_file: Path | None = None,
+    only_stale: bool = False,
 ) -> int:
     provider = provider or StooqMarketDataProvider(api_key=api_key)
     tickers = load_ticker_list(tickers_file)
     existing = load_existing_prices(output_file)
     now = datetime.now(UTC)
 
-    rotating = cursor_file is not None and batch_size is not None
+    rotating = not only_stale and cursor_file is not None and batch_size is not None
     cursor = 0
-    if rotating:
+    if only_stale:
+        key_of_sel = getattr(provider, "row_key", None) or (lambda symbol: symbol)
+        candidates = select_not_fresh(tickers, existing, key_of_sel, None)
+        batch, next_cursor = candidates[: batch_size if batch_size is not None else len(candidates)], None
+        print(
+            f"--only-stale: {len(candidates)}/{len(tickers)} ticker(s) not fresh; "
+            f"attempting {len(batch)} (oldest first)."
+        )
+        if not batch:
+            print("Nothing to back up -- every ticker already has a fresh row.")
+            return 0
+    elif rotating:
         assert cursor_file is not None and batch_size is not None  # narrowed by `rotating`
         cursor = load_cursor(cursor_file)
         batch, next_cursor = select_ticker_batch(tickers, cursor, batch_size)
@@ -471,7 +511,7 @@ def run(
             f"::warning title=No fresh prices ({source_name})::all {len(batch)} ticker(s) in this batch "
             f"failed -- first reason: {failures[0][1] if failures else 'unknown'}"
         )
-    if batch_size is not None and len(batch) < len(tickers):
+    if rotating and batch_size is not None and len(batch) < len(tickers):
         print(
             f"Batch covered {len(batch)}/{len(tickers)} tickers total "
             f"(rotating via {cursor_file} -- see docs/FUNDAMENTALS_INTEGRATION.md 9-10)."
@@ -563,6 +603,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Alpha Vantage only: where to persist rotation position between runs.",
     )
     parser.add_argument(
+        "--only-stale",
+        action="store_true",
+        help=(
+            "Backup pass: only attempt tickers whose row is missing, stale or older than the "
+            "newest fresh row in the list (oldest first, at most --batch-size); no rotation "
+            "cursor. Used for Alpha Vantage after the Yahoo pass on the US list (2026-10-08)."
+        ),
+    )
+    parser.add_argument(
         "--alphavantage-usage-file",
         type=Path,
         default=Path("ops/prices/alphavantage_usage.json"),
@@ -646,8 +695,9 @@ def main(argv: list[str] | None = None) -> int:
         args.tickers_file,
         args.output,
         provider=alphavantage_provider,
-        cursor_file=args.cursor_file,
+        cursor_file=None if args.only_stale else args.cursor_file,
         batch_size=batch_size,
+        only_stale=args.only_stale,
         source_name="alphavantage",
         currency=args.currency,
         history_file=args.history_file,

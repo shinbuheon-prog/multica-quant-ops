@@ -2167,13 +2167,13 @@
   },
   {
    "경로": "src/multica_quant_ops/data/refresh_daily_prices.py",
-   "의미": "전 종목 일일 종가 일괄 갱신 — Cowork 세션이 열렸는지와 무관하게 하루 한 번 돌아(refresh-daily-prices.yml) 가격 낡음을 막는다. 종목 하나가 실패해도 전체를 깨지 않고 이전 행을 stale=true로 넘긴다",
+   "의미": "전 종목 일일 종가 일괄 갱신 — Cowork 세션이 열렸는지와 무관하게 하루 한 번 돌아(refresh-daily-prices.yml) 가격 낡음을 막는다. 종목 하나가 실패해도 전체를 깨지 않고 이전 행을 stale=true로 넘긴다. --only-stale은 신선하지 않은 종목만 오래된 것부터 받는 예비 단계(2026-10-08, 미국 AV 예비). 순환 모드에서는 한도 소진으로 못 받은 종목에서 커서를 멈춘다",
    "아닌것": "채점하지 않는다. 당일 준비 흐름(same_day)이 아니다",
    "근거": "src/multica_quant_ops/data/refresh_daily_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
    "파일": "refresh_daily_prices.py",
-   "적은날": "2026-09-23",
+   "적은날": "2026-10-08",
    "적은이": "세션"
   },
   {
@@ -2376,13 +2376,13 @@
   },
   {
    "경로": ".github/workflows/refresh-daily-prices.yml",
-   "의미": "일일 종가 갱신 워크플로 — Cowork 세션과 무관하게 GitHub에서 ops/tickers.txt 전 종목을 갱신해 커밋한다. 가격 낡음 공백을 닫는 자리",
+   "의미": "일일 종가 갱신 워크플로 — Cowork 세션과 무관하게 GitHub에서 ops/tickers.txt 전 종목을 갱신해 커밋한다. 가격 낡음 공백을 닫는 자리. 2026-10-08부터 미국 목록은 Yahoo가 70종목 전부(주), Alpha Vantage는 Yahoo가 못 받은 종목만 --only-stale로 최대 20(예비). 도쿄·홍콩·상해·한국·미국 가격전용은 Yahoo. 두 가격 파일은 공개 저장소 multica-quant-prices로 미러",
    "아닌것": "당일 모의거래 준비가 아니다. 장기 이력 백필이 아니다(backfill-prices.yml)",
    "근거": ".github/workflows/refresh-daily-prices.yml 머리글",
    "블록": "H",
    "소유자": "사람",
    "파일": "refresh-daily-prices.yml",
-   "적은날": "2026-09-23",
+   "적은날": "2026-10-08",
    "적은이": "세션"
   },
   {
@@ -2937,7 +2937,7 @@
   },
   {
    "경로": "tests/test_refresh_daily_prices.py",
-   "의미": "일일 종가 일괄 갱신 — 티커 목록 읽기, 전부 성공, 실패 시 이전 행 이월(stale), 이력 없는 종목 누락, CSV 왕복, 순환 커서, 한도 소진 시 커서 유지(2026-10-08 — 첫 거절 종목에서 멈춤 · 종목 자체 오류는 넘김) · 신선/stale 분리 집계와 전부 실패 경고 등 39가지를 시험한다",
+   "의미": "일일 종가 일괄 갱신 — 티커 목록 읽기, 전부 성공, 실패 시 이전 행 이월(stale), 이력 없는 종목 누락, CSV 왕복, 순환 커서, 한도 소진 시 커서 유지(2026-10-08 — 첫 거절 종목에서 멈춤 · 종목 자체 오류는 넘김) · 신선/stale 분리 집계와 전부 실패 경고, --only-stale 예비 선택(없음·stale·뒤처짐을 오래된 것부터 · 장기 장애에도 순환 · 다 신선하면 호출 0) · 워크플로의 미국 Yahoo→AV 예비 순서 · 워크플로의 pip install이 전부 가드됐는지(설치 실패가 job을 끊지 않게) 등 47가지를 시험한다",
    "아닌것": "시험 대상 코드가 아니다 — 대상은 data/refresh_daily_prices.py다. 네트워크·실주문을 쓰지 않는다",
    "근거": "tests/test_refresh_daily_prices.py의 시험 함수 이름",
    "블록": "H",
