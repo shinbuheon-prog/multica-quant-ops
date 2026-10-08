@@ -1,0 +1,35 @@
+{
+ "_설명": "결정함 승인(2026-10-08, AAPL 규칙 K1 「관세 환급 제외」 판정) 에 따른 kill_rules.json 개정 제안. 세션은 원본을 고치지 않는다 — 사람이 06_데이터·대장/kill_rules.json 의 해당 행에 옮겨 적은 뒤 backup-ledgers로 사본이 따라온다.",
+ "decision_ref": {
+  "file": "ops/ledgers/decision_inbox.csv",
+  "proposed_on": "2026-10-08",
+  "source": "session",
+  "kind": "규칙",
+  "ticker": "AAPL",
+  "decision": "승인",
+  "decided_on": "2026-10-08"
+ },
+ "evidence": "ops/analysis/deep/AAPL_20261008_분석.md (§근거 ③ · §관세 · §213행 「킬 기준 K1의 모호함」) — 4Q 가이던스 총이익률 47~48% 중 관세 환급 약 1%p(2026-07-30 실적 콜 요약, 원 녹취록 재확인 필요)",
+ "target": {
+  "file": "06_데이터·대장/kill_rules.json",
+  "where": "rules[ticker=AAPL, id=K1]"
+ },
+ "before": {
+  "threshold": 0.47,
+  "near": 0.01,
+  "note": "가이던스 하단 47% — 분기 매출총이익률로 판정"
+ },
+ "after": {
+  "threshold": 0.48,
+  "near": 0.01,
+  "note": "관세 환급 제외 총이익률 < 47%로 판정(2026-10-08 결정함 승인). 수집 데이터(gross_margin_q)는 보고(GAAP) 값이라 환급을 뺄 수 없어, 환급 약 1%p를 더한 보고 총이익률 < 48%로 근사한다. 환급분이 공시로 확인되면 그 값으로 다시 판정하고, 환급이 끝난 분기부터 threshold를 0.47로 되돌린다.",
+  "판정_정의": "관세 환급 제외 매출총이익률 = 보고 매출총이익률 − 관세 환급 효과(%p)"
+ },
+ "그대로_두는_것": [
+  "source_text (사람 원문 — 고치지 않는다)",
+  "kind quant · metric gross_margin_q · op < · consecutive 1"
+ ],
+ "영향": "K1 발동 문턱이 보고 총이익률 47% → 48%로 올라간다. 10월 말 4Q 실적에서 보고 총이익률 47.0~47.99%면 기존 규칙은 미발동, 개정 후 발동.",
+ "되돌릴_때": "환급 효과가 0이 된 첫 분기 실적 후 threshold 0.47 · note 원문 복원",
+ "적은이": "세션"
+}
