@@ -1,0 +1,153 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.22 — 파일 **맨 끝에** 붙이는 판 (2026-10-09) · 자기진단 보고를 Drive로 복사 (마스터플랜 A-2 선행)
+   ★ 왜
+     주간 통합 점검(Cowork 예약)은 자기진단 보고(ops/analysis/self_diagnosis_<날짜>.md)를 읽고 해석만 해야 한다.
+     그런데 예약 세션은 비공개 레포를 읽지 못한다(2026-09-19 실측 — clone은 Username 오류, api.github.com 403,
+     raw.githubusercontent.com 404). 이 시트는 이미 PAT로 GitHub를 읽고(결정함 · 지표) Drive에 쓴다(결정함 내보내기).
+     그래서 보고를 **이 시트가 Drive로 옮기고**, 예약은 Drive 사본만 읽는다. 새 비밀값은 없다.
+   ★ 무엇을 — mirrorSelfDiagnosis_()
+     ① ops/analysis 에서 가장 최근 self_diagnosis_<YYYYMMDD>.md → Drive 「self_diagnosis_latest.md」
+        (맨 위에 원천 파일 이름 · 복사 시각 주석 한 줄을 붙인다 — 본문은 바꾸지 않는다)
+     ② 같은 날짜의 ops/ledgers/decision_inbox_proposed_<YYYYMMDD>.csv → 「decision_inbox_proposed_latest.csv」
+     ③ ops/signals/local_change_events.csv → 「local_change_events_latest.csv」
+     ④ _메타 「자기진단 Drive 사본」에 원천 이름 · 시각을 적는다. 셋 중 못 옮긴 것은 감사로그에 이유를 남긴다.
+   ★ 언제
+     · runAll()을 다시 정의해 exportDecisionInbox_ 뒤에서 부른다(실패해도 회차는 계속).
+     · installSelfDiagMirrorTrigger ▶ 한 번 → 매주 금 10시 · 월 06시(Asia/Seoul) 자동 실행.
+       금 07:00 KST 파이프라인 → 자기진단 커밋 뒤, 월 07:00 주간 점검 앞.
+     · 실행 드롭다운 mirrorSelfDiagnosis ▶ 로 언제든 따로.
+   ★ 붙이는 자리 — v5.21.1 아래(파일 맨 끝). 붙이고 저장 → mirrorSelfDiagnosis ▶ → installSelfDiagMirrorTrigger ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var SELF_DIAG_MIRROR = {
+  REPORT_DIR: 'ops/analysis',
+  REPORT_RE: /^self_diagnosis_(\d{8})\.md$/,
+  PROPOSED_DIR: 'ops/ledgers',
+  PROPOSED_PREFIX: 'decision_inbox_proposed_',
+  SIGNALS_PATH: 'ops/signals/local_change_events.csv',
+  OUT_REPORT: 'self_diagnosis_latest.md',
+  OUT_PROPOSED: 'decision_inbox_proposed_latest.csv',
+  OUT_SIGNALS: 'local_change_events_latest.csv',
+  TRIGGER_FN: 'mirrorSelfDiagnosis',
+  TZ: 'Asia/Seoul'
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** 이름 목록에서 정규식 첫 묶음(YYYYMMDD)이 가장 큰 것. 없으면 null. */
+function sdPickLatest_(names, re) {
+  var best = null;
+  (names || []).forEach(function (n) {
+    var m = re.exec(n);
+    if (m && (!best || m[1] > best.ymd)) best = { name: n, ymd: m[1] };
+  });
+  return best;
+}
+
+/** 보고 맨 위에 붙일 원천 주석 한 줄. 본문 첫 줄 앞에 둔다. */
+function sdBanner_(srcPath, stamp) {
+  return '<!-- 원천: ' + srcPath + ' (GitHub main) · Drive 복사: ' + stamp + ' (Asia/Seoul) · 이 파일은 시트 v5.22가 덮어쓴다 — 고치지 말 것 -->\n';
+}
+
+/** 같은 날짜 제안 파일 이름. */
+function sdProposedName_(ymd) { return SELF_DIAG_MIRROR.PROPOSED_PREFIX + ymd + '.csv'; }
+
+/* ───────── 시트·네트워크 ───────── */
+
+/** contents API로 폴더의 파일 이름 목록. 절대 던지지 않는다. */
+function ghListNames_(dir, pat) {
+  var url = 'https://api.github.com/repos/' + GITHUB_SYNC_CONFIG.REPO + '/contents/' + dir +
+            '?ref=' + encodeURIComponent(GITHUB_SYNC_CONFIG.BRANCH);
+  try {
+    var res = UrlFetchApp.fetch(url, {
+      headers: { 'Authorization': 'token ' + pat, 'Accept': 'application/vnd.github+json' },
+      muteHttpExceptions: true,
+    });
+    if (res.getResponseCode() !== 200) return { ok: false, reason: 'HTTP ' + res.getResponseCode() };
+    return { ok: true, names: JSON.parse(res.getContentText()).map(function (f) { return f.name; }) };
+  } catch (e) { return { ok: false, reason: 'fetch 실패: ' + e }; }
+}
+
+/** Drive에 텍스트 파일(BOM 없음). 같은 이름이 하나면 덮고, 없으면 만들고, 둘 이상이면 던진다(writeDriveCsv_와 같은 규칙). */
+function writeDriveText_(name, text, mime) {
+  var it = DriveApp.getFilesByName(name), found = [];
+  while (it.hasNext()) found.push(it.next());
+  if (found.length === 0) return DriveApp.createFile(Utilities.newBlob(text, mime, name));
+  if (found.length === 1) { found[0].setContent(text); return found[0]; }
+  throw new Error(name + ' 이름의 파일이 ' + found.length + '개입니다. 하나만 남기세요.');
+}
+
+function mirrorSelfDiagnosis_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('mirrorSelfDiagnosis_', '주의', 'GITHUB_PAT 없음 — 자기진단 복사 건너뜀'); return 0; }
+  var C = SELF_DIAG_MIRROR, stamp = stamp_(new Date()), done = [], bad = [];
+
+  var list = ghListNames_(C.REPORT_DIR, pat);
+  if (!list.ok) { audit_('mirrorSelfDiagnosis_', '주의', C.REPORT_DIR + ' 목록 — ' + list.reason); return 0; }
+  var latest = sdPickLatest_(list.names, C.REPORT_RE);
+  if (!latest) { audit_('mirrorSelfDiagnosis_', '주의', '자기진단 보고가 아직 없음 — 복사할 것 없음'); return 0; }
+
+  var srcReport = C.REPORT_DIR + '/' + latest.name;
+  var got = fetchGithubRaw_(srcReport, pat);
+  if (got.ok) { writeDriveText_(C.OUT_REPORT, sdBanner_(srcReport, stamp) + got.text, 'text/markdown'); done.push(C.OUT_REPORT); }
+  else bad.push(latest.name + ' ' + got.reason);
+
+  var srcProp = C.PROPOSED_DIR + '/' + sdProposedName_(latest.ymd);
+  var gp = fetchGithubRaw_(srcProp, pat);
+  if (gp.ok) { writeDriveCsv_(C.OUT_PROPOSED, '', gp.text); done.push(C.OUT_PROPOSED); }
+  else bad.push(sdProposedName_(latest.ymd) + ' ' + gp.reason);
+
+  var gs = fetchGithubRaw_(C.SIGNALS_PATH, pat);
+  if (gs.ok) { writeDriveCsv_(C.OUT_SIGNALS, '', gs.text); done.push(C.OUT_SIGNALS); }
+  else bad.push(C.SIGNALS_PATH + ' ' + gs.reason);
+
+  writeMeta_({ '자기진단 Drive 사본': stamp + ' · ' + latest.name + ' · ' + done.length + '/3' });
+  audit_('mirrorSelfDiagnosis_', bad.length ? '주의' : 'OK',
+         '원천 ' + latest.name + ' → ' + done.join(', ') + (bad.length ? ' · 못 옮김: ' + bad.join(' / ') : ''));
+  return done.length;
+}
+
+function mirrorSelfDiagnosis() {
+  try { var k = mirrorSelfDiagnosis_(); ss_().toast('자기진단 Drive 사본 ' + k + '/3'); }
+  catch (e) { audit_('mirrorSelfDiagnosis', 'NG', String(e)); ss_().toast('자기진단 복사 실패 — ' + e); }
+}
+
+/** 한 번만 실행 — 같은 함수의 기존 트리거를 지우고 금 10시 · 월 06시 두 개를 건다. */
+function installSelfDiagMirrorTrigger() {
+  var tz = Session.getScriptTimeZone();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === SELF_DIAG_MIRROR.TRIGGER_FN) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger(SELF_DIAG_MIRROR.TRIGGER_FN).timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(10).create();
+  ScriptApp.newTrigger(SELF_DIAG_MIRROR.TRIGGER_FN).timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(6).create();
+  var warn = tz === SELF_DIAG_MIRROR.TZ ? '' : ' · ⚠ 스크립트 시간대가 ' + tz + ' — 프로젝트 설정에서 Asia/Seoul로 바꾸세요';
+  audit_('installSelfDiagMirrorTrigger', warn ? '주의' : 'OK', '트리거 2개(금 10시 · 월 06시)' + warn);
+  ss_().toast('자기진단 복사 트리거 2개 설치' + warn);
+}
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates_', 'NG', String(e)); }           // v5.20
+  try { refreshDecisionInbox_(); } catch (e) { audit_('refreshDecisionInbox_', 'NG', String(e)); }     // v5.21
+  try { exportDecisionInbox_(); } catch (e) { audit_('exportDecisionInbox_', 'NG', String(e)); }       // v5.21
+  try { mirrorSelfDiagnosis_(); } catch (e) { audit_('mirrorSelfDiagnosis_', 'NG', String(e)); }       // v5.22
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}
