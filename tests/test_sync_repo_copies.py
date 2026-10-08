@@ -9,7 +9,7 @@
   ① 평범한 경우(06이 새것)는 복사한다 — 06은 바이트·수정시각 모두 그대로다(읽기만)
   ② 레포가 새것이면 **하나도** 복사하지 않고 1로 끝난다(옮기기 전 push_results와 같다)
   ③ MANIFEST 지문이 「레포 쪽 수정」이라 하면 06 수정시각이 더 새로워도 멈춘다 — 두 가드가 서로를 무르지 않는다
-  ④ 백업(ledger_backup --pull) 바로 뒤에 돌리면 그 백업이 담은 파일은 「같음」, 거부한 파일은 충돌
+  ④ 백업(ledger_backup --pull) **앞에서** 부른다 — 뒤에서 부르면 백업이 다시 쓴 지문 탓에 레포 수정을 덮는다(PR #97 리뷰)
   ⑤ 두 ps1이 같은 도구를 부르고, 옛 인라인 목록이 남아 있지 않으며, backup-ledgers는 push를 실행하지 않는다
 """
 
@@ -143,31 +143,63 @@ def test_06_폴더가_없으면_아무것도_안_하고_0(tmp_path: Path) -> Non
     assert rc == 0 and "06 폴더가 없습니다" in out
 
 
-def test_백업_바로_뒤에_돌리면_담긴_것은_같음_거부된_것은_충돌(tmp_path: Path) -> None:
-    """backup-ledgers.ps1 의 실제 순서 — ledger_backup --pull → sync_repo_copies."""
-    repo, desk = _make(tmp_path)
+def _graph_repo(repo: Path, desk: Path, names: list[str]) -> None:
     (repo / "fundamentals_pipeline").mkdir()
     (repo / "fundamentals_pipeline" / "s1.py").write_text("x", encoding="utf-8")
-    graph = {"그래프": {"s1.py": {"reads": ["kill_rules.json", "signal_rules.json"], "writes": ["out.csv"]}}}
+    graph = {"그래프": {"s1.py": {"reads": names, "writes": ["out.csv"]}}}
     (desk / "layer_graph.json").write_text(json.dumps(graph), encoding="utf-8")
-    # 평범한 주간: 06만 바뀜
+
+
+def _backup(repo: Path, roots: list[Path], ledger_dir: Path) -> None:
+    with redirect_stdout(io.StringIO()):
+        lb.run(str(repo), [str(r) for r in roots], True, [str(ledger_dir)])
+
+
+def test_backup_ledgers_순서_갱신_뒤_백업이면_평범한_주간은_둘_다_통과한다(tmp_path: Path) -> None:
+    """backup-ledgers.ps1 의 실제 순서 — sync_repo_copies → ledger_backup --pull."""
+    repo, desk = _make(tmp_path)
+    _graph_repo(repo, desk, ["signal_rules.json"])
+    _manifest(repo, "signal_rules.json", "v1")
     _put(desk / "signal_rules.json", "06 v2", NEW)
     _put(repo / "ops/ledgers/signal_rules.json", "v1", OLD)
-    with redirect_stdout(io.StringIO()):
-        lb.run(str(repo), [str(desk)], True, [str(desk)])
-    rc, out = _sync(repo, desk)
-    assert rc == 0, out
-    verdicts = {n: v for n, v, _ in src.judge(str(desk), str(repo))}
-    assert verdicts["signal_rules.json"] == src.SAME
 
-    # 레포 쪽 수정 — 백업이 거부하고, 06 수정시각이 더 새로워도 여기서 멈춘다
-    _put(repo / "ops/ledgers/signal_rules.json", "레포에서 고침", OLD)
-    _put(desk / "signal_rules.json", "06 v2", NEW + 10)
-    with redirect_stdout(io.StringIO()):
-        lb.run(str(repo), [str(desk)], True, [str(desk)])
+    rc, out = _sync(repo, desk)
+    _backup(repo, [desk], desk)
+
+    assert rc == 0, out
+    assert (repo / "ops/ledgers/signal_rules.json").read_text(encoding="utf-8") == "06 v2"
+    assert lb.load_recorded_shas(str(repo))["signal_rules.json"] == hashlib.sha256(b"06 v2").hexdigest()
+    assert {n: v for n, v, _ in src.judge(str(desk), str(repo))}["signal_rules.json"] == src.SAME
+
+
+def test_백업이_다른_원본으로_지문을_다시_써도_레포_수정을_덮지_않는다(tmp_path: Path) -> None:
+    """PR #97 리뷰가 재현한 경로 — 기준 v1 · 레포에서 v2로 고침 · 06은 v1 그대로 · Downloads에 더 새 v2.
+
+    --pull은 같은 이름 중 가장 최근(Downloads)을 원본으로 골라 MANIFEST를 v2로 다시 쓴다.
+    갱신을 그 **뒤에** 부르면 「06만 바뀜」으로 읽혀 v1으로 덮었다. 앞에서 부르면 충돌로 멈춘다.
+    """
+    def build(root: Path) -> tuple[Path, Path, Path]:
+        repo, desk = _make(root)
+        downloads = root / "dl"
+        downloads.mkdir()
+        _graph_repo(repo, desk, ["kill_rules.json"])
+        _manifest(repo, "kill_rules.json", "v1")
+        _put(desk / "kill_rules.json", "v1", OLD)
+        _put(repo / "ops/ledgers/kill_rules.json", "v2", OLD + 100)
+        _put(downloads / "kill_rules.json", "v2", NEW)
+        return repo, desk, downloads
+
+    repo, desk, dl = build(tmp_path / "지금순서")
     rc, _ = _sync(repo, desk)
+    _backup(repo, [desk, dl], desk)
     assert rc == 1
-    assert (repo / "ops/ledgers/signal_rules.json").read_text(encoding="utf-8") == "레포에서 고침"
+    assert (repo / "ops/ledgers/kill_rules.json").read_text(encoding="utf-8") == "v2"
+
+    # 옛 순서(백업 뒤 갱신)가 실제로 덮었다는 것 — 이 시험이 순서를 지키는 이유를 값으로 남긴다
+    repo, desk, dl = build(tmp_path / "옛순서")
+    _backup(repo, [desk, dl], desk)
+    rc, _ = _sync(repo, desk)
+    assert (rc, (repo / "ops/ledgers/kill_rules.json").read_text(encoding="utf-8")) == (0, "v1")
 
 
 # ── ps1 배선 (PowerShell이 없어 소스로만 본다) ─────────────────────────────
@@ -176,11 +208,11 @@ def _ps1(rel: str) -> str:
     return (REPO_ROOT / rel).read_text(encoding="utf-8-sig")
 
 
-def test_backup_ledgers는_백업_뒤에_사본_갱신을_부르고_push는_안내만_한다() -> None:
+def test_backup_ledgers는_백업_앞에서_사본_갱신을_부르고_push는_안내만_한다() -> None:
     text = _ps1("ops/backup-ledgers.ps1")
     pull = text.index("tools\\ledger_backup.py --pull")
     sync = text.index("tools\\sync_repo_copies.py --desk")
-    assert pull < sync, "사본 갱신은 백업이 MANIFEST를 쓴 뒤에 불러야 한다"
+    assert sync < pull, "사본 갱신은 백업이 MANIFEST를 다시 쓰기 전에 불러야 한다(PR #97 리뷰)"
     code = [ln for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
     runs_git_push = [ln for ln in code if re.search(r"\bgit\s+(push|commit|add)\b", ln) and "Write-Host" not in ln]
     assert not runs_git_push, f"backup-ledgers가 git을 직접 실행한다: {runs_git_push}"

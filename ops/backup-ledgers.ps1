@@ -5,7 +5,7 @@
 # 되살릴 수 없는 파일을 레포로 옮겨 담는다. 주 1회, 또는 채점·판단을 손으로 고친 날에 돌린다.
 # 커밋은 하지 않는다 — 무엇을 담을지는 사람이 보고 정한다.
 #
-# ★ 2026-10-08 D-2 — 끝에 push_results의 「레포 사본 갱신」(06 → ops/ledgers 쌍 검사)을 붙였다.
+# ★ 2026-10-08 D-2 — push_results의 「레포 사본 갱신」(06 → ops/ledgers 쌍 검사)을 붙였다(백업 앞에서 부른다).
 #   push_results가 사람 손이라 매주 안 돌면, 06에서 고친 사람 소유 입력이 레포에 안 올라가
 #   목요일 Actions가 낡은 입력으로 돈다. 이제 주간 명령은 이것 하나다 — 끝나면 push만 사람이 한다.
 #   판정은 tools\sync_repo_copies.py 한 곳(push_results도 같은 것을 부른다). 06은 읽기만 한다.
@@ -48,16 +48,17 @@ Push-Location $repo
 try {
   Write-RepoStamp $repo
 
+  # push_results의 「레포 사본 갱신」을 **백업보다 먼저** 부른다 (2026-10-08 리뷰 지적으로 순서를 바꿈).
+  #   판정의 기준은 MANIFEST 지문 = 「지난 백업이 담은 바이트」다. 백업을 먼저 돌리면 --pull이 그 지문을
+  #   06이 아닌 원본(Downloads 등 가장 최근 같은 이름)으로 다시 써 버려, 레포 쪽 수정을 06 옛판으로 덮을 수 있었다(재현함).
+  #   충돌이면 아무것도 복사하지 않고, 아래 백업은 자기 가드로 그대로 돈다 — 스크립트를 죽이지 않고 알리기만 한다.
+  python tools\sync_repo_copies.py --desk "$Desk\06_데이터·대장"
+  $syncRc = $LASTEXITCODE
+  Write-Host ""
+
   python tools\ledger_backup.py --pull `
     --from "$Desk" --from "$env:USERPROFILE\Downloads" `
     --ledger-dir "$Desk\06_데이터·대장"
-
-  # push_results의 「레포 사본 갱신」 — 바로 위 --pull이 쓴 MANIFEST 지문을 같이 본다.
-  #   위에서 「레포 쪽 수정이라 덮지 않았다」고 거부한 파일은 여기서도 충돌로 멈춘다(두 가드가 서로를 무르지 않는다).
-  #   충돌이어도 위 백업은 이미 끝났으므로 스크립트를 죽이지 않고 알리기만 한다.
-  Write-Host ""
-  python tools\sync_repo_copies.py --desk "$Desk\06_데이터·대장"
-  $syncRc = $LASTEXITCODE
 
   Write-Host ""
   Write-Host "달라진 것:" -ForegroundColor Cyan
