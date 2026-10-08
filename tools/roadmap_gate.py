@@ -35,8 +35,9 @@ import csv
 import json
 import sys
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -49,6 +50,15 @@ MANUAL_LOG = "manual_time_log.csv"
 MANUAL_HEADER = ["week_end", "date", "task", "minutes", "kind", "note"]
 MANUAL_KINDS = ("기계적", "판단")
 MANUAL_LIMIT_MIN = 30
+
+# 결정함(W2-2 · 2026-10-08). 시트 「결정함」 탭이 Drive로 내보낸 것을 세션이 06에 받고, backup-ledgers가 레포 사본으로 가져온다.
+# 머리글 · 어휘는 tools/decision_inbox.py와 같다(시험이 둘을 맞춰 본다). 사람이 decision을 고르고 decided_on이 찍힌 행만 센다.
+INBOX_LOG = "decision_inbox.csv"
+INBOX_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path",
+                "decision", "decided_on", "note"]
+INBOX_DECISIONS = ("승인", "기각", "보류")
+INBOX_WINDOW_DAYS = 7
+LOCAL_TZ = ZoneInfo("Asia/Seoul")
 
 # 「미측정」이 곧 관문 실패라는 뜻은 아니지만 통과도 아니다 — --strict가 막는다.
 BLOCKING = {FAIL, UNMEASURED}
@@ -120,9 +130,54 @@ def manual_minutes(path: Path) -> dict | None:
     return {"week_end": latest.isoformat(), **by_week[latest], "주_수": len(by_week), "건너뜀": skipped}
 
 
-def measure(root: Path) -> dict:
-    """산출물에서 숫자를 뽑는다. 파일이 없으면 그 항목은 None — 조용히 0으로 치지 않는다."""
+def inbox_week(path: Path, today: date) -> dict | None:
+    """결정함 사본에서 **today를 끝으로 한 7일** 안에 사람이 처리한 행을 센다.
+
+    파일이 없거나 · 머리글이 다르거나 · 행이 하나도 없으면 None(미측정). decision이 어휘 밖이거나
+    decided_on이 날짜가 아닌 처리 행은 세지 않고 `건너뜀`에 개수만 남긴다.
+    """
+    if not path.exists():
+        return None
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            if [h.strip() for h in (reader.fieldnames or [])] != INBOX_HEADER:
+                return None
+            rows = list(reader)
+    except (OSError, ValueError):
+        return None
+    if not rows:
+        return None
+    start = today - timedelta(days=INBOX_WINDOW_DAYS - 1)
+    week = done = waiting = skipped = 0
+    latest: date | None = None
+    for r in rows:
+        dec = (r.get("decision") or "").strip()
+        if not dec:
+            waiting += 1
+            continue
+        try:
+            if dec not in INBOX_DECISIONS:
+                raise ValueError
+            d = date.fromisoformat((r.get("decided_on") or "").strip())
+        except ValueError:
+            skipped += 1
+            continue
+        done += 1
+        latest = d if latest is None or d > latest else latest
+        week += start <= d <= today
+    return {"이번주": week, "처리": done, "대기": waiting, "건너뜀": skipped,
+            "최근처리": latest.isoformat() if latest else None,
+            "구간": f"{start.isoformat()}~{today.isoformat()}"}
+
+
+def measure(root: Path, today: date | None = None) -> dict:
+    """산출물에서 숫자를 뽑는다. 파일이 없으면 그 항목은 None — 조용히 0으로 치지 않는다.
+
+    today는 결정함의 7일 구간 끝(생략하면 Asia/Seoul 오늘). 시험은 날짜를 넘겨 고정한다.
+    """
     ledgers = root / "ops" / "ledgers"
+    today = today or datetime.now(LOCAL_TZ).date()
     health = _read_json(ledgers / "loop_health.json")
     routines = _read_json(ledgers / "routines.json")
     assets = _read_jsonl(ledgers / "assets.jsonl")
@@ -130,6 +185,7 @@ def measure(root: Path) -> dict:
     out: dict = {"기준일": None, "밀림_임박": None, "기록없음": None, "사유_미기재": None,
                  "자산": None, "의미_빈칸": None, "지금없음_의미_빈칸": None,
                  "손작업": manual_minutes(ledgers / MANUAL_LOG),
+                 "결정함": inbox_week(ledgers / INBOX_LOG, today),
                  "진단_보고": 0, "진단_연속주": 0}
 
     if health is not None:
@@ -227,8 +283,17 @@ def judge(m: dict) -> list[Gate]:
     gates.append(_gate(2, "report", "자기진단 보고 연속 도착", "≥ 4주", f"{run}주 ({n}건)",
                        None if n == 0 else run >= 4,
                        "보고 파일 ops/analysis/self_diagnosis_<날짜>.md — 아직 없으면 1단계 산출물이 없다는 뜻"))
-    gates.append(_gate(2, "inbox", "결정함에서 사람이 처리한 행", "> 0 / 주", None, None,
-                       "결정함 탭이 아직 없다(1단계 산출물)"))
+    inbox = m.get("결정함")
+    if inbox is None:
+        gates.append(_gate(2, "inbox", "결정함에서 사람이 처리한 행", "> 0 / 주", None, None,
+                           f"재는 자료가 없다 — 시트 「결정함」 탭을 Drive {INBOX_LOG}로 내보내고 06에 받은 뒤 "
+                           "backup-ledgers로 가져온다"))
+    else:
+        note = (f"{inbox['구간']} · 누적 처리 {inbox['처리']} · 대기 {inbox['대기']}"
+                + (f" · 마지막 처리 {inbox['최근처리']}" if inbox["최근처리"] else "")
+                + (f" · 못 읽은 행 {inbox['건너뜀']}" if inbox["건너뜀"] else ""))
+        gates.append(_gate(2, "inbox", "결정함에서 사람이 처리한 행", "> 0 / 주", f"{inbox['이번주']}행",
+                           inbox["이번주"] > 0, note))
     gates.append(_gate(3, "hit", "판단 적중률(실현수익률 대조)", "측정 가능", None, None,
                        "2027-01 이후에야 대조할 스냅샷이 쌓인다(제약 대장 outcome-axis-empty-until-2027)",
                        unmeasurable=True))

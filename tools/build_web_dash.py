@@ -205,7 +205,8 @@ DETAIL_FILES = {
 
 # 관문 도구(roadmap_gate)가 읽는 파일 — 없으면 그 관문이 「미측정」이 된다. input_sha에도 들어간다.
 GATE_FILES = ["ops/ledgers/loop_health.json", "ops/ledgers/routines.json",
-              "ops/ledgers/assets.jsonl", "ops/ledgers/manual_time_log.csv"]
+              "ops/ledgers/assets.jsonl", "ops/ledgers/manual_time_log.csv",
+              "ops/ledgers/decision_inbox.csv"]
 
 # ── 열 분류 — 사람 · 계산 · 수집 · 식별 (근거 필수) ────────────────────────────
 # 원천: fundamentals_pipeline/s9_sheet_export.py COLS와 각 열을 채우는 코드, tools/candidates.py.
@@ -760,7 +761,7 @@ def funnel_warnings(got: dict[str, Input], opt: dict[str, Input | None]) -> list
     return out
 
 
-def gate_rows(root: Path) -> tuple[list[dict], str | None]:
+def gate_rows(root: Path, today: date | None = None) -> tuple[list[dict], str | None]:
     """관문 표 — roadmap_gate를 그대로 부른다. 입력 파일이 없으면 그 관문은 「미측정」이다."""
     tool = REPO / "tools" / "roadmap_gate.py"
     try:
@@ -768,7 +769,7 @@ def gate_rows(root: Path) -> tuple[list[dict], str | None]:
         assert spec and spec.loader
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        m = mod.measure(root)
+        m = mod.measure(root, today)
         return [{"stage": g.stage, "label": g.label, "threshold": g.threshold, "value": g.value,
                  "verdict": g.verdict, "note": g.note} for g in mod.judge(m)], m.get("기준일")
     except Exception as e:  # 도구가 없거나 깨졌으면 재지 못한 것 — 통과로 치지 않는다
@@ -1274,8 +1275,60 @@ def render_stocks(got, today, priceonly: str = "", details: str = "") -> str:
 
 ROUTINE_COLS = ["이름", "주기", "마지막_실행", "경과일", "다음_예정", "상태", "증거"]
 
+# 결정함 결과(W2-2 · 2026-10-08) — 시트 「결정함」 탭이 Drive로 내보낸 것의 레포 사본. **결과만** 보인다(입력 폼 없음 · 설계 §4).
+# 선택 입력이다 — 없거나 머리글이 다르면 그 절이 「아직 없음」이고 빌드는 성공한다.
+INBOX_PATH = "ops/ledgers/decision_inbox.csv"
+INBOX_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path", "decision", "decided_on", "note"]
+INBOX_DECISIONS = ("승인", "기각", "보류")
+INBOX_KEYS = {"승인": "approved", "기각": "rejected", "보류": "held"}   # 측정값 열쇠는 영문(다른 측정값과 같은 규칙)
+INBOX_SHOW = 10
+INBOX_COLS = ["decided_on", "decision", "ticker", "kind", "proposal", "note"]
 
-def render_ops(got, m, today) -> str:
+
+def load_inbox(root: Path) -> list[dict] | None:
+    """결정함 사본 — 없거나 · 못 읽거나 · 머리글이 INBOX_HEADER가 아니면 None(그 절은 「아직 없음」)."""
+    p = root / INBOX_PATH
+    rows = _soft_csv(p)
+    if rows is None:
+        return None
+    try:
+        head = next(csv.reader(io.StringIO(p.read_bytes().decode("utf-8-sig"))), [])
+    except UnicodeDecodeError:
+        return None
+    return rows if [h.strip() for h in head] == INBOX_HEADER else None
+
+
+def inbox_measures(rows: list[dict] | None) -> dict[str, int]:
+    if rows is None:
+        return {}
+    done = [r for r in rows if r["decision"].strip() in INBOX_DECISIONS]
+    return {"inbox.rows": len(rows), "inbox.done": len(done),
+            "inbox.pending": sum(1 for r in rows if not r["decision"].strip()),
+            **{f"inbox.{INBOX_KEYS[d]}": sum(1 for r in done if r["decision"].strip() == d) for d in INBOX_DECISIONS}}
+
+
+def inbox_recent(rows: list[dict] | None) -> list[dict]:
+    done = [r for r in (rows or []) if r["decision"].strip() in INBOX_DECISIONS]
+    done.sort(key=lambda r: r["decided_on"], reverse=True)
+    return [{c: r[c] for c in INBOX_COLS} for r in done[:INBOX_SHOW]]
+
+
+def render_inbox(rows: list[dict] | None, m: dict[str, int]) -> str:
+    if rows is None:
+        return ('<p class="asof">' + esc(INBOX_PATH) + ' 없음 — 시트 「결정함」 탭을 Drive로 내보내고 06에 받은 뒤 '
+                'backup-ledgers로 가져오면 여기에 결과가 보인다</p>')
+    labels = [("done", "처리"), ("pending", "대기")] + [(INBOX_KEYS[d], d) for d in INBOX_DECISIONS]
+    counts = " · ".join(measure_span(f"inbox.{k}", m, lbl) for k, lbl in labels)
+    recent = inbox_recent(rows)
+    body = "".join("<tr>" + "".join(f"<td>{esc(r[c] or '—')}</td>" for c in INBOX_COLS) + "</tr>" for r in recent)
+    table_html = ('<div class="scroll"><table><thead><tr>' + "".join(f"<th>{esc(c)}</th>" for c in INBOX_COLS)
+                  + f"</tr></thead><tbody>{body}</tbody></table></div>") if recent else "<p>처리한 행 없음</p>"
+    return (f'<p class="asof">{esc(INBOX_PATH)}(기기 06 사본 · {COPY_NOTE}) — 사람이 시트에서 고른 결과만 보인다. '
+            f'고르는 곳은 시트 「결정함」 탭이다</p><p>{counts}</p>'
+            + table_html)
+
+
+def render_ops(got, m, today, inbox: list[dict] | None = None) -> str:
     lh = got["loop_health"]
     rows = "".join(
         f'<tr class="st-{esc(r.get("상태"))}">' + "".join(
@@ -1296,6 +1349,7 @@ def render_ops(got, m, today) -> str:
         rs_asof=esc(rs.asof), rs_age=age_text(rs.asof, today),
         rs_stale='<span class="badge stale">낡음</span>' if is_stale(rs.asof, today) else "",
         pipeline=pipe, died=died or "<li>없음</li>", ng=ng or "<li>없음</li>",
+        inbox=render_inbox(inbox, m),
     )
 
 
@@ -1356,11 +1410,13 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     m.update(funnel_measures(got, opt))
     if po_rows is not None:
         m["priceonly.rows"] = len({r["티커"] for r in po_rows})
-    gates, gate_asof = gate_rows(root)
+    gates, gate_asof = gate_rows(root, today)
     for g in gates:   # 관문 타일 — 단계별 통과 수(미측정 · 측정불가는 통과가 아니다)
         m[f"gate.s{g['stage']}.n"] = m.get(f"gate.s{g['stage']}.n", 0) + 1
         m[f"gate.s{g['stage']}.pass"] = m.get(f"gate.s{g['stage']}.pass", 0) + (g["verdict"] == "통과")
     det = load_details(root)
+    inbox = load_inbox(root)
+    m.update(inbox_measures(inbox))
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1404,7 +1460,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
-        "ops": render_ops(got, m, today),
+        "ops": render_ops(got, m, today, inbox),
     }
     nav = "".join(
         f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" '
@@ -1434,7 +1490,9 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                             "asof": _asof_iso(prices.get("daily_prices")),
                             "columns": {c: column_kind(c) for c in PO_COLS},
                             "rows": [{c: r[c] for c in PO_COLS} | {"stale": r["_stale"]} for r in po_rows]}},
-        "ops.json": {"loop_health": got["loop_health"].data, "run_summary": got["run_summary"].data},
+        "ops.json": {"loop_health": got["loop_health"].data, "run_summary": got["run_summary"].data,
+                     "decision_inbox": None if inbox is None else {
+                         "path": INBOX_PATH, "counts": inbox_measures(inbox), "recent": inbox_recent(inbox)}},
         "detail.json": {"present": det["present"], "counts": detail_counts_by},
     }
     outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}

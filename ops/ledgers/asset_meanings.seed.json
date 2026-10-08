@@ -6288,7 +6288,7 @@
   },
   {
    "경로": "tools/roadmap_gate.py",
-   "의미": "로드맵 관문 상태를 loop_health.json · routines.json · assets.jsonl과 자기진단 보고 파일 유무에서 읽기만 해서 통과 · 미달 · 미측정 · 측정불가로 낸다. --strict는 미달이나 미측정이 있으면 종료코드 1",
+   "의미": "로드맵 관문 상태를 loop_health.json · routines.json · assets.jsonl · 손작업 기록 · 결정함 사본(decision_inbox.csv)과 자기진단 보고 파일 유무에서 읽기만 해서 통과 · 미달 · 미측정 · 측정불가로 낸다. --strict는 미달이나 미측정이 있으면 종료코드 1",
    "아닌것": "쓰지 않는다 — 산출물을 만들거나 고치지 않는다. 재지 않은 것을 통과로 치지 않는다. 판단 적중률은 2027-01 전에는 측정불가로만 낸다",
    "근거": "tools/roadmap_gate.py 머리 docstring · tests/test_roadmap_gate.py",
    "파일": "roadmap_gate.py",
@@ -7030,6 +7030,61 @@
    "소유자": "세션",
    "근거": "파일 머리글 + tools/add_ticker.py PRICE_ONLY + .github/workflows/refresh-daily-prices.yml",
    "경로": "ops/tickers_us_po.txt",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "decision_inbox.py",
+   "블록": "H",
+   "의미": "결정함(W2-2) 도구 — 세션 제안 파일 ops/ledgers/decision_inbox_proposed_<날짜>.csv를 검사(머리글 · source/kind 어휘 · 근거 경로가 레포에 실재 · 사람 열 없음 · BOM/LF)하고, 시트가 내보낸 decision_inbox.csv의 처리 현황(승인 · 기각 · 보류 · 대기)을 센다",
+   "아닌것": "결정을 내리지 않는다 — decision · decided_on · note는 사람이 시트 「결정함」 탭에서만 적는다. 파일을 쓰지 않는다(읽기 전용)",
+   "소유자": "세션",
+   "근거": "tools/decision_inbox.py 머리 docstring · tests/test_decision_inbox.py · 설계 docs/운영통합_방향설계_20260929.md §12-3",
+   "경로": "tools/decision_inbox.py",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "test_decision_inbox.py",
+   "블록": "H",
+   "의미": "결정함 도구 시험 — 근거 없거나 레포에 없는 제안 거부 · 사람 열이 든 제안 거부 · 어휘/날짜/중복/형식 · 커밋된 제안 파일 전부 통과 · 관문 도구 · 웹 렌더러 · GAS 패치와 머리글 어휘 일치 · GAS 순수 함수를 node로 실제 제안 파일에 돌림",
+   "아닌것": "시트나 Drive를 실제로 부르지 않는다 — 네트워크·시트 부분은 사람이 붙여 넣고 ▶로 확인한다",
+   "소유자": "세션",
+   "근거": "tests/test_decision_inbox.py 머리 docstring",
+   "경로": "tests/test_decision_inbox.py",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "gas_decision_inbox_check.js",
+   "블록": "H",
+   "의미": "GAS v5.21 결정함 순수 함수(diInvalid_ · diMerge_ · diExportRows_ · diKey_)를 붙여넣기 파일에서 그대로 읽어 실제 제안 CSV로 돌려 보는 node 검사 — 사람 열 보존 · 새 행만 추가 · decided_on 채움 · 열쇠 규칙이 파이썬과 같은지",
+   "아닌것": "코드를 복사해 두지 않는다(붙여넣기 파일의 순수 구간을 읽어 실행). 시트 · 네트워크 함수는 돌리지 않는다",
+   "소유자": "세션",
+   "근거": "파일 머리글 · tests/test_decision_inbox.py가 부른다",
+   "경로": "tests/gas_decision_inbox_check.js",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "Code_v5.21_붙여넣기용.gs.txt",
+   "블록": "H",
+   "의미": "시트 스크립트 맨 끝에 붙이는 v5.21 패치 — 「결정함」 탭: GitHub의 결정함 제안 파일을 모두 읽어 없는 행만 붙이고(refreshDecisionInbox_), 탭 전체를 Drive decision_inbox.csv로 내보내며(exportDecisionInbox_ · decided_on 빈칸은 내보낸 날 Asia/Seoul), runAll을 다시 정의해 두 함수를 refreshCandidates_ 뒤에 부른다",
+   "아닌것": "배포된 시트 스크립트 자체가 아니다 — 사람이 붙여 넣어야 반영된다. 사람이 고른 decision · note를 덮지 않는다",
+   "소유자": "세션",
+   "근거": "파일 머리 주석 · tests/gas_decision_inbox_check.js",
+   "경로": "gas/Code_v5.21_붙여넣기용.gs.txt",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "decision_inbox_proposed_20261008.csv",
+   "블록": "H",
+   "의미": "결정함 첫 회차 세션 제안 4행 — 5706 영문 사명 확인 · MUFG · 2802 · PLTR 심층분석 보고서가 색인에는 있으나 레포 ops/analysis/deep에 없음(반입 여부). 시트 v5.21이 「결정함」 탭으로 읽는다",
+   "아닌것": "결정이 아니다 — 사람 열이 없다. 승인돼도 세션이 사람 소유 파일(watchlist_priceonly.csv · deep_analysis_index.csv)을 고치지 않는다",
+   "소유자": "세션",
+   "근거": "파일 본문 · tools/decision_inbox.py --check 통과",
+   "경로": "ops/ledgers/decision_inbox_proposed_20261008.csv",
    "적은날": "2026-10-08",
    "적은이": "세션"
   }

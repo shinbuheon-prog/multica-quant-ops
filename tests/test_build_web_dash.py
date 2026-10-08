@@ -1081,3 +1081,66 @@ def test_input_sha_covers_detail_files(fixture_root):
     (fixture_root / bw.DETAIL_FILES["street_dir"]).mkdir(parents=True)
     (fixture_root / bw.DETAIL_FILES["street_dir"] / "AAA_20260930.csv").write_text("ticker\r\nAAA\r\n", encoding="utf-8")
     assert bw.build(fixture_root, None, DAY)["input_sha"] != before
+
+
+# ⑮ ──────────────────────────────────────────────────────────────────────
+# 결정함 결과 (W2-2 · 2026-10-08) — 운영 탭에 **결과만**. 입력 폼이 없고, 사본이 없으면 「없음」이고 빌드는 성공한다.
+def _inbox_file(root: Path, rows: list[list[str]], header: list[str] | None = None) -> None:
+    p = root / bw.INBOX_PATH
+    p.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header or bw.INBOX_HEADER)
+    w.writerows(rows)
+    p.write_text("﻿" + buf.getvalue(), encoding="utf-8")
+
+
+_IB = ["2026-10-08", "session", "AAA", "확인요청", "이름 확인", "ops/ledgers/x.csv"]
+
+
+def test_inbox_missing_builds_and_says_none(fixture_root, tmp_path):
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "결정함 결과" in html and f"{bw.INBOX_PATH} 없음" in html
+    assert not any(k.startswith("inbox.") for k in meta["measures"])
+    assert json.loads((tmp_path / "d" / "data" / "ops.json").read_text(encoding="utf-8"))["decision_inbox"] is None
+
+
+def test_inbox_counts_and_recent_rows_match_file(fixture_root, tmp_path):
+    _inbox_file(fixture_root, [_IB + ["승인", "2026-10-07", ""], _IB[:4] + ["두 번째", _IB[5], "기각", "2026-10-08", "<b>x</b>"],
+                               _IB[:4] + ["대기 행", _IB[5], "", "", ""]])
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    m = meta["measures"]
+    assert (m["inbox.rows"], m["inbox.done"], m["inbox.pending"]) == (3, 2, 1)
+    assert (m["inbox.approved"], m["inbox.rejected"], m["inbox.held"]) == (1, 1, 0)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    shown = measures_in(html)
+    assert shown["inbox.done"] == 2 and shown["inbox.pending"] == 1
+    assert "&lt;b&gt;x" in html and "<b>x</b>" not in html          # 사람 메모는 글자로
+    ops_panel = html[html.index('id="panel-ops"'):]
+    ops_panel = ops_panel[:ops_panel.index("</section>")]
+    assert "결정함 결과" in ops_panel
+    assert "<form" not in ops_panel and "<input" not in ops_panel and "<select" not in ops_panel   # 결과만(설계 §4)
+    ops = json.loads((tmp_path / "d" / "data" / "ops.json").read_text(encoding="utf-8"))["decision_inbox"]
+    assert [r["decided_on"] for r in ops["recent"]] == ["2026-10-08", "2026-10-07"]   # 최근 처리 먼저 · 대기 행 없음
+
+
+def test_inbox_wrong_header_is_none_not_guess(fixture_root, tmp_path):
+    _inbox_file(fixture_root, [_IB + ["승인", "2026-10-07"]], header=bw.INBOX_HEADER[:-1])
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert "inbox.rows" not in meta["measures"]
+
+
+def test_inbox_header_matches_tools():
+    spec = importlib.util.spec_from_file_location("decision_inbox_for_web", REPO / "tools" / "decision_inbox.py")
+    assert spec and spec.loader
+    di = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(di)
+    assert bw.INBOX_HEADER == di.INBOX_HEADER and bw.INBOX_DECISIONS == di.DECISIONS
+    assert bw.INBOX_PATH == f"{di.LEDGERS}/{di.INBOX_FILE}" and bw.INBOX_PATH in bw.GATE_FILES
+
+
+def test_input_sha_covers_inbox(fixture_root):
+    before = bw.build(fixture_root, None, DAY)["input_sha"]
+    _inbox_file(fixture_root, [_IB + ["보류", "2026-10-08", ""]])
+    assert bw.build(fixture_root, None, DAY)["input_sha"] != before
