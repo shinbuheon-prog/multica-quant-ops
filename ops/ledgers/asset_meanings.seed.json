@@ -7087,6 +7087,17 @@
    "경로": "ops/ledgers/decision_inbox_proposed_20261008.csv",
    "적은날": "2026-10-08",
    "적은이": "세션"
+  },
+  {
+   "파일": "decision_inbox.csv",
+   "블록": "H",
+   "의미": "결정함 처리 결과의 레포 사본 — 시트 「결정함」 탭을 exportDecisionInbox_가 Drive로 내보낸 것을 06_데이터·대장에 받고 backup-ledgers가 가져온다. 열은 세션 제안 6열 + 사람 열(decision 승인/기각/보류 · decided_on · note). tools/roadmap_gate.py 결정함 관문이 최근 7일 처리 행을 센다",
+   "아닌것": "원본이 아니다 — 원본은 06_데이터·대장(MANIFEST 행 있음), 레포에서 고치지 않는다. 세션이 decision을 적지 않는다",
+   "소유자": "사람",
+   "근거": "ops/ledgers/MANIFEST.csv 행 · gas/Code_v5.21 exportDecisionInbox_ · tools/decision_inbox.py --summary",
+   "경로": "ops/ledgers/decision_inbox.csv",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

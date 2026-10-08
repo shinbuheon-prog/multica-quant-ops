@@ -1112,7 +1112,7 @@ def test_inbox_counts_and_recent_rows_match_file(fixture_root, tmp_path):
     meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
     m = meta["measures"]
     assert (m["inbox.rows"], m["inbox.done"], m["inbox.pending"]) == (3, 2, 1)
-    assert (m["inbox.approved"], m["inbox.rejected"], m["inbox.held"]) == (1, 1, 0)
+    assert (m["inbox.approved"], m["inbox.rejected"], m["inbox.deferred"]) == (1, 1, 0)
     html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
     shown = measures_in(html)
     assert shown["inbox.done"] == 2 and shown["inbox.pending"] == 1

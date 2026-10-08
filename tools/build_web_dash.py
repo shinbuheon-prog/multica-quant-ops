@@ -1280,7 +1280,7 @@ ROUTINE_COLS = ["이름", "주기", "마지막_실행", "경과일", "다음_예
 INBOX_PATH = "ops/ledgers/decision_inbox.csv"
 INBOX_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path", "decision", "decided_on", "note"]
 INBOX_DECISIONS = ("승인", "기각", "보류")
-INBOX_KEYS = {"승인": "approved", "기각": "rejected", "보류": "held"}   # 측정값 열쇠는 영문(다른 측정값과 같은 규칙)
+INBOX_KEYS = {"승인": "approved", "기각": "rejected", "보류": "deferred"}   # 측정값 열쇠는 영문 · 「held」는 퍼널 보유 단계 전용이라 쓰지 않는다
 INBOX_SHOW = 10
 INBOX_COLS = ["decided_on", "decision", "ticker", "kind", "proposal", "note"]
 
