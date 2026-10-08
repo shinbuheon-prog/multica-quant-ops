@@ -1,0 +1,4268 @@
+{
+    "_설명":  "기기(Desktop\\AI투자시스템)의 파일 메타데이터. 내용은 담지 않는다.",
+    "_만든법":  "ops\\scan-desk.ps1",
+    "_제외":  "이름 차단 — tools/drive_scan_import.py BLOCKED_WORDS 와 같은 목록. 떨군 것은 이름을 남기지 않고 사유별 개수만 적는다.",
+    "_떨군것":  {
+
+             },
+    "_주의":  "이 파일은 손으로 고치지 않는다. 다시 내보내 통째로 갈아 끼운다.",
+    "files":  [
+                  {
+                      "id":  "ops_sync_20260907_evening.bundle",
+                      "title":  "ops_sync_20260907_evening.bundle",
+                      "kind":  "bundle",
+                      "bytes":  8428,
+                      "created":  "2026-09-07T12:32:18Z",
+                      "modified":  "2026-09-07T12:32:18Z",
+                      "parent":  ""
+                  },
+                  {
+                      "id":  "ops_sync_20260907_evening_적용법.md",
+                      "title":  "ops_sync_20260907_evening_적용법.md",
+                      "kind":  "md",
+                      "bytes":  2342,
+                      "created":  "2026-09-07T12:32:19Z",
+                      "modified":  "2026-09-07T12:32:19Z",
+                      "parent":  ""
+                  },
+                  {
+                      "id":  "README.md",
+                      "title":  "README.md",
+                      "kind":  "md",
+                      "bytes":  195852,
+                      "created":  "2026-09-08T06:34:11Z",
+                      "modified":  "2026-09-08T06:34:11Z",
+                      "parent":  ""
+                  },
+                  {
+                      "id":  "온톨로지.md",
+                      "title":  "온톨로지.md",
+                      "kind":  "md",
+                      "bytes":  151571,
+                      "created":  "2026-09-08T12:34:23Z",
+                      "modified":  "2026-09-08T12:34:23Z",
+                      "parent":  ""
+                  },
+                  {
+                      "id":  "폴더안내.md",
+                      "title":  "폴더안내.md",
+                      "kind":  "md",
+                      "bytes":  13170,
+                      "created":  "2026-09-08T12:34:24Z",
+                      "modified":  "2026-09-08T12:34:24Z",
+                      "parent":  ""
+                  },
+                  {
+                      "id":  "01_AppsScript코드/ARK_v2_전체교체용_기준일20260611.gs.txt",
+                      "title":  "ARK_v2_전체교체용_기준일20260611.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  28085,
+                      "created":  "2026-09-07T10:44:48Z",
+                      "modified":  "2026-09-07T10:44:48Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/ARK_v3_전체교체용_기준일20260904.gs.txt",
+                      "title":  "ARK_v3_전체교체용_기준일20260904.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  30635,
+                      "created":  "2026-09-08T01:10:20Z",
+                      "modified":  "2026-09-08T01:10:20Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_live_20260926.gs.txt",
+                      "title":  "Code_live_20260926.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  266268,
+                      "created":  "2026-09-26T11:34:59Z",
+                      "modified":  "2026-09-26T11:35:28Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.10_전체교체용.gs.txt",
+                      "title":  "Code_v5.10_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  196517,
+                      "created":  "2026-09-11T08:18:32Z",
+                      "modified":  "2026-09-11T08:18:32Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.11_전체교체용.gs.txt",
+                      "title":  "Code_v5.11_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  214984,
+                      "created":  "2026-09-11T09:07:28Z",
+                      "modified":  "2026-09-11T09:07:28Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.12_전체교체용.gs.txt",
+                      "title":  "Code_v5.12_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  223857,
+                      "created":  "2026-09-11T14:25:13Z",
+                      "modified":  "2026-09-11T14:25:13Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.14_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.14_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  16735,
+                      "created":  "2026-09-23T07:54:59Z",
+                      "modified":  "2026-09-23T07:54:59Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.15.1_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.15.1_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  4479,
+                      "created":  "2026-09-26T10:01:50Z",
+                      "modified":  "2026-09-26T10:01:50Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.15_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.15_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  15096,
+                      "created":  "2026-09-26T09:12:02Z",
+                      "modified":  "2026-09-26T09:12:02Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.16_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.16_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  7744,
+                      "created":  "2026-09-26T11:37:45Z",
+                      "modified":  "2026-09-26T11:37:45Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.17_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.17_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  2750,
+                      "created":  "2026-09-26T12:49:55Z",
+                      "modified":  "2026-09-26T12:49:55Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.18_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.18_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  6285,
+                      "created":  "2026-09-26T23:01:42Z",
+                      "modified":  "2026-09-26T23:01:42Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.19.1_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.19.1_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  7448,
+                      "created":  "2026-09-27T12:48:17Z",
+                      "modified":  "2026-09-27T12:48:17Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.19.2_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.19.2_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  8270,
+                      "created":  "2026-09-27T13:13:28Z",
+                      "modified":  "2026-09-27T13:13:28Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.19.3_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.19.3_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  6377,
+                      "created":  "2026-09-27T13:20:00Z",
+                      "modified":  "2026-09-27T13:20:00Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.19_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.19_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  12669,
+                      "created":  "2026-09-26T23:54:25Z",
+                      "modified":  "2026-09-26T23:54:25Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.20.1_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.20.1_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  5195,
+                      "created":  "2026-09-27T13:58:09Z",
+                      "modified":  "2026-09-27T13:58:09Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.20.2_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.20.2_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  6989,
+                      "created":  "2026-09-27T14:13:20Z",
+                      "modified":  "2026-09-27T14:13:20Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.20.3_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.20.3_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  8401,
+                      "created":  "2026-09-27T14:33:24Z",
+                      "modified":  "2026-09-27T14:33:24Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.20_붙여넣기용.gs.txt",
+                      "title":  "Code_v5.20_붙여넣기용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  7693,
+                      "created":  "2026-09-27T13:40:03Z",
+                      "modified":  "2026-09-27T13:40:03Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.5_전체교체용.gs.txt",
+                      "title":  "Code_v5.5_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  159044,
+                      "created":  "2026-09-07T03:59:26Z",
+                      "modified":  "2026-09-07T03:59:26Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.6_전체교체용.gs.txt",
+                      "title":  "Code_v5.6_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  164058,
+                      "created":  "2026-09-08T01:29:24Z",
+                      "modified":  "2026-09-08T01:29:24Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.7_전체교체용.gs.txt",
+                      "title":  "Code_v5.7_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  168117,
+                      "created":  "2026-09-08T08:24:11Z",
+                      "modified":  "2026-09-08T08:24:11Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.8_전체교체용.gs.txt",
+                      "title":  "Code_v5.8_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  170681,
+                      "created":  "2026-09-08T12:34:17Z",
+                      "modified":  "2026-09-08T12:34:17Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/Code_v5.9_전체교체용.gs.txt",
+                      "title":  "Code_v5.9_전체교체용.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  176400,
+                      "created":  "2026-09-11T07:21:00Z",
+                      "modified":  "2026-09-11T07:21:00Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/gas_v514_test.js",
+                      "title":  "gas_v514_test.js",
+                      "kind":  "js",
+                      "bytes":  5767,
+                      "created":  "2026-09-23T06:36:42Z",
+                      "modified":  "2026-09-23T06:36:42Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/gas_v5151_test.js",
+                      "title":  "gas_v5151_test.js",
+                      "kind":  "js",
+                      "bytes":  1275,
+                      "created":  "2026-09-26T10:01:51Z",
+                      "modified":  "2026-09-26T10:01:51Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/gas_v515_test.js",
+                      "title":  "gas_v515_test.js",
+                      "kind":  "js",
+                      "bytes":  2297,
+                      "created":  "2026-09-26T09:05:43Z",
+                      "modified":  "2026-09-26T09:05:43Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/gas_v516_test.js",
+                      "title":  "gas_v516_test.js",
+                      "kind":  "js",
+                      "bytes":  1461,
+                      "created":  "2026-09-26T11:37:45Z",
+                      "modified":  "2026-09-26T11:37:45Z",
+                      "parent":  "01_AppsScript코드"
+                  },
+                  {
+                      "id":  "01_AppsScript코드/_폐기/Code_v5.14_추가분.gs.txt",
+                      "title":  "Code_v5.14_추가분.gs.txt",
+                      "kind":  "txt",
+                      "bytes":  20070,
+                      "created":  "2026-09-23T06:36:42Z",
+                      "modified":  "2026-09-23T06:36:42Z",
+                      "parent":  "01_AppsScript코드/_폐기"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/AUDIT_2026-09-05_방법론일관성.md",
+                      "title":  "AUDIT_2026-09-05_방법론일관성.md",
+                      "kind":  "md",
+                      "bytes":  3616,
+                      "created":  "2026-09-05T11:16:48Z",
+                      "modified":  "2026-09-05T11:16:48Z",
+                      "parent":  "02_밸류에이션워크북"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/audit_consistency.py",
+                      "title":  "audit_consistency.py",
+                      "kind":  "py",
+                      "bytes":  15764,
+                      "created":  "2026-09-05T12:20:22Z",
+                      "modified":  "2026-09-05T12:20:22Z",
+                      "parent":  "02_밸류에이션워크북"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/GAP_2026-09-05_75종목현황.md",
+                      "title":  "GAP_2026-09-05_75종목현황.md",
+                      "kind":  "md",
+                      "bytes":  2961,
+                      "created":  "2026-09-05T11:24:46Z",
+                      "modified":  "2026-09-05T11:24:46Z",
+                      "parent":  "02_밸류에이션워크북"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/밸류에이션워크북_자동갱신_설계.md",
+                      "title":  "밸류에이션워크북_자동갱신_설계.md",
+                      "kind":  "md",
+                      "bytes":  38290,
+                      "created":  "2026-09-06T11:48:20Z",
+                      "modified":  "2026-09-06T11:48:20Z",
+                      "parent":  "02_밸류에이션워크북"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/AAPL_DCF모델_파일럿.xlsx",
+                      "title":  "AAPL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39579,
+                      "created":  "2026-09-05T04:24:01Z",
+                      "modified":  "2026-09-05T04:24:01Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/ALAB_DCF모델_파일럿.xlsx",
+                      "title":  "ALAB_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38396,
+                      "created":  "2026-09-05T04:24:03Z",
+                      "modified":  "2026-09-05T04:24:03Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/AMZN_DCF모델_파일럿.xlsx",
+                      "title":  "AMZN_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38929,
+                      "created":  "2026-09-05T04:24:05Z",
+                      "modified":  "2026-09-05T04:24:05Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/ARQQ_DCF모델_파일럿.xlsx",
+                      "title":  "ARQQ_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  42194,
+                      "created":  "2026-09-05T10:47:40Z",
+                      "modified":  "2026-09-05T10:47:40Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/AVGO_DCF모델_파일럿.xlsx",
+                      "title":  "AVGO_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  37442,
+                      "created":  "2026-09-21T04:32:24Z",
+                      "modified":  "2026-09-21T04:32:24Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/CRWD_DCF모델_파일럿.xlsx",
+                      "title":  "CRWD_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39197,
+                      "created":  "2026-09-05T10:47:41Z",
+                      "modified":  "2026-09-05T10:47:41Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/FORM_DCF모델_파일럿.xlsx",
+                      "title":  "FORM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38149,
+                      "created":  "2026-09-05T04:24:04Z",
+                      "modified":  "2026-09-05T04:24:04Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/GOOGL_DCF모델_파일럿.xlsx",
+                      "title":  "GOOGL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38729,
+                      "created":  "2026-09-05T04:24:06Z",
+                      "modified":  "2026-09-05T04:24:06Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/MRVL_DCF모델_파일럿.xlsx",
+                      "title":  "MRVL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39212,
+                      "created":  "2026-09-05T10:47:41Z",
+                      "modified":  "2026-09-05T10:47:41Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/MSFT_DCF모델_파일럿.xlsx",
+                      "title":  "MSFT_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38540,
+                      "created":  "2026-09-05T04:24:04Z",
+                      "modified":  "2026-09-05T04:24:04Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/NTSK_DCF모델_파일럿.xlsx",
+                      "title":  "NTSK_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  43451,
+                      "created":  "2026-09-07T10:08:02Z",
+                      "modified":  "2026-09-07T09:00:01Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/NVTS_DCF모델_파일럿.xlsx",
+                      "title":  "NVTS_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40631,
+                      "created":  "2026-09-05T04:24:06Z",
+                      "modified":  "2026-09-05T04:24:06Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/ON_DCF모델_파일럿.xlsx",
+                      "title":  "ON_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38604,
+                      "created":  "2026-09-05T04:24:01Z",
+                      "modified":  "2026-09-05T04:24:01Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/ORCL_DCF모델_파일럿.xlsx",
+                      "title":  "ORCL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39378,
+                      "created":  "2026-09-05T04:24:05Z",
+                      "modified":  "2026-09-05T04:24:05Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/PANW_DCF모델_파일럿.xlsx",
+                      "title":  "PANW_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39303,
+                      "created":  "2026-09-05T04:24:02Z",
+                      "modified":  "2026-09-05T04:24:02Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/PATH_DCF모델_파일럿.xlsx",
+                      "title":  "PATH_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38697,
+                      "created":  "2026-09-21T04:32:24Z",
+                      "modified":  "2026-09-21T04:32:24Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/PLTR_DCF모델_파일럿.xlsx",
+                      "title":  "PLTR_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38515,
+                      "created":  "2026-09-05T04:24:03Z",
+                      "modified":  "2026-09-05T04:24:03Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/PTC_DCF모델_파일럿.xlsx",
+                      "title":  "PTC_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39141,
+                      "created":  "2026-09-05T10:47:42Z",
+                      "modified":  "2026-09-05T10:47:42Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/QCOM_DCF모델_파일럿.xlsx",
+                      "title":  "QCOM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39360,
+                      "created":  "2026-09-05T10:47:42Z",
+                      "modified":  "2026-09-05T10:47:42Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/RMBS_DCF모델_파일럿.xlsx",
+                      "title":  "RMBS_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  37799,
+                      "created":  "2026-09-05T11:57:57Z",
+                      "modified":  "2026-09-05T11:57:57Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체/TENB_DCF모델_파일럿.xlsx",
+                      "title":  "TENB_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  41156,
+                      "created":  "2026-09-07T10:08:02Z",
+                      "modified":  "2026-09-07T08:58:05Z",
+                      "parent":  "02_밸류에이션워크북/B1_테크·소프트웨어·반도체"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/2802_DCF모델_파일럿.xlsx",
+                      "title":  "2802_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36579,
+                      "created":  "2026-09-05T11:57:34Z",
+                      "modified":  "2026-09-05T11:57:34Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/4004_DCF모델_파일럿.xlsx",
+                      "title":  "4004_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36121,
+                      "created":  "2026-09-05T11:57:35Z",
+                      "modified":  "2026-09-05T11:57:35Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/5801_DCF모델_파일럿.xlsx",
+                      "title":  "5801_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36649,
+                      "created":  "2026-09-05T11:57:35Z",
+                      "modified":  "2026-09-05T11:57:35Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/5802_DCF모델_파일럿.xlsx",
+                      "title":  "5802_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36212,
+                      "created":  "2026-09-05T11:57:35Z",
+                      "modified":  "2026-09-05T11:57:35Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/6268_DCF모델_파일럿.xlsx",
+                      "title":  "6268_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36151,
+                      "created":  "2026-09-05T11:57:36Z",
+                      "modified":  "2026-09-05T11:57:36Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/6324_DCF모델_파일럿.xlsx",
+                      "title":  "6324_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36972,
+                      "created":  "2026-09-05T11:57:36Z",
+                      "modified":  "2026-09-05T11:57:36Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/6503_DCF모델_파일럿.xlsx",
+                      "title":  "6503_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36076,
+                      "created":  "2026-09-05T11:57:37Z",
+                      "modified":  "2026-09-05T11:57:37Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/6674_DCF모델_파일럿.xlsx",
+                      "title":  "6674_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36429,
+                      "created":  "2026-09-05T11:57:37Z",
+                      "modified":  "2026-09-05T11:57:37Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/6762_DCF모델_파일럿.xlsx",
+                      "title":  "6762_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  35773,
+                      "created":  "2026-09-05T11:57:38Z",
+                      "modified":  "2026-09-05T11:57:38Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/ATI_DCF모델_파일럿.xlsx",
+                      "title":  "ATI_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38516,
+                      "created":  "2026-09-05T12:59:56Z",
+                      "modified":  "2026-09-05T12:59:56Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/AVAV_DCF모델_파일럿.xlsx",
+                      "title":  "AVAV_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38549,
+                      "created":  "2026-09-05T12:59:57Z",
+                      "modified":  "2026-09-05T12:59:57Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/ETN_DCF모델_파일럿.xlsx",
+                      "title":  "ETN_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38889,
+                      "created":  "2026-09-05T12:59:57Z",
+                      "modified":  "2026-09-05T12:59:57Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/LHX_DCF모델_파일럿.xlsx",
+                      "title":  "LHX_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38570,
+                      "created":  "2026-09-05T12:59:58Z",
+                      "modified":  "2026-09-05T12:59:58Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B2_항공우주·방위·산업재/MP_DCF모델_파일럿.xlsx",
+                      "title":  "MP_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  44245,
+                      "created":  "2026-09-07T10:08:02Z",
+                      "modified":  "2026-09-07T08:59:59Z",
+                      "parent":  "02_밸류에이션워크북/B2_항공우주·방위·산업재"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/AAOI_DCF모델_파일럿.xlsx",
+                      "title":  "AAOI_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40731,
+                      "created":  "2026-09-05T06:30:48Z",
+                      "modified":  "2026-09-05T06:30:48Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/ANET_DCF모델_파일럿.xlsx",
+                      "title":  "ANET_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38998,
+                      "created":  "2026-09-05T06:30:49Z",
+                      "modified":  "2026-09-05T06:30:49Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/COHR_DCF모델_파일럿.xlsx",
+                      "title":  "COHR_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38624,
+                      "created":  "2026-09-05T03:51:43Z",
+                      "modified":  "2026-09-05T03:51:43Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/COIN_DCF모델_파일럿.xlsx",
+                      "title":  "COIN_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39118,
+                      "created":  "2026-09-05T03:51:44Z",
+                      "modified":  "2026-09-05T03:51:44Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/CRCL_DCF모델_파일럿.xlsx",
+                      "title":  "CRCL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40174,
+                      "created":  "2026-09-05T11:08:15Z",
+                      "modified":  "2026-09-05T11:08:15Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/GLW_DCF모델_파일럿.xlsx",
+                      "title":  "GLW_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38916,
+                      "created":  "2026-09-05T03:51:43Z",
+                      "modified":  "2026-09-05T03:51:43Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/HOOD_DCF모델_파일럿.xlsx",
+                      "title":  "HOOD_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39011,
+                      "created":  "2026-09-05T03:51:44Z",
+                      "modified":  "2026-09-05T03:51:44Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/IONQ_DCF모델_파일럿.xlsx",
+                      "title":  "IONQ_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38648,
+                      "created":  "2026-09-04T13:55:59Z",
+                      "modified":  "2026-09-04T13:55:59Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/JPM_밸류에이션모델_파일럿.xlsx",
+                      "title":  "JPM_밸류에이션모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  42367,
+                      "created":  "2026-09-05T11:08:16Z",
+                      "modified":  "2026-09-05T11:08:16Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/MUFG_밸류에이션모델_파일럿.xlsx",
+                      "title":  "MUFG_밸류에이션모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40956,
+                      "created":  "2026-09-04T13:55:58Z",
+                      "modified":  "2026-09-04T13:55:58Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/QBTS_DCF모델_파일럿.xlsx",
+                      "title":  "QBTS_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  41424,
+                      "created":  "2026-09-05T11:08:16Z",
+                      "modified":  "2026-09-05T11:08:16Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/RGTI_DCF모델_파일럿.xlsx",
+                      "title":  "RGTI_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  41584,
+                      "created":  "2026-09-05T11:08:17Z",
+                      "modified":  "2026-09-05T11:08:17Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/RKLB_DCF모델_파일럿.xlsx",
+                      "title":  "RKLB_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  41307,
+                      "created":  "2026-09-05T11:08:18Z",
+                      "modified":  "2026-09-05T11:08:18Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/SOFI_밸류에이션모델_파일럿.xlsx",
+                      "title":  "SOFI_밸류에이션모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  37008,
+                      "created":  "2026-09-07T10:08:02Z",
+                      "modified":  "2026-09-07T08:58:09Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/SPCX_DCF모델_파일럿.xlsx",
+                      "title":  "SPCX_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38397,
+                      "created":  "2026-09-04T13:55:59Z",
+                      "modified":  "2026-09-04T13:55:59Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B3_금융·인프라/VRT_DCF모델_파일럿.xlsx",
+                      "title":  "VRT_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40739,
+                      "created":  "2026-09-04T13:55:58Z",
+                      "modified":  "2026-09-04T13:55:58Z",
+                      "parent":  "02_밸류에이션워크북/B3_금융·인프라"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/BE_DCF모델_파일럿.xlsx",
+                      "title":  "BE_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39440,
+                      "created":  "2026-09-05T07:05:17Z",
+                      "modified":  "2026-09-05T07:05:17Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/BKR_DCF모델_파일럿.xlsx",
+                      "title":  "BKR_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39856,
+                      "created":  "2026-09-05T07:05:18Z",
+                      "modified":  "2026-09-05T07:05:18Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/BWXT_DCF모델_파일럿.xlsx",
+                      "title":  "BWXT_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38683,
+                      "created":  "2026-09-05T07:05:15Z",
+                      "modified":  "2026-09-05T07:05:15Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/ENPH_DCF모델_파일럿.xlsx",
+                      "title":  "ENPH_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40476,
+                      "created":  "2026-09-07T10:08:03Z",
+                      "modified":  "2026-09-07T08:58:13Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/LEU_DCF모델_파일럿.xlsx",
+                      "title":  "LEU_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40964,
+                      "created":  "2026-09-05T07:05:17Z",
+                      "modified":  "2026-09-05T07:05:17Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/NEE_DCF모델_파일럿.xlsx",
+                      "title":  "NEE_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40344,
+                      "created":  "2026-09-05T11:57:58Z",
+                      "modified":  "2026-09-05T11:57:58Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/OII_DCF모델_파일럿.xlsx",
+                      "title":  "OII_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39164,
+                      "created":  "2026-09-05T13:26:14Z",
+                      "modified":  "2026-09-05T13:26:14Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/OKLO_DCF모델_파일럿.xlsx",
+                      "title":  "OKLO_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  42061,
+                      "created":  "2026-09-05T13:26:14Z",
+                      "modified":  "2026-09-05T13:26:14Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/PLUG_DCF모델_파일럿.xlsx",
+                      "title":  "PLUG_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40544,
+                      "created":  "2026-09-05T07:05:15Z",
+                      "modified":  "2026-09-05T07:05:15Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/QS_DCF모델_파일럿.xlsx",
+                      "title":  "QS_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40156,
+                      "created":  "2026-09-05T07:05:16Z",
+                      "modified":  "2026-09-05T07:05:16Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/TSLA_DCF모델_파일럿.xlsx",
+                      "title":  "TSLA_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40450,
+                      "created":  "2026-09-05T13:26:15Z",
+                      "modified":  "2026-09-05T13:26:15Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B4_전력·에너지/XOM_DCF모델_파일럿.xlsx",
+                      "title":  "XOM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40669,
+                      "created":  "2026-09-07T10:08:03Z",
+                      "modified":  "2026-09-07T08:58:11Z",
+                      "parent":  "02_밸류에이션워크북/B4_전력·에너지"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/ABT_DCF모델_파일럿.xlsx",
+                      "title":  "ABT_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40132,
+                      "created":  "2026-09-07T10:08:03Z",
+                      "modified":  "2026-09-07T08:58:15Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/BEAM_DCF모델_파일럿.xlsx",
+                      "title":  "BEAM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40002,
+                      "created":  "2026-09-05T13:49:56Z",
+                      "modified":  "2026-09-05T13:49:56Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/CRSP_DCF모델_파일럿.xlsx",
+                      "title":  "CRSP_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  41125,
+                      "created":  "2026-09-05T07:26:00Z",
+                      "modified":  "2026-09-05T07:26:00Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/INSM_DCF모델_파일럿.xlsx",
+                      "title":  "INSM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39881,
+                      "created":  "2026-09-05T07:26:01Z",
+                      "modified":  "2026-09-05T07:26:01Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/JNJ_DCF모델_파일럿.xlsx",
+                      "title":  "JNJ_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38503,
+                      "created":  "2026-09-05T13:49:55Z",
+                      "modified":  "2026-09-05T13:49:55Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/LLY_DCF모델_파일럿.xlsx",
+                      "title":  "LLY_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38174,
+                      "created":  "2026-09-05T13:49:55Z",
+                      "modified":  "2026-09-05T13:49:55Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/MDT_DCF모델_파일럿.xlsx",
+                      "title":  "MDT_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38704,
+                      "created":  "2026-09-05T13:49:56Z",
+                      "modified":  "2026-09-05T13:49:56Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/MRK_DCF모델_파일럿.xlsx",
+                      "title":  "MRK_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  38939,
+                      "created":  "2026-09-05T11:57:58Z",
+                      "modified":  "2026-09-05T11:57:58Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/NRIX_DCF모델_파일럿.xlsx",
+                      "title":  "NRIX_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40259,
+                      "created":  "2026-09-05T14:07:22Z",
+                      "modified":  "2026-09-05T14:07:22Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/NTRA_DCF모델_파일럿.xlsx",
+                      "title":  "NTRA_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40564,
+                      "created":  "2026-09-05T07:26:00Z",
+                      "modified":  "2026-09-05T07:26:00Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/PFE_DCF모델_파일럿.xlsx",
+                      "title":  "PFE_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  39730,
+                      "created":  "2026-09-05T11:57:59Z",
+                      "modified":  "2026-09-05T11:57:59Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/PSNL_DCF모델_파일럿.xlsx",
+                      "title":  "PSNL_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40402,
+                      "created":  "2026-09-05T14:07:22Z",
+                      "modified":  "2026-09-05T14:07:22Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/RVMD_DCF모델_파일럿.xlsx",
+                      "title":  "RVMD_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40843,
+                      "created":  "2026-09-05T07:26:01Z",
+                      "modified":  "2026-09-05T07:26:01Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/TEM_DCF모델_파일럿.xlsx",
+                      "title":  "TEM_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40109,
+                      "created":  "2026-09-05T14:07:23Z",
+                      "modified":  "2026-09-05T14:07:23Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측/TWST_DCF모델_파일럿.xlsx",
+                      "title":  "TWST_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  40171,
+                      "created":  "2026-09-05T14:07:23Z",
+                      "modified":  "2026-09-05T14:07:23Z",
+                      "parent":  "02_밸류에이션워크북/B5_헬스케어·바이오·정밀계측"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B6_국내/009540_DCF모델_파일럿.xlsx",
+                      "title":  "009540_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36179,
+                      "created":  "2026-09-05T11:57:33Z",
+                      "modified":  "2026-09-05T11:57:33Z",
+                      "parent":  "02_밸류에이션워크북/B6_국내"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B6_국내/010140_DCF모델_파일럿.xlsx",
+                      "title":  "010140_DCF모델_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  36149,
+                      "created":  "2026-09-05T11:57:34Z",
+                      "modified":  "2026-09-05T11:57:34Z",
+                      "parent":  "02_밸류에이션워크북/B6_국내"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B6_국내/012450_PER상대가치_파일럿.xlsx",
+                      "title":  "012450_PER상대가치_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  31090,
+                      "created":  "2026-09-05T12:20:19Z",
+                      "modified":  "2026-09-05T12:20:19Z",
+                      "parent":  "02_밸류에이션워크북/B6_국내"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B6_국내/022100_PER상대가치_파일럿.xlsx",
+                      "title":  "022100_PER상대가치_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  31060,
+                      "created":  "2026-09-05T12:20:19Z",
+                      "modified":  "2026-09-05T12:20:19Z",
+                      "parent":  "02_밸류에이션워크북/B6_국내"
+                  },
+                  {
+                      "id":  "02_밸류에이션워크북/B6_국내/307950_PER상대가치_파일럿.xlsx",
+                      "title":  "307950_PER상대가치_파일럿.xlsx",
+                      "kind":  "xlsx",
+                      "bytes":  30882,
+                      "created":  "2026-09-05T12:20:20Z",
+                      "modified":  "2026-09-05T12:20:20Z",
+                      "parent":  "02_밸류에이션워크북/B6_국내"
+                  },
+                  {
+                      "id":  "03_대시보드/portfolio-dashboard.html",
+                      "title":  "portfolio-dashboard.html",
+                      "kind":  "html",
+                      "bytes":  933951,
+                      "created":  "2026-09-11T13:03:07Z",
+                      "modified":  "2026-09-11T13:03:07Z",
+                      "parent":  "03_대시보드"
+                  },
+                  {
+                      "id":  "03_대시보드/portfolio-dashboard_20260921.html",
+                      "title":  "portfolio-dashboard_20260921.html",
+                      "kind":  "html",
+                      "bytes":  933211,
+                      "created":  "2026-09-21T04:52:19Z",
+                      "modified":  "2026-09-21T04:52:19Z",
+                      "parent":  "03_대시보드"
+                  },
+                  {
+                      "id":  "03_대시보드/portfolio-dashboard_20260923.html",
+                      "title":  "portfolio-dashboard_20260923.html",
+                      "kind":  "html",
+                      "bytes":  1020637,
+                      "created":  "2026-09-23T05:44:55Z",
+                      "modified":  "2026-09-23T08:04:52Z",
+                      "parent":  "03_대시보드"
+                  },
+                  {
+                      "id":  "03_대시보드/portfolio-dashboard_20260926.html",
+                      "title":  "portfolio-dashboard_20260926.html",
+                      "kind":  "html",
+                      "bytes":  1039216,
+                      "created":  "2026-09-26T11:19:08Z",
+                      "modified":  "2026-09-28T00:12:27Z",
+                      "parent":  "03_대시보드"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/portfolio-dashboard_20260923_루프갱신전.html",
+                      "title":  "portfolio-dashboard_20260923_루프갱신전.html",
+                      "kind":  "html",
+                      "bytes":  1020634,
+                      "created":  "2026-09-23T08:04:50Z",
+                      "modified":  "2026-09-23T08:04:50Z",
+                      "parent":  "03_대시보드/_보관"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/portfolio-dashboard_20260923_주입전백업.html",
+                      "title":  "portfolio-dashboard_20260923_주입전백업.html",
+                      "kind":  "html",
+                      "bytes":  1020637,
+                      "created":  "2026-09-26T06:33:36Z",
+                      "modified":  "2026-09-26T06:33:37Z",
+                      "parent":  "03_대시보드/_보관"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/portfolio-dashboard_20260923_확장전.html",
+                      "title":  "portfolio-dashboard_20260923_확장전.html",
+                      "kind":  "html",
+                      "bytes":  955089,
+                      "created":  "2026-09-23T05:36:27Z",
+                      "modified":  "2026-09-23T05:36:27Z",
+                      "parent":  "03_대시보드/_보관"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/portfolio-dashboard_20260926_라이브주입전백업.html",
+                      "title":  "portfolio-dashboard_20260926_라이브주입전백업.html",
+                      "kind":  "html",
+                      "bytes":  1024186,
+                      "created":  "2026-09-26T11:19:08Z",
+                      "modified":  "2026-09-26T11:19:08Z",
+                      "parent":  "03_대시보드/_보관"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/_임시후보/_ext후보2.html",
+                      "title":  "_ext후보2.html",
+                      "kind":  "html",
+                      "bytes":  1020377,
+                      "created":  "2026-09-23T05:43:22Z",
+                      "modified":  "2026-09-23T05:43:23Z",
+                      "parent":  "03_대시보드/_보관/_임시후보"
+                  },
+                  {
+                      "id":  "03_대시보드/_보관/_임시후보/_ext후보3.html",
+                      "title":  "_ext후보3.html",
+                      "kind":  "html",
+                      "bytes":  1020551,
+                      "created":  "2026-09-23T05:44:15Z",
+                      "modified":  "2026-09-23T05:44:16Z",
+                      "parent":  "03_대시보드/_보관/_임시후보"
+                  },
+                  {
+                      "id":  "04_가이드문서/2802_아지노모토_20260908_분석.md",
+                      "title":  "2802_아지노모토_20260908_분석.md",
+                      "kind":  "md",
+                      "bytes":  24412,
+                      "created":  "2026-09-08T07:29:14Z",
+                      "modified":  "2026-09-08T07:29:14Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/2802_아지노모토_시각화.html",
+                      "title":  "2802_아지노모토_시각화.html",
+                      "kind":  "html",
+                      "bytes":  13753,
+                      "created":  "2026-09-08T07:29:14Z",
+                      "modified":  "2026-09-08T07:29:14Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/AI투자시스템_고도화_로드맵_20260929.md",
+                      "title":  "AI투자시스템_고도화_로드맵_20260929.md",
+                      "kind":  "md",
+                      "bytes":  15177,
+                      "created":  "2026-09-29T05:49:32Z",
+                      "modified":  "2026-09-29T05:49:31Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ARK_GAS_활용매뉴얼.md",
+                      "title":  "ARK_GAS_활용매뉴얼.md",
+                      "kind":  "md",
+                      "bytes":  4180,
+                      "created":  "2026-09-07T10:45:21Z",
+                      "modified":  "2026-09-07T10:45:21Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ARK_유니버스대조_20260907.md",
+                      "title":  "ARK_유니버스대조_20260907.md",
+                      "kind":  "md",
+                      "bytes":  2749,
+                      "created":  "2026-09-07T10:44:48Z",
+                      "modified":  "2026-09-07T10:44:48Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ARK_유니버스대조_20260908.md",
+                      "title":  "ARK_유니버스대조_20260908.md",
+                      "kind":  "md",
+                      "bytes":  2859,
+                      "created":  "2026-09-08T01:10:20Z",
+                      "modified":  "2026-09-08T01:10:20Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ClaudeCode_30분_핵심팁_적용.md",
+                      "title":  "ClaudeCode_30분_핵심팁_적용.md",
+                      "kind":  "md",
+                      "bytes":  5532,
+                      "created":  "2026-09-21T07:10:08Z",
+                      "modified":  "2026-09-21T07:10:08Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ClaudeFS제안_이어서할태스크_20260918.md",
+                      "title":  "ClaudeFS제안_이어서할태스크_20260918.md",
+                      "kind":  "md",
+                      "bytes":  9590,
+                      "created":  "2026-09-18T15:19:33Z",
+                      "modified":  "2026-09-18T15:19:33Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/gas_bridge_phase10_apply_guide.md",
+                      "title":  "gas_bridge_phase10_apply_guide.md",
+                      "kind":  "md",
+                      "bytes":  9867,
+                      "created":  "2026-09-04T13:11:15Z",
+                      "modified":  "2026-09-04T13:11:15Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/GAS시트_검수_20260907.md",
+                      "title":  "GAS시트_검수_20260907.md",
+                      "kind":  "md",
+                      "bytes":  19162,
+                      "created":  "2026-09-07T21:14:18Z",
+                      "modified":  "2026-09-07T21:14:18Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/GAS시트_검수_20260908.md",
+                      "title":  "GAS시트_검수_20260908.md",
+                      "kind":  "md",
+                      "bytes":  5694,
+                      "created":  "2026-09-08T01:29:24Z",
+                      "modified":  "2026-09-08T01:29:24Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/HANDOFF_집중모니터링_2026-09-07.md",
+                      "title":  "HANDOFF_집중모니터링_2026-09-07.md",
+                      "kind":  "md",
+                      "bytes":  10930,
+                      "created":  "2026-09-07T23:54:17Z",
+                      "modified":  "2026-09-07T23:54:17Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/HOOD_20260929_분석.md",
+                      "title":  "HOOD_20260929_분석.md",
+                      "kind":  "md",
+                      "bytes":  55270,
+                      "created":  "2026-09-29T12:04:12Z",
+                      "modified":  "2026-09-29T12:10:55Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/investment_heuristics.md",
+                      "title":  "investment_heuristics.md",
+                      "kind":  "md",
+                      "bytes":  17425,
+                      "created":  "2026-09-04T13:11:16Z",
+                      "modified":  "2026-09-04T13:11:16Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/ISRG_채점근거_20260926.md",
+                      "title":  "ISRG_채점근거_20260926.md",
+                      "kind":  "md",
+                      "bytes":  6172,
+                      "created":  "2026-09-26T08:37:14Z",
+                      "modified":  "2026-09-26T08:37:14Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/MUFG_20260908_분석.md",
+                      "title":  "MUFG_20260908_분석.md",
+                      "kind":  "md",
+                      "bytes":  18494,
+                      "created":  "2026-09-08T07:29:15Z",
+                      "modified":  "2026-09-08T07:29:15Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/PLTR_20260921_분석.md",
+                      "title":  "PLTR_20260921_분석.md",
+                      "kind":  "md",
+                      "bytes":  22214,
+                      "created":  "2026-09-21T04:17:13Z",
+                      "modified":  "2026-09-21T04:17:13Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/push_results.ps1",
+                      "title":  "push_results.ps1",
+                      "kind":  "ps1",
+                      "bytes":  2234,
+                      "created":  "2026-09-26T11:52:57Z",
+                      "modified":  "2026-09-26T11:52:57Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/stock_deep_analysis_스킬.md",
+                      "title":  "stock_deep_analysis_스킬.md",
+                      "kind":  "md",
+                      "bytes":  11621,
+                      "created":  "2026-09-08T00:08:01Z",
+                      "modified":  "2026-09-08T00:08:01Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/task_ai_investment_system.md",
+                      "title":  "task_ai_investment_system.md",
+                      "kind":  "md",
+                      "bytes":  8069,
+                      "created":  "2026-09-04T13:11:17Z",
+                      "modified":  "2026-09-04T13:11:17Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화_설계_채점자동화·IR수집·관심신호_20260926.md",
+                      "title":  "고도화_설계_채점자동화·IR수집·관심신호_20260926.md",
+                      "kind":  "md",
+                      "bytes":  33380,
+                      "created":  "2026-09-26T13:20:23Z",
+                      "modified":  "2026-09-27T15:27:41Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화_태스크_ETF쇼핑차용_20260926.md",
+                      "title":  "고도화_태스크_ETF쇼핑차용_20260926.md",
+                      "kind":  "md",
+                      "bytes":  15593,
+                      "created":  "2026-09-26T11:47:17Z",
+                      "modified":  "2026-09-26T23:56:41Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화_태스크_전문투자모니터링_20260928.md",
+                      "title":  "고도화_태스크_전문투자모니터링_20260928.md",
+                      "kind":  "md",
+                      "bytes":  8803,
+                      "created":  "2026-09-27T15:57:33Z",
+                      "modified":  "2026-09-27T15:57:33Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화제안_ClaudeFS_20260918.md",
+                      "title":  "고도화제안_ClaudeFS_20260918.md",
+                      "kind":  "md",
+                      "bytes":  25659,
+                      "created":  "2026-09-18T04:33:47Z",
+                      "modified":  "2026-09-18T04:33:47Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화제안_LEI·질문설계·TRIZ·운영방법론_20260908.md",
+                      "title":  "고도화제안_LEI·질문설계·TRIZ·운영방법론_20260908.md",
+                      "kind":  "md",
+                      "bytes":  25666,
+                      "created":  "2026-09-08T03:01:38Z",
+                      "modified":  "2026-09-08T03:01:38Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화제안_퀀트탭_자동화_20260908.md",
+                      "title":  "고도화제안_퀀트탭_자동화_20260908.md",
+                      "kind":  "md",
+                      "bytes":  11706,
+                      "created":  "2026-09-09T01:05:43Z",
+                      "modified":  "2026-09-09T01:05:43Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화현황점검_20260918.md",
+                      "title":  "고도화현황점검_20260918.md",
+                      "kind":  "md",
+                      "bytes":  12315,
+                      "created":  "2026-09-18T11:45:44Z",
+                      "modified":  "2026-09-18T15:20:01Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화현황점검_20260919.md",
+                      "title":  "고도화현황점검_20260919.md",
+                      "kind":  "md",
+                      "bytes":  10708,
+                      "created":  "2026-09-19T13:33:42Z",
+                      "modified":  "2026-09-19T13:33:42Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/고도화현황점검_20260921_기준선관문.md",
+                      "title":  "고도화현황점검_20260921_기준선관문.md",
+                      "kind":  "md",
+                      "bytes":  4544,
+                      "created":  "2026-09-21T00:59:07Z",
+                      "modified":  "2026-09-21T00:59:07Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/구조도_20260926.png",
+                      "title":  "구조도_20260926.png",
+                      "kind":  "png",
+                      "bytes":  568906,
+                      "created":  "2026-09-26T09:05:41Z",
+                      "modified":  "2026-09-26T09:05:41Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/구조점검_설계안_20260926.md",
+                      "title":  "구조점검_설계안_20260926.md",
+                      "kind":  "md",
+                      "bytes":  8862,
+                      "created":  "2026-09-26T11:23:38Z",
+                      "modified":  "2026-09-26T13:03:13Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/그룹A_15종목_투자요약.md",
+                      "title":  "그룹A_15종목_투자요약.md",
+                      "kind":  "md",
+                      "bytes":  8246,
+                      "created":  "2026-09-05T14:20:08Z",
+                      "modified":  "2026-09-05T14:20:08Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/그룹B_15종목_투자요약.md",
+                      "title":  "그룹B_15종목_투자요약.md",
+                      "kind":  "md",
+                      "bytes":  7209,
+                      "created":  "2026-09-05T14:10:55Z",
+                      "modified":  "2026-09-05T14:10:55Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/나머지45종목_투자요약.md",
+                      "title":  "나머지45종목_투자요약.md",
+                      "kind":  "md",
+                      "bytes":  18200,
+                      "created":  "2026-09-05T14:29:54Z",
+                      "modified":  "2026-09-05T14:29:54Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/내가_할_일_20260923.md",
+                      "title":  "내가_할_일_20260923.md",
+                      "kind":  "md",
+                      "bytes":  5608,
+                      "created":  "2026-09-23T06:44:51Z",
+                      "modified":  "2026-09-26T05:58:06Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/대시보드주입_20260921.md",
+                      "title":  "대시보드주입_20260921.md",
+                      "kind":  "md",
+                      "bytes":  13323,
+                      "created":  "2026-09-21T02:17:05Z",
+                      "modified":  "2026-09-21T02:17:05Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/복원보고서_20260918.md",
+                      "title":  "복원보고서_20260918.md",
+                      "kind":  "md",
+                      "bytes":  13716,
+                      "created":  "2026-09-18T09:14:50Z",
+                      "modified":  "2026-09-18T09:14:50Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/복원착수_중간보고_20260918.md",
+                      "title":  "복원착수_중간보고_20260918.md",
+                      "kind":  "md",
+                      "bytes":  5428,
+                      "created":  "2026-09-18T05:58:12Z",
+                      "modified":  "2026-09-18T05:58:12Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/분기수집_20260923.md",
+                      "title":  "분기수집_20260923.md",
+                      "kind":  "md",
+                      "bytes":  8185,
+                      "created":  "2026-09-23T05:58:23Z",
+                      "modified":  "2026-09-23T05:58:23Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/사고확장_프롬프트_활용가이드_및_투자시스템_적용검토_20260909.md",
+                      "title":  "사고확장_프롬프트_활용가이드_및_투자시스템_적용검토_20260909.md",
+                      "kind":  "md",
+                      "bytes":  4966,
+                      "created":  "2026-09-09T13:06:32Z",
+                      "modified":  "2026-09-09T13:06:32Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/설계검토_AI네이티브_멀티에이전트_20260928.md",
+                      "title":  "설계검토_AI네이티브_멀티에이전트_20260928.md",
+                      "kind":  "md",
+                      "bytes":  15936,
+                      "created":  "2026-09-28T23:43:14Z",
+                      "modified":  "2026-09-28T23:45:26Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/시장대조_루프_20260929.md",
+                      "title":  "시장대조_루프_20260929.md",
+                      "kind":  "md",
+                      "bytes":  5917,
+                      "created":  "2026-09-29T12:10:56Z",
+                      "modified":  "2026-09-29T12:10:55Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/시트·대시보드_루프지도_20260923.png",
+                      "title":  "시트·대시보드_루프지도_20260923.png",
+                      "kind":  "png",
+                      "bytes":  313888,
+                      "created":  "2026-09-23T06:23:26Z",
+                      "modified":  "2026-09-23T06:23:26Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/시트·대시보드_프로세스점검_20260923.md",
+                      "title":  "시트·대시보드_프로세스점검_20260923.md",
+                      "kind":  "md",
+                      "bytes":  9124,
+                      "created":  "2026-09-23T06:23:25Z",
+                      "modified":  "2026-09-23T06:23:25Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/운영_타임테이블.md",
+                      "title":  "운영_타임테이블.md",
+                      "kind":  "md",
+                      "bytes":  8161,
+                      "created":  "2026-09-08T03:15:08Z",
+                      "modified":  "2026-09-08T03:15:08Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/운영캘린더_전후비교_20260921.png",
+                      "title":  "운영캘린더_전후비교_20260921.png",
+                      "kind":  "png",
+                      "bytes":  378946,
+                      "created":  "2026-09-21T04:38:01Z",
+                      "modified":  "2026-09-21T04:38:01Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_목표비중_재배분_20260907.csv",
+                      "title":  "전략_목표비중_재배분_20260907.csv",
+                      "kind":  "csv",
+                      "bytes":  7834,
+                      "created":  "2026-09-07T13:46:54Z",
+                      "modified":  "2026-09-07T13:46:54Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_목표비중_재배분_20260907_v2.csv",
+                      "title":  "전략_목표비중_재배분_20260907_v2.csv",
+                      "kind":  "csv",
+                      "bytes":  8780,
+                      "created":  "2026-09-07T14:10:03Z",
+                      "modified":  "2026-09-07T14:10:03Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_목표비중_재배분_20260907_v3.csv",
+                      "title":  "전략_목표비중_재배분_20260907_v3.csv",
+                      "kind":  "csv",
+                      "bytes":  8194,
+                      "created":  "2026-09-07T14:30:35Z",
+                      "modified":  "2026-09-07T14:30:35Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_목표비중_재배분_20260907_v4.csv",
+                      "title":  "전략_목표비중_재배분_20260907_v4.csv",
+                      "kind":  "csv",
+                      "bytes":  9574,
+                      "created":  "2026-09-07T21:14:19Z",
+                      "modified":  "2026-09-07T21:14:19Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_목표비중_재배분_20260907_v5.csv",
+                      "title":  "전략_목표비중_재배분_20260907_v5.csv",
+                      "kind":  "csv",
+                      "bytes":  9871,
+                      "created":  "2026-09-07T23:54:16Z",
+                      "modified":  "2026-09-07T23:54:16Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전략_태깅초안_20260907.csv",
+                      "title":  "전략_태깅초안_20260907.csv",
+                      "kind":  "csv",
+                      "bytes":  10487,
+                      "created":  "2026-09-07T12:42:32Z",
+                      "modified":  "2026-09-07T12:42:32Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/전체회차_20260926.md",
+                      "title":  "전체회차_20260926.md",
+                      "kind":  "md",
+                      "bytes":  5295,
+                      "created":  "2026-09-26T07:43:34Z",
+                      "modified":  "2026-09-26T07:43:34Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/종목별상세_갱신방법_20260921.md",
+                      "title":  "종목별상세_갱신방법_20260921.md",
+                      "kind":  "md",
+                      "bytes":  4266,
+                      "created":  "2026-09-21T04:52:20Z",
+                      "modified":  "2026-09-21T04:52:20Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/종목별상세_전후비교_20260921.png",
+                      "title":  "종목별상세_전후비교_20260921.png",
+                      "kind":  "png",
+                      "bytes":  348781,
+                      "created":  "2026-09-21T04:52:20Z",
+                      "modified":  "2026-09-21T04:52:20Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/종목별상세_확장_20260923.md",
+                      "title":  "종목별상세_확장_20260923.md",
+                      "kind":  "md",
+                      "bytes":  5955,
+                      "created":  "2026-09-23T05:46:36Z",
+                      "modified":  "2026-09-23T05:46:36Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/종목카드_전후비교_20260921.png",
+                      "title":  "종목카드_전후비교_20260921.png",
+                      "kind":  "png",
+                      "bytes":  277790,
+                      "created":  "2026-09-21T04:52:21Z",
+                      "modified":  "2026-09-21T04:52:21Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/집중모니터링_구현태스크_20260907.md",
+                      "title":  "집중모니터링_구현태스크_20260907.md",
+                      "kind":  "md",
+                      "bytes":  15481,
+                      "created":  "2026-09-07T23:54:17Z",
+                      "modified":  "2026-09-07T23:54:17Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/집중모니터링_기계스크린_20260907.csv",
+                      "title":  "집중모니터링_기계스크린_20260907.csv",
+                      "kind":  "csv",
+                      "bytes":  2764,
+                      "created":  "2026-09-07T14:47:13Z",
+                      "modified":  "2026-09-07T14:47:13Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/집중모니터링_설계안_20260907.md",
+                      "title":  "집중모니터링_설계안_20260907.md",
+                      "kind":  "md",
+                      "bytes":  9998,
+                      "created":  "2026-09-07T14:48:48Z",
+                      "modified":  "2026-09-07T14:48:48Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/투트랙_통합검수_20260907.md",
+                      "title":  "투트랙_통합검수_20260907.md",
+                      "kind":  "md",
+                      "bytes":  17757,
+                      "created":  "2026-09-07T21:15:16Z",
+                      "modified":  "2026-09-07T21:15:16Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/파이프라인_재개_20260926.md",
+                      "title":  "파이프라인_재개_20260926.md",
+                      "kind":  "md",
+                      "bytes":  5193,
+                      "created":  "2026-09-26T06:44:36Z",
+                      "modified":  "2026-09-26T06:44:36Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/파이프라인_재실행_20260923.md",
+                      "title":  "파이프라인_재실행_20260923.md",
+                      "kind":  "md",
+                      "bytes":  6399,
+                      "created":  "2026-09-23T07:26:09Z",
+                      "modified":  "2026-09-23T07:26:09Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/파이프라인코드_유실_실측_20260918.md",
+                      "title":  "파이프라인코드_유실_실측_20260918.md",
+                      "kind":  "md",
+                      "bytes":  6913,
+                      "created":  "2026-09-18T04:48:21Z",
+                      "modified":  "2026-09-18T04:48:21Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/프로세스4건_구현_20260923.md",
+                      "title":  "프로세스4건_구현_20260923.md",
+                      "kind":  "md",
+                      "bytes":  6029,
+                      "created":  "2026-09-23T06:39:35Z",
+                      "modified":  "2026-09-23T06:39:35Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "04_가이드문서/화면_최신화_관리_20260923.md",
+                      "title":  "화면_최신화_관리_20260923.md",
+                      "kind":  "md",
+                      "bytes":  10633,
+                      "created":  "2026-09-23T05:05:43Z",
+                      "modified":  "2026-09-23T05:38:08Z",
+                      "parent":  "04_가이드문서"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/ark_gas_template.gs",
+                      "title":  "ark_gas_template.gs",
+                      "kind":  "gs",
+                      "bytes":  9834,
+                      "created":  "2026-09-08T01:10:21Z",
+                      "modified":  "2026-09-08T01:10:21Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/ark_holdings_build.py",
+                      "title":  "ark_holdings_build.py",
+                      "kind":  "py",
+                      "bytes":  10221,
+                      "created":  "2026-09-08T01:10:21Z",
+                      "modified":  "2026-09-08T01:10:21Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/audit_automation.py",
+                      "title":  "audit_automation.py",
+                      "kind":  "py",
+                      "bytes":  17511,
+                      "created":  "2026-09-06T12:48:44Z",
+                      "modified":  "2026-09-07T04:12:11Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_core_watch_tab.py",
+                      "title":  "build_core_watch_tab.py",
+                      "kind":  "py",
+                      "bytes":  12777,
+                      "created":  "2026-09-07T23:54:19Z",
+                      "modified":  "2026-09-07T23:54:19Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_deep_card.py",
+                      "title":  "build_deep_card.py",
+                      "kind":  "py",
+                      "bytes":  13332,
+                      "created":  "2026-09-08T07:29:11Z",
+                      "modified":  "2026-09-08T07:29:11Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_macro_card.py",
+                      "title":  "build_macro_card.py",
+                      "kind":  "py",
+                      "bytes":  7560,
+                      "created":  "2026-09-08T03:01:34Z",
+                      "modified":  "2026-09-08T03:01:34Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_ops.py",
+                      "title":  "build_ops.py",
+                      "kind":  "py",
+                      "bytes":  57140,
+                      "created":  "2026-09-26T06:43:54Z",
+                      "modified":  "2026-09-26T06:43:54Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_ops_dash.py",
+                      "title":  "build_ops_dash.py",
+                      "kind":  "py",
+                      "bytes":  143416,
+                      "created":  "2026-09-08T13:38:15Z",
+                      "modified":  "2026-09-08T13:38:15Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_ops_index_tab.py",
+                      "title":  "build_ops_index_tab.py",
+                      "kind":  "py",
+                      "bytes":  17288,
+                      "created":  "2026-09-08T06:34:08Z",
+                      "modified":  "2026-09-08T06:34:08Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_routine_tab.py",
+                      "title":  "build_routine_tab.py",
+                      "kind":  "py",
+                      "bytes":  14036,
+                      "created":  "2026-09-08T03:15:05Z",
+                      "modified":  "2026-09-08T03:15:05Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/build_ticker_detail_dash.py",
+                      "title":  "build_ticker_detail_dash.py",
+                      "kind":  "py",
+                      "bytes":  20065,
+                      "created":  "2026-09-08T06:34:08Z",
+                      "modified":  "2026-09-08T06:34:08Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/consensus_collect.py",
+                      "title":  "consensus_collect.py",
+                      "kind":  "py",
+                      "bytes":  7059,
+                      "created":  "2026-09-06T11:48:22Z",
+                      "modified":  "2026-09-06T11:48:22Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/core_gate.py",
+                      "title":  "core_gate.py",
+                      "kind":  "py",
+                      "bytes":  4572,
+                      "created":  "2026-09-07T21:14:21Z",
+                      "modified":  "2026-09-07T21:14:21Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/dash_publish_state.py",
+                      "title":  "dash_publish_state.py",
+                      "kind":  "py",
+                      "bytes":  5804,
+                      "created":  "2026-09-23T04:35:02Z",
+                      "modified":  "2026-09-23T04:35:02Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/dash_stamp.py",
+                      "title":  "dash_stamp.py",
+                      "kind":  "py",
+                      "bytes":  4817,
+                      "created":  "2026-09-23T04:35:01Z",
+                      "modified":  "2026-09-23T04:35:01Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/deep_chart_render.py",
+                      "title":  "deep_chart_render.py",
+                      "kind":  "py",
+                      "bytes":  16306,
+                      "created":  "2026-09-08T08:24:08Z",
+                      "modified":  "2026-09-08T08:24:08Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/detail_extend.py",
+                      "title":  "detail_extend.py",
+                      "kind":  "py",
+                      "bytes":  24393,
+                      "created":  "2026-09-23T05:44:50Z",
+                      "modified":  "2026-09-23T05:44:50Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/freshness_ledger.py",
+                      "title":  "freshness_ledger.py",
+                      "kind":  "py",
+                      "bytes":  13400,
+                      "created":  "2026-09-23T04:50:22Z",
+                      "modified":  "2026-09-23T04:50:22Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/gas_sim.js",
+                      "title":  "gas_sim.js",
+                      "kind":  "js",
+                      "bytes":  120243,
+                      "created":  "2026-09-08T12:34:20Z",
+                      "modified":  "2026-09-08T12:34:20Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/gas_verify.js",
+                      "title":  "gas_verify.js",
+                      "kind":  "js",
+                      "bytes":  23682,
+                      "created":  "2026-09-08T01:29:25Z",
+                      "modified":  "2026-09-08T01:29:25Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/hold_rule.py",
+                      "title":  "hold_rule.py",
+                      "kind":  "py",
+                      "bytes":  5905,
+                      "created":  "2026-09-07T13:39:29Z",
+                      "modified":  "2026-09-07T13:39:29Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/human_csv.py",
+                      "title":  "human_csv.py",
+                      "kind":  "py",
+                      "bytes":  2076,
+                      "created":  "2026-09-08T00:47:15Z",
+                      "modified":  "2026-09-08T00:47:15Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/live_cards.py",
+                      "title":  "live_cards.py",
+                      "kind":  "py",
+                      "bytes":  18667,
+                      "created":  "2026-09-26T11:19:09Z",
+                      "modified":  "2026-09-26T11:19:09Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/loop_health.py",
+                      "title":  "loop_health.py",
+                      "kind":  "py",
+                      "bytes":  19857,
+                      "created":  "2026-09-23T04:50:23Z",
+                      "modified":  "2026-09-29T06:53:27Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/loop_remind.py",
+                      "title":  "loop_remind.py",
+                      "kind":  "py",
+                      "bytes":  5534,
+                      "created":  "2026-09-23T05:04:36Z",
+                      "modified":  "2026-09-23T05:04:36Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/macro_collect.py",
+                      "title":  "macro_collect.py",
+                      "kind":  "py",
+                      "bytes":  13106,
+                      "created":  "2026-09-08T03:01:33Z",
+                      "modified":  "2026-09-23T04:03:43Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/mutation_test.py",
+                      "title":  "mutation_test.py",
+                      "kind":  "py",
+                      "bytes":  25082,
+                      "created":  "2026-09-26T07:42:44Z",
+                      "modified":  "2026-09-26T07:42:44Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/positions_bridge.py",
+                      "title":  "positions_bridge.py",
+                      "kind":  "py",
+                      "bytes":  15708,
+                      "created":  "2026-09-23T08:07:09Z",
+                      "modified":  "2026-09-26T06:35:20Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/regen_artifact_body.py",
+                      "title":  "regen_artifact_body.py",
+                      "kind":  "py",
+                      "bytes":  2265,
+                      "created":  "2026-09-06T12:27:58Z",
+                      "modified":  "2026-09-06T12:27:58Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/reproducibility_test.py",
+                      "title":  "reproducibility_test.py",
+                      "kind":  "py",
+                      "bytes":  12301,
+                      "created":  "2026-09-07T14:51:07Z",
+                      "modified":  "2026-09-07T14:51:07Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/research_ingest.py",
+                      "title":  "research_ingest.py",
+                      "kind":  "py",
+                      "bytes":  16429,
+                      "created":  "2026-09-23T04:05:14Z",
+                      "modified":  "2026-09-23T04:05:14Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/research_refresh.py",
+                      "title":  "research_refresh.py",
+                      "kind":  "py",
+                      "bytes":  9530,
+                      "created":  "2026-09-23T04:35:02Z",
+                      "modified":  "2026-09-23T04:35:02Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/rubric.py",
+                      "title":  "rubric.py",
+                      "kind":  "py",
+                      "bytes":  7746,
+                      "created":  "2026-09-07T11:35:44Z",
+                      "modified":  "2026-09-07T11:35:44Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/rubric_edge_test.py",
+                      "title":  "rubric_edge_test.py",
+                      "kind":  "py",
+                      "bytes":  10013,
+                      "created":  "2026-09-07T13:39:29Z",
+                      "modified":  "2026-09-07T13:39:29Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/rubric_sensitivity.py",
+                      "title":  "rubric_sensitivity.py",
+                      "kind":  "py",
+                      "bytes":  14661,
+                      "created":  "2026-09-26T07:42:44Z",
+                      "modified":  "2026-09-26T07:42:44Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/run_pipeline.sh",
+                      "title":  "run_pipeline.sh",
+                      "kind":  "sh",
+                      "bytes":  22190,
+                      "created":  "2026-09-26T07:42:45Z",
+                      "modified":  "2026-09-26T07:42:45Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s1_normalize.py",
+                      "title":  "s1_normalize.py",
+                      "kind":  "py",
+                      "bytes":  31297,
+                      "created":  "2026-09-26T08:30:10Z",
+                      "modified":  "2026-09-26T08:30:10Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s2_factors.py",
+                      "title":  "s2_factors.py",
+                      "kind":  "py",
+                      "bytes":  29229,
+                      "created":  "2026-09-26T08:30:11Z",
+                      "modified":  "2026-09-26T08:30:11Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s5_costs.py",
+                      "title":  "s5_costs.py",
+                      "kind":  "py",
+                      "bytes":  16685,
+                      "created":  "2026-09-07T12:26:18Z",
+                      "modified":  "2026-09-07T12:26:18Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s6b_bench.py",
+                      "title":  "s6b_bench.py",
+                      "kind":  "py",
+                      "bytes":  17376,
+                      "created":  "2026-09-07T00:18:39Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s7_backtest.py",
+                      "title":  "s7_backtest.py",
+                      "kind":  "py",
+                      "bytes":  25937,
+                      "created":  "2026-09-07T00:18:39Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ab_golden_questions.py",
+                      "title":  "s9ab_golden_questions.py",
+                      "kind":  "py",
+                      "bytes":  10583,
+                      "created":  "2026-09-26T07:42:43Z",
+                      "modified":  "2026-09-26T07:42:43Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ac_core_screen.py",
+                      "title":  "s9ac_core_screen.py",
+                      "kind":  "py",
+                      "bytes":  10198,
+                      "created":  "2026-09-08T00:47:16Z",
+                      "modified":  "2026-09-08T00:47:16Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ad_macro_regime.py",
+                      "title":  "s9ad_macro_regime.py",
+                      "kind":  "py",
+                      "bytes":  9781,
+                      "created":  "2026-09-08T03:01:33Z",
+                      "modified":  "2026-09-08T03:01:33Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ae_routine_calendar.py",
+                      "title":  "s9ae_routine_calendar.py",
+                      "kind":  "py",
+                      "bytes":  11380,
+                      "created":  "2026-09-08T03:15:05Z",
+                      "modified":  "2026-09-08T03:15:05Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9af_deep_index.py",
+                      "title":  "s9af_deep_index.py",
+                      "kind":  "py",
+                      "bytes":  8078,
+                      "created":  "2026-09-08T06:34:07Z",
+                      "modified":  "2026-09-08T06:34:07Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ag_watchlist_deep.py",
+                      "title":  "s9ag_watchlist_deep.py",
+                      "kind":  "py",
+                      "bytes":  7824,
+                      "created":  "2026-09-08T12:34:17Z",
+                      "modified":  "2026-09-08T12:34:17Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ah_deep_chart.py",
+                      "title":  "s9ah_deep_chart.py",
+                      "kind":  "py",
+                      "bytes":  5966,
+                      "created":  "2026-09-08T07:29:12Z",
+                      "modified":  "2026-09-08T07:29:12Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9ai_nbim_esg.py",
+                      "title":  "s9ai_nbim_esg.py",
+                      "kind":  "py",
+                      "bytes":  6812,
+                      "created":  "2026-09-08T12:34:17Z",
+                      "modified":  "2026-09-08T12:34:17Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9g_ticker_detail.py",
+                      "title":  "s9g_ticker_detail.py",
+                      "kind":  "py",
+                      "bytes":  20198,
+                      "created":  "2026-09-08T00:07:56Z",
+                      "modified":  "2026-09-08T00:07:56Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9i_rebuild_queue.py",
+                      "title":  "s9i_rebuild_queue.py",
+                      "kind":  "py",
+                      "bytes":  10782,
+                      "created":  "2026-09-07T13:59:42Z",
+                      "modified":  "2026-09-07T13:59:42Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9j_dash_readability.py",
+                      "title":  "s9j_dash_readability.py",
+                      "kind":  "py",
+                      "bytes":  10361,
+                      "created":  "2026-09-07T21:14:24Z",
+                      "modified":  "2026-09-07T21:14:24Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9k_decision_boundary.py",
+                      "title":  "s9k_decision_boundary.py",
+                      "kind":  "py",
+                      "bytes":  10172,
+                      "created":  "2026-09-08T00:47:16Z",
+                      "modified":  "2026-09-08T00:47:16Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9l_ledgers.py",
+                      "title":  "s9l_ledgers.py",
+                      "kind":  "py",
+                      "bytes":  8836,
+                      "created":  "2026-09-07T13:49:28Z",
+                      "modified":  "2026-09-07T13:49:28Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9n_clusters.py",
+                      "title":  "s9n_clusters.py",
+                      "kind":  "py",
+                      "bytes":  9897,
+                      "created":  "2026-09-07T00:35:43Z",
+                      "modified":  "2026-09-07T00:35:43Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9o_ytd_reconcile.py",
+                      "title":  "s9o_ytd_reconcile.py",
+                      "kind":  "py",
+                      "bytes":  27373,
+                      "created":  "2026-09-26T07:42:42Z",
+                      "modified":  "2026-09-26T07:42:42Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9p_adj_verify.py",
+                      "title":  "s9p_adj_verify.py",
+                      "kind":  "py",
+                      "bytes":  17664,
+                      "created":  "2026-09-26T07:42:42Z",
+                      "modified":  "2026-09-26T07:42:42Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9q_local_signals.py",
+                      "title":  "s9q_local_signals.py",
+                      "kind":  "py",
+                      "bytes":  14169,
+                      "created":  "2026-09-07T01:53:07Z",
+                      "modified":  "2026-09-07T02:46:00Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9r_headline_facts.py",
+                      "title":  "s9r_headline_facts.py",
+                      "kind":  "py",
+                      "bytes":  6372,
+                      "created":  "2026-09-08T02:14:11Z",
+                      "modified":  "2026-09-08T02:14:11Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9s_doc_guard.py",
+                      "title":  "s9s_doc_guard.py",
+                      "kind":  "py",
+                      "bytes":  7421,
+                      "created":  "2026-09-26T07:42:43Z",
+                      "modified":  "2026-09-26T07:42:43Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9t_drive_sync.py",
+                      "title":  "s9t_drive_sync.py",
+                      "kind":  "py",
+                      "bytes":  10488,
+                      "created":  "2026-09-07T02:45:52Z",
+                      "modified":  "2026-09-07T03:47:18Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9u_run_delta.py",
+                      "title":  "s9u_run_delta.py",
+                      "kind":  "py",
+                      "bytes":  16801,
+                      "created":  "2026-09-07T12:26:14Z",
+                      "modified":  "2026-09-07T12:26:14Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9v_data_queue.py",
+                      "title":  "s9v_data_queue.py",
+                      "kind":  "py",
+                      "bytes":  10581,
+                      "created":  "2026-09-07T11:35:44Z",
+                      "modified":  "2026-09-07T11:35:44Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9w_score_history.py",
+                      "title":  "s9w_score_history.py",
+                      "kind":  "py",
+                      "bytes":  15337,
+                      "created":  "2026-09-07T13:39:30Z",
+                      "modified":  "2026-09-07T13:39:30Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9x_score_evidence.py",
+                      "title":  "s9x_score_evidence.py",
+                      "kind":  "py",
+                      "bytes":  9706,
+                      "created":  "2026-09-23T07:25:08Z",
+                      "modified":  "2026-09-23T07:25:08Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9y_layer_graph.py",
+                      "title":  "s9y_layer_graph.py",
+                      "kind":  "py",
+                      "bytes":  17760,
+                      "created":  "2026-09-23T07:25:08Z",
+                      "modified":  "2026-09-23T07:25:08Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9z_human_loop.py",
+                      "title":  "s9z_human_loop.py",
+                      "kind":  "py",
+                      "bytes":  10338,
+                      "created":  "2026-09-08T00:47:17Z",
+                      "modified":  "2026-09-08T00:47:17Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/s9_sheet_export.py",
+                      "title":  "s9_sheet_export.py",
+                      "kind":  "py",
+                      "bytes":  39615,
+                      "created":  "2026-09-26T06:43:55Z",
+                      "modified":  "2026-09-26T06:43:55Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/sa_ingest_unpack.py",
+                      "title":  "sa_ingest_unpack.py",
+                      "kind":  "py",
+                      "bytes":  5037,
+                      "created":  "2026-09-06T22:02:49Z",
+                      "modified":  "2026-09-06T22:02:49Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/scored_target.py",
+                      "title":  "scored_target.py",
+                      "kind":  "py",
+                      "bytes":  1920,
+                      "created":  "2026-09-07T12:26:16Z",
+                      "modified":  "2026-09-07T12:26:16Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/score_dump.py",
+                      "title":  "score_dump.py",
+                      "kind":  "py",
+                      "bytes":  3149,
+                      "created":  "2026-09-07T12:11:09Z",
+                      "modified":  "2026-09-07T12:11:09Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/stamp_checks.py",
+                      "title":  "stamp_checks.py",
+                      "kind":  "py",
+                      "bytes":  3212,
+                      "created":  "2026-09-07T12:26:15Z",
+                      "modified":  "2026-09-07T12:26:15Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/verify_pipeline.py",
+                      "title":  "verify_pipeline.py",
+                      "kind":  "py",
+                      "bytes":  163447,
+                      "created":  "2026-09-08T13:38:16Z",
+                      "modified":  "2026-09-08T13:38:16Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/watch_collect.py",
+                      "title":  "watch_collect.py",
+                      "kind":  "py",
+                      "bytes":  9009,
+                      "created":  "2026-09-06T11:48:22Z",
+                      "modified":  "2026-09-06T11:48:22Z",
+                      "parent":  "05_파이프라인코드"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/__pycache__/dash_stamp.cpython-310.pyc",
+                      "title":  "dash_stamp.cpython-310.pyc",
+                      "kind":  "pyc",
+                      "bytes":  5029,
+                      "created":  "2026-09-23T04:50:29Z",
+                      "modified":  "2026-09-23T04:50:29Z",
+                      "parent":  "05_파이프라인코드/__pycache__"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/__pycache__/macro_collect.cpython-310.pyc",
+                      "title":  "macro_collect.cpython-310.pyc",
+                      "kind":  "pyc",
+                      "bytes":  12348,
+                      "created":  "2026-09-23T04:03:58Z",
+                      "modified":  "2026-09-23T04:03:58Z",
+                      "parent":  "05_파이프라인코드/__pycache__"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/build_all45.py",
+                      "title":  "build_all45.py",
+                      "kind":  "py",
+                      "bytes":  8308,
+                      "created":  "2026-09-21T02:17:07Z",
+                      "modified":  "2026-09-21T02:17:07Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/build_ops.py",
+                      "title":  "build_ops.py",
+                      "kind":  "py",
+                      "bytes":  51936,
+                      "created":  "2026-09-21T02:17:09Z",
+                      "modified":  "2026-09-21T02:17:09Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/dash_badges.py",
+                      "title":  "dash_badges.py",
+                      "kind":  "py",
+                      "bytes":  14655,
+                      "created":  "2026-09-21T02:17:08Z",
+                      "modified":  "2026-09-21T02:17:08Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/dash_inject.py",
+                      "title":  "dash_inject.py",
+                      "kind":  "py",
+                      "bytes":  16618,
+                      "created":  "2026-09-21T02:17:06Z",
+                      "modified":  "2026-09-21T02:17:06Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/dash_refresh.py",
+                      "title":  "dash_refresh.py",
+                      "kind":  "py",
+                      "bytes":  5187,
+                      "created":  "2026-09-21T04:52:22Z",
+                      "modified":  "2026-09-21T04:52:22Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/deepcard_refresh.py",
+                      "title":  "deepcard_refresh.py",
+                      "kind":  "py",
+                      "bytes":  9266,
+                      "created":  "2026-09-21T04:52:22Z",
+                      "modified":  "2026-09-21T04:52:22Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/pane_refresh.py",
+                      "title":  "pane_refresh.py",
+                      "kind":  "py",
+                      "bytes":  7305,
+                      "created":  "2026-09-21T02:17:07Z",
+                      "modified":  "2026-09-21T02:17:07Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/restore_detail_inputs.py",
+                      "title":  "restore_detail_inputs.py",
+                      "kind":  "py",
+                      "bytes":  6094,
+                      "created":  "2026-09-21T04:52:22Z",
+                      "modified":  "2026-09-21T04:52:22Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/s4_view.py",
+                      "title":  "s4_view.py",
+                      "kind":  "py",
+                      "bytes":  23376,
+                      "created":  "2026-09-21T02:17:09Z",
+                      "modified":  "2026-09-21T02:17:09Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/s9g_ticker_detail.py",
+                      "title":  "s9g_ticker_detail.py",
+                      "kind":  "py",
+                      "bytes":  21940,
+                      "created":  "2026-09-21T04:52:23Z",
+                      "modified":  "2026-09-21T04:52:23Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드/대시보드갱신_20260921/tab_diff.py",
+                      "title":  "tab_diff.py",
+                      "kind":  "py",
+                      "bytes":  4472,
+                      "created":  "2026-09-21T02:17:08Z",
+                      "modified":  "2026-09-21T02:17:08Z",
+                      "parent":  "05_파이프라인코드/대시보드갱신_20260921"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/ark_gas_template.gs",
+                      "title":  "ark_gas_template.gs",
+                      "kind":  "gs",
+                      "bytes":  9834,
+                      "created":  "2026-09-18T04:46:31Z",
+                      "modified":  "2026-09-08T01:10:21Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/ark_holdings_build.py",
+                      "title":  "ark_holdings_build.py",
+                      "kind":  "py",
+                      "bytes":  10221,
+                      "created":  "2026-09-18T04:46:31Z",
+                      "modified":  "2026-09-08T01:10:21Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/audit_automation.py",
+                      "title":  "audit_automation.py",
+                      "kind":  "py",
+                      "bytes":  17511,
+                      "created":  "2026-09-18T04:46:31Z",
+                      "modified":  "2026-09-07T04:12:11Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/av_collect.py",
+                      "title":  "av_collect.py",
+                      "kind":  "py",
+                      "bytes":  14792,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_core_watch_tab.py",
+                      "title":  "build_core_watch_tab.py",
+                      "kind":  "py",
+                      "bytes":  12777,
+                      "created":  "2026-09-18T04:46:31Z",
+                      "modified":  "2026-09-07T23:54:19Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_deep_card.py",
+                      "title":  "build_deep_card.py",
+                      "kind":  "py",
+                      "bytes":  13332,
+                      "created":  "2026-09-18T04:46:32Z",
+                      "modified":  "2026-09-08T07:29:11Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_macro_card.py",
+                      "title":  "build_macro_card.py",
+                      "kind":  "py",
+                      "bytes":  7560,
+                      "created":  "2026-09-18T04:46:32Z",
+                      "modified":  "2026-09-08T03:01:34Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_ops.py",
+                      "title":  "build_ops.py",
+                      "kind":  "py",
+                      "bytes":  49618,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_ops_dash.py",
+                      "title":  "build_ops_dash.py",
+                      "kind":  "py",
+                      "bytes":  155266,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_ops_index_tab.py",
+                      "title":  "build_ops_index_tab.py",
+                      "kind":  "py",
+                      "bytes":  17290,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_ops_v2.py",
+                      "title":  "build_ops_v2.py",
+                      "kind":  "py",
+                      "bytes":  20750,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_routine_tab.py",
+                      "title":  "build_routine_tab.py",
+                      "kind":  "py",
+                      "bytes":  14036,
+                      "created":  "2026-09-18T04:46:32Z",
+                      "modified":  "2026-09-08T03:15:05Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/build_ticker_detail_dash.py",
+                      "title":  "build_ticker_detail_dash.py",
+                      "kind":  "py",
+                      "bytes":  20065,
+                      "created":  "2026-09-18T04:46:32Z",
+                      "modified":  "2026-09-08T06:34:08Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/consensus_collect.py",
+                      "title":  "consensus_collect.py",
+                      "kind":  "py",
+                      "bytes":  7059,
+                      "created":  "2026-09-18T04:46:32Z",
+                      "modified":  "2026-09-06T11:48:22Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/core_gate.py",
+                      "title":  "core_gate.py",
+                      "kind":  "py",
+                      "bytes":  4572,
+                      "created":  "2026-09-18T04:46:33Z",
+                      "modified":  "2026-09-07T21:14:21Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/deep_chart_render.py",
+                      "title":  "deep_chart_render.py",
+                      "kind":  "py",
+                      "bytes":  16306,
+                      "created":  "2026-09-18T04:46:33Z",
+                      "modified":  "2026-09-08T08:24:08Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/gas_sim.js",
+                      "title":  "gas_sim.js",
+                      "kind":  "js",
+                      "bytes":  133652,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/gas_verify.js",
+                      "title":  "gas_verify.js",
+                      "kind":  "js",
+                      "bytes":  26931,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/hold_rule.py",
+                      "title":  "hold_rule.py",
+                      "kind":  "py",
+                      "bytes":  5905,
+                      "created":  "2026-09-18T04:46:33Z",
+                      "modified":  "2026-09-07T13:39:29Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/human_csv.py",
+                      "title":  "human_csv.py",
+                      "kind":  "py",
+                      "bytes":  2076,
+                      "created":  "2026-09-18T04:46:34Z",
+                      "modified":  "2026-09-08T00:47:15Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/macro_collect.py",
+                      "title":  "macro_collect.py",
+                      "kind":  "py",
+                      "bytes":  11295,
+                      "created":  "2026-09-18T04:46:34Z",
+                      "modified":  "2026-09-08T03:01:33Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/mutation_test.py",
+                      "title":  "mutation_test.py",
+                      "kind":  "py",
+                      "bytes":  23082,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/README.md",
+                      "title":  "README.md",
+                      "kind":  "md",
+                      "bytes":  4240,
+                      "created":  "2026-09-18T05:00:12Z",
+                      "modified":  "2026-09-18T05:00:12Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/regen_artifact_body.py",
+                      "title":  "regen_artifact_body.py",
+                      "kind":  "py",
+                      "bytes":  2265,
+                      "created":  "2026-09-18T04:46:34Z",
+                      "modified":  "2026-09-06T12:27:58Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/reproducibility_test.py",
+                      "title":  "reproducibility_test.py",
+                      "kind":  "py",
+                      "bytes":  12301,
+                      "created":  "2026-09-18T04:46:34Z",
+                      "modified":  "2026-09-07T14:51:07Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/rubric.py",
+                      "title":  "rubric.py",
+                      "kind":  "py",
+                      "bytes":  7746,
+                      "created":  "2026-09-18T04:46:35Z",
+                      "modified":  "2026-09-07T11:35:44Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/rubric_edge_test.py",
+                      "title":  "rubric_edge_test.py",
+                      "kind":  "py",
+                      "bytes":  10013,
+                      "created":  "2026-09-18T04:46:35Z",
+                      "modified":  "2026-09-07T13:39:29Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/rubric_sensitivity.py",
+                      "title":  "rubric_sensitivity.py",
+                      "kind":  "py",
+                      "bytes":  13566,
+                      "created":  "2026-09-18T04:46:35Z",
+                      "modified":  "2026-09-07T14:51:12Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/run_pipeline.sh",
+                      "title":  "run_pipeline.sh",
+                      "kind":  "sh",
+                      "bytes":  19860,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s0_prices_av_sync.py",
+                      "title":  "s0_prices_av_sync.py",
+                      "kind":  "py",
+                      "bytes":  12364,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s1_normalize.py",
+                      "title":  "s1_normalize.py",
+                      "kind":  "py",
+                      "bytes":  27971,
+                      "created":  "2026-09-18T04:46:35Z",
+                      "modified":  "2026-09-07T12:26:18Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s5_costs.py",
+                      "title":  "s5_costs.py",
+                      "kind":  "py",
+                      "bytes":  16685,
+                      "created":  "2026-09-18T04:46:35Z",
+                      "modified":  "2026-09-07T12:26:18Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s6b_bench.py",
+                      "title":  "s6b_bench.py",
+                      "kind":  "py",
+                      "bytes":  17376,
+                      "created":  "2026-09-18T04:46:36Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s7_backtest.py",
+                      "title":  "s7_backtest.py",
+                      "kind":  "py",
+                      "bytes":  25937,
+                      "created":  "2026-09-18T04:46:36Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ab_golden_questions.py",
+                      "title":  "s9ab_golden_questions.py",
+                      "kind":  "py",
+                      "bytes":  10235,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ac_core_screen.py",
+                      "title":  "s9ac_core_screen.py",
+                      "kind":  "py",
+                      "bytes":  12741,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ad_macro_regime.py",
+                      "title":  "s9ad_macro_regime.py",
+                      "kind":  "py",
+                      "bytes":  12478,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ae_routine_calendar.py",
+                      "title":  "s9ae_routine_calendar.py",
+                      "kind":  "py",
+                      "bytes":  14161,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9af_deep_index.py",
+                      "title":  "s9af_deep_index.py",
+                      "kind":  "py",
+                      "bytes":  8080,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ag_watchlist_deep.py",
+                      "title":  "s9ag_watchlist_deep.py",
+                      "kind":  "py",
+                      "bytes":  7826,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ah_deep_chart.py",
+                      "title":  "s9ah_deep_chart.py",
+                      "kind":  "py",
+                      "bytes":  5968,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9ai_nbim_esg.py",
+                      "title":  "s9ai_nbim_esg.py",
+                      "kind":  "py",
+                      "bytes":  6814,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9aj_judgment_scorecard.py",
+                      "title":  "s9aj_judgment_scorecard.py",
+                      "kind":  "py",
+                      "bytes":  24025,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9b_feedback.py",
+                      "title":  "s9b_feedback.py",
+                      "kind":  "py",
+                      "bytes":  5542,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9c_predict_log.py",
+                      "title":  "s9c_predict_log.py",
+                      "kind":  "py",
+                      "bytes":  5085,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9d_filing_alert.py",
+                      "title":  "s9d_filing_alert.py",
+                      "kind":  "py",
+                      "bytes":  5526,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9e_snapshot_signal.py",
+                      "title":  "s9e_snapshot_signal.py",
+                      "kind":  "py",
+                      "bytes":  11664,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9f_valuation_signal.py",
+                      "title":  "s9f_valuation_signal.py",
+                      "kind":  "py",
+                      "bytes":  16069,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9g_ticker_detail.py",
+                      "title":  "s9g_ticker_detail.py",
+                      "kind":  "py",
+                      "bytes":  20525,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9i_rebuild_queue.py",
+                      "title":  "s9i_rebuild_queue.py",
+                      "kind":  "py",
+                      "bytes":  11398,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9j_dash_readability.py",
+                      "title":  "s9j_dash_readability.py",
+                      "kind":  "py",
+                      "bytes":  10363,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9k_decision_boundary.py",
+                      "title":  "s9k_decision_boundary.py",
+                      "kind":  "py",
+                      "bytes":  10174,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9l_ledgers.py",
+                      "title":  "s9l_ledgers.py",
+                      "kind":  "py",
+                      "bytes":  8838,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9m_tag_stall.py",
+                      "title":  "s9m_tag_stall.py",
+                      "kind":  "py",
+                      "bytes":  6522,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9n_clusters.py",
+                      "title":  "s9n_clusters.py",
+                      "kind":  "py",
+                      "bytes":  9899,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9o_ytd_reconcile.py",
+                      "title":  "s9o_ytd_reconcile.py",
+                      "kind":  "py",
+                      "bytes":  23139,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9p_adj_verify.py",
+                      "title":  "s9p_adj_verify.py",
+                      "kind":  "py",
+                      "bytes":  16184,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9q_local_signals.py",
+                      "title":  "s9q_local_signals.py",
+                      "kind":  "py",
+                      "bytes":  18617,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9r_headline_facts.py",
+                      "title":  "s9r_headline_facts.py",
+                      "kind":  "py",
+                      "bytes":  6374,
+                      "created":  "2026-09-18T04:46:26Z",
+                      "modified":  "2026-09-18T04:46:26Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9s_doc_guard.py",
+                      "title":  "s9s_doc_guard.py",
+                      "kind":  "py",
+                      "bytes":  5854,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9t_drive_sync.py",
+                      "title":  "s9t_drive_sync.py",
+                      "kind":  "py",
+                      "bytes":  10490,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9u_run_delta.py",
+                      "title":  "s9u_run_delta.py",
+                      "kind":  "py",
+                      "bytes":  19167,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9v_data_queue.py",
+                      "title":  "s9v_data_queue.py",
+                      "kind":  "py",
+                      "bytes":  10583,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9w_score_history.py",
+                      "title":  "s9w_score_history.py",
+                      "kind":  "py",
+                      "bytes":  15339,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9x_score_evidence.py",
+                      "title":  "s9x_score_evidence.py",
+                      "kind":  "py",
+                      "bytes":  8386,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9y_layer_graph.py",
+                      "title":  "s9y_layer_graph.py",
+                      "kind":  "py",
+                      "bytes":  16764,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9z_human_loop.py",
+                      "title":  "s9z_human_loop.py",
+                      "kind":  "py",
+                      "bytes":  11114,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/s9_sheet_export.py",
+                      "title":  "s9_sheet_export.py",
+                      "kind":  "py",
+                      "bytes":  38168,
+                      "created":  "2026-09-18T04:46:25Z",
+                      "modified":  "2026-09-18T04:46:25Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/sa_ingest_unpack.py",
+                      "title":  "sa_ingest_unpack.py",
+                      "kind":  "py",
+                      "bytes":  5037,
+                      "created":  "2026-09-18T04:46:37Z",
+                      "modified":  "2026-09-06T22:02:49Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/scored_target.py",
+                      "title":  "scored_target.py",
+                      "kind":  "py",
+                      "bytes":  1920,
+                      "created":  "2026-09-18T04:46:37Z",
+                      "modified":  "2026-09-07T12:26:16Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/score_dump.py",
+                      "title":  "score_dump.py",
+                      "kind":  "py",
+                      "bytes":  3149,
+                      "created":  "2026-09-18T04:46:38Z",
+                      "modified":  "2026-09-07T12:11:09Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/stamp_checks.py",
+                      "title":  "stamp_checks.py",
+                      "kind":  "py",
+                      "bytes":  3212,
+                      "created":  "2026-09-18T04:46:38Z",
+                      "modified":  "2026-09-07T12:26:15Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/verify_pipeline.py",
+                      "title":  "verify_pipeline.py",
+                      "kind":  "py",
+                      "bytes":  182562,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/watch_collect.py",
+                      "title":  "watch_collect.py",
+                      "kind":  "py",
+                      "bytes":  9009,
+                      "created":  "2026-09-18T04:46:38Z",
+                      "modified":  "2026-09-06T11:48:22Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/gas/Code.gs",
+                      "title":  "Code.gs",
+                      "kind":  "gs",
+                      "bytes":  214986,
+                      "created":  "2026-09-18T04:46:24Z",
+                      "modified":  "2026-09-18T04:46:24Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/gas"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/pipeline/s1_normalize.py",
+                      "title":  "s1_normalize.py",
+                      "kind":  "py",
+                      "bytes":  30542,
+                      "created":  "2026-09-18T04:47:09Z",
+                      "modified":  "2026-09-11T22:24:16Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/pipeline"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/pipeline/s2_factors.py",
+                      "title":  "s2_factors.py",
+                      "kind":  "py",
+                      "bytes":  26572,
+                      "created":  "2026-09-18T04:47:09Z",
+                      "modified":  "2026-09-11T22:24:16Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/pipeline"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/pipeline/s5_costs.py",
+                      "title":  "s5_costs.py",
+                      "kind":  "py",
+                      "bytes":  16685,
+                      "created":  "2026-09-18T04:47:09Z",
+                      "modified":  "2026-09-07T12:26:18Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/pipeline"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/pipeline/s6b_bench.py",
+                      "title":  "s6b_bench.py",
+                      "kind":  "py",
+                      "bytes":  17376,
+                      "created":  "2026-09-18T04:47:09Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/pipeline"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/pipeline/s7_backtest.py",
+                      "title":  "s7_backtest.py",
+                      "kind":  "py",
+                      "bytes":  25937,
+                      "created":  "2026-09-18T04:47:10Z",
+                      "modified":  "2026-09-07T00:18:39Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/pipeline"
+                  },
+                  {
+                      "id":  "05_파이프라인코드_복구시도_20260918/valuation_models/build_price_keys.py",
+                      "title":  "build_price_keys.py",
+                      "kind":  "py",
+                      "bytes":  9257,
+                      "created":  "2026-09-18T04:46:27Z",
+                      "modified":  "2026-09-18T04:46:27Z",
+                      "parent":  "05_파이프라인코드_복구시도_20260918/valuation_models"
+                  },
+                  {
+                      "id":  "06_데이터·대장/ark_holdings_20260611.json",
+                      "title":  "ark_holdings_20260611.json",
+                      "kind":  "json",
+                      "bytes":  50526,
+                      "created":  "2026-09-07T10:44:48Z",
+                      "modified":  "2026-09-07T10:44:48Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/ark_holdings_20260904.json",
+                      "title":  "ark_holdings_20260904.json",
+                      "kind":  "json",
+                      "bytes":  56632,
+                      "created":  "2026-09-08T01:10:19Z",
+                      "modified":  "2026-09-08T01:10:19Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/av_dividends.csv",
+                      "title":  "av_dividends.csv",
+                      "kind":  "csv",
+                      "bytes":  1215,
+                      "created":  "2026-09-07T01:22:25Z",
+                      "modified":  "2026-09-07T01:22:25Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/av_dividend_coverage.csv",
+                      "title":  "av_dividend_coverage.csv",
+                      "kind":  "csv",
+                      "bytes":  2691,
+                      "created":  "2026-09-07T01:53:09Z",
+                      "modified":  "2026-09-07T04:24:56Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/budgets.json",
+                      "title":  "budgets.json",
+                      "kind":  "json",
+                      "bytes":  7405,
+                      "created":  "2026-09-07T14:51:09Z",
+                      "modified":  "2026-09-23T05:57:18Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/candidate_rules.json",
+                      "title":  "candidate_rules.json",
+                      "kind":  "json",
+                      "bytes":  5963,
+                      "created":  "2026-09-27T15:25:07Z",
+                      "modified":  "2026-09-27T15:25:07Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/constraints_ledger.json",
+                      "title":  "constraints_ledger.json",
+                      "kind":  "json",
+                      "bytes":  34984,
+                      "created":  "2026-09-08T03:01:35Z",
+                      "modified":  "2026-09-29T03:51:25Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/core_gate.json",
+                      "title":  "core_gate.json",
+                      "kind":  "json",
+                      "bytes":  3261,
+                      "created":  "2026-09-07T21:14:26Z",
+                      "modified":  "2026-09-07T21:14:26Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/core_screen.csv",
+                      "title":  "core_screen.csv",
+                      "kind":  "csv",
+                      "bytes":  912,
+                      "created":  "2026-09-08T00:47:18Z",
+                      "modified":  "2026-09-08T00:47:18Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/core_watch.csv",
+                      "title":  "core_watch.csv",
+                      "kind":  "csv",
+                      "bytes":  3363,
+                      "created":  "2026-09-08T00:47:14Z",
+                      "modified":  "2026-09-08T00:47:14Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/data_queue.json",
+                      "title":  "data_queue.json",
+                      "kind":  "json",
+                      "bytes":  11234,
+                      "created":  "2026-09-07T13:49:30Z",
+                      "modified":  "2026-09-07T13:49:30Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/data_queue_resolved.csv",
+                      "title":  "data_queue_resolved.csv",
+                      "kind":  "csv",
+                      "bytes":  1088,
+                      "created":  "2026-09-07T13:49:30Z",
+                      "modified":  "2026-09-07T13:49:30Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/decision_roles.json",
+                      "title":  "decision_roles.json",
+                      "kind":  "json",
+                      "bytes":  7521,
+                      "created":  "2026-09-26T23:01:40Z",
+                      "modified":  "2026-09-26T23:01:40Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/deep_analysis_index.csv",
+                      "title":  "deep_analysis_index.csv",
+                      "kind":  "csv",
+                      "bytes":  2203,
+                      "created":  "2026-09-29T12:13:45Z",
+                      "modified":  "2026-09-29T12:13:45Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/defect_ledger.json",
+                      "title":  "defect_ledger.json",
+                      "kind":  "json",
+                      "bytes":  76351,
+                      "created":  "2026-09-26T07:42:47Z",
+                      "modified":  "2026-09-26T12:53:30Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/doc_lost.json",
+                      "title":  "doc_lost.json",
+                      "kind":  "json",
+                      "bytes":  911,
+                      "created":  "2026-09-26T07:42:46Z",
+                      "modified":  "2026-09-26T07:42:46Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/drive_sync_state.json",
+                      "title":  "drive_sync_state.json",
+                      "kind":  "json",
+                      "bytes":  3854,
+                      "created":  "2026-09-08T03:15:07Z",
+                      "modified":  "2026-09-08T03:15:07Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/external_runs.json",
+                      "title":  "external_runs.json",
+                      "kind":  "json",
+                      "bytes":  6329,
+                      "created":  "2026-09-08T02:14:13Z",
+                      "modified":  "2026-09-28T00:12:16Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/freshness_ledger.json",
+                      "title":  "freshness_ledger.json",
+                      "kind":  "json",
+                      "bytes":  4833,
+                      "created":  "2026-09-23T04:38:13Z",
+                      "modified":  "2026-09-28T00:11:27Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/gas_run_log.csv",
+                      "title":  "gas_run_log.csv",
+                      "kind":  "csv",
+                      "bytes":  38543,
+                      "created":  "2026-09-26T06:33:28Z",
+                      "modified":  "2026-09-26T06:33:28Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/health_rubric.json",
+                      "title":  "health_rubric.json",
+                      "kind":  "json",
+                      "bytes":  3368,
+                      "created":  "2026-09-26T22:38:50Z",
+                      "modified":  "2026-09-26T22:38:50Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/ir_sources.csv",
+                      "title":  "ir_sources.csv",
+                      "kind":  "csv",
+                      "bytes":  2597,
+                      "created":  "2026-09-26T23:36:48Z",
+                      "modified":  "2026-09-26T23:36:48Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/judgment_scores.csv",
+                      "title":  "judgment_scores.csv",
+                      "kind":  "csv",
+                      "bytes":  10101,
+                      "created":  "2026-09-18T13:23:17Z",
+                      "modified":  "2026-09-18T13:23:17Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/judgment_scores_복원경위.md",
+                      "title":  "judgment_scores_복원경위.md",
+                      "kind":  "md",
+                      "bytes":  2401,
+                      "created":  "2026-09-18T13:23:42Z",
+                      "modified":  "2026-09-18T13:23:42Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/judgment_scores_복원본_20260918.csv",
+                      "title":  "judgment_scores_복원본_20260918.csv",
+                      "kind":  "csv",
+                      "bytes":  10101,
+                      "created":  "2026-09-18T08:05:52Z",
+                      "modified":  "2026-09-18T08:13:45Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/kb_house_view.csv",
+                      "title":  "kb_house_view.csv",
+                      "kind":  "csv",
+                      "bytes":  5821,
+                      "created":  "2026-09-23T04:01:12Z",
+                      "modified":  "2026-09-23T04:02:30Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/kill_rules.json",
+                      "title":  "kill_rules.json",
+                      "kind":  "json",
+                      "bytes":  69623,
+                      "created":  "2026-09-26T22:57:32Z",
+                      "modified":  "2026-09-26T22:57:32Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/layer_graph.json",
+                      "title":  "layer_graph.json",
+                      "kind":  "json",
+                      "bytes":  25064,
+                      "created":  "2026-09-07T21:14:31Z",
+                      "modified":  "2026-09-07T21:14:31Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/loop_health.json",
+                      "title":  "loop_health.json",
+                      "kind":  "json",
+                      "bytes":  10423,
+                      "created":  "2026-09-23T04:48:45Z",
+                      "modified":  "2026-10-06T00:12:41Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/loop_remind_state.json",
+                      "title":  "loop_remind_state.json",
+                      "kind":  "json",
+                      "bytes":  228,
+                      "created":  "2026-09-23T05:04:41Z",
+                      "modified":  "2026-09-26T06:54:10Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/macro_series.csv",
+                      "title":  "macro_series.csv",
+                      "kind":  "csv",
+                      "bytes":  35962,
+                      "created":  "2026-09-08T03:01:35Z",
+                      "modified":  "2026-09-23T04:03:58Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/nbim_exclusion_snapshot_20260908.json",
+                      "title":  "nbim_exclusion_snapshot_20260908.json",
+                      "kind":  "json",
+                      "bytes":  4006,
+                      "created":  "2026-09-08T12:34:23Z",
+                      "modified":  "2026-09-08T12:34:23Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/panel_merged.csv",
+                      "title":  "panel_merged.csv",
+                      "kind":  "csv",
+                      "bytes":  233915,
+                      "created":  "2026-09-26T08:30:09Z",
+                      "modified":  "2026-09-26T08:30:09Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/panel_merged_교체전_20260919.csv",
+                      "title":  "panel_merged_교체전_20260919.csv",
+                      "kind":  "csv",
+                      "bytes":  218791,
+                      "created":  "2026-09-19T13:36:09Z",
+                      "modified":  "2026-09-19T13:36:09Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/panel_merged_보강본_20260918.csv",
+                      "title":  "panel_merged_보강본_20260918.csv",
+                      "kind":  "csv",
+                      "bytes":  12798,
+                      "created":  "2026-09-18T11:12:18Z",
+                      "modified":  "2026-09-18T13:22:54Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/panel_merged_합본_제안_20260919.csv",
+                      "title":  "panel_merged_합본_제안_20260919.csv",
+                      "kind":  "csv",
+                      "bytes":  232168,
+                      "created":  "2026-09-19T13:08:26Z",
+                      "modified":  "2026-09-19T13:08:26Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/pipeline_lost_steps.json",
+                      "title":  "pipeline_lost_steps.json",
+                      "kind":  "json",
+                      "bytes":  1761,
+                      "created":  "2026-09-26T07:42:46Z",
+                      "modified":  "2026-09-26T07:42:46Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/positions_export.csv",
+                      "title":  "positions_export.csv",
+                      "kind":  "csv",
+                      "bytes":  254,
+                      "created":  "2026-09-26T06:33:28Z",
+                      "modified":  "2026-09-26T06:33:28Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/published_state.json",
+                      "title":  "published_state.json",
+                      "kind":  "json",
+                      "bytes":  845,
+                      "created":  "2026-09-26T11:19:09Z",
+                      "modified":  "2026-09-26T11:19:09Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/quality_approvals.csv",
+                      "title":  "quality_approvals.csv",
+                      "kind":  "csv",
+                      "bytes":  457,
+                      "created":  "2026-09-27T13:45:54Z",
+                      "modified":  "2026-09-27T13:45:54Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/quality_approved.csv",
+                      "title":  "quality_approved.csv",
+                      "kind":  "csv",
+                      "bytes":  1339,
+                      "created":  "2026-09-27T12:47:29Z",
+                      "modified":  "2026-09-27T13:46:00Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/quality_rubric.json",
+                      "title":  "quality_rubric.json",
+                      "kind":  "json",
+                      "bytes":  3800,
+                      "created":  "2026-09-27T13:11:42Z",
+                      "modified":  "2026-09-27T13:11:42Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/rebuild_queue_state.csv",
+                      "title":  "rebuild_queue_state.csv",
+                      "kind":  "csv",
+                      "bytes":  638,
+                      "created":  "2026-09-21T04:32:23Z",
+                      "modified":  "2026-09-21T04:32:23Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/research_index.csv",
+                      "title":  "research_index.csv",
+                      "kind":  "csv",
+                      "bytes":  3206,
+                      "created":  "2026-09-23T02:42:06Z",
+                      "modified":  "2026-09-23T04:05:56Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/routines.json",
+                      "title":  "routines.json",
+                      "kind":  "json",
+                      "bytes":  27352,
+                      "created":  "2026-09-29T07:47:13Z",
+                      "modified":  "2026-09-29T07:47:13Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/run_baseline.json",
+                      "title":  "run_baseline.json",
+                      "kind":  "json",
+                      "bytes":  2435,
+                      "created":  "2026-09-08T05:24:22Z",
+                      "modified":  "2026-09-08T05:24:22Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/run_shrink_reasons.json",
+                      "title":  "run_shrink_reasons.json",
+                      "kind":  "json",
+                      "bytes":  871,
+                      "created":  "2026-09-26T06:43:55Z",
+                      "modified":  "2026-09-26T06:43:55Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/sa_probe.csv",
+                      "title":  "sa_probe.csv",
+                      "kind":  "csv",
+                      "bytes":  13,
+                      "created":  "2026-09-06T13:05:44Z",
+                      "modified":  "2026-09-06T13:05:45Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/score_history.csv",
+                      "title":  "score_history.csv",
+                      "kind":  "csv",
+                      "bytes":  1188,
+                      "created":  "2026-09-07T13:39:38Z",
+                      "modified":  "2026-09-07T13:39:38Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/sheet_export.csv",
+                      "title":  "sheet_export.csv",
+                      "kind":  "csv",
+                      "bytes":  107768,
+                      "created":  "2026-09-26T09:05:44Z",
+                      "modified":  "2026-09-26T09:05:44Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/signal_rules.json",
+                      "title":  "signal_rules.json",
+                      "kind":  "json",
+                      "bytes":  1860,
+                      "created":  "2026-09-26T23:01:41Z",
+                      "modified":  "2026-09-26T23:01:41Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/sla.json",
+                      "title":  "sla.json",
+                      "kind":  "json",
+                      "bytes":  10622,
+                      "created":  "2026-09-08T12:34:21Z",
+                      "modified":  "2026-09-08T12:34:21Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/strategy_allocation_applied.csv",
+                      "title":  "strategy_allocation_applied.csv",
+                      "kind":  "csv",
+                      "bytes":  9871,
+                      "created":  "2026-09-08T02:36:23Z",
+                      "modified":  "2026-09-08T02:36:23Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/terms.json",
+                      "title":  "terms.json",
+                      "kind":  "json",
+                      "bytes":  20351,
+                      "created":  "2026-09-08T12:34:21Z",
+                      "modified":  "2026-09-08T12:34:21Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/ticker_extend.json",
+                      "title":  "ticker_extend.json",
+                      "kind":  "json",
+                      "bytes":  96888,
+                      "created":  "2026-09-23T05:43:16Z",
+                      "modified":  "2026-09-23T05:43:16Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/universe_members.csv",
+                      "title":  "universe_members.csv",
+                      "kind":  "csv",
+                      "bytes":  5727,
+                      "created":  "2026-09-26T12:32:49Z",
+                      "modified":  "2026-09-26T12:32:49Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/unscored_reasons.json",
+                      "title":  "unscored_reasons.json",
+                      "kind":  "json",
+                      "bytes":  5010,
+                      "created":  "2026-09-26T12:32:50Z",
+                      "modified":  "2026-09-26T12:32:50Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/unused_outputs.json",
+                      "title":  "unused_outputs.json",
+                      "kind":  "json",
+                      "bytes":  3109,
+                      "created":  "2026-09-08T13:38:17Z",
+                      "modified":  "2026-09-08T13:38:17Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/verdict_rules.json",
+                      "title":  "verdict_rules.json",
+                      "kind":  "json",
+                      "bytes":  1105,
+                      "created":  "2026-09-27T00:30:37Z",
+                      "modified":  "2026-09-27T00:30:37Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/vintage_복원본_20260918.csv",
+                      "title":  "vintage_복원본_20260918.csv",
+                      "kind":  "csv",
+                      "bytes":  2194,
+                      "created":  "2026-09-18T08:25:52Z",
+                      "modified":  "2026-09-18T08:25:52Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/watchlist_priceonly.csv",
+                      "title":  "watchlist_priceonly.csv",
+                      "kind":  "csv",
+                      "bytes":  14486,
+                      "created":  "2026-09-26T07:54:27Z",
+                      "modified":  "2026-09-26T12:37:51Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/watchlist_priceonly_export.csv",
+                      "title":  "watchlist_priceonly_export.csv",
+                      "kind":  "csv",
+                      "bytes":  14648,
+                      "created":  "2026-09-26T12:38:12Z",
+                      "modified":  "2026-09-26T12:38:12Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/workbook_exclusions.json",
+                      "title":  "workbook_exclusions.json",
+                      "kind":  "json",
+                      "bytes":  1952,
+                      "created":  "2026-09-07T01:53:09Z",
+                      "modified":  "2026-09-07T01:53:09Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/ytd_open_items.json",
+                      "title":  "ytd_open_items.json",
+                      "kind":  "json",
+                      "bytes":  3163,
+                      "created":  "2026-09-26T07:42:45Z",
+                      "modified":  "2026-09-26T07:42:45Z",
+                      "parent":  "06_데이터·대장"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/light_valuation.json",
+                      "title":  "light_valuation.json",
+                      "kind":  "json",
+                      "bytes":  5511,
+                      "created":  "2026-09-21T04:52:23Z",
+                      "modified":  "2026-09-21T04:52:23Z",
+                      "parent":  "06_데이터·대장/detail_inputs"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/manual_dcf.csv",
+                      "title":  "manual_dcf.csv",
+                      "kind":  "csv",
+                      "bytes":  763,
+                      "created":  "2026-09-21T04:52:24Z",
+                      "modified":  "2026-09-21T04:52:24Z",
+                      "parent":  "06_데이터·대장/detail_inputs"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/watchlist_researched_manifest.json",
+                      "title":  "watchlist_researched_manifest.json",
+                      "kind":  "json",
+                      "bytes":  12365,
+                      "created":  "2026-09-21T04:52:24Z",
+                      "modified":  "2026-09-21T04:52:24Z",
+                      "parent":  "06_데이터·대장/detail_inputs"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/009540.json",
+                      "title":  "009540.json",
+                      "kind":  "json",
+                      "bytes":  514,
+                      "created":  "2026-09-21T04:52:25Z",
+                      "modified":  "2026-09-21T04:52:25Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/010140.json",
+                      "title":  "010140.json",
+                      "kind":  "json",
+                      "bytes":  844,
+                      "created":  "2026-09-21T04:52:25Z",
+                      "modified":  "2026-09-21T04:52:25Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/012450.json",
+                      "title":  "012450.json",
+                      "kind":  "json",
+                      "bytes":  520,
+                      "created":  "2026-09-21T04:52:26Z",
+                      "modified":  "2026-09-21T04:52:26Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/022100.json",
+                      "title":  "022100.json",
+                      "kind":  "json",
+                      "bytes":  527,
+                      "created":  "2026-09-21T04:52:26Z",
+                      "modified":  "2026-09-21T04:52:26Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/090360.json",
+                      "title":  "090360.json",
+                      "kind":  "json",
+                      "bytes":  560,
+                      "created":  "2026-09-21T04:52:27Z",
+                      "modified":  "2026-09-21T04:52:27Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/2802.json",
+                      "title":  "2802.json",
+                      "kind":  "json",
+                      "bytes":  520,
+                      "created":  "2026-09-21T04:52:27Z",
+                      "modified":  "2026-09-21T04:52:27Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/307950.json",
+                      "title":  "307950.json",
+                      "kind":  "json",
+                      "bytes":  537,
+                      "created":  "2026-09-21T04:52:28Z",
+                      "modified":  "2026-09-21T04:52:28Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/4004.json",
+                      "title":  "4004.json",
+                      "kind":  "json",
+                      "bytes":  556,
+                      "created":  "2026-09-21T04:52:28Z",
+                      "modified":  "2026-09-21T04:52:28Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/5801.json",
+                      "title":  "5801.json",
+                      "kind":  "json",
+                      "bytes":  491,
+                      "created":  "2026-09-21T04:52:29Z",
+                      "modified":  "2026-09-21T04:52:29Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/5802.json",
+                      "title":  "5802.json",
+                      "kind":  "json",
+                      "bytes":  548,
+                      "created":  "2026-09-21T04:52:29Z",
+                      "modified":  "2026-09-21T04:52:29Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/6268.json",
+                      "title":  "6268.json",
+                      "kind":  "json",
+                      "bytes":  492,
+                      "created":  "2026-09-21T04:52:30Z",
+                      "modified":  "2026-09-21T04:52:30Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/6324.json",
+                      "title":  "6324.json",
+                      "kind":  "json",
+                      "bytes":  664,
+                      "created":  "2026-09-21T04:52:30Z",
+                      "modified":  "2026-09-21T04:52:30Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/6503.json",
+                      "title":  "6503.json",
+                      "kind":  "json",
+                      "bytes":  540,
+                      "created":  "2026-09-21T04:52:31Z",
+                      "modified":  "2026-09-21T04:52:31Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/6674.json",
+                      "title":  "6674.json",
+                      "kind":  "json",
+                      "bytes":  563,
+                      "created":  "2026-09-21T04:52:31Z",
+                      "modified":  "2026-09-21T04:52:31Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/6762.json",
+                      "title":  "6762.json",
+                      "kind":  "json",
+                      "bytes":  545,
+                      "created":  "2026-09-21T04:52:32Z",
+                      "modified":  "2026-09-21T04:52:32Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/detail_inputs/researched/ARQQ.json",
+                      "title":  "ARQQ.json",
+                      "kind":  "json",
+                      "bytes":  517,
+                      "created":  "2026-09-21T04:52:32Z",
+                      "modified":  "2026-09-21T04:52:32Z",
+                      "parent":  "06_데이터·대장/detail_inputs/researched"
+                  },
+                  {
+                      "id":  "06_데이터·대장/_보관/sheet_export_20260911판.csv",
+                      "title":  "sheet_export_20260911판.csv",
+                      "kind":  "csv",
+                      "bytes":  105709,
+                      "created":  "2026-09-21T04:11:00Z",
+                      "modified":  "2026-09-11T07:21:00Z",
+                      "parent":  "06_데이터·대장/_보관"
+                  },
+                  {
+                      "id":  "06_데이터·대장/_보관/sheet_export_20260921_1차판.csv",
+                      "title":  "sheet_export_20260921_1차판.csv",
+                      "kind":  "csv",
+                      "bytes":  106573,
+                      "created":  "2026-09-21T04:32:15Z",
+                      "modified":  "2026-09-21T04:32:15Z",
+                      "parent":  "06_데이터·대장/_보관"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/[폐기] 예약작업_주간통합점검_4단계교체_20260918.txt",
+                      "title":  "[폐기] 예약작업_주간통합점검_4단계교체_20260918.txt",
+                      "kind":  "txt",
+                      "bytes":  3987,
+                      "created":  "2026-09-18T13:29:36Z",
+                      "modified":  "2026-09-18T13:29:36Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/[폐기] 예약작업_주간통합점검_4단계교체_20260919.txt",
+                      "title":  "[폐기] 예약작업_주간통합점검_4단계교체_20260919.txt",
+                      "kind":  "txt",
+                      "bytes":  10113,
+                      "created":  "2026-09-19T13:08:26Z",
+                      "modified":  "2026-09-19T13:08:26Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_공시감지_지시문_20260907.txt",
+                      "title":  "예약작업_공시감지_지시문_20260907.txt",
+                      "kind":  "txt",
+                      "bytes":  19976,
+                      "created":  "2026-09-07T02:06:35Z",
+                      "modified":  "2026-09-07T02:06:35Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_주간스냅샷_지시문_20260907.txt",
+                      "title":  "예약작업_주간스냅샷_지시문_20260907.txt",
+                      "kind":  "txt",
+                      "bytes":  17761,
+                      "created":  "2026-09-07T02:06:34Z",
+                      "modified":  "2026-09-07T02:06:34Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_주간통합점검_4단계교체_최종_20260919.txt",
+                      "title":  "예약작업_주간통합점검_4단계교체_최종_20260919.txt",
+                      "kind":  "txt",
+                      "bytes":  11616,
+                      "created":  "2026-09-20T01:02:52Z",
+                      "modified":  "2026-09-20T01:02:52Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_주간통합점검_지시문수정_3곳_20260921.txt",
+                      "title":  "예약작업_주간통합점검_지시문수정_3곳_20260921.txt",
+                      "kind":  "txt",
+                      "bytes":  11036,
+                      "created":  "2026-09-21T00:01:55Z",
+                      "modified":  "2026-09-21T00:01:55Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_주간통합점검_지시문전문_20260919.md",
+                      "title":  "예약작업_주간통합점검_지시문전문_20260919.md",
+                      "kind":  "md",
+                      "bytes":  25264,
+                      "created":  "2026-09-19T14:39:44Z",
+                      "modified":  "2026-09-19T14:39:44Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/예약작업_주간통합점검_지시문전문_20260926.md",
+                      "title":  "예약작업_주간통합점검_지시문전문_20260926.md",
+                      "kind":  "md",
+                      "bytes":  33368,
+                      "created":  "2026-09-26T11:19:10Z",
+                      "modified":  "2026-09-26T11:19:10Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/주간점검_추가문구_20260923.md",
+                      "title":  "주간점검_추가문구_20260923.md",
+                      "kind":  "md",
+                      "bytes":  1813,
+                      "created":  "2026-09-23T04:51:14Z",
+                      "modified":  "2026-09-23T04:51:14Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "07_예약작업지시문/주간점검_추가문구_20260926.md",
+                      "title":  "주간점검_추가문구_20260926.md",
+                      "kind":  "md",
+                      "bytes":  4382,
+                      "created":  "2026-09-26T11:23:39Z",
+                      "modified":  "2026-09-26T11:23:39Z",
+                      "parent":  "07_예약작업지시문"
+                  },
+                  {
+                      "id":  "08_외부리서치/README_리서치규칙.md",
+                      "title":  "README_리서치규칙.md",
+                      "kind":  "md",
+                      "bytes":  5748,
+                      "created":  "2026-09-23T04:14:46Z",
+                      "modified":  "2026-09-23T04:14:46Z",
+                      "parent":  "08_외부리서치"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-07-31_월간_온국민투자가이드_8월호.md",
+                      "title":  "2026-07-31_월간_온국민투자가이드_8월호.md",
+                      "kind":  "md",
+                      "bytes":  3390,
+                      "created":  "2026-09-23T03:55:03Z",
+                      "modified":  "2026-09-23T03:55:03Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-07-31_월간_온국민투자가이드_8월호.pdf",
+                      "title":  "2026-07-31_월간_온국민투자가이드_8월호.pdf",
+                      "kind":  "pdf",
+                      "bytes":  1504983,
+                      "created":  "2026-09-23T03:51:00Z",
+                      "modified":  "2026-09-23T03:49:28Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-08-31_월간_온국민투자가이드_9월호.md",
+                      "title":  "2026-08-31_월간_온국민투자가이드_9월호.md",
+                      "kind":  "md",
+                      "bytes":  3165,
+                      "created":  "2026-09-23T03:55:03Z",
+                      "modified":  "2026-09-23T03:55:03Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-08-31_월간_온국민투자가이드_9월호.pdf",
+                      "title":  "2026-08-31_월간_온국민투자가이드_9월호.pdf",
+                      "kind":  "pdf",
+                      "bytes":  1255857,
+                      "created":  "2026-09-23T03:46:06Z",
+                      "modified":  "2026-09-23T02:31:22Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-07_주간_금융시장동향_9월2주차.md",
+                      "title":  "2026-09-07_주간_금융시장동향_9월2주차.md",
+                      "kind":  "md",
+                      "bytes":  2044,
+                      "created":  "2026-09-23T03:55:03Z",
+                      "modified":  "2026-09-23T03:55:03Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-07_주간_금융시장동향_9월2주차.pdf",
+                      "title":  "2026-09-07_주간_금융시장동향_9월2주차.pdf",
+                      "kind":  "pdf",
+                      "bytes":  365193,
+                      "created":  "2026-09-23T03:51:00Z",
+                      "modified":  "2026-09-23T03:50:18Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-14_주간_금융시장동향_9월3주차.md",
+                      "title":  "2026-09-14_주간_금융시장동향_9월3주차.md",
+                      "kind":  "md",
+                      "bytes":  2191,
+                      "created":  "2026-09-23T03:55:04Z",
+                      "modified":  "2026-09-23T03:55:04Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-14_주간_금융시장동향_9월3주차.pdf",
+                      "title":  "2026-09-14_주간_금융시장동향_9월3주차.pdf",
+                      "kind":  "pdf",
+                      "bytes":  372925,
+                      "created":  "2026-09-23T03:51:00Z",
+                      "modified":  "2026-09-23T03:49:39Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-21_주간_금융시장동향_9월4주차.md",
+                      "title":  "2026-09-21_주간_금융시장동향_9월4주차.md",
+                      "kind":  "md",
+                      "bytes":  2934,
+                      "created":  "2026-09-23T03:55:04Z",
+                      "modified":  "2026-09-23T03:55:04Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "08_외부리서치/KB/2026/2026-09-21_주간_금융시장동향_9월4주차.pdf",
+                      "title":  "2026-09-21_주간_금융시장동향_9월4주차.pdf",
+                      "kind":  "pdf",
+                      "bytes":  736215,
+                      "created":  "2026-09-23T03:49:08Z",
+                      "modified":  "2026-09-23T03:46:38Z",
+                      "parent":  "08_외부리서치/KB/2026"
+                  },
+                  {
+                      "id":  "_삭제해도됨/s9g_repo.py",
+                      "title":  "s9g_repo.py",
+                      "kind":  "py",
+                      "bytes":  20525,
+                      "created":  "2026-09-26T12:25:18Z",
+                      "modified":  "2026-09-26T12:25:18Z",
+                      "parent":  "_삭제해도됨"
+                  }
+              ]
+}

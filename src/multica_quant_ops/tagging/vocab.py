@@ -44,8 +44,15 @@ class Vocab:
         return self.terms.get(name)
 
     def unknown_value(self, category: str, value: str) -> bool:
-        """이 값이 해당 갈래에 선언돼 있지 않은가."""
-        return value not in self.names_for(category)
+        """이 값이 해당 갈래에 선언돼 있지 않은가.
+
+        같은 낱말이 두 갈래에 걸리면 사전은 키에 갈래 접두를 붙여 푼다 — 자리 `desk`는
+        `locus_desk`로 적혀 있다(스코프 `desk`와 키가 겹쳐서). 그 접두 키도 선언으로 센다.
+        안 세면 기기 자산을 하나라도 들이는 순간 검사 ①이 「locus=desk 가 사전에 없습니다」로
+        막는다 — 2026-10-06 기기 자산을 처음 들일 때 그렇게 났다.
+        """
+        names = self.names_for(category)
+        return value not in names and f"{category}_{value}" not in names
 
     def one_sided_pairs(self) -> list[tuple[str, str]]:
         """헷갈리는 짝을 한쪽만 선언한 경우 (terms.json 규칙 ②).
