@@ -776,3 +776,11 @@ def test_workflow_runs_yahoo_for_the_us_list_before_the_alphavantage_backup() ->
     assert len(us) == 2
     assert "--provider yahoo" in us[0]["run"]
     assert "--only-stale" in us[1]["run"] and "--provider" not in us[1]["run"]   # 기본값 = alphavantage
+
+
+def test_workflow_guards_every_pip_install() -> None:
+    """설치 실패가 단계를 끊으면 AV 예비·다른 시장·커밋이 통째로 안 돈다(bash -e) — 리뷰 지적 2026-10-08."""
+    wf = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "refresh-daily-prices.yml"
+    lines = [ln.strip() for ln in wf.read_text(encoding="utf-8").splitlines() if ln.strip().startswith("pip install")]
+    assert lines, "pip install 줄이 없어졌다 — 시험을 다시 본다"
+    assert all("||" in ln for ln in lines), lines

@@ -68,7 +68,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          pip install --quiet yfinance
+          pip install --quiet yfinance || echo "::warning::yfinance install failed -- Yahoo symbols degrade to stale=true; the AV backup and later steps still run"
           python -m multica_quant_ops.data.refresh_daily_prices \
             --provider yahoo \
             --tickers-file ops/tickers.txt \
@@ -100,7 +100,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          pip install --quiet yfinance
+          pip install --quiet yfinance || echo "::warning::yfinance install failed -- Yahoo symbols degrade to stale=true; the AV backup and later steps still run"
           python -m multica_quant_ops.data.refresh_daily_prices \
             --provider yahoo \
             --tickers-file ops/tickers_jp.txt \
