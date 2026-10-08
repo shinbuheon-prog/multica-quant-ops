@@ -17,11 +17,15 @@
 - 공휴일 달력은 없다. 공휴일을 영업일로 세므로 연휴 직후에는 하루 일찍 경고할 수 있다 —
   놓치는 쪽보다 낫다
 - 파일이 없거나 날짜를 못 읽으면 「미측정」 경고다. 미측정은 통과가 아니다
+- --per-ticker 열: 파일 최대 대신 **종목마다** 마지막 날짜를 그 종목의 daily_prices 날짜와 견준다.
+  가장 늦은 종목의 차이가 판정이다. 장기 시세 검사에 쓴다 — 한 종목만 받아도 파일 최대는 신선해 보여서
+  나머지 수십 종목이 낡은 것을 가린다(2026-10-08 리뷰). 시장별 휴장도 그 종목의 날짜로 자연히 맞는다.
+  daily_prices에 신선한(stale 아닌) 행이 없는 종목은 견줄 기준이 없어 빼고, 그 수를 note에 적는다
 
 종료코드: 기본 0(경고만 낸다 — 산출물 커밋을 막지 않는다). --strict 면 경고가 하나라도 있을 때 1.
 
     python3 tools/price_freshness.py                       # 기본 다섯 산출물
-    python3 tools/price_freshness.py --check long_history=ops/prices/prices_long_history.csv:timestamp
+    python3 tools/price_freshness.py --per-ticker ticker --check long_history=ops/prices/prices_long_history.csv:timestamp
     python3 tools/price_freshness.py --self-test
 """
 
@@ -84,6 +88,45 @@ def col_max(path: Path, column: str, skip_stale: bool = False) -> date | None:
     return best
 
 
+def ticker_max(path: Path, key: str, column: str, skip_stale: bool = False) -> dict[str, date]:
+    """{종목: 열 최대 날짜}. 파일이 없으면 빈 것."""
+    out: dict[str, date] = {}
+    if not path.exists():
+        return out
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if skip_stale and (row.get("stale") or "").strip().lower() == "true":
+                continue
+            t = (row.get(key) or "").strip()
+            day = parse_day(row.get(column) or "")
+            if t and day and (t not in out or day > out[t]):
+                out[t] = day
+    return out
+
+
+def evaluate_per_ticker(repo: Path, daily: str, key: str, name: str, path: str, column: str) -> Result:
+    """종목마다 마지막 날짜를 그 종목의 daily_prices 날짜와 견준다. 가장 늦은 종목이 판정이다."""
+    ref = ticker_max(repo / daily, "ticker", "date", skip_stale=True)
+    have = ticker_max(repo / path, key, column)
+    if not ref:
+        return Result(name, path, column, None, None, f"기준일 미측정 — {daily}에서 날짜를 못 읽음")
+    if not have:
+        why = "파일 없음" if not (repo / path).exists() else f"「{key}」·「{column}」 열에 값이 없음"
+        return Result(name, path, column, None, None, f"미측정 — {why}")
+    both = sorted(set(have) & set(ref))
+    if not both:
+        return Result(name, path, column, None, None, f"미측정 — {daily}와 겹치는 종목이 없음")
+    gaps = {t: business_gap(have[t], ref[t]) for t in both}
+    late = sorted((t for t in both if gaps[t] > MAX_GAP), key=lambda t: (-gaps[t], t))
+    worst = max(gaps.values())
+    note = f"종목 {len(both)}개 중 {len(late)}개가 영업일 {MAX_GAP}일 넘게 늦음"
+    if late:
+        note += ": " + " ".join(f"{t}({have[t]}<{ref[t]})" for t in late[:10]) + (" …" if len(late) > 10 else "")
+    if len(set(have) - set(ref)):
+        note += f" · daily_prices에 신선한(stale 아닌) 행이 없어 뺀 종목 {len(set(have) - set(ref))}개"
+    return Result(name, path, column, min(have[t] for t in both), worst, note)
+
+
 def business_gap(older: date, newer: date) -> int:
     """older 다음 날부터 newer까지의 평일 수. older가 더 늦으면 0."""
     gap, day = 0, older
@@ -118,7 +161,8 @@ def report(ref: date | None, results: list[Result]) -> int:
         print(f"  {mark} {r.name:<14} {r.asof or '-'!s:<10} 차이 {gap:>2}영업일  {r.path}:{r.column} {r.note}")
     warns = [r for r in results if r.warn]
     for r in warns:
-        why = r.note or f"가격일 {r.asof} — daily_prices 최신일 {ref}보다 영업일 {r.gap}일 늦음"
+        why = (r.note if r.gap is None else
+               f"가격일 {r.asof} — daily_prices 기준보다 영업일 {r.gap}일 늦음 (최신일 {ref})" + (f" · {r.note}" if r.note else ""))
         print(f"::warning title=가격일 낡음 ({r.name})::{r.path} {why}")
     print(f"경고 {len(warns)}건 / {len(results)}개")
     return len(warns)
@@ -168,6 +212,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--daily", default=DAILY)
     ap.add_argument("--check", action="append", type=parse_check, metavar="이름=경로:열",
                     help="검사할 파일 (여러 번). 없으면 기본 다섯 산출물")
+    ap.add_argument("--per-ticker", metavar="종목열",
+                    help="파일 최대 대신 종목마다 그 종목의 daily_prices 날짜와 견준다 (예: ticker)")
     ap.add_argument("--strict", action="store_true", help="경고가 있으면 종료코드 1")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
@@ -175,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
     checks = args.check or list(DEFAULT_CHECKS)
     ref, results = evaluate(Path(args.repo), args.daily, checks)
+    if args.per_ticker:
+        results = [evaluate_per_ticker(Path(args.repo), args.daily, args.per_ticker, *c) for c in checks]
     warns = report(ref, results)
     return 1 if (args.strict and warns) else 0
 

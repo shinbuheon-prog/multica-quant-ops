@@ -92,3 +92,29 @@ def test_기본_검사는_다섯_산출물이다() -> None:
 
 def test_self_test가_통과한다() -> None:
     assert pf.self_test() == 0
+
+
+def test_종목별_모드는_한_종목이_신선해도_나머지_낡은_종목을_잡는다(repo: Path) -> None:
+    """파일 최대만 보면 7203(10-08) 하나가 AAPL(09-25)을 가린다 — 2026-10-08 리뷰 지적."""
+    _write(repo / "h.csv", "ticker,timestamp\nAAPL,2026-09-24\nAAPL,2026-09-25\n7203,2026-10-08\nZZZ,2026-01-02\n")
+    _, whole = pf.evaluate(repo, pf.DAILY, [("h", "h.csv", "timestamp")])
+    assert whole[0].warn is False                       # 파일 최대 10-08 → 가려진다
+    r = pf.evaluate_per_ticker(repo, pf.DAILY, "ticker", "h", "h.csv", "timestamp")
+    assert r.warn and r.gap == 8                        # AAPL 09-25 → 자기 daily 10-07까지 평일 8일
+    assert r.asof == date(2026, 9, 25)
+    assert "종목 2개 중 1개" in r.note and "AAPL" in r.note and "7203" not in r.note.split(":")[1]
+    assert "뺀 종목 1개" in r.note                     # ZZZ는 daily 기준이 없어 판정에서 빠진다
+
+
+def test_종목별_모드는_종목마다_자기_날짜와_견준다(repo: Path) -> None:
+    """미국 종목은 daily가 10-07이라 10-07이면 차이 0 — 전체 최신일(10-08)과 견주지 않는다."""
+    _write(repo / "h.csv", "ticker,timestamp\nAAPL,2026-10-07\n7203,2026-10-07\n")
+    r = pf.evaluate_per_ticker(repo, pf.DAILY, "ticker", "h", "h.csv", "timestamp")
+    assert (r.gap, r.warn) == (1, False)
+
+
+def test_종목별_모드_CLI(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _write(repo / "h.csv", "ticker,timestamp\nAAPL,2026-09-25\n7203,2026-10-08\n")
+    argv = ["--repo", str(repo), "--per-ticker", "ticker", "--check", "h=h.csv:timestamp", "--strict"]
+    assert pf.main(argv) == 1
+    assert "종목 2개 중 1개" in capsys.readouterr().out
