@@ -1,0 +1,89 @@
+# 종목별 헤드라인(제목·날짜·링크만)을 주 1회 수집한다 — 마스터플랜 §5 H-1 (2026-10-09 신설).
+#
+# ★ 언제
+#   화요일 collect-ir(20:00 UTC)이 끝난 뒤. cron을 시각으로 맞추지 않고 그 워크플로의 완료(workflow_run)에 건다 —
+#   collect-ir은 최대 40분이라 시각으로 뒤에 두면 겹칠 수 있다. 예약 실행으로 끝난 것만 따른다(수동 실행은 따르지 않는다).
+#
+# ★ 무엇을
+#   ops/ledgers/news_sources.csv의 원천(SEC 8-K/6-K · EDINET · DART)에서 최근 7일치 제목·날짜·링크를
+#   ops/news/headlines_<ISO주>.csv에 둔다. 본문은 저장하지 않는다. 자세한 규칙은 tools/collect_headlines.py 머리말.
+#
+# ★ 비밀값
+#   EDINET_API_KEY · DART_API_KEY는 GitHub Secrets에서만 읽는다(없으면 그 원천만 건너뛴다). 로그에는 값을 지워 찍는다.
+name: Collect headlines
+
+on:
+  workflow_run:
+    workflows: ["Collect IR texts"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: "티커 하나만(예 AAPL) — 시험용"
+        default: ""
+      as_of:
+        description: "기준일 YYYY-MM-DD (비우면 오늘). 파일 이름의 ISO 주가 이 날짜로 정해진다"
+        default: ""
+      efts_fallback:
+        description: "true = submissions가 실패한 SEC 종목만 efts(비공식)로 다시 시도"
+        type: boolean
+        default: false
+      smoke:
+        description: "true = 임시 폴더에 받아 로그로만 보고 레포에는 안 쓴다"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-headlines
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # collect-ir이 예약 실행이었을 때만. (완료 상태는 따지지 않는다 — IR이 일부 실패해도 헤드라인은 따로 받는다)
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30      # EDINET은 날짜별로 61초 간격이라 7일이면 약 7분
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 받기
+        id: collect
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          IN_TICKER: ${{ inputs.ticker }}
+          IN_ASOF: ${{ inputs.as_of }}
+          IN_EFTS: ${{ inputs.efts_fallback }}
+          IN_SMOKE: ${{ inputs.smoke }}
+        run: |
+          set -o pipefail
+          ARGS=""
+          [ -n "$IN_TICKER" ] && ARGS="$ARGS --ticker $IN_TICKER"
+          [ -n "$IN_ASOF" ]   && ARGS="$ARGS --as-of $IN_ASOF"
+          [ "$IN_EFTS" = "true" ] && ARGS="$ARGS --efts-fallback"
+          OUT=ops/news
+          if [ "$IN_SMOKE" = "true" ]; then OUT="$RUNNER_TEMP/news_smoke"; fi
+          python3 tools/collect_headlines.py --sources ops/ledgers/news_sources.csv --out "$OUT" $ARGS
+          if [ "$IN_SMOKE" = "true" ]; then
+            echo "── smoke: 레포에 쓰지 않았다."; cat "$OUT"/headlines_*.csv
+          fi
+
+      # 일부 원천이 실패해도(종료코드 1) 성공한 줄은 남긴다. 실패는 위 단계가 이미 빨갛게 보인다.
+      - name: 레포에 커밋
+        if: ${{ always() && !inputs.smoke }}
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ops/news
+          if git diff --cached --quiet; then echo "바뀐 것이 없어 커밋하지 않습니다."; exit 0; fi
+          N=$(git diff --cached --numstat -- ops/news | awk '{s+=$1} END {print s+0}')
+          git commit -m "news: 헤드라인 수집 (제목·날짜·링크 ${N}줄 추가)"
+          git pull --rebase --autostash
+          git push

@@ -37,6 +37,7 @@ on:
       - Backfill long price history
       - Collect XBRL facts
       - Collect filing dates
+      - Collect headlines
       - Collect IR texts
       - Collect metrics
       - Collect quarterly

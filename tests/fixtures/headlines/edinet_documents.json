@@ -1,0 +1,29 @@
+{
+ "_fixture_note": "손으로 만든 fixture — SEC/EDINET/DART에 이 환경에서 닿지 못해(프록시 403) 공개 문서의 응답 형식에 맞춰 적었다. 실제 녹화본이 아니다. Actions 첫 실행 결과로 교체 후보.",
+ "metadata": {
+  "status": "200"
+ },
+ "results": [
+  {
+   "docID": "S100AAAA",
+   "secCode": "83060",
+   "filerName": "株式会社三菱UFJフィナンシャル・グループ",
+   "docDescription": "臨時報告書",
+   "submitDateTime": "2026-10-05 15:30"
+  },
+  {
+   "docID": "S100BBBB",
+   "secCode": "72030",
+   "filerName": "トヨタ自動車株式会社",
+   "docDescription": "有価証券報告書",
+   "submitDateTime": "2026-10-05 15:00"
+  },
+  {
+   "docID": "S100CCCC",
+   "secCode": null,
+   "filerName": "某ファンド",
+   "docDescription": "有価証券届出書",
+   "submitDateTime": "2026-10-05 09:00"
+  }
+ ]
+}
