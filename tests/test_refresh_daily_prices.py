@@ -19,6 +19,7 @@ from multica_quant_ops.data.refresh_daily_prices import (
     refresh_prices,
     run,
     save_cursor,
+    select_not_fresh,
     select_ticker_batch,
     usage_file_for_key,
     write_prices_csv,
@@ -673,3 +674,105 @@ def test_run_reports_fresh_and_stale_separately(tmp_path: Path, capsys: pytest.C
     out = capsys.readouterr().out
     assert "Fetched 1/2 fresh in this run's batch, 1 kept the previous price (stale), 0 have none" in out
     assert "::warning" not in out
+
+
+# ── 2026-10-08 C: 미국 종목은 야후로 전부 받고, AV는 야후가 못 받은 종목만(--only-stale) ─────
+
+
+def _row(t: str, day: date, stale: bool = False) -> PriceRow:
+    return PriceRow(
+        ticker=t, trading_day=day, open_price=1.0, high_price=1.0, low_price=1.0, close_price=1.0,
+        volume=1, updated_at=datetime(2026, 10, 8, tzinfo=UTC), source="yahoo", stale=stale,
+    )
+
+
+def test_select_not_fresh_picks_missing_stale_and_behind_oldest_first() -> None:
+    existing = {
+        "A": _row("A", date(2026, 10, 7)),                # 신선 — 제외
+        "B": _row("B", date(2026, 10, 1), stale=True),    # stale — 가장 오래됨
+        "C": _row("C", date(2026, 10, 6)),                # 최신(10-07)보다 뒤처짐
+    }
+    out = select_not_fresh(["A", "B", "C", "D"], existing, lambda t: t, None)
+    assert out == ["D", "B", "C"]                           # 없음(D) → 10-01 → 10-06
+
+
+def test_select_not_fresh_respects_the_limit_and_is_empty_when_all_fresh() -> None:
+    existing = {t: _row(t, date(2026, 10, 7)) for t in "ABC"}
+    assert select_not_fresh(list("ABC"), existing, lambda t: t, 2) == []
+    existing["B"] = _row("B", date(2026, 10, 1), stale=True)
+    existing["C"] = _row("C", date(2026, 10, 2), stale=True)
+    assert select_not_fresh(list("ABC"), existing, lambda t: t, 1) == ["B"]
+
+
+def test_select_not_fresh_cycles_through_a_long_outage() -> None:
+    """야후가 며칠 죽어도 AV가 같은 앞 N종목만 받지 않는다 — 받은 종목은 최신이 되어 뒤로 밀린다."""
+    existing = {t: _row(t, date(2026, 10, 1), stale=True) for t in "ABCD"}
+    first = select_not_fresh(list("ABCD"), existing, lambda t: t, 2)
+    for t in first:
+        existing[t] = _row(t, date(2026, 10, 7))
+    second = select_not_fresh(list("ABCD"), existing, lambda t: t, 2)
+    assert first == ["A", "B"] and second == ["C", "D"]
+
+
+def test_run_only_stale_fetches_only_the_gaps_and_leaves_the_cursor_alone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    names = ["AAPL", "MSFT", "GOOGL"]
+    tickers_file, output_file, cursor_file = _universe(tmp_path, names)
+    save_cursor(cursor_file, 7)
+    write_prices_csv(output_file, {
+        "AAPL": _row("AAPL", date(2026, 9, 2)),
+        "MSFT": _row("MSFT", date(2026, 8, 20), stale=True),
+        "GOOGL": _row("GOOGL", date(2026, 9, 2)),
+    })
+    provider = _StubProvider({n: _quote(n, 10.0) for n in names})
+
+    run(tickers_file, output_file, provider=provider, cursor_file=None, batch_size=20,
+        source_name="alphavantage", only_stale=True)
+
+    rows = load_existing_prices(output_file)
+    assert rows["MSFT"].source == "alphavantage" and not rows["MSFT"].stale
+    assert rows["AAPL"].source == "yahoo"                   # 신선한 행은 건드리지 않는다
+    assert load_cursor(cursor_file) == 7                    # 순환 커서는 쓰지 않는다
+    assert "--only-stale: 1/3 ticker(s) not fresh; attempting 1" in capsys.readouterr().out
+
+
+def test_run_only_stale_makes_no_calls_when_everything_is_fresh(tmp_path: Path) -> None:
+    names = ["AAPL", "MSFT"]
+    tickers_file, output_file, _ = _universe(tmp_path, names)
+    write_prices_csv(output_file, {t: _row(t, date(2026, 9, 2)) for t in names})
+
+    class _Boom(_StubProvider):
+        def fetch_quote(self, symbol: str) -> MarketQuote:
+            raise AssertionError("AV must not be called when Yahoo already covered everything")
+
+    assert run(tickers_file, output_file, provider=_Boom({}), batch_size=20, only_stale=True) == 0
+
+
+def test_main_only_stale_passes_through_for_alphavantage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    captured: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> int:
+        captured.update(kwargs)
+        return 0
+
+    monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "k")
+    monkeypatch.setattr("multica_quant_ops.data.refresh_daily_prices.run", fake_run)
+    tickers = tmp_path / "t.txt"
+    tickers.write_text("AAPL\n", encoding="utf-8")
+    main(["--tickers-file", str(tickers), "--output", str(tmp_path / "o.csv"), "--only-stale",
+          "--alphavantage-usage-file", str(tmp_path / "u.json")])
+    assert captured["only_stale"] is True and captured["cursor_file"] is None and captured["batch_size"] == 20
+
+
+def test_workflow_runs_yahoo_for_the_us_list_before_the_alphavantage_backup() -> None:
+    """미국 목록은 Yahoo가 먼저 전부 받고, AV는 --only-stale 예비로만 뒤에 돈다(2026-10-08)."""
+    yaml = pytest.importorskip("yaml")
+    wf = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "refresh-daily-prices.yml"
+    steps = yaml.safe_load(wf.read_text(encoding="utf-8"))["jobs"]["refresh-prices"]["steps"]
+    us = [s for s in steps if "--tickers-file ops/tickers.txt" in s.get("run", "")]
+    assert len(us) == 2
+    assert "--provider yahoo" in us[0]["run"]
+    assert "--only-stale" in us[1]["run"] and "--provider" not in us[1]["run"]   # 기본값 = alphavantage
