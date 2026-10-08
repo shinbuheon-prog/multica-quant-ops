@@ -1,2 +1,2 @@
 ﻿proposed_on,source,ticker,kind,proposal,evidence_path
-2026-10-09,session,,확인요청,"일일 시세 daily_prices.csv에서 미국 10종목이 2026-10-01 행(stale=true, alphavantage, 갱신 10-02)에 멈췄다 — FORM·GLW·GOOGL·HOOD·INSM·IONQ·JNJ·JPM·LEU·LHX. 다른 미국 종목은 10-07까지 온다. Alpha Vantage 일일 호출 한도·커서(refresh_cursor) 순번 문제인지 Actions 로그로 확인할지 정한다(PX-FEED PR 범위 밖)",ops/prices/daily_prices.csv
+2026-10-09,session,,확인요청,"daily_prices 미국 10종목(FORM·GLW·GOOGL·HOOD·INSM·IONQ·JNJ·JPM·LEU·LHX)의 10-01 정지 원인 확인: 10-07 실행에서 AV가 첫 호출부터 하루 한도로 20종목을 거절했는데 순환 커서가 11→31로 넘어가 한 바퀴를 기다렸다(Actions job 112577795817). 고침: #106 한도 거절 시 커서 유지·실패 경고, #107 미국 주 출처 Yahoo·AV 예비. 다음 평일 21:30 UTC 실행 로그(Yahoo 70/70 fresh)로 해소를 확인한다",ops/prices/daily_prices.csv
