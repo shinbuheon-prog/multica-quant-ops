@@ -53,6 +53,10 @@ def committing_workflows() -> set[str]:
         text = path.read_text(encoding="utf-8")
         # 주석은 빼고 센다 — 「push가 거절됐다」 같은 설명 줄이 걸리지 않게
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        # 봇 셸이 push하는 워크플로(self-diagnosis.yml → tools/self_diagnosis_bot.sh)도 센다
+        for script in re.findall(r"\bbash (tools/\S+\.sh)\b", code):
+            body = (ROOT / script).read_text(encoding="utf-8")
+            code += "\n" + "\n".join(line for line in body.splitlines() if not line.lstrip().startswith("#"))
         if re.search(r"\bgit push\b", code):
             names.add(yaml.safe_load(text)["name"])
     return names

@@ -1,0 +1,65 @@
+# 주간 자기진단 보고 — Run pipeline이 끝나면(성공·실패 무관) tools/self_diagnosis.py로
+# ops/analysis/self_diagnosis_<YYYYMMDD>.md와 결정함 제안 행을 만들어 봇이 커밋한다.
+#
+# ★ 왜 (A-1 · 운영 마스터플랜 §5 파도 1 · 로드맵 1단계 P1-b)
+#   관문 1→2 「자기진단 보고 연속 도착 ≥ 4주」의 자료다. 보고는 결정론 숫자만 담고 해석은 하지 않는다 —
+#   해석은 Cowork 예약 「주간 통합 점검」 v2 몫(docs/cowork/주간점검_프롬프트_v2_초안_20261008.md).
+#
+# ★ run-pipeline.yml 끝 단계가 아니라 별도 workflow_run으로 둔 이유
+#   - Run pipeline은 기준선 미달이면 중간 단계가 실패하고, 그 회차 커밋은 「집계만 남긴다」 단계가 한다.
+#     끝 단계로 붙이면 if: always()와 그 커밋들의 순서를 다시 맞춰야 한다. 여기서는 main 최신(파이프라인이
+#     이미 커밋한 것)을 받아 재므로 순서 문제가 없다.
+#   - 권한·커밋 범위가 이 파일 하나에 갇힌다(보고 · 제안 · 원장 세 종류만 — tools/self_diagnosis_bot.sh).
+#
+# ★ 루프 가드 (rescan-ledger.yml과 같은 규칙)
+#   ① push로 뜨지 않는다 — workflow_run(Run pipeline) · 수동만.
+#   ② GITHUB_TOKEN으로 한 push는 push · workflow_run 이벤트를 새로 만들지 않는다.
+#   ③ 커밋 메시지 표식 [self-diagnosis] + [skip ci].
+#   ④ 이 워크플로는 Run pipeline을 깨우지 않는다. rescan-ledger의 workflow_run 목록에는 이 이름이 있다
+#     (main에 커밋하는 봇 전부 — tests/test_rescan_ledger_workflow.py가 센다).
+name: Self diagnosis
+
+on:
+  workflow_run:
+    workflows:
+      - Run pipeline
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: self-diagnosis
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # main 최신을 받는다 — 파이프라인이 그사이 산출물을 커밋했다.
+      # fetch-depth 0: 시트 연결상태(파일별 마지막 커밋일)를 git log로 잰다 — 얕은 클론이면 모든 파일이 HEAD 날짜가 된다.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 보고 · 태깅 · 결정함 도구는 표준 라이브러리만 쓴다 — 설치할 것이 없다.
+      - name: 자기진단 보고 → 보고 · 제안 · 원장만 커밋
+        env:
+          PYTHONPATH: src
+          PIPELINE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/self_diagnosis_bot.sh

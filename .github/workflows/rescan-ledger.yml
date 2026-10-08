@@ -42,6 +42,7 @@ on:
       - Collect quarterly
       - Refresh daily prices
       - Run pipeline
+      - Self diagnosis
     types: [completed]
     branches: [main]
   workflow_dispatch: {}
