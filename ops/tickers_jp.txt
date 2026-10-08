@@ -19,3 +19,21 @@
 4063.T
 6702.T
 6501.T
+# 2026-10-08 편입 — add_ticker.py
+3110.T
+# 2026-10-08 편입 — add_ticker.py
+5803.T
+# 2026-10-08 편입 — add_ticker.py
+9984.T
+# 2026-10-08 편입 — add_ticker.py
+5706.T
+# 2026-10-08 편입 — add_ticker.py
+4062.T
+# 2026-10-08 편입 — add_ticker.py
+6752.T
+# 2026-10-08 편입 — add_ticker.py
+3407.T
+# 2026-10-08 편입 — add_ticker.py
+6506.T
+# 2026-10-08 편입 — add_ticker.py
+5019.T
