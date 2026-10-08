@@ -873,3 +873,110 @@ def test_duplicate_ticker_last_row_wins_and_warns(fixture_root):
     assert any("겹치는" in w and "AAA" in w for w in meta["warnings"]), meta["warnings"]
     assert meta["measures"]["funnel.core"] == funnel_expect(fixture_root)["funnel.core"]
     assert "AAA" not in {t for t, v in core_status_by_ticker(fixture_root).items() if v in CORE_DEF}
+
+
+# ⑬ ──────────────────────────────────────────────────────────────────────
+# (W2-4 첫 조각, 2026-10-08) 종목 탭의 가격전용 관심종목 표 — 대장 × 매일 시세 × 시세 이력 × 심층분석 색인.
+#   · 행 수는 대장의 고유 티커와 같다 · 종가·통화·가격일은 매일 시세에서 따로 읽은 값과 같다
+#   · 이동평균·낙폭은 이력에서 따로 계산한 값과 같고, 관측이 모자라면 비운다(지어내지 않는다)
+#   · 시세 입력이 없거나 깨져도 빌드는 성공 — 그 칸 「—」 + 경고 · 새 탭은 없다
+def _po(out: Path) -> dict:
+    return json.loads((out / "data" / "stocks.json").read_text(encoding="utf-8"))["priceonly"]
+
+
+def test_priceonly_rows_match_ledger_and_daily_prices_real(real_build):
+    out, meta = real_build
+    po = _po(out)
+    ledger = read_csv(REPO / bw.OPTIONAL_INPUTS["priceonly"]["path"])
+    assert [r["티커"] for r in po["rows"]] == [r["ticker"] for r in ledger]
+    assert meta["priceonly_n"] == len({r["ticker"] for r in ledger})
+    daily: dict[str, dict] = {}
+    for r in read_csv(REPO / bw.PRICE_INPUTS["daily_prices"]["path"]):
+        if r["ticker"] not in daily or r["date"] > daily[r["ticker"]]["date"]:
+            daily[r["ticker"]] = r
+    for r in po["rows"]:
+        d = daily.get(r["티커"])
+        if d and r["가격일"] == d["date"]:
+            assert float(r["종가"]) == pytest.approx(float(d["close"]))
+            assert r["통화"] == d["currency"]
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="priceonly-table"' in html and measures_in(html)["priceonly.rows"] == meta["priceonly_n"]
+
+
+def test_priceonly_markets_are_named_or_passed_through_real(real_build):
+    out, _ = real_build
+    ledger = {r["ticker"]: r["exchange"] for r in read_csv(REPO / bw.OPTIONAL_INPUTS["priceonly"]["path"])}
+    for r in _po(out)["rows"]:
+        ex = ledger[r["티커"]]
+        assert r["시장"] == bw.MARKET_NAMES.get(ex, ex)
+
+
+def test_priceonly_moving_averages_match_fixture(fixture_root, tmp_path):
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    (row,) = _po(tmp_path / "d")["rows"]
+    closes = [100.0 + i for i in range(210)]
+    assert row["티커"] == "0056" and row["종가"] == "300.00" and row["통화"] == "TWD" and row["가격일"] == DAY.isoformat()
+    assert row["50일선%"] == f"{(300 / (sum(closes[-50:]) / 50) - 1) * 100:+.1f}"
+    assert row["200일선%"] == f"{(300 / (sum(closes[-200:]) / 200) - 1) * 100:+.1f}"
+    assert row["52주낙폭%"] == f"{(300 / 309 - 1) * 100:+.1f}"
+    assert row["심층분석일"] == DAY.isoformat() and row["stale"] is False
+
+
+def test_priceonly_short_history_leaves_blanks_not_guesses(fixture_root, tmp_path):
+    p = fixture_root / bw.PRICE_INPUTS["long_history"]["path"]
+    lines = raw(p).split("\r\n")
+    p.write_text("\r\n".join(lines[:1] + lines[-61:]), encoding="utf-8-sig", newline="")   # 60개만 남김
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    (row,) = _po(tmp_path / "d")["rows"]
+    assert row["50일선%"] != "" and row["200일선%"] == "" and row["52주낙폭%"] == ""
+
+
+@pytest.mark.parametrize("key", list(bw.PRICE_INPUTS))
+@pytest.mark.parametrize("mode", ["missing", "empty", "col_missing"])
+def test_price_input_unreadable_is_dash_and_warning_not_failure(fixture_root, tmp_path, key, mode):
+    spec = bw.PRICE_INPUTS[key]
+    p = fixture_root / spec["path"]
+    if mode == "missing":
+        p.unlink()
+    elif mode == "empty":
+        p.write_bytes(b"")
+    else:
+        p.write_text(raw(p).replace(spec["cols"][-1], "renamed", 1), encoding="utf-8-sig", newline="")
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)                       # 실패하지 않는다
+    assert any(spec["path"] in w and "시세 입력" in w for w in meta["warnings"]), meta["warnings"]
+    assert meta["price_inputs"][key]["present"] is False
+    (row,) = _po(tmp_path / "d")["rows"]
+    if key == "daily_prices":   # 이력의 마지막 종가로 대신하고, 이동평균은 그 종가 기준으로 그대로 계산한다
+        assert row["종가"] == "309.00" and row["통화"] == ""                        # 대장에 통화 열이 없는 합성 입력
+        assert row["50일선%"] == f"{(309 / (sum(100.0 + i for i in range(160, 210)) / 50) - 1) * 100:+.1f}"
+    else:                       # 이력이 없으면 매일 종가는 보이되 이동평균·낙폭은 비운다
+        assert row["종가"] == "300.00" and row["50일선%"] == row["200일선%"] == row["52주낙폭%"] == ""
+
+
+def test_priceonly_ledger_missing_is_dash(fixture_root, tmp_path):
+    (fixture_root / bw.OPTIONAL_INPUTS["priceonly"]["path"]).unlink()
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert meta["priceonly_n"] is None and _po(tmp_path / "d") is None
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "가격전용 관심종목 — <span class=\"f-miss\">입력 없음</span>" in html
+
+
+def test_priceonly_stale_flag_from_daily_prices(fixture_root, tmp_path):
+    p = fixture_root / bw.PRICE_INPUTS["daily_prices"]["path"]
+    p.write_text(raw(p).replace(",false,", ",true,"), encoding="utf-8-sig", newline="")
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    assert _po(tmp_path / "d")["rows"][0]["stale"] is True
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert 'class="is-stale"' in html
+
+
+def test_priceonly_columns_are_classified():
+    assert all(bw.column_kind(c) != bw.UNCLASSIFIED for c in bw.PO_COLS)
+    assert bw.column_kind("심층분석일") == bw.HUMAN and bw.column_kind("종가") == bw.COLLECT
+
+
+def test_input_sha_covers_price_inputs(fixture_root):
+    before = bw.build(fixture_root, None, DAY)["input_sha"]
+    p = fixture_root / bw.PRICE_INPUTS["daily_prices"]["path"]
+    p.write_text(raw(p).replace("300.0000", "301.0000"), encoding="utf-8-sig", newline="")
+    assert bw.build(fixture_root, None, DAY)["input_sha"] != before
