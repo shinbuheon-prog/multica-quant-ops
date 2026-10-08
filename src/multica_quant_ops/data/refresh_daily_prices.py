@@ -49,6 +49,10 @@ from multica_quant_ops.data.providers.alphavantage import (
 )
 from multica_quant_ops.data.providers.base import MarketDataProvider
 from multica_quant_ops.data.providers.stooq import StooqDataError, StooqMarketDataProvider
+from multica_quant_ops.data.providers.usage import (
+    DailyCallLimitExceededError,
+    ProviderRateLimitError,
+)
 from multica_quant_ops.data.providers.yahoo import YahooDataError, YahooMarketDataProvider
 
 CSV_FIELDS = [
@@ -151,6 +155,37 @@ def load_existing_prices(path: Path) -> dict[str, PriceRow]:
         return {row["ticker"]: PriceRow.from_csv_row(row) for row in reader}
 
 
+# Failures that mean "the provider refused to serve *anyone* right now" (the
+# day's quota is gone), as opposed to "this one symbol has no data". The
+# first kind says nothing about the ticker -- it was never really tried --
+# so it must not cost that ticker its place in the rotation (see
+# `next_cursor_after`).
+QUOTA_ERRORS: tuple[type[Exception], ...] = (DailyCallLimitExceededError, ProviderRateLimitError)
+
+
+def next_cursor_after(
+    batch_start: int, n_tickers: int, batch: list[str], quota_failed: list[str], planned_next: int
+) -> int:
+    """Where the next run should start.
+
+    Normally that is `planned_next` (the end of this batch). But if the
+    provider's daily quota ran out partway through, every ticker from the
+    first quota-refused one onward was skipped, not fetched -- so the next
+    run starts *there* and retries them first. 2026-10-07: all 20 of a batch
+    were refused by Alpha Vantage's daily limit on the first call, the cursor
+    advanced anyway, and FORM..LHX then waited a full rotation (stale since
+    10-01) while the cursor went round again.
+
+    Only quota refusals hold the cursor. A per-symbol failure (no data,
+    delisted, malformed) still advances it -- otherwise one dead ticker
+    would pin the rotation on itself forever.
+    """
+    if not quota_failed or n_tickers <= 0:
+        return planned_next
+    first = min(batch.index(t) for t in quota_failed if t in batch)
+    return (batch_start + first) % n_tickers
+
+
 def select_ticker_batch(tickers: list[str], cursor: int, batch_size: int) -> tuple[list[str], int]:
     """Pick the next `batch_size` tickers starting at `cursor`, wrapping
     around the list, and return (this run's tickers, the cursor to persist
@@ -227,12 +262,14 @@ def refresh_prices(
     now: datetime,
     source_name: str = "stooq",
     currency: str = "",
+    quota_failed: list[str] | None = None,
 ) -> tuple[dict[str, PriceRow], list[tuple[str, str]]]:
     """Fetch a fresh quote per ticker; fall back to the previous row on failure.
 
     Returns the merged {ticker: PriceRow} map and a list of (ticker, reason)
     failures so the caller can surface them (log, alert) without the run
-    itself failing.
+    itself failing. If `quota_failed` is given, tickers whose failure was a
+    provider quota refusal (`QUOTA_ERRORS`) are appended to it in order.
     """
     results: dict[str, PriceRow] = {}
     failures: list[tuple[str, str]] = []
@@ -260,6 +297,8 @@ def refresh_prices(
             )
         except (StooqDataError, YahooDataError, ValueError) as exc:
             failures.append((ticker, str(exc)))
+            if quota_failed is not None and isinstance(exc, QUOTA_ERRORS):
+                quota_failed.append(ticker)
             previous = existing.get(key)
             if previous is not None:
                 results[key] = replace(previous, stale=True)
@@ -382,6 +421,7 @@ def run(
     now = datetime.now(UTC)
 
     rotating = cursor_file is not None and batch_size is not None
+    cursor = 0
     if rotating:
         assert cursor_file is not None and batch_size is not None  # narrowed by `rotating`
         cursor = load_cursor(cursor_file)
@@ -389,8 +429,10 @@ def run(
     else:
         batch, next_cursor = tickers, None
 
+    quota_failed: list[str] = []
     batch_results, failures = refresh_prices(
-        batch, provider, existing, now, source_name=source_name, currency=currency
+        batch, provider, existing, now, source_name=source_name, currency=currency,
+        quota_failed=quota_failed,
     )
     # Tickers outside this run's batch keep whatever row they already had --
     # they're not "failed", just not due for a refresh yet under rotation.
@@ -402,9 +444,33 @@ def run(
 
     if rotating:
         assert cursor_file is not None and next_cursor is not None
+        planned = next_cursor
+        next_cursor = next_cursor_after(
+            cursor % len(tickers) if tickers else 0, len(tickers), batch, quota_failed, planned
+        )
         save_cursor(cursor_file, next_cursor)
+        if next_cursor != planned:
+            print(
+                f"Cursor held at {next_cursor} (not {planned}): the provider's daily quota refused "
+                f"{len(quota_failed)} ticker(s) starting at {quota_failed[0]}, so the next run retries them first."
+            )
 
-    print(f"Refreshed {len(batch_results)}/{len(batch)} tickers in this run's batch -> {output_file}")
+    # `batch_results` also holds the carried-forward (stale) rows, so it is not
+    # "how many were refreshed" -- count fresh and kept-previous separately.
+    # 2026-10-07 printed "Refreshed 20/20" for a batch where all 20 were refused.
+    fresh = sum(1 for row in batch_results.values() if not row.stale)
+    kept = len(batch_results) - fresh
+    print(
+        f"Fetched {fresh}/{len(batch)} fresh in this run's batch, "
+        f"{kept} kept the previous price (stale), {len(batch) - len(batch_results)} have none -> {output_file}"
+    )
+    if batch and fresh == 0:
+        # Annotation only: the workflow's later steps (other markets, the commit)
+        # must still run, so this never changes the exit code.
+        print(
+            f"::warning title=No fresh prices ({source_name})::all {len(batch)} ticker(s) in this batch "
+            f"failed -- first reason: {failures[0][1] if failures else 'unknown'}"
+        )
     if batch_size is not None and len(batch) < len(tickers):
         print(
             f"Batch covered {len(batch)}/{len(tickers)} tickers total "
