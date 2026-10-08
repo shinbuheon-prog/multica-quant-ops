@@ -7338,6 +7338,28 @@
    "소유자": "세션",
    "적은날": "2026-10-08",
    "적은이": "세션"
+  },
+  {
+   "경로": "tools/price_freshness.py",
+   "파일": "price_freshness.py",
+   "블록": "H",
+   "의미": "산출물 가격일 검사(PX-FEED) — daily_prices.csv의 date 최대(stale=true 행 제외)를 기준일로, 주간 파이프라인 산출물 다섯 개(universe_generated px_last · sheet_export_generated 가격일 · candidates 가격일 · local_change_events run_date · watchlist_priceonly_export_generated ref_price_date)의 열 최대가 평일 기준 1일 넘게 늦으면 ::warning:: 을 낸다. --check 이름=경로:열 로 다른 파일(예: prices_long_history timestamp)도 잰다. run-pipeline.yml이 층 실행 전(장기 시세)과 커밋 뒤(다섯 산출물)에 부른다",
+   "아닌것": "산출물을 고치거나 시세를 수집하지 않는다(읽기만). 공휴일 달력이 없어 연휴 직후에는 하루 일찍 경고할 수 있다. 기본은 종료코드 0이라 커밋을 막지 않는다(--strict만 1). 파일·열이 없으면 「미측정」 경고 — 통과가 아니다",
+   "소유자": "세션",
+   "근거": "tools/price_freshness.py 머리 docstring · .github/workflows/run-pipeline.yml 「가격일 검사」 두 단계",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_price_freshness.py",
+   "파일": "test_price_freshness.py",
+   "블록": "H",
+   "의미": "산출물 가격일 검사 시험 — 임시 폴더 CSV(CRLF)로 영업일 차이(주말 제외 · 09-25→10-08=9) · stale 행은 기준일 아님 · 1일은 통과 · 2일은 경고 · 파일/열 없음은 미측정 경고 · 종료코드(기본 0 · --strict 1) · 기본 다섯 산출물의 열 이름이 실제 레포 헤더에 있는지를 본다",
+   "아닌것": "레포 산출물의 실제 날짜가 신선한지는 단언하지 않는다(그건 워크플로 경고의 몫). Actions에서 도는 것은 머지 뒤 목요일 실행 화면으로 확인한다",
+   "소유자": "세션",
+   "근거": "tests/test_price_freshness.py 머리 docstring",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

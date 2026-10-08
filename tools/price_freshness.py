@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""산출물 가격일이 일별 시세(daily_prices.csv) 최신일보다 영업일 1일 넘게 늦으면 경고한다.
+
+왜 있나 (2026-10-08)
+--------------------
+주간 파이프라인 산출물 다섯 개(universe·sheet_export·candidates·local_change_events·
+관심종목 내보내기)의 가격일이 09-25에 멈춰 있었다. daily_prices.csv는 10-08까지 왔는데
+파이프라인은 prices_long_history.csv만 읽고, 그 파일은 손으로 돌린 백필 때만 늘었다.
+아무 단계도 실패하지 않았다 — 값만 낡았다. 2026-10-08 자기진단 보고가 「낡음」 5건으로
+처음 잡았다. 그 보고는 주 1회라, 파이프라인이 돌 때마다 같은 질문을 던지는 자리가 여기다.
+
+판정
+----
+- 기준일 = daily_prices.csv 의 date 최대 (stale=true 행은 뺀다 — 수집 실패로 옛 값을 다시 적은 행이다)
+- 산출물 가격일 = 각 파일의 지정 열 최대 (build_web_dash.py 의 「가격일 최대」와 같은 정의)
+- 차이 = 산출물 가격일 다음 날부터 기준일까지의 **평일** 수. 1을 넘으면 경고
+- 공휴일 달력은 없다. 공휴일을 영업일로 세므로 연휴 직후에는 하루 일찍 경고할 수 있다 —
+  놓치는 쪽보다 낫다
+- 파일이 없거나 날짜를 못 읽으면 「미측정」 경고다. 미측정은 통과가 아니다
+
+종료코드: 기본 0(경고만 낸다 — 산출물 커밋을 막지 않는다). --strict 면 경고가 하나라도 있을 때 1.
+
+    python3 tools/price_freshness.py                       # 기본 다섯 산출물
+    python3 tools/price_freshness.py --check long_history=ops/prices/prices_long_history.csv:timestamp
+    python3 tools/price_freshness.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+
+DAILY = "ops/prices/daily_prices.csv"
+MAX_GAP = 1  # 영업일
+
+# (이름, 경로, 날짜 열) — 자기진단 2026-10-08 보고의 「낡음」 다섯 줄과 같은 열
+DEFAULT_CHECKS: tuple[tuple[str, str, str], ...] = (
+    ("universe", "ops/quant/universe_generated.csv", "px_last"),
+    ("sheet_export", "ops/quant/sheet_export_generated.csv", "가격일"),
+    ("candidates", "ops/quant/candidates.csv", "가격일"),
+    ("changes", "ops/signals/local_change_events.csv", "run_date"),
+    ("관심종목", "ops/quant/watchlist_priceonly_export_generated.csv", "ref_price_date"),
+)
+
+
+@dataclass
+class Result:
+    name: str
+    path: str
+    column: str
+    asof: date | None
+    gap: int | None
+    note: str = ""
+
+    @property
+    def warn(self) -> bool:
+        return self.gap is None or self.gap > MAX_GAP
+
+
+def parse_day(text: str) -> date | None:
+    text = (text or "").strip()[:10]
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def col_max(path: Path, column: str, skip_stale: bool = False) -> date | None:
+    """열의 최댓값(날짜). 파일·열이 없거나 날짜가 하나도 없으면 None."""
+    if not path.exists():
+        return None
+    best: date | None = None
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if skip_stale and (row.get("stale") or "").strip().lower() == "true":
+                continue
+            day = parse_day(row.get(column) or "")
+            if day and (best is None or day > best):
+                best = day
+    return best
+
+
+def business_gap(older: date, newer: date) -> int:
+    """older 다음 날부터 newer까지의 평일 수. older가 더 늦으면 0."""
+    gap, day = 0, older
+    while day < newer:
+        day += timedelta(days=1)
+        if day.weekday() < 5:
+            gap += 1
+    return gap
+
+
+def evaluate(repo: Path, daily: str, checks: list[tuple[str, str, str]]) -> tuple[date | None, list[Result]]:
+    ref = col_max(repo / daily, "date", skip_stale=True)
+    out: list[Result] = []
+    for name, path, column in checks:
+        p = repo / path
+        asof = col_max(p, column)
+        if ref is None:
+            out.append(Result(name, path, column, asof, None, f"기준일 미측정 — {daily}에서 날짜를 못 읽음"))
+        elif asof is None:
+            why = "파일 없음" if not p.exists() else f"「{column}」 열에 날짜가 없음"
+            out.append(Result(name, path, column, None, None, f"미측정 — {why}"))
+        else:
+            out.append(Result(name, path, column, asof, business_gap(asof, ref)))
+    return ref, out
+
+
+def report(ref: date | None, results: list[Result]) -> int:
+    print(f"기준: daily_prices 최신일 {ref or '미측정'} · 허용 차이 영업일 {MAX_GAP}일")
+    for r in results:
+        mark = "경고" if r.warn else "OK  "
+        gap = "?" if r.gap is None else str(r.gap)
+        print(f"  {mark} {r.name:<14} {r.asof or '-'!s:<10} 차이 {gap:>2}영업일  {r.path}:{r.column} {r.note}")
+    warns = [r for r in results if r.warn]
+    for r in warns:
+        why = r.note or f"가격일 {r.asof} — daily_prices 최신일 {ref}보다 영업일 {r.gap}일 늦음"
+        print(f"::warning title=가격일 낡음 ({r.name})::{r.path} {why}")
+    print(f"경고 {len(warns)}건 / {len(results)}개")
+    return len(warns)
+
+
+def parse_check(spec: str) -> tuple[str, str, str]:
+    """'이름=경로:열' → (이름, 경로, 열)."""
+    name, _, rest = spec.partition("=")
+    path, _, column = rest.rpartition(":")
+    if not (name and path and column):
+        raise argparse.ArgumentTypeError(f"--check 형식은 이름=경로:열 입니다 — {spec!r}")
+    return name, path, column
+
+
+def self_test() -> int:
+    import tempfile
+
+    ok = ng = 0
+
+    def check(label: str, got: object, want: object) -> None:
+        nonlocal ok, ng
+        good = got == want
+        print(("  OK " if good else "  NG ") + label + ("" if good else f"  ({got!r} vs {want!r})"))
+        ok += good
+        ng += not good
+
+    d = date.fromisoformat
+    check("금→다음 주 목: 영업일 9일 (09-25→10-08)", business_gap(d("2026-09-25"), d("2026-10-08")), 9)
+    check("같은 날은 0", business_gap(d("2026-10-08"), d("2026-10-08")), 0)
+    check("금→월은 1 (주말은 세지 않는다)", business_gap(d("2026-10-02"), d("2026-10-05")), 1)
+    check("산출물이 더 늦으면 0", business_gap(d("2026-10-09"), d("2026-10-08")), 0)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "d.csv").write_text("ticker,date,stale\nA,2026-10-08,false\nB,2026-10-20,true\n", encoding="utf-8")
+        (root / "x.csv").write_text("ticker,px\nA,2026-10-07\nB,2026-09-25\n", encoding="utf-8")
+        ref, res = evaluate(root, "d.csv", [("x", "x.csv", "px"), ("없음", "none.csv", "px")])
+        check("stale=true 행은 기준일에서 뺀다", ref, d("2026-10-08"))
+        check("열 최대를 쓴다 → 차이 1 → 경고 아님", (res[0].gap, res[0].warn), (1, False))
+        check("파일 없음은 미측정 경고", (res[1].gap, res[1].warn), (None, True))
+    print(f"self-test: OK {ok} · NG {ng}")
+    return 1 if ng else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--daily", default=DAILY)
+    ap.add_argument("--check", action="append", type=parse_check, metavar="이름=경로:열",
+                    help="검사할 파일 (여러 번). 없으면 기본 다섯 산출물")
+    ap.add_argument("--strict", action="store_true", help="경고가 있으면 종료코드 1")
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args(argv)
+    if args.self_test:
+        return self_test()
+    checks = args.check or list(DEFAULT_CHECKS)
+    ref, results = evaluate(Path(args.repo), args.daily, checks)
+    warns = report(ref, results)
+    return 1 if (args.strict and warns) else 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
