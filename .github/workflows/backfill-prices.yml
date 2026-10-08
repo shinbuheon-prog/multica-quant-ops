@@ -66,6 +66,8 @@ jobs:
           python3 tools/backfill_prices.py \
             --tickers-file ops/tickers.txt \
             --tickers-file ops/tickers_jp.txt \
+            --tickers-file ops/tickers_hk.txt \
+            --tickers-file ops/tickers_cn.txt \
             --days "${{ inputs.days || '30' }}" \
             --limit 3 \
             --dry-run
@@ -76,6 +78,8 @@ jobs:
           python3 tools/backfill_prices.py \
             --tickers-file ops/tickers.txt \
             --tickers-file ops/tickers_jp.txt \
+            --tickers-file ops/tickers_hk.txt \
+            --tickers-file ops/tickers_cn.txt \
             --days "${{ inputs.days || '30' }}" \
             --output ops/prices/prices_long_history.csv
 

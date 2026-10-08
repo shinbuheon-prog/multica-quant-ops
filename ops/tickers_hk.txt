@@ -1,0 +1,9 @@
+# Hong Kong-listed price-only watchlist for --provider yahoo (refresh_daily_prices.py, --currency HKD).
+# One Yahoo symbol per line, WITH the .HK suffix; the CSV row key is the bare
+# code (9880) -- see providers/yahoo.py row_key(). Source of truth for the list:
+# watchlist_priceonly.csv (exchange=HKG). Add tickers only with tools/add_ticker.py
+# (--exchange HKG); its --check compares this file with the ledger. Created 2026-10-08.
+# 2026-10-08 편입 — add_ticker.py
+9880.HK
+# 2026-10-08 편입 — add_ticker.py
+3750.HK
