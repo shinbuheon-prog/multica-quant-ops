@@ -199,3 +199,42 @@ def test_레포의_양식_파일은_헤더가_도구와_같고_BOM_LF다() -> No
     raw = (REPO / "ops" / "ledgers" / rg.MANUAL_LOG).read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf") and b"\r" not in raw
     assert raw.decode("utf-8-sig").splitlines()[0].split(",") == rg.MANUAL_HEADER
+
+
+# ── 결정함 관문 (W2-2 · 2026-10-08) ─────────────────────────────────────────
+def _inbox(root: Path, rows: list[list[str]], header: list[str] | None = None) -> None:
+    lines = [",".join(header or rg.INBOX_HEADER)] + [",".join(r) for r in rows]
+    (root / "ops" / "ledgers" / rg.INBOX_LOG).write_text("\ufeff" + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+_P = ["2026-10-01", "session", "AAA", "확인요청", "제안", "ops/ledgers/x.csv"]
+_TODAY = date(2026, 10, 8)
+
+
+def test_결정함_사본이_없거나_헤더만_있거나_헤더가_다르면_미측정이다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
+    _inbox(root, [])
+    assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
+    _inbox(root, [_P + ["승인", "2026-10-08", ""]], header=rg.INBOX_HEADER[:-1] + ["메모"])
+    assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
+
+
+def test_결정함_최근_7일에_처리한_행이_있으면_통과_없으면_미달이다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _inbox(root, [_P + ["승인", "2026-10-02", ""],      # 7일 구간 첫날(10-02~10-08)
+                  _P + ["기각", "2026-10-08", ""],
+                  _P + ["", "", ""]])                  # 대기
+    g = _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"]
+    assert g.verdict == rg.PASS and g.value == "2행" and "대기 1" in g.note
+    _inbox(root, [_P + ["승인", "2026-10-01", ""], _P + ["", "", ""]])   # 구간 밖
+    g = _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"]
+    assert g.verdict == rg.FAIL and g.value == "0행" and "마지막 처리 2026-10-01" in g.note
+
+
+def test_결정함_어휘_밖이나_날짜_없는_처리는_세지_않고_개수만_남긴다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _inbox(root, [_P + ["승인", "2026-10-08", ""], _P + ["좋음", "2026-10-08", ""], _P + ["보류", "", ""]])
+    m = rg.measure(root, _TODAY)
+    assert m["결정함"]["이번주"] == 1 and m["결정함"]["건너뜀"] == 2
+    assert "못 읽은 행 2" in _by_key(rg.judge(m))["inbox"].note

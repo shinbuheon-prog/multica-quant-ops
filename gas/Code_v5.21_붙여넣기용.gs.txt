@@ -1,0 +1,221 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.21 — 파일 **맨 끝에** 붙이는 판 (2026-10-08) · 「결정함」 탭 — 세션 제안을 사람이 승인·기각·보류하는 자리 (W2-2)
+   ★ 왜 (운영통합 방향설계 §12-3)
+     세션 · 자기진단 · 월가 대조 · 밸류 점검 · 레드팀이 내는 「사람이 정할 일」이 채팅과 보고서에 흩어져 있었다.
+     한 탭에 모아 사람은 고르기만 하고, 고른 결과는 Drive → 06 → 레포 사본으로 돌아가 로드맵 관문(결정함 > 0/주)이 센다.
+   ★ 무엇을
+     · refreshDecisionInbox_(): GitHub(main · PAT)의 ops/ledgers/decision_inbox_proposed_<YYYYMMDD>.csv 를 **모두** 읽어
+       「결정함」 탭에 **없는 행만** 아래에 붙인다. 이미 있는 행(사람이 고른 decision · note 포함)은 건드리지 않는다.
+       evidence_path가 비었거나 ops/ · repo: 로 시작하지 않는 행, 어휘 밖 행은 받지 않고 감사로그에 개수만 남긴다.
+     · exportDecisionInbox_(): 탭 전체(대기 행 포함)를 Drive decision_inbox.csv 로 내보낸다.
+       decision을 골랐는데 decided_on이 비어 있으면 **내보내는 날(Asia/Seoul)** 을 탭과 파일에 같이 적는다.
+     · runAll()을 다시 정의해 refreshCandidates_ 뒤에 두 함수를 부른다(실패해도 회차는 계속).
+     · 실행 드롭다운 refreshDecisionInbox ▶ · exportDecisionInbox ▶ 로 언제든 따로 돌릴 수 있다.
+   ★ 열 (왼쪽 여섯은 세션 · 오른쪽 셋은 사람)
+     proposed_on · source · ticker · kind · proposal · evidence_path ‖ decision(승인/기각/보류) · decided_on · note
+     탭 전체를 「일반 텍스트」 서식으로 쓴다 — 날짜가 날짜값으로, 0056 같은 코드가 숫자로 바뀌지 않게.
+   ★ 붙이는 자리 — v5.20.4 아래(파일 맨 끝). 붙이고 저장 → refreshDecisionInbox ▶ → 탭에서 고르기 → exportDecisionInbox ▶.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var DECISION_INBOX = {
+  SHEET: '결정함',
+  DIR: 'ops/ledgers',
+  FILE_RE: /^decision_inbox_proposed_(\d{8})\.csv$/,
+  EXPORT_NAME: 'decision_inbox.csv', EXPORT_FILE_ID: '',
+  COLS: ['proposed_on', 'source', 'ticker', 'kind', 'proposal', 'evidence_path'],
+  HUMAN: ['decision', 'decided_on', 'note'],            // 사람이 적는 열 — 새로고침이 지우지 않는다
+  KEY: ['proposed_on', 'source', 'ticker', 'kind', 'proposal'],   // tools/decision_inbox.py row_key 와 같은 규칙
+  SOURCES: ['self-diagnosis', 'street-check', 'valuation-checker', 'red-team', 'session'],
+  KINDS: ['결함', '규칙', '편입', '확인요청', '삭제제안'],
+  DECISIONS: ['승인', '기각', '보류'],
+  TZ: 'Asia/Seoul',
+  BG_WAIT: '#fff2cc', BG_DONE: '#e2efda'
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** 셀 값 → 문자열. 날짜값이면 yyyy-MM-dd(fmt가 있으면 그것으로). */
+function diStr_(v, fmt) {
+  if (v === null || v === undefined) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return fmt ? fmt(v) : v.toISOString().slice(0, 10);
+  return String(v).trim();
+}
+
+function diKey_(o) {
+  return DECISION_INBOX.KEY.map(function (c) { return diStr_(o[c]); }).join('|');
+}
+
+/** 제안 행 검사. 문제가 없으면 '' — 근거 없는 제안은 받지 않는다. */
+function diInvalid_(o) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(diStr_(o.proposed_on))) return 'proposed_on 날짜 아님';
+  if (DECISION_INBOX.SOURCES.indexOf(diStr_(o.source)) < 0) return 'source 어휘 밖';
+  if (DECISION_INBOX.KINDS.indexOf(diStr_(o.kind)) < 0) return 'kind 어휘 밖';
+  if (!diStr_(o.proposal)) return 'proposal 빈칸';
+  var ev = diStr_(o.evidence_path);
+  if (!ev) return 'evidence_path 빈칸';
+  if (ev.indexOf('ops/') !== 0 && ev.indexOf('repo:') !== 0) return 'evidence_path가 ops/ · repo: 가 아님';
+  return '';
+}
+
+/**
+ * 탭의 옛 값(머리글 포함 2차원) + 새 제안 행 → { grid, added }.
+ * 옛 행은 순서·사람 열·사람이 덧붙인 열까지 그대로 두고, 열쇠가 없는 제안만 아래에 붙인다(사람 열은 빈칸).
+ */
+function diMerge_(oldValues, proposals, fmt) {
+  var header = DECISION_INBOX.COLS.concat(DECISION_INBOX.HUMAN);
+  var oldH = (oldValues && oldValues.length) ? oldValues[0].map(function (h) { return diStr_(h); }) : [];
+  oldH.forEach(function (h) { if (h && header.indexOf(h) < 0) header.push(h); });   // 사람이 덧붙인 열은 지우지 않는다
+  var idx = {}; oldH.forEach(function (h, i) { idx[h] = i; });
+  var grid = [header], seen = {};
+  for (var r = 1; oldValues && r < oldValues.length; r++) {
+    var row = oldValues[r];
+    if (row.join('') === '') continue;
+    var o = {};
+    var line = header.map(function (c) {
+      var v = idx[c] === undefined ? '' : diStr_(row[idx[c]], fmt);
+      o[c] = v; return v;
+    });
+    seen[diKey_(o)] = true;
+    grid.push(line);
+  }
+  var added = 0;
+  proposals.forEach(function (p) {
+    var k = diKey_(p);
+    if (seen[k]) return;
+    seen[k] = true; added++;
+    grid.push(header.map(function (c) { return DECISION_INBOX.COLS.indexOf(c) >= 0 ? diStr_(p[c]) : ''; }));
+  });
+  return { grid: grid, added: added };
+}
+
+/**
+ * 탭 값 → { rows(머리글 포함 · 9열), fill:[[행번호(1부터), 열번호(1부터), 날짜]] }.
+ * decision이 있고 decided_on이 비면 today를 채운다 — 같은 날짜를 탭에도 적어 다음 내보내기에서 바뀌지 않게.
+ */
+function diExportRows_(values, today, fmt) {
+  var cols = DECISION_INBOX.COLS.concat(DECISION_INBOX.HUMAN);
+  if (!values || !values.length) return { rows: [cols], fill: [] };
+  var h = values[0].map(function (x) { return diStr_(x); }), idx = {};
+  h.forEach(function (x, i) { idx[x] = i; });
+  var out = [cols], fill = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    if (row.join('') === '') continue;
+    var o = {};
+    cols.forEach(function (c) { o[c] = idx[c] === undefined ? '' : diStr_(row[idx[c]], fmt); });
+    if (!o.proposal) continue;
+    if (o.decision && !o.decided_on && idx['decided_on'] !== undefined) {
+      o.decided_on = today;
+      fill.push([r + 1, idx['decided_on'] + 1, today]);
+    }
+    out.push(cols.map(function (c) { return o[c]; }));
+  }
+  return { rows: out, fill: fill };
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+/** GitHub contents API로 ops/ledgers의 제안 파일 이름 목록. 절대 던지지 않는다 — { ok, names } 또는 { ok:false, reason }. */
+function diListProposed_(pat) {
+  var url = 'https://api.github.com/repos/' + GITHUB_SYNC_CONFIG.REPO + '/contents/' + DECISION_INBOX.DIR +
+            '?ref=' + encodeURIComponent(GITHUB_SYNC_CONFIG.BRANCH);
+  try {
+    var res = UrlFetchApp.fetch(url, {
+      headers: { 'Authorization': 'token ' + pat, 'Accept': 'application/vnd.github+json' },
+      muteHttpExceptions: true,
+    });
+    if (res.getResponseCode() !== 200) return { ok: false, reason: 'HTTP ' + res.getResponseCode() };
+    var names = JSON.parse(res.getContentText()).map(function (f) { return f.name; })
+      .filter(function (n) { return DECISION_INBOX.FILE_RE.test(n); }).sort();
+    return { ok: true, names: names };
+  } catch (e) { return { ok: false, reason: 'fetch 실패: ' + e }; }
+}
+
+function diFmt_() { return function (d) { return Utilities.formatDate(d, DECISION_INBOX.TZ, 'yyyy-MM-dd'); }; }
+
+function refreshDecisionInbox_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshDecisionInbox_', '주의', 'GITHUB_PAT 없음 — 결정함 건너뜀'); return 0; }
+  var list = diListProposed_(pat);
+  if (!list.ok) { audit_('refreshDecisionInbox_', '주의', DECISION_INBOX.DIR + ' 목록 — ' + list.reason); return 0; }
+  var proposals = [], rejected = 0, files = 0, bad = [];
+  list.names.forEach(function (name) {
+    var got = fetchGithubRaw_(DECISION_INBOX.DIR + '/' + name, pat);
+    if (!got.ok) { bad.push(name + ' ' + got.reason); return; }
+    var parsed = qdParse_(got.text);                     // v5.19.3 — BOM·CRLF·따옴표 안 줄바꿈 처리
+    var miss = DECISION_INBOX.COLS.filter(function (c) { return parsed.header.indexOf(c) < 0; });
+    if (miss.length) { bad.push(name + ' 머리글에 ' + miss.join('/') + ' 없음'); return; }
+    files++;
+    parsed.rows.forEach(function (o) { if (diInvalid_(o)) rejected++; else proposals.push(o); });
+  });
+  var s = sheet_(DECISION_INBOX.SHEET);
+  var oldValues = (s.getLastRow() >= 1 && s.getLastColumn() >= 1)
+    ? s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues() : [];
+  var m = diMerge_(oldValues, proposals, diFmt_());
+  var grid = m.grid, n = grid.length - 1, w = grid[0].length;
+  var rng = s.getRange(1, 1, grid.length, w);
+  rng.setNumberFormat('@');                               // 날짜·코드가 값으로 바뀌지 않게 — 먼저 서식, 그다음 값
+  rng.setValues(grid);
+  s.getRange(1, 1, 1, w).setFontWeight('bold');
+  s.setFrozenRows(1);
+  var cD = grid[0].indexOf('decision') + 1;
+  if (n > 0 && cD) {
+    s.getRange(2, cD, n, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(DECISION_INBOX.DECISIONS, true).setAllowInvalid(false).build());
+    var bg = [];
+    for (var i = 1; i <= n; i++) bg.push([grid[i][cD - 1] ? DECISION_INBOX.BG_DONE : DECISION_INBOX.BG_WAIT]);
+    s.getRange(2, cD, n, 1).setBackgrounds(bg);
+    s.getRange(1, cD).setNote('승인 · 기각 · 보류 중 하나. exportDecisionInbox(또는 runAll)가 Drive decision_inbox.csv로 내보내고, decided_on이 비면 그날 날짜를 적는다.');
+  }
+  s.getRange(1, 1).setNote('원천 ' + DECISION_INBOX.DIR + '/decision_inbox_proposed_<날짜>.csv (' + GITHUB_SYNC_CONFIG.BRANCH +
+                           '). 세션이 근거(evidence_path)와 함께 낸 제안이다. 왼쪽 여섯 열은 고치지 말고 오른쪽 세 열만 적는다.');
+  writeMeta_({ '결정함 새로고침': stamp_(new Date()) + ' · ' + n + '행 (새 ' + m.added + ')' });
+  audit_('refreshDecisionInbox_', bad.length ? '주의' : 'OK',
+         '파일 ' + files + ' · 새 행 ' + m.added + ' · 전체 ' + n + (rejected ? ' · 받지 않은 행 ' + rejected : '') +
+         (bad.length ? ' · ' + bad.join(' / ') : ''));
+  return m.added;
+}
+
+function exportDecisionInbox_() {
+  var s = ss_().getSheetByName(DECISION_INBOX.SHEET);
+  if (!s || s.getLastRow() < 2) { audit_('exportDecisionInbox_', 'OK', '결정함 탭이 없거나 비어 있음 — 내보낼 것 없음'); return 0; }
+  var v = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+  var today = Utilities.formatDate(new Date(), DECISION_INBOX.TZ, 'yyyy-MM-dd');
+  var ex = diExportRows_(v, today, diFmt_());
+  ex.fill.forEach(function (f) { s.getRange(f[0], f[1]).setNumberFormat('@').setValue(f[2]); });
+  var file = writeDriveCsv_(DECISION_INBOX.EXPORT_NAME, DECISION_INBOX.EXPORT_FILE_ID, csvJoin_(ex.rows));
+  var n = ex.rows.length - 1, done = ex.rows.slice(1).filter(function (r) { return r[6]; }).length;
+  writeMeta_({ '결정함 내보낸 시각': stamp_(new Date()), '결정함 내보낸 행수': n + ' (처리 ' + done + ')' });
+  audit_('exportDecisionInbox_', 'OK', n + '행 · 처리 ' + done + ' · 대기 ' + (n - done) +
+         (ex.fill.length ? ' · decided_on 채움 ' + ex.fill.length : '') + ' · ' + file.getName());
+  return n;
+}
+
+function refreshDecisionInbox() { try { var k = refreshDecisionInbox_(); ss_().toast('결정함 새 행 ' + k); } catch (e) { audit_('refreshDecisionInbox', 'NG', String(e)); ss_().toast('결정함 새로고침 실패 — ' + e); } }
+function exportDecisionInbox()  { try { var k = exportDecisionInbox_();  ss_().toast('결정함 ' + k + '행 내보냄'); } catch (e) { audit_('exportDecisionInbox', 'NG', String(e)); ss_().toast('결정함 내보내기 실패 — ' + e); } }
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates_', 'NG', String(e)); }           // v5.20
+  try { refreshDecisionInbox_(); } catch (e) { audit_('refreshDecisionInbox_', 'NG', String(e)); }     // v5.21
+  try { exportDecisionInbox_(); } catch (e) { audit_('exportDecisionInbox_', 'NG', String(e)); }       // v5.21
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}
