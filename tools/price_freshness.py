@@ -23,6 +23,11 @@
   daily_prices에 신선한(stale 아닌) 행이 없는 종목은 견줄 기준이 없어 빼고, 그 수를 note에 적는다
 
 종료코드: 기본 0(경고만 낸다 — 산출물 커밋을 막지 않는다). --strict 면 경고가 하나라도 있을 때 1.
+--block-after N 이면 차이가 영업일 N일을 **넘는** 것이 하나라도 있을 때 ::error:: 를 내고 1.
+  N일 이하는 경고만이다. 「경고 문턱(1일)」과 「멈춤 문턱(N일)」을 가른 것이다(2026-10-08 결정):
+  공휴일 달력이 없어 연휴(10-09 한글날 · 10-12 일본 체육의 날)에 하루이틀 벌어지는 것은 멈출 일이 아니고,
+  파이프라인 안 증분 수집은 첫 실행 전이라 그 실패를 곧바로 「한 주 산출물 없음」으로 만들지 않는다.
+  미측정(파일·열 없음)은 경고만이고 멈추지 않는다 — 날짜를 못 읽은 것과 낡은 것은 다르다.
 
     python3 tools/price_freshness.py                       # 기본 다섯 산출물
     python3 tools/price_freshness.py --per-ticker ticker --check long_history=ops/prices/prices_long_history.csv:timestamp
@@ -168,6 +173,13 @@ def report(ref: date | None, results: list[Result]) -> int:
     return len(warns)
 
 
+def blocking(results: list[Result], block_after: int | None) -> list[Result]:
+    """차이가 영업일 block_after일을 넘은 결과. 미측정(gap None)은 넣지 않는다."""
+    if block_after is None:
+        return []
+    return [r for r in results if r.gap is not None and r.gap > block_after]
+
+
 def parse_check(spec: str) -> tuple[str, str, str]:
     """'이름=경로:열' → (이름, 경로, 열)."""
     name, _, rest = spec.partition("=")
@@ -215,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--per-ticker", metavar="종목열",
                     help="파일 최대 대신 종목마다 그 종목의 daily_prices 날짜와 견준다 (예: ticker)")
     ap.add_argument("--strict", action="store_true", help="경고가 있으면 종료코드 1")
+    ap.add_argument("--block-after", type=int, metavar="N",
+                    help="차이가 영업일 N일을 넘는 것이 있으면 ::error:: 와 종료코드 1 (N일 이하는 경고만)")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
     if args.self_test:
@@ -223,7 +237,16 @@ def main(argv: list[str] | None = None) -> int:
     ref, results = evaluate(Path(args.repo), args.daily, checks)
     if args.per_ticker:
         results = [evaluate_per_ticker(Path(args.repo), args.daily, args.per_ticker, *c) for c in checks]
+    if args.block_after is not None and args.block_after < MAX_GAP:
+        ap.error(f"--block-after 는 경고 문턱({MAX_GAP}) 이상이어야 합니다")
     warns = report(ref, results)
+    stop = blocking(results, args.block_after)
+    for r in stop:
+        print(f"::error title=가격일 멈춤 ({r.name})::{r.path} 영업일 {r.gap}일 늦음 — "
+              f"멈춤 문턱 {args.block_after}일을 넘어 다음 단계를 멈춘다")
+    if stop:
+        print(f"멈춤 {len(stop)}건 (문턱 영업일 {args.block_after}일 초과)")
+        return 1
     return 1 if (args.strict and warns) else 0
 
 

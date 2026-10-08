@@ -118,3 +118,29 @@ def test_종목별_모드_CLI(repo: Path, capsys: pytest.CaptureFixture[str]) ->
     argv = ["--repo", str(repo), "--per-ticker", "ticker", "--check", "h=h.csv:timestamp", "--strict"]
     assert pf.main(argv) == 1
     assert "종목 2개 중 1개" in capsys.readouterr().out
+
+
+def test_멈춤_문턱_2일_늦음은_경고만_통과(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """--block-after 3: 영업일 1~3일 늦음은 경고만 내고 단계는 통과한다(2026-10-08 결정)."""
+    _write(repo / "h.csv", "ticker,timestamp\nAAPL,2026-10-05\n7203,2026-10-08\n")   # AAPL: 10-05→10-07 = 2일
+    argv = ["--repo", str(repo), "--per-ticker", "ticker", "--check", "h=h.csv:timestamp", "--block-after", "3"]
+    assert pf.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "::warning title=가격일 낡음 (h)::" in out and "::error" not in out
+
+
+def test_멈춤_문턱_4일_늦음은_실패(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _write(repo / "h.csv", "ticker,timestamp\nAAPL,2026-10-01\n7203,2026-10-08\n")   # AAPL: 10-01→10-07 = 4일
+    argv = ["--repo", str(repo), "--per-ticker", "ticker", "--check", "h=h.csv:timestamp", "--block-after", "3"]
+    assert pf.main(argv) == 1
+    out = capsys.readouterr().out
+    assert "::error title=가격일 멈춤 (h)::" in out and "영업일 4일" in out
+
+
+def test_멈춤_문턱은_미측정으로_멈추지_않는다(repo: Path) -> None:
+    assert pf.main(["--repo", str(repo), "--check", "x=none.csv:px", "--block-after", "3"]) == 0
+
+
+def test_멈춤_문턱은_경고_문턱보다_작을_수_없다(repo: Path) -> None:
+    with pytest.raises(SystemExit):
+        pf.main(["--repo", str(repo), "--check", "x=none.csv:px", "--block-after", "0"])
