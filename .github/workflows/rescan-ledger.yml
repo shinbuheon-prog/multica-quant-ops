@@ -1,0 +1,82 @@
+# 원장 지문 재스캔 — main이 움직이면 Actions가 tagging scan --write를 돌리고
+# ops/ledgers/assets.jsonl **한 파일만** 바뀌었을 때만 봇이 커밋한다.
+#
+# ★ 왜 (D-3 · 로드맵 P4 A안, 2026-09-29 사용자 승인)
+#   원장은 git ls-files로 센 지문을 담아서, 파일이 바뀔 때마다 누군가 scan --write를 돌려야 했다.
+#   빠뜨리면 Verify tags가 빨개진다(2026-10-08 PR #96이 그렇게 깨졌고 #98로 고쳤다). 시세·공시 봇
+#   커밋 뒤에도 같은 부담이 생긴다. 이 워크플로가 그 손작업을 가져간다.
+#
+# ★ 하지 않는 것
+#   - 의미를 짓지 않는다. 새 파일이 들어와 의미 빈칸이 생기면 verify ⑥기준선(max_unmeaning 0)이
+#     NG를 내고 **커밋하지 않고 실패**한다. 의미는 사람·세션 몫이다(.claude/commands/ledger.md).
+#   - 원장 밖 파일은 커밋하지 않는다(tools/rescan_ledger_bot.sh가 막는다).
+#   - verify-tags.yml의 「쓰기는 사람이 한다」는 그 워크플로에서 그대로다 — 검사는 검사, 쓰기는 여기.
+#
+# ★ 루프 가드 (겹으로 건다 — 하나가 빠져도 나머지가 막는다)
+#   ① GITHUB_TOKEN으로 한 push는 push·workflow_run 이벤트를 새로 만들지 않는다(GitHub 동작).
+#     봇 커밋이 이 워크플로를 다시 깨우지 않는 1차 이유다. 같은 이유로 다른 봇의 커밋도 push로는
+#     안 깨우므로, 커밋하는 봇 워크플로는 workflow_run으로 따로 듣는다.
+#   ② paths-ignore: 원장 한 파일만 바뀐 push는 뜨지 않는다 — 봇 커밋이 정확히 그 모양이다.
+#   ③ 커밋 메시지 표식 [ledger-rescan] — job의 if가 push 이벤트에서 건너뛴다(토큰이 PAT로 바뀌어도).
+#   ④ 커밋 메시지 [skip ci] — push·pull_request 워크플로 전체가 그 커밋을 건너뛴다.
+#   ⑤ 이 워크플로 자신은 workflow_run 목록에 없다(시험이 센다).
+#
+# ★ 줄 세우기: concurrency 한 줄 — 진행 중인 것은 끊지 않고, 대기는 가장 최근 것 하나만 남는다.
+#   어느 실행이든 main 최신을 받아서 재므로 대기가 밀려나도 잃는 것이 없다.
+name: Rescan ledger
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'ops/ledgers/assets.jsonl'
+  workflow_run:
+    # main에 커밋하는 봇 워크플로 전부 — 새로 생기면 tests/test_rescan_ledger_workflow.py가 빠진 것을 잡는다.
+    # 성공·실패를 가리지 않는다: Run pipeline은 기준선 미달 회차에도 요약을 커밋하고 실패로 끝난다.
+    workflows:
+      - Backfill long price history
+      - Collect XBRL facts
+      - Collect filing dates
+      - Collect IR texts
+      - Collect metrics
+      - Collect quarterly
+      - Refresh daily prices
+      - Run pipeline
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rescan-ledger
+  cancel-in-progress: false
+
+jobs:
+  rescan:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main'
+        && !contains(github.event.head_commit.message, '[ledger-rescan]'))
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
+    steps:
+      # 이벤트의 커밋이 아니라 main 최신을 받는다 — 줄 서 있는 동안 main이 더 움직였을 수 있다.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 태깅 패키지는 표준 라이브러리만 쓴다 — 설치할 것이 없다.
+      - name: 재스캔 → 원장 한 파일만 커밋
+        env:
+          PYTHONPATH: src
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/rescan_ledger_bot.sh
