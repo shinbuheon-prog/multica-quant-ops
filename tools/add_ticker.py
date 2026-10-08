@@ -52,6 +52,11 @@ PRICE_ONLY = {
     'TYO': (r'\d{4}[A-Z]?', 'JPY', '.T', 'tickers_jp.txt', '일본 도쿄증권거래소'),
     'HKG': (r'\d{4,5}', 'HKD', '.HK', 'tickers_hk.txt', '홍콩증권거래소'),
     'SHA': (r'6\d{5}', 'CNY', '.SS', 'tickers_cn.txt', '중국 상해증권거래소'),
+    # 2026-10-08 — 한국·가격전용 미국은 처음부터 수집 목록이 없어 시세가 0건이었다(대장에만 있었다).
+    # 코스피·코스닥은 접미사만 달라 한 파일(KRW)에 둔다. 가격전용 미국(SEC 채점 밖)은 접미사 없이 Yahoo로.
+    'KRX': (r'\d{6}', 'KRW', '.KS', 'tickers_kr.txt', '한국거래소 코스피'),
+    'KOSDAQ': (r'\d{6}', 'KRW', '.KQ', 'tickers_kr.txt', '한국거래소 코스닥'),
+    'NASDAQ': (r'[A-Z][A-Z0-9-]{0,5}', 'USD', '', 'tickers_us_po.txt', '미국 나스닥(가격전용 · SEC 채점 밖)'),
 }
 
 OK = NG = 0
@@ -212,7 +217,9 @@ def check(repo, desk):
         in_ledger = {r['ticker'].strip() for r in watch if r['exchange'].strip() == ex}
         if not in_ledger and not os.path.exists(path):
             continue  # 그 거래소 종목이 아직 하나도 없다
-        listed = {l[:-len(suffix)] for l in lines(path) if l.endswith(suffix)} if os.path.exists(path) else set()
+        # 접미사가 없는 거래소(NASDAQ)는 줄 전체가 코드다 — l[:-0]은 빈 문자열이 되므로 길이로 자른다
+        listed = ({l[:len(l) - len(suffix)] for l in lines(path) if l.endswith(suffix) and (suffix or '.' not in l)}
+                  if os.path.exists(path) else set())
         chk(f'관심종목 대장의 {ex} 종목 = ops/{listfile} (시세 수집 목록이 대장과 같다)', sorted(in_ledger ^ listed), [])
     keys = [r['ticker'].strip() for r in watch if r['ticker'].strip()]
     chk('관심종목 대장에 같은 코드가 두 번 없다 (홍콩·도쿄 4자리, 상해·한국 6자리는 행 키가 겹칠 수 있다)',
@@ -279,6 +286,17 @@ def self_test():
         log5 = []; add_priceonly(d, repo, desk, '2026-10-08', log5, 'SHA')
         chk('상해 종목은 tickers_cn에 .SS로 들어간다', '688521.SS' in _txt(os.path.join(repo, 'ops', 'tickers_cn.txt')), True)
         chk('홍콩·상해를 넣고 나서도 맞는다', check(repo, desk), True)
+        e = argparse.Namespace(ticker='009540', name='HD Korea Shipbuilding', name_ko='HD한국조선해양', basket='B6', note='')
+        f = argparse.Namespace(ticker='090360', name='Robostar', name_ko='로보스타', basket='B6', note='')
+        g = argparse.Namespace(ticker='ARQQ', name='Arqit Quantum', name_ko='', basket='B1', note='')
+        log6 = []
+        add_priceonly(e, repo, desk, '2026-10-08', log6, 'KRX')
+        add_priceonly(f, repo, desk, '2026-10-08', log6, 'KOSDAQ')
+        add_priceonly(g, repo, desk, '2026-10-08', log6, 'NASDAQ')
+        kr = _txt(os.path.join(repo, 'ops', 'tickers_kr.txt'))
+        chk('코스피는 .KS · 코스닥은 .KQ로 같은 한국 목록에 들어간다', ('009540.KS' in kr, '090360.KQ' in kr), (True, True))
+        chk('가격전용 미국은 접미사 없이 들어간다', 'ARQQ' in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).split(), True)
+        chk('한국·미국 가격전용을 넣고 나서도 맞는다', check(repo, desk), True)
         try:
             add_priceonly(argparse.Namespace(ticker='300750', name='CATL', name_ko='', basket='', note=''), repo, desk, '2026-10-08', [], 'SHA')
             chk('선전(300xxx) 코드는 상해로 받지 않는다', False, True)

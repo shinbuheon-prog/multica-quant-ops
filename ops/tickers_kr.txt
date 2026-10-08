@@ -1,0 +1,17 @@
+# Korea-listed (KOSPI .KS · KOSDAQ .KQ) watchlist for --provider yahoo (refresh_daily_prices.py, --currency KRW).
+# One Yahoo symbol per line (.KS/.KQ suffix); the CSV row key is the bare code (009540) --
+# see providers/yahoo.py row_key(). Source of truth for the list: watchlist_priceonly.csv
+# (exchange=KRX·KOSDAQ). Add tickers only with tools/add_ticker.py; its --check compares this
+# file with the ledger. Created 2026-10-08 (these tickers had no collection list before).
+# 2026-10-08 편입 — add_ticker.py
+009540.KS
+# 2026-10-08 편입 — add_ticker.py
+010140.KS
+# 2026-10-08 편입 — add_ticker.py
+012450.KS
+# 2026-10-08 편입 — add_ticker.py
+022100.KS
+# 2026-10-08 편입 — add_ticker.py
+090360.KQ
+# 2026-10-08 편입 — add_ticker.py
+307950.KS

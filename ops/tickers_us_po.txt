@@ -1,0 +1,7 @@
+# US-listed price-only (outside the SEC-scored universe) watchlist for --provider yahoo (refresh_daily_prices.py, --currency USD).
+# One Yahoo symbol per line (no suffix); the CSV row key is the bare code (ARQQ) --
+# see providers/yahoo.py row_key(). Source of truth for the list: watchlist_priceonly.csv
+# (exchange=NASDAQ). Add tickers only with tools/add_ticker.py; its --check compares this
+# file with the ledger. Created 2026-10-08 (these tickers had no collection list before).
+# 2026-10-08 편입 — add_ticker.py
+ARQQ

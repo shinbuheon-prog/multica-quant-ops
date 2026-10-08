@@ -7010,6 +7010,28 @@
    "경로": "ops/ledgers/scans/desk.json",
    "적은날": "2026-10-06",
    "적은이": "세션"
+  },
+  {
+   "파일": "tickers_kr.txt",
+   "블록": "H",
+   "의미": "한국거래소(코스피·코스닥) 상장 가격전용 관심종목의 Yahoo 시세 수집 목록 — 한 줄에 심볼 하나(.KS 또는 .KQ 접미사), refresh_daily_prices.py가 --currency KRW로 읽고 backfill_prices.py도 읽는다",
+   "아닌것": "명단의 정본이 아니다 — 정본은 watchlist_priceonly.csv(exchange=KRX·KOSDAQ)이고 이 파일은 tools/add_ticker.py로만 늘린다(--check가 대장과 대조). 이 목록이 생기기 전(2026-10-08)에는 이 종목들의 매일 시세가 0건이었다",
+   "소유자": "세션",
+   "근거": "파일 머리글 + tools/add_ticker.py PRICE_ONLY + .github/workflows/refresh-daily-prices.yml",
+   "경로": "ops/tickers_kr.txt",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
+  },
+  {
+   "파일": "tickers_us_po.txt",
+   "블록": "H",
+   "의미": "미국 상장(SEC 채점 밖) 가격전용 관심종목의 Yahoo 시세 수집 목록 — 한 줄에 심볼 하나(접미사 없음), refresh_daily_prices.py가 --currency USD로 읽고 backfill_prices.py도 읽는다",
+   "아닌것": "명단의 정본이 아니다 — 정본은 watchlist_priceonly.csv(exchange=NASDAQ)이고 이 파일은 tools/add_ticker.py로만 늘린다(--check가 대장과 대조). 이 목록이 생기기 전(2026-10-08)에는 이 종목들의 매일 시세가 0건이었다",
+   "소유자": "세션",
+   "근거": "파일 머리글 + tools/add_ticker.py PRICE_ONLY + .github/workflows/refresh-daily-prices.yml",
+   "경로": "ops/tickers_us_po.txt",
+   "적은날": "2026-10-08",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
