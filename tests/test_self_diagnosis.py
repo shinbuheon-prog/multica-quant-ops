@@ -257,7 +257,7 @@ def test_씨앗_표에_보고_제안_경로_패턴이_있다():
 
 # ── 봇 셸을 실제로 돌린다 ─────────────────────────────────────────────────────
 FAKE = r'''
-import os, sys
+import os, subprocess, sys
 from pathlib import Path
 who, args = sys.argv[1], sys.argv[2:]
 if who == "diag":
@@ -278,7 +278,9 @@ if who == "diag":
 if who == "tag":
     if args[0] == "scan":
         if not os.environ.get("FAKE_DIAG_SAME"):
-            Path("ops/ledgers/assets.jsonl").write_text("지문 + 보고\n", encoding="utf-8")
+            # 진짜 스캔처럼 git ls-files로 센다 — 보고가 스테이지되지 않았으면 원장에 안 들어간다
+            seen = subprocess.run(["git", "ls-files", "ops/analysis"], capture_output=True, text=True).stdout
+            Path("ops/ledgers/assets.jsonl").write_text("지문\n" + seen, encoding="utf-8")
         sys.exit(0)
     if args[0] == "verify":
         sys.exit(int(os.environ.get("FAKE_VERIFY_RC", "0")))
@@ -339,6 +341,8 @@ def test_봇이_보고_원장만_커밋하고_표식을_단다(repo):
     assert len(log) == 2 and MARK in log[0] and "[skip ci]" in log[0] and "self_diagnosis_20261009.md" in log[0]
     assert head_files(repo) == ["ops/analysis/self_diagnosis_20261009.md", "ops/ledgers/assets.jsonl"]
     assert git(repo["remote"], "show", "main:ops/analysis/self_diagnosis_20261009.md") == "# 보고 failure\n"
+    # 새 보고를 스캔 전에 스테이지했다 — 원장이 보고를 센다(CLAUDE.md 「추적 안 된 새 파일은 안 보인다」)
+    assert "ops/analysis/self_diagnosis_20261009.md" in git(repo["remote"], "show", "main:ops/ledgers/assets.jsonl")
 
 
 def test_제안_파일도_검사를_넘으면_함께_커밋한다(repo):

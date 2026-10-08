@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 주간 자기진단 보고 봇 — .github/workflows/self-diagnosis.yml이 부른다 (A-1 · 2026-10-08).
 #
-# 하는 일: tools/self_diagnosis.py → 원장 재스캔(scan --write) → 씨앗 표 적용(seed --write) → verify NG 0 →
+# 하는 일: tools/self_diagnosis.py → 보고 · 제안 스테이지 → 원장 재스캔(scan --write) → 씨앗 표 적용(seed --write) → verify NG 0 →
 #          보고 · 결정함 제안 · 원장 세 종류 파일만 커밋해 push.
 # 왜 원장도 여기서 커밋하나:
 #   보고 파일은 매주 이름이 새로 생긴다. rescan-ledger 봇은 씨앗 표를 적용하지 않아서(의미를 짓지 않는다),
@@ -29,17 +29,8 @@ BRANCH="${SELF_DIAG_BRANCH:-main}"
 CONCLUSION="${PIPELINE_CONCLUSION:-}"
 ALLOWED='^(ops/analysis/self_diagnosis_[0-9]{8}\.md|ops/ledgers/decision_inbox_proposed_[0-9]{8}\.csv|ops/ledgers/assets\.jsonl)$'
 
-build_and_commit() {
-  if [ -n "$(git status --porcelain=v1 --untracked-files=all)" ]; then
-    echo "::error::시작 전부터 작업 트리가 더럽습니다 — 커밋하지 않습니다."
-    git status --short
-    exit 1
-  fi
-
-  $SELF_DIAG_CLI --pipeline-conclusion "$CONCLUSION"
-  $TAG_CLI scan --write
-  $SEED_CLI --write
-
+# 바뀐 파일이 전부 허용 경로면 스테이지한다. 하나라도 밖이면 멈춘다.
+stage_allowed() {
   local changed bad
   changed="$(git status --porcelain=v1 --untracked-files=all | awk '{print substr($0,4)}')"
   bad="$(printf '%s\n' "$changed" | grep -Ev "$ALLOWED" | grep -v '^$' || true)"
@@ -48,6 +39,28 @@ build_and_commit() {
     echo "$bad"
     exit 1
   fi
+  if [ -n "$changed" ]; then
+    # shellcheck disable=SC2086
+    git add -- $changed
+  fi
+}
+
+build_and_commit() {
+  if [ -n "$(git status --porcelain=v1 --untracked-files=all)" ]; then
+    echo "::error::시작 전부터 작업 트리가 더럽습니다 — 커밋하지 않습니다."
+    git status --short
+    exit 1
+  fi
+
+  $SELF_DIAG_CLI --pipeline-conclusion "$CONCLUSION"
+  # 스캔은 git ls-files로 파일을 센다 — 새 보고를 **먼저 스테이지**해야 원장에 들어간다(CLAUDE.md 커밋 직전 순서).
+  stage_allowed
+  $TAG_CLI scan --write
+  $SEED_CLI --write
+  stage_allowed
+
+  local changed
+  changed="$(git diff --cached --name-only)"
 
   if ! $TAG_CLI verify; then
     echo "::error::verify가 NG를 냈습니다. 새 파일의 의미는 세션이 씨앗 표(경로 패턴 행)에 적어야 합니다 — 봇은 의미를 짓지 않습니다. 커밋하지 않습니다."
@@ -64,8 +77,6 @@ build_and_commit() {
   if [ -z "$changed" ]; then
     return 1
   fi
-  # shellcheck disable=SC2086
-  git add -- $changed
   local staged
   staged="$(git diff --cached --name-only | grep -Ev "$ALLOWED" || true)"
   if [ -n "$staged" ]; then
