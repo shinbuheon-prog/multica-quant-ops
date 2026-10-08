@@ -135,3 +135,16 @@ def test_GAS_순수_함수를_node로_실제_제안_파일에_돌린다() -> Non
                        capture_output=True, text=True, timeout=60, check=False)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "ng 0" in r.stdout
+
+
+def test_GAS_패치의_같은_행_열쇠가_파이썬과_같다() -> None:
+    """v5.21(원판)과 v5.21.1(붙여 넣은 시트용 한 줄) 둘 다 tools/decision_inbox.py row_key와 같은 열을 쓴다."""
+    import re
+
+    want = ["proposed_on", "source", "kind", "proposal"]
+    assert di.row_key(dict(zip(want, "abcd", strict=True)) | {"ticker": "X"}) == "a|b|c|d"
+    for name, pat in [("Code_v5.21_붙여넣기용.gs.txt", r"KEY: \[([^\]]+)\]"),
+                      ("Code_v5.21.1_붙여넣기용.gs.txt", r"DECISION_INBOX\.KEY = \[([^\]]+)\]")]:
+        m = re.search(pat, (REPO / "gas" / name).read_text(encoding="utf-8"))
+        assert m, name
+        assert re.findall(r"'([^']+)'", m.group(1)) == want, name
