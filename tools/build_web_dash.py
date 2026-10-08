@@ -68,7 +68,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -166,6 +166,29 @@ OPTIONAL_INPUTS: dict[str, dict] = {
 }
 COPY_NOTE = "레포 사본 기준"
 
+# ── 시세 입력 (W2-4 첫 조각 · 2026-10-08) ─────────────────────────────────────
+# 종목 탭의 「가격전용 관심종목」 표가 쓴다. Actions가 매일 커밋하는 기계 산출물이라 사람 사본 표시는 없다.
+# 선택 입력이다 — 없음 · 빈 파일 · 열 부족이면 그 칸을 「—」로 보이고 경고만 남긴다(빌드는 성공).
+PRICE_INPUTS: dict[str, dict] = {
+    "daily_prices": {
+        "path": "ops/prices/daily_prices.csv", "kind": "csv", "label": "매일 시세",
+        "cols": ["ticker", "date", "close", "stale", "currency"],
+        "known": ["open", "high", "low", "volume", "updated_at", "source"],
+        "date": ("col_max", "date"), "date_label": "date 최대",
+    },
+    "long_history": {
+        "path": "ops/prices/prices_long_history.csv", "kind": "csv", "label": "시세 이력",
+        "cols": ["ticker", "timestamp", "close"], "known": ["open", "high", "low", "adj_close", "volume"],
+        "date": ("col_max", "timestamp"), "date_label": "timestamp 최대",
+    },
+}
+# 대장의 exchange 값 → 화면 이름. 표에 없는 값은 그대로 보인다(지어내지 않는다).
+MARKET_NAMES = {"TYO": "일본·도쿄", "HKG": "홍콩", "SHA": "중국·상해", "KRX": "한국·코스피",
+                "KOSDAQ": "한국·코스닥", "NASDAQ": "미국·나스닥", "NYSE": "미국·뉴욕"}
+PO_COLS = ["티커", "종목명", "시장", "통화", "종가", "가격일", "50일선%", "200일선%", "52주낙폭%", "바구니", "심층분석일"]
+PO_CORE = set(PO_COLS)
+MA_SHORT, MA_LONG, DRAWDOWN_DAYS, DRAWDOWN_MIN_OBS = 50, 200, 365, 120
+
 # 관문 도구(roadmap_gate)가 읽는 파일 — 없으면 그 관문이 「미측정」이 된다. input_sha에도 들어간다.
 GATE_FILES = ["ops/ledgers/loop_health.json", "ops/ledgers/routines.json",
               "ops/ledgers/assets.jsonl", "ops/ledgers/manual_time_log.csv"]
@@ -225,6 +248,11 @@ COLUMN_KIND: dict[str, tuple[str, str]] = {
     "컨센서스최저": (COLLECT, "analyst_consensus.csv"), "컨센서스최고": (COLLECT, "analyst_consensus.csv"),
     "컨센서스n": (COLLECT, "analyst_consensus.csv"), "컨센서스수집일": (COLLECT, "analyst_consensus.csv"),
     "ARK편입수": (COLLECT, "ARK 보유 스냅샷"), "ESG관찰": (COLLECT, "NBIM 제외 목록 스냅샷"),
+    # 가격전용 관심종목 표(W2-4) — 대장 · 시세 · 심층분석 색인에서 온다
+    "시장": (IDENT, "watchlist_priceonly.csv exchange → 시장 이름(MARKET_NAMES)"),
+    "통화": (IDENT, "daily_prices.csv currency(없으면 대장 currency)"),
+    "종가": (COLLECT, "daily_prices.csv close — Alpha Vantage · Yahoo 매일 수집"),
+    "심층분석일": (HUMAN, "deep_analysis_index.csv analyzed_on(사람 승인 뒤 append) 최대"),
 }
 
 
@@ -407,6 +435,106 @@ def load_optional(root: Path) -> tuple[dict[str, Input | None], dict[str, str], 
             warnings.append(f"{spec['path']}: 계약에 없는 새 열 {len(inp.new_cols)}개 — 퍼널은 쓰지 않는다")
         got[key] = inp
     return got, why, warnings
+
+
+def load_prices(root: Path) -> tuple[dict[str, Input | None], dict[str, str], list[str]]:
+    """시세 입력을 읽는다(선택). 못 읽으면 None과 이유 — 가격전용 표의 그 칸이 「—」가 된다."""
+    got: dict[str, Input | None] = {}
+    why: dict[str, str] = {}
+    warnings: list[str] = []
+    for key, spec in PRICE_INPUTS.items():
+        try:
+            inp = _read(root, key, spec)
+        except BuildError as e:
+            got[key] = None
+            why[key] = str(e).split(": ", 1)[-1]
+            warnings.append(f"{spec['path']}: 시세 입력을 못 읽었다 ({why[key]}) — 가격전용 표의 그 칸을 「—」로 보인다")
+            continue
+        inp.asof = _asof(inp, spec, {})
+        if inp.new_cols:
+            warnings.append(f"{spec['path']}: 계약에 없는 새 열 {len(inp.new_cols)}개 — 가격전용 표는 쓰지 않는다")
+        got[key] = inp
+    return got, why, warnings
+
+
+def _asof_iso(inp: Input | None) -> str | None:
+    return inp.asof.isoformat() if inp is not None and inp.asof else None
+
+
+def _float(v) -> float | None:
+    try:
+        x = float(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+    return x if 0 < x < float("inf") else None   # NaN · 0 · 음수 · 무한대는 값이 아니다
+
+
+def _pct(a: float, b: float) -> str:
+    return f"{(a / b - 1) * 100:+.1f}"
+
+
+def priceonly_rows(opt: dict[str, Input | None], prices: dict[str, Input | None]) -> list[dict] | None:
+    """가격전용 관심종목 한 줄씩 — 대장(사람) × 매일 시세 × 시세 이력 × 심층분석 색인.
+
+    대장이 없으면 None(표 자체가 「—」). 시세가 없거나 이력이 모자라면 그 칸만 「—」 — 지어내지 않는다.
+    50·200일선은 이력 종가의 단순평균이고 관측이 그 일수보다 적으면 비운다. 52주 낙폭은 마지막 이력일부터
+    365일 안의 최고 종가 대비이며 관측이 120개 미만이면 비운다. 비교하는 종가는 매일 시세가 이력보다 새로우면 그것.
+    """
+    po = opt.get("priceonly")
+    if po is None:
+        return None
+    latest: dict[str, tuple[date, dict]] = {}
+    dp, lh, di = prices.get("daily_prices"), prices.get("long_history"), opt.get("deep_index")
+    if dp is not None:
+        for r in dp.rows:
+            t, d = (r.get("ticker") or "").strip(), parse_date(r.get("date"))
+            if t and d and (t not in latest or d > latest[t][0]):
+                latest[t] = (d, r)
+    hist: dict[str, list[tuple[date, float]]] = {}
+    if lh is not None:
+        for r in lh.rows:
+            t, d, c = (r.get("ticker") or "").strip(), parse_date(r.get("timestamp")), _float(r.get("close"))
+            if t and d and c:
+                hist.setdefault(t, []).append((d, c))
+    deep: dict[str, str] = {}
+    if di is not None:
+        for r in di.rows:
+            t, on = (r.get("ticker") or "").strip(), (r.get("analyzed_on") or "").strip()
+            if t and parse_date(on) and on > deep.get(t, ""):
+                deep[t] = on
+    out: list[dict] = []
+    for r in po.rows:
+        t = (r.get("ticker") or "").strip()
+        if not t:
+            continue
+        ex = (r.get("exchange") or "").strip()
+        series = sorted(hist.get(t, []))
+        closes = [c for _, c in series]
+        day: date | None = None
+        close: float | None = None
+        stale = False
+        lr: dict = {}
+        if t in latest:
+            day, lr = latest[t]
+            close, stale = _float(lr.get("close")), (lr.get("stale") or "").strip().lower() == "true"
+        if series and (close is None or day is None or series[-1][0] > day):
+            close, day, stale = series[-1][1], series[-1][0], False
+        row = {"티커": t, "종목명": (r.get("name_ko") or "").strip() or (r.get("name") or "").strip(),
+               "시장": MARKET_NAMES.get(ex, ex), "통화": (lr.get("currency") or r.get("currency") or "").strip(),
+               "종가": f"{close:.2f}" if close else "", "가격일": day.isoformat() if day else "",
+               "50일선%": "", "200일선%": "", "52주낙폭%": "", "바구니": (r.get("basket") or "").strip(),
+               "심층분석일": deep.get(t, ""), "_stale": stale, "_market": ex}
+        if close:
+            if len(closes) >= MA_SHORT:
+                row["50일선%"] = _pct(close, sum(closes[-MA_SHORT:]) / MA_SHORT)
+            if len(closes) >= MA_LONG:
+                row["200일선%"] = _pct(close, sum(closes[-MA_LONG:]) / MA_LONG)
+            if series:
+                window = [c for d, c in series if (series[-1][0] - d).days < DRAWDOWN_DAYS]
+                if len(window) >= DRAWDOWN_MIN_OBS:
+                    row["52주낙폭%"] = _pct(close, max(window + [close]))
+        out.append(row)
+    return out
 
 
 # ── 계산 (개요 타일 — 전부 입력에서) ────────────────────────────────────────
@@ -872,7 +1000,44 @@ STOCK_CORE = ["티커", "종목명", "판정", "투자점수", "매력도", "채
               "가격일", "기준종가", "50일선괴리", "현재가여력"]
 
 
-def render_stocks(got, today) -> str:
+def render_priceonly(rows: list[dict] | None, prices: dict[str, Input | None], why: dict[str, str],
+                     today: date) -> str:
+    """종목 탭 둘째 표 — 가격전용 관심종목(SEC 채점 밖). 새 탭이 아니라 종목 탭 안의 절이다."""
+    if rows is None:
+        return ('<h3>가격전용 관심종목 — <span class="f-miss">입력 없음</span></h3>'
+                f'<p class="muted"><code>{esc(OPTIONAL_INPUTS["priceonly"]["path"])}</code>을 못 읽어 「—」로 둔다</p>')
+    dp = prices.get("daily_prices")
+    if dp is not None:
+        src = (f'<code>{esc(dp.path)}</code> · 가격일 최대 {esc(dp.asof)} · {age_text(dp.asof, today)} · 수집'
+               + ('<span class="badge stale">낡음</span>' if is_stale(dp.asof, today) else ""))
+    else:
+        src = (f'<code>{esc(PRICE_INPUTS["daily_prices"]["path"])}</code> · <span class="f-miss">입력 없음</span> '
+               f'({esc(why.get("daily_prices", ""))})')
+    lh = prices.get("long_history")
+    hist = (f'이동평균·낙폭은 <code>{esc(lh.path)}</code>(마지막 {esc(lh.asof)}) 종가로 계산 — 관측이 모자라면 비운다'
+            if lh is not None else "시세 이력이 없어 이동평균·낙폭은 비운다")
+
+    def attrs(r):
+        return f' data-market="{esc(r["_market"])}"' + (' class="is-stale"' if r["_stale"] else "")
+
+    def cell(c, r):
+        v = r.get(c, "")
+        if c == "가격일" and v:
+            d = parse_date(v)
+            badge = '<span class="badge stale">낡음</span>' if (r["_stale"] or is_stale(d, today)) else ""
+            return f'{esc(v)} <span class="age">{age_text(d, today)}</span>{badge}'
+        if c == "심층분석일":
+            return human_age_cell(v, today)
+        return esc(v) if v != "" else "—"
+
+    n = len({r["티커"] for r in rows})
+    return (f'<h3>가격전용 관심종목 — <span data-measure="priceonly.rows">{n}</span>종목 · 시세만 보는 종목(SEC 채점 밖)</h3>'
+            f'<p class="asof">{src} · 명단 <code>{esc(OPTIONAL_INPUTS["priceonly"]["path"])}</code>({COPY_NOTE})</p>'
+            f'<p class="muted">{hist}. 통화가 섞여 있어 종가끼리는 비교하지 않는다.</p>'
+            f'<div class="scroll" id="priceonly-table">{table(rows, PO_COLS, core=PO_CORE, row_attrs=attrs, cell=cell)}</div>')
+
+
+def render_stocks(got, today, priceonly: str = "") -> str:
     sx = got["sheet_export"]
     cols = sx.header
 
@@ -892,6 +1057,7 @@ def render_stocks(got, today) -> str:
         count=f'<span data-measure="universe.n">{len(tickers(sx.rows, "티커"))}</span>',
         ncols=str(len(cols)), unclassified=note,
         table=table(sx.rows, cols, core=set(STOCK_CORE), cell=cell),
+        priceonly=priceonly,
     )
 
 
@@ -927,7 +1093,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     """입력 **내용만**으로 만든 해시. 빌드 시각 · 커밋 SHA는 섞지 않는다 — 같은 입력이면 같은 값(§17 ⑦)."""
     h = hashlib.sha256()
     parts = {inp.path: inp.sha256 for inp in got.values()}
-    for rel in GATE_FILES + [sp["path"] for sp in OPTIONAL_INPUTS.values()]:
+    for rel in GATE_FILES + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())]:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -969,9 +1135,13 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     """입력을 검사하고, out이 있으면 굽는다. build.json 내용을 돌려준다."""
     got, warnings = load_inputs(root)
     opt, why, opt_warnings = load_optional(root)
-    warnings = warnings + opt_warnings + funnel_warnings(got, opt)
+    prices, pwhy, price_warnings = load_prices(root)
+    warnings = warnings + opt_warnings + price_warnings + funnel_warnings(got, opt)
+    po_rows = priceonly_rows(opt, prices)
     m = compute_measures(got)
     m.update(funnel_measures(got, opt))
+    if po_rows is not None:
+        m["priceonly.rows"] = len({r["티커"] for r in po_rows})
     gates, gate_asof = gate_rows(root)
     uni_n = m["universe.n"]
     meta = {
@@ -995,6 +1165,14 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                  "new_cols": i.new_cols, "note": COPY_NOTE}
                 if i else {"path": OPTIONAL_INPUTS[k]["path"], "present": False, "why": why[k], "note": COPY_NOTE})
             for k, i in opt.items()},
+        "price_inputs": {
+            k: ({"path": PRICE_INPUTS[k]["path"], "present": True, "sha256": i.sha256, "rows": len(i.rows),
+                 "asof": i.asof.isoformat() if i.asof else None, "asof_from": i.date_label,
+                 "age_days": (today - i.asof).days if i.asof else None, "stale": is_stale(i.asof, today),
+                 "new_cols": i.new_cols}
+                if i else {"path": PRICE_INPUTS[k]["path"], "present": False, "why": pwhy[k]})
+            for k, i in prices.items()},
+        "priceonly_n": None if po_rows is None else len({r["티커"] for r in po_rows}),
         "measures": m,
     }
     if out is None:
@@ -1006,7 +1184,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     panels = {
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
         "queue": render_queue(got, today),
-        "stocks": render_stocks(got, today),
+        "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today)),
         "ops": render_ops(got, m, today),
     }
     nav = "".join(
@@ -1032,7 +1210,11 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                        "rows": [{c: r.get(c, "") for c in QUEUE_COLS} for r in queue_rows(got)]},
         "stocks.json": {"asof": got["sheet_export"].asof.isoformat(),
                         "columns": {c: column_kind(c) for c in got["sheet_export"].header},
-                        "rows": got["sheet_export"].rows},
+                        "rows": got["sheet_export"].rows,
+                        "priceonly": None if po_rows is None else {
+                            "asof": _asof_iso(prices.get("daily_prices")),
+                            "columns": {c: column_kind(c) for c in PO_COLS},
+                            "rows": [{c: r[c] for c in PO_COLS} | {"stale": r["_stale"]} for r in po_rows]}},
         "ops.json": {"loop_health": got["loop_health"].data, "run_summary": got["run_summary"].data},
     }
     outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}
@@ -1139,6 +1321,11 @@ def make_fixture(root: Path, asof: date) -> None:
          [["0056", "Yuanta High Dividend", "원타 고배당", d]])
     wcsv(OPTIONAL_INPUTS["deep_index"]["path"], ["ticker", "analyzed_on", "skill_score"],
          [["AAA", d, "7.0"], ["0056", d, "6.0"]])
+    # 시세 — 0056은 이력 210일(종가 100→309)로 50·200일선과 낙폭이 계산되고, 매일 시세는 같은 날 종가 300
+    wcsv(PRICE_INPUTS["daily_prices"]["path"], PRICE_INPUTS["daily_prices"]["cols"],
+         [["0056", d, "300.0000", "false", "TWD"]])
+    wcsv(PRICE_INPUTS["long_history"]["path"], PRICE_INPUTS["long_history"]["cols"],
+         [["0056", (asof - timedelta(days=209 - i)).isoformat(), f"{100 + i}.0000"] for i in range(210)])
 
 
 def self_test() -> int:
