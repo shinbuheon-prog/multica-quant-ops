@@ -45,8 +45,9 @@ def item_points(val, spec):
         return None
     lo, hi, pts = spec['low'], spec['high'], spec['points']
     if spec.get('invert'):
-        if val < 0:                       # 자본잠식 등 — 최악
-            return 0.0
+        if val < 0:
+            # 기본: 자본잠식 등 — 최악. 단 net_cash_full 항목(순부채/EBITDA)의 음수는 순현금이라 만점이다(v2.1).
+            return float(pts) if spec.get('net_cash_full') else 0.0
         if val <= lo:
             return float(pts)
         if val >= hi:
@@ -66,18 +67,38 @@ def grade_of(points, grades):
     return grades[-1][0]
 
 
+def leverage_points(d, spec):
+    """net_cash_full 항목(순부채/EBITDA) → (점수|None, 값|None, 꼬리표). 비가 비는 두 경우를 여기서 갈라 처리한다.
+      · 순부채 ≤ 0(순현금)이면 EBITDA와 상관없이 만점 — 레버리지가 없다.
+      · 순부채 > 0인데 EBITDA ≤ 0이면 0점 — 갚을 이익이 없다(비는 음수 나누기라 derived가 비운다).
+      그 밖에는 비를 그대로 item_points에 넣는다(비가 음수면 순현금 → 만점)."""
+    nd, eb, ratio = num(d.get('net_debt')), num(d.get('ebitda_ttm')), num(d.get(spec['metric']))
+    if nd is not None and nd <= 0:
+        return float(spec['points']), ratio, '순현금'
+    if nd is not None and eb is not None and eb <= 0:
+        return 0.0, ratio, 'EBITDA≤0'
+    return item_points(ratio, spec), ratio, ''
+
+
 def score_row(d, rubric):
     """derived 행 하나 → (points100|None, grade|'', n_scored, n_total, 근거, 사유)"""
     items = rubric['items']
-    got, note = {}, []
+    got, note, tag = {}, [], {}
     for name, spec in items.items():
-        v = num(d.get(spec['metric']))
-        p = item_points(v, spec)
+        if spec.get('net_cash_full'):
+            p, v, tag[name] = leverage_points(d, spec)
+        else:
+            v = num(d.get(spec['metric']))
+            p = item_points(v, spec)
         got[name] = (p, v)
     scored = {k: v for k, v in got.items() if v[0] is not None}
     n, total = len(scored), len(items)
-    basis = ' · '.join(f"{k} {v[0]:g}({items[k]['metric']} {v[1]:.2f})" if v[0] is not None
-                       else f"{k} —" for k, v in got.items())
+    def _basis(k, v):
+        if v[0] is None:
+            return f"{k} —"
+        val = f"{v[1]:.2f}" if v[1] is not None else tag.get(k, '')
+        return f"{k} {v[0]:g}({items[k]['metric']} {val}{' · ' + tag[k] if tag.get(k) and v[1] is not None else ''})"
+    basis = ' · '.join(_basis(k, v) for k, v in got.items())
     if n < rubric['min_items']:
         return None, '', n, total, basis, f'산출불가 {n}/{total} (잰 항목이 {rubric["min_items"]}개 미만)'
     pts = round(sum(v[0] for v in scored.values()) / sum(items[k]['points'] for k in scored) * 100, 1)
@@ -85,7 +106,8 @@ def score_row(d, rubric):
 
 
 # 항목(metric)이 읽는 TTM 재료 — derived.csv ttm_basis 열의 키와 같다
-METRIC_TTM_INPUTS = {'interest_coverage': ('OI', 'INT'), 'altman_z': ('OI', 'REV'), 'ocf_margin': ('OCF', 'REV')}
+METRIC_TTM_INPUTS = {'interest_coverage': ('OI', 'INT'), 'altman_z': ('OI', 'REV'), 'ocf_margin': ('OCF', 'REV'),
+                     'net_debt_to_ebitda': ('OI', 'DA')}
 
 
 def fallback_items(d, rubric):
@@ -175,6 +197,29 @@ def self_test():
     chk('연간 폴백으로 만든 항목은 사유에 표시한다', R4['FB']['note'], '연간 폴백(TTM 아님): 이자감당')
     chk('폴백이 없으면 표시도 없다', R4['OK']['note'], '')
     chk('근거에 항목·비율이 적힌다', '유동성 20(cr 3.00)' in R['AA']['basis'], True)
+    # v2.1 레버리지 = 순부채/EBITDA — 순현금은 만점, EBITDA ≤ 0은 0점
+    nc = {'metric': 'nde', 'low': 1.0, 'high': 4.0, 'invert': True, 'points': 20, 'net_cash_full': True}
+    chk('순현금(음수 비)은 만점 — 자본잠식 0점 규칙에 먹히지 않는다', item_points(-0.5, nc), 20.0)
+    chk('net_cash_full이 없으면 음수는 여전히 0점', item_points(-0.5, dict(nc, net_cash_full=False)), 0.0)
+    chk('순부채 1.0배 이하는 만점·4.0배 이상은 0점·2.5배는 10점',
+        (item_points(1.0, nc), item_points(4.0, nc), item_points(2.5, nc)), (20.0, 0.0, 10.0))
+    rub5 = dict(rub, items=dict(rub['items'], 레버리지=nc))
+    R5 = {r['ticker']: r for r in run([
+        {'ticker': 'NC', 'cr': '3', 'nde': '-1.5', 'net_debt': '-900', 'ebitda_ttm': '600', 'ic': '20'},
+        {'ticker': 'NCNE', 'cr': '3', 'nde': '', 'net_debt': '-900', 'ebitda_ttm': '-50', 'ic': '20'},
+        {'ticker': 'NEG', 'cr': '3', 'nde': '', 'net_debt': '500', 'ebitda_ttm': '-50', 'ic': '20'},
+        {'ticker': 'ND', 'cr': '3', 'nde': '2.5', 'net_debt': '500', 'ebitda_ttm': '200', 'ic': '20'},
+        {'ticker': 'NODA', 'cr': '3', 'nde': '', 'net_debt': '500', 'ebitda_ttm': '', 'ic': '20'}], rub5)}
+    chk('순현금 종목은 레버리지 20점 → 전체 100', R5['NC']['health_v2'], '100')
+    chk('순현금이면 EBITDA가 음수여도 만점(레버리지는 빚이 없다는 뜻)', R5['NCNE']['health_v2'], '100')
+    chk('순부채가 있는데 EBITDA ≤ 0이면 레버리지 0점 → (20+0+20)/60', R5['NEG']['health_v2'], '66.7')
+    chk('EBITDA ≤ 0 근거에 사유가 적힌다', 'EBITDA≤0' in R5['NEG']['basis'], True)
+    chk('보통 종목은 비로 점수를 낸다 (2.5배 → 10점 → 50/60)', R5['ND']['health_v2'], '83.3')
+    chk('EBITDA 재료(감가상각)가 없으면 그 항목은 빈다 (0점으로 채우지 않는다)', R5['NODA']['n_items'], '2/3')
+    rub6 = dict(rub, items=dict(rub['items'], 레버리지=dict(nc, metric='net_debt_to_ebitda')))
+    R6 = {r['ticker']: r for r in run([
+        {'ticker': 'FB', 'cr': '3', 'net_debt_to_ebitda': '1', 'net_debt': '10', 'ebitda_ttm': '10', 'ic': '20', 'ttm_basis': 'OI=FY폴백(2025-12-31) DA=FY+YTD'}], rub6)}
+    chk('순부채/EBITDA의 영업이익·감가상각이 연간 폴백이면 표시한다', R6['FB']['note'], '연간 폴백(TTM 아님): 레버리지')
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
 
