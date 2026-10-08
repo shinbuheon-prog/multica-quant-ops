@@ -4,6 +4,10 @@ from pathlib import Path
 import pytest
 
 from multica_quant_ops.data.providers.base import MarketQuote
+from multica_quant_ops.data.providers.usage import (
+    DailyCallLimitExceededError,
+    ProviderRateLimitError,
+)
 from multica_quant_ops.data.refresh_daily_prices import (
     PriceRow,
     collect_alphavantage_api_keys,
@@ -11,6 +15,7 @@ from multica_quant_ops.data.refresh_daily_prices import (
     load_existing_prices,
     load_ticker_list,
     main,
+    next_cursor_after,
     refresh_prices,
     run,
     save_cursor,
@@ -565,3 +570,106 @@ def test_run_reports_provider_usage_snapshot_when_available(tmp_path: Path) -> N
     exit_code = run(tickers_file, output_file, provider=provider)
 
     assert exit_code == 0  # the important thing: a usage snapshot never breaks the run
+
+
+# ── 2026-10-08: 한도 소진으로 시도도 못 한 종목에서 커서를 멈춘다 ─────────────────────
+# 10-07 실행에서 Alpha Vantage가 묶음 20종목을 첫 호출부터 한도로 거절했는데 커서가 넘어가,
+# FORM..LHX가 10-01 값(stale)에 한 바퀴 동안 머물렀다.
+
+class _QuotaAfterProvider(_StubProvider):
+    """`allow`번째 호출까지는 답하고, 그 뒤로는 한도 소진(AV와 같은 예외)으로 거절한다."""
+
+    def __init__(self, quotes: dict[str, MarketQuote], allow: int, failing: set[str] | None = None) -> None:
+        super().__init__(quotes, failing)
+        self.allow = allow
+        self.calls = 0
+
+    def fetch_quote(self, symbol: str) -> MarketQuote:
+        self.calls += 1
+        if self.calls == self.allow + 1:
+            raise ProviderRateLimitError("our standard API rate limit is 25 requests per day")
+        if self.calls > self.allow + 1:
+            raise DailyCallLimitExceededError("Every configured Alpha Vantage key is exhausted for today.")
+        return super().fetch_quote(symbol)
+
+
+def _universe(tmp_path: Path, names: list[str]) -> tuple[Path, Path, Path]:
+    tickers_file = tmp_path / "tickers.txt"
+    tickers_file.write_text("\n".join(names) + "\n", encoding="utf-8")
+    return tickers_file, tmp_path / "daily_prices.csv", tmp_path / "cursor.txt"
+
+
+def test_next_cursor_after_keeps_the_plan_without_quota_failures() -> None:
+    assert next_cursor_after(2, 6, ["C", "D"], [], 4) == 4
+
+
+def test_next_cursor_after_stops_at_the_first_quota_refused_ticker() -> None:
+    # 묶음 [C, D, E] (시작 2) 중 D부터 한도 거절 → 다음 실행은 D(3)부터
+    assert next_cursor_after(2, 6, ["C", "D", "E"], ["D", "E"], 5) == 3
+
+
+def test_next_cursor_after_wraps_around_the_list() -> None:
+    assert next_cursor_after(5, 6, ["F", "A"], ["A"], 1) == 0
+
+
+def test_run_does_not_advance_cursor_when_the_whole_batch_is_quota_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """10-07 재현: 첫 호출부터 한도 거절 → 커서는 그대로, 경고 한 줄."""
+    names = ["AAPL", "MSFT", "GOOGL", "AMZN"]
+    tickers_file, output_file, cursor_file = _universe(tmp_path, names)
+    save_cursor(cursor_file, 1)
+    provider = _QuotaAfterProvider({n: _quote(n, 100.0) for n in names}, allow=0)
+
+    run(tickers_file, output_file, provider=provider, cursor_file=cursor_file, batch_size=2,
+        source_name="alphavantage")
+
+    assert load_cursor(cursor_file) == 1
+    out = capsys.readouterr().out
+    assert "Cursor held at 1 (not 3)" in out
+    assert "Fetched 0/2 fresh" in out
+    assert "::warning title=No fresh prices (alphavantage)::" in out
+    assert "rate limit" in out
+
+
+def test_run_holds_cursor_at_the_first_quota_refusal_mid_batch(tmp_path: Path) -> None:
+    """앞 2종목은 받고 셋째부터 한도 거절 → 다음 실행은 셋째부터 다시."""
+    names = ["A", "B", "C", "D", "E", "F"]
+    tickers_file, output_file, cursor_file = _universe(tmp_path, names)
+    provider = _QuotaAfterProvider({n: _quote(n, 10.0) for n in names}, allow=2)
+
+    run(tickers_file, output_file, provider=provider, cursor_file=cursor_file, batch_size=4)
+
+    assert load_cursor(cursor_file) == 2
+    rows = load_existing_prices(output_file)
+    assert {"A", "B"} <= set(rows) and not rows["A"].stale
+
+
+def test_run_still_advances_past_a_per_symbol_failure(tmp_path: Path) -> None:
+    """종목 자체 오류(데이터 없음)는 커서를 붙잡지 않는다 — 죽은 종목 하나가 순환을 멈추면 안 된다."""
+    names = ["A", "B", "C", "D"]
+    tickers_file, output_file, cursor_file = _universe(tmp_path, names)
+    provider = _StubProvider({n: _quote(n, 10.0) for n in names}, failing={"A"})
+
+    run(tickers_file, output_file, provider=provider, cursor_file=cursor_file, batch_size=2)
+
+    assert load_cursor(cursor_file) == 2
+
+
+def test_run_reports_fresh_and_stale_separately(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """stale로 유지한 행을 「갱신」으로 세지 않는다(10-07 로그는 전부 실패인데 Refreshed 20/20)."""
+    names = ["AAPL", "MSFT"]
+    tickers_file, output_file, _ = _universe(tmp_path, names)
+    old = PriceRow(
+        ticker="MSFT", trading_day=date(2026, 8, 20), open_price=1.0, high_price=1.0, low_price=1.0,
+        close_price=1.0, volume=1, updated_at=datetime(2026, 8, 20, tzinfo=UTC), source="alphavantage",
+        stale=False,
+    )
+    write_prices_csv(output_file, {"MSFT": old})
+    provider = _StubProvider({"AAPL": _quote("AAPL", 200.0)}, failing={"MSFT"})
+
+    run(tickers_file, output_file, provider=provider)
+
+    out = capsys.readouterr().out
+    assert "Fetched 1/2 fresh in this run's batch, 1 kept the previous price (stale), 0 have none" in out
+    assert "::warning" not in out
