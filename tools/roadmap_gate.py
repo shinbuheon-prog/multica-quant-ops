@@ -226,13 +226,17 @@ def _report_date(name: str) -> date | None:
 
 
 def consecutive_weeks(dates: list[date]) -> int:
-    """가장 최근 보고에서 거슬러 올라가며 **이어진** 주 수. 간격이 8일을 넘으면 끊긴다."""
+    """가장 최근 보고에서 거슬러 올라가며 **이어진** 달력 주(월요일 시작) 수.
+
+    한 주에 보고가 여러 개여도 한 주로 센다 — 재실행 · 수동 실행이 며칠 이어져도 하루치가 한 주가 되지
+    않게(2026-10-08 PR #101 Codex 리뷰: 월~목 네 개가 「4주」로 세어졌다). 보고가 없는 주가 끼면 끊긴다.
+    """
     if not dates:
         return 0
-    ordered = sorted(set(dates), reverse=True)
+    weeks = sorted({d - timedelta(days=d.weekday()) for d in dates}, reverse=True)
     run = 1
-    for newer, older in zip(ordered, ordered[1:], strict=False):
-        if (newer - older).days > 8:
+    for newer, older in zip(weeks, weeks[1:], strict=False):
+        if (newer - older).days != 7:
             break
         run += 1
     return run
