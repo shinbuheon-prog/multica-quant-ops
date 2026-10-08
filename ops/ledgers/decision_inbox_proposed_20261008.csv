@@ -5,3 +5,8 @@
 2026-10-08,session,PLTR,확인요청,심층분석 색인에는 PLTR_20260921_분석.md가 있는데 레포 ops/analysis/deep에 보고서가 없다 — 승인이면 다음 세션이 기기에서 찾아 레포로 들인다,ops/ledgers/deep_analysis_index.csv
 2026-10-08,session,AAPL,규칙,AAPL 킬 기준 K1(4Q 매출총이익률 < 47%)을 「관세 환급 제외」 총이익률로 판정할지 정한다 — 4Q 가이던스 47~48%에 환급 약 1%p가 들어 있어 제외하면 가이던스부터 46~47%. 승인이면 kill_rules.json 해당 행 문구 수정 제안을 세션이 낸다,ops/analysis/deep/AAPL_20261008_분석.md
 2026-10-08,session,,규칙,"건전성 v2 루브릭이 순현금 기업을 유동비율·부채비율(총부채/자본)로 감점한다 — AAPL v2 C(66.9)인데 순현금 62,173백만·Altman Z 13.29. 순현금이면 레버리지 항목을 순차입/EBITDA로 바꿀지 정한다. 승인이면 health_rubric.json 개정 제안 파일을 세션이 낸다",ops/ledgers/health_rubric.json
+2026-10-08,self-diagnosis,,확인요청,입력 ops/quant/universe_generated.csv의 기준일 2026-09-25(px_last 최대)가 13일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/universe_generated.csv
+2026-10-08,self-diagnosis,,확인요청,입력 ops/quant/sheet_export_generated.csv의 기준일 2026-09-25(가격일 최대)가 13일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/sheet_export_generated.csv
+2026-10-08,self-diagnosis,,확인요청,입력 ops/quant/candidates.csv의 기준일 2026-09-25(가격일 최대)가 13일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/candidates.csv
+2026-10-08,self-diagnosis,,확인요청,입력 ops/signals/local_change_events.csv의 기준일 2026-09-25(run_date 최대)가 13일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/signals/local_change_events.csv
+2026-10-08,self-diagnosis,,확인요청,시트가 받는 관심종목 파일 ops/quant/watchlist_priceonly_export_generated.csv의 마지막 커밋이 2026-09-26(12일 전) — 낡음 기준 10일. Run pipeline 커밋이 막혔는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/watchlist_priceonly_export_generated.csv
