@@ -574,7 +574,11 @@ def cmd_confirm(args: argparse.Namespace) -> int:
 def cmd_check(args: argparse.Namespace) -> int:
     """AI 게이트 — 읽거나 내보내기 전에 원장에 묻는다. 종료코드 0 허용 · 1 주의 · 2 차단."""
     assets = load_registry(args.root / args.registry)
-    verdicts = gate.judge_all(args.targets, assets, args.purpose, args.root)
+    try:  # 기기 경로를 꼬리로 맞추려면 기기 목록이 있어야 한다 — 없으면 예전처럼 레포만 본다
+        desk_files = [str(r["id"]) for r in load_scan(args.root / "ops/ledgers/scans/desk.json")]
+    except ScannerNotReady:
+        desk_files = []
+    verdicts = gate.judge_all(args.targets, assets, args.purpose, args.root, desk_files)
     if args.json:
         print(json.dumps([v.__dict__ for v in verdicts], ensure_ascii=False, indent=1))
     else:

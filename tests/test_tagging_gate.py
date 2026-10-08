@@ -107,3 +107,51 @@ def test_합성_자산은_실제_모델과_모양이_같다() -> None:
     # 필드 이름이 바뀌면 위 합성 자산이 조용히 기본값으로 떨어진다 — 먼저 잡는다
     names = {f.name for f in dataclasses.fields(HumanLabels)}
     assert {"sensitivity", "affiliation", "authored_by"} <= names
+
+
+# ── 기기 경로 (2026-10-08) — 경로 꼬리를 기기 목록과 맞춘다. 합성 이름만 쓴다.
+def _desk(member: str, name: str) -> Asset:
+    return Asset(
+        asset_id=f"desk:{name}", scope=Scope.DESK, locus=Locus.DESK, kind=Kind.DOC,
+        rule=RuleLabels(members=(member,)),
+        human=HumanLabels(meaning="합성", sensitivity="비공개", authored_by="세션"),
+    )
+
+
+DESK_FILES = ["06_대장/a.json", "06_대장/sub/b.json", "06_대장/sub/c.json", "06_대장/loose.csv", "README.md"]
+DESK_ASSETS = [*ASSETS, _desk("06_대장/a.json", "a"), _desk("06_대장/sub/b.json", "b"), _desk("06_대장/sub/c.json", "c")]
+
+
+def _d(target: str, purpose: str = "read") -> gate.Verdict:
+    return gate.judge(target, DESK_ASSETS, purpose, REPO, DESK_FILES)
+
+
+@pytest.mark.parametrize(("target", "level"), [
+    ("/home/u/mnt/Desk/06_대장/a.json", gate.ALLOW),           # 등록된 기기 파일
+    ("C:\\Users\\u\\Desktop\\Desk\\06_대장\\a.json", gate.ALLOW),  # 윈도 경로도 같은 파일
+    ("/home/u/mnt/Desk/06_대장/sub", gate.ALLOW),               # 폴더 아래가 전부 등록됨
+    ("/home/u/mnt/Desk/06_대장", gate.CAUTION),                 # 폴더 아래 원장 밖 파일이 있다
+    ("/home/u/mnt/Desk/06_대장/loose.csv", gate.CAUTION),       # 목록에는 있지만 원장 밖
+    ("/home/u/mnt/Desk/06_대장/없는.json", gate.CAUTION),       # 목록에도 없다
+    ("/home/u/mnt/Desk/06_대장/합성_견적서.pdf", gate.BLOCK),   # 차단 낱말은 언제나 먼저
+])
+def test_기기_경로는_꼬리로_자산을_찾는다(target: str, level: str) -> None:
+    assert _d(target).level == level
+
+
+def test_레포_상대_경로는_기기_뿌리_파일로_넘어가지_않는다() -> None:
+    """레포에 없는 docs/README.md가 기기 뿌리의 README.md로 잘못 맞춰지면 안 된다."""
+    verdict = _d("docs/README.md")
+    assert verdict.level == gate.CAUTION and "기기" not in verdict.reason
+
+
+def test_드라이브_문자_경로는_자산_id가_아니다() -> None:
+    assert _d("C:/Users/u/Desktop/Desk/06_대장/a.json").level == gate.ALLOW
+
+
+def test_기기_목록이_없으면_예전처럼_원장_밖이다() -> None:
+    assert gate.judge("/home/u/mnt/Desk/06_대장/a.json", DESK_ASSETS, "read", REPO).level == gate.CAUTION
+
+
+def test_비공개_기기_파일도_내보내기는_주의다() -> None:
+    assert _d("/home/u/mnt/Desk/06_대장/a.json", "share").level == gate.CAUTION
