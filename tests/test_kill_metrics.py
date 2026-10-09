@@ -203,3 +203,80 @@ def test_consecutive_adjacent_quarters_still_judged():
     d = _load(_dur("OCF", [100, 90], QS[4:]))
     rule = {"ticker": "X", "id": "K3", "kind": "quant", "metric": "ocf_q", "op": "<", "threshold": 1e9, "consecutive": 2}
     assert kc.evaluate(rule, d)[0] == "발동"
+
+
+# ── 이상값 가드 (2026-10-09) ────────────────────────────────────────────────────
+def test_outlier_ratio_is_pinned():
+    # 기준값을 시험으로 고정 — 바꾸려면 이 시험도 같이 바꿔 이유를 남긴다
+    assert kc.OUTLIER_RATIO == 50
+    assert kc.OUTLIER_NEIGHBORS == 4
+    assert kc.OUTLIER_MIN_NEIGHBORS == 2
+
+
+def _glw_like(first):
+    # GLW CAPEX 2011-03-31 val=1000억 달러 사례를 줄인 것 — 이웃 분기는 2억 안팎
+    qs = [("2011-01-01", "2011-03-31"), ("2011-04-01", "2011-06-30"), ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")]
+    return _load(_dur("CAPEX", [first, 200, 210, 190], qs))
+
+
+def test_outlier_quarter_is_excluded_from_series_and_noted():
+    del kc.EXCLUDED[:]
+    got = kc.q_series(_glw_like(100_000_000_000), "CAPEX")
+    assert [en for en, _, _ in got] == ["2011-12-31", "2011-09-30", "2011-06-30"]
+    assert [(c, en, v) for c, en, v, _ in kc.EXCLUDED] == [("CAPEX", "2011-03-31", 100_000_000_000)]
+
+
+def test_value_just_under_ratio_is_kept():
+    # 이웃 4개 중 가까운 셋만 쓰이지 않는다 — 가장 가까운 4개(200·210·190 뿐이므로 3개)의 중앙값 200 → 50배 = 10,000
+    del kc.EXCLUDED[:]
+    got = kc.q_series(_glw_like(9_999), "CAPEX")
+    assert len(got) == 4 and not kc.EXCLUDED
+    got = kc.q_series(_glw_like(10_000), "CAPEX")
+    assert len(got) == 3 and kc.EXCLUDED
+
+
+def test_too_few_neighbors_is_not_judged():
+    d = _load(_dur("CAPEX", [100_000_000_000, 200], QS[:2]))
+    assert len(kc.q_series(d, "CAPEX")) == 2
+
+
+def test_evaluate_leaves_exclusion_reason_in_detail():
+    d = _glw_like(100_000_000_000)
+    rule = {"ticker": "X", "id": "K1", "kind": "quant", "metric": "ocf_q", "op": "<", "threshold": 0, "consecutive": 1}
+    d2 = _load(_dur("OCF", [100_000_000_000, 200, 210, 190], [("2011-01-01", "2011-03-31"), ("2011-04-01", "2011-06-30"),
+                                                                ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")]))
+    st, detail = kc.evaluate(rule, d2)
+    assert st == "미발동" and "이상값 제외: OCF 2011-03" in detail
+    st, detail = kc.evaluate(rule, d)       # OCF 없음 — 사유 꼬리표가 남지 않는다
+    assert st == "판정불가" and "이상값 제외" not in detail
+
+
+def test_facts_csv_glw_2011_is_dropped_but_file_untouched():
+    import csv
+    with open(REPO / "ops/facts/facts.csv", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    d = kc.load_facts(rows)["GLW"]
+    got = kc.q_series(d, "CAPEX")
+    assert "2011-03-31" not in [en for en, _, _ in got]
+    assert any(r["ticker"] == "GLW" and r["concept"] == "CAPEX" and r["end"] == "2011-03-31" and r["val"] == "100000000000" for r in rows)
+
+
+def _series(vals):
+    ends = [("2024-01-01", "2024-03-31"), ("2024-04-01", "2024-06-30"), ("2024-07-01", "2024-09-30"), ("2024-10-01", "2024-12-31"),
+            ("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30"), ("2025-10-01", "2025-12-31")]
+    return _load(_dur("CAPEX", vals, ends[:len(vals)]))
+
+
+def test_outlier_guard_keeps_normal_values_when_neighbors_are_near_zero_or_mixed_sign():
+    # 이웃 중앙값이 우연히 0 근처(1)여도 — 종목 분기값 중앙값(1000)의 20% = 200이 하한이라 50배(10,000) 문턱이 서고 1,000은 남는다
+    del kc.EXCLUDED[:]
+    d = _series([1000, 1000, 1000, 1000, 1, 1, 1, 1000])
+    assert len(kc.q_series(d, "CAPEX")) == 8 and not kc.EXCLUDED
+    # 부호가 섞여도 절댓값으로 본다 — 정상 음수·양수 혼합은 남는다
+    d = _series([-200, 210, -190, 205, -210, 195])
+    assert len(kc.q_series(d, "CAPEX")) == 6 and not kc.EXCLUDED
+    # 하한이 있어도 진짜 극단은 빠진다 — 음수 극단 −1,000억도
+    d = _series([-200, 210, -190, 205, -100_000_000_000, 195])
+    got = kc.q_series(d, "CAPEX")
+    assert len(got) == 5 and [x[2] for x in kc.EXCLUDED] == [-100_000_000_000]
+    assert kc.OUTLIER_FLOOR_RATIO == 0.2   # 기준값 고정

@@ -80,6 +80,14 @@
   예외는 하나 — 사용자가 **대상과 값을 지정해** 실행하라고 한 때. 그때는 근거 끝에
   「(사용자가 … 지시, 세션이 실행)」을 붙여 누가 판단했고 누가 쳤는지 남긴다 (첫 사례 2026-09-26 공유 정본 페이지 민감도 공개)
 
+## 결정함 — 세션이 제안 행을 쓸 때 (2026-10-09)
+
+사람이 승인·기각·보류를 고르는 표다(`tools/decision_inbox.py` 머리 주석에 흐름이 있다). 세션이 **손으로** `ops/ledgers/decision_inbox_proposed_<날짜>.csv`에 행을 쓸 때는
+같은 날 `ops/ledgers/decision_journal_ai_<날짜>.csv`에 그 행의 `ai_confidence`(1~5) · `ai_expected`(한 줄 120자) · `ai_basis`(근거 경로 포함)를 같이 쓰고
+`--check-ai`를 통과시킨다. 사람 열 `confidence` · `expected`는 절대 쓰지 않는다 — 적중률은 사람 판단을 재는 것이다. `tools/self_diagnosis.py` ·
+`tools/notify_signals.py`처럼 도구가 자동으로 쓰는 제안은 AI 의견을 지어내지 않으니 이 규칙의 대상 밖이다.
+kind=편입 · 규칙 행에는 `ops/ledgers/decision_premortem_<날짜>.csv`에 「이 결정이 틀린다면 이유 3가지」(근거 경로가 든 한 줄 120자 이내)와 확인할 날을 붙이고 `--check-premortem`을 통과시킨다.
+
 ## git
 
 **어디서 도는 세션인지에 따라 다르다.** 전에는 「push는 사용자가」 한 줄뿐이라

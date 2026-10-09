@@ -7798,6 +7798,28 @@
    "의미": "2026-10-09 기준 분기 결측표 — 종목×개념 484행(열: ticker·concept·latest_end·quarters·direct·q4_derived·inst·ytd_only·gaps_before_fix·gaps_after_ytd·pattern·cause). pattern은 오래된→최신 8글자(D 3개월 값·4 연간−3분기·Y YTD 차감으로만 채워짐·I 시점 값·- 빔)",
    "아닌것": "사업질 초안이 아니다(같은 폴더의 <T>.json과 다름) · cause는 facts 기반 추정이다",
    "근거": "tools/quarterly_gaps.py가 만든 출력 · 머리글 열 이름"
+  },
+  {
+   "경로": "ops/analysis/quality/tag_move_suspects_20261009.csv",
+   "파일": "tag_move_suspects_20261009.csv",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션",
+   "의미": "quarterly_gaps_20261009.csv에서 cause가 「개념 최신값 없음(태그 후보 밖으로 이동 의심)」인 26행(종목×개념)을 모은 확인 목록 — 열: ticker·concept·latest_end·tag_move_suspect_quarters·quarters·status(전부 미확인)·probe_how(Collect XBRL facts smoke+only+probe 입력). 태그가 실제로 옮겨 갔는지는 probe 로그로 확인한 뒤 collect_facts.py 후보에 반영한다",
+   "아닌것": "태그를 확인한 결과가 아니다(세션은 SEC에 못 닿는다) · collect_facts.py 후보 목록을 바꾸지 않는다",
+   "근거": "ops/analysis/quality/quarterly_gaps_20261009.csv cause 열 · .github/workflows/collect-facts.yml probe 입력"
+  },
+  {
+   "경로": "ops/ledgers/decision_premortem_20261009.csv",
+   "파일": "decision_premortem_20261009.csv",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션",
+   "의미": "마스터플랜 B-4 프리모템 — 결정함 제안 중 kind=규칙 3행(AAPL K1·건전성 v2·B-3)에 「이 결정이 틀린다면 이유 3가지」(reason_1~3, 근거 경로 포함 120자 이내)와 확인할 날(check_by)을 붙인 표. 앞 4열은 제안 행 열쇠",
+   "아닌것": "사람 열(decision·confidence·expected)이 아니다 · 승인 판단이 아니다",
+   "근거": "tools/decision_inbox.py 머리 주석 「프리모템」 · --check-premortem"
   }
  ],
  "_고친날": "2026-09-23"

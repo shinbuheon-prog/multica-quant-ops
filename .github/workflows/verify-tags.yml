@@ -133,6 +133,7 @@ on:
       - 'ops/ledgers/decision_inbox.csv'
       - 'ops/ledgers/decision_inbox_proposed_*.csv'
       - 'ops/ledgers/decision_journal_ai_*.csv'
+      - 'ops/ledgers/decision_premortem_*.csv'
       - 'tools/decision_inbox.py'
       - 'tests/test_decision_inbox.py'
       - 'tests/test_roadmap_gate.py'
@@ -260,6 +261,7 @@ on:
       - 'ops/ledgers/decision_inbox.csv'
       - 'ops/ledgers/decision_inbox_proposed_*.csv'
       - 'ops/ledgers/decision_journal_ai_*.csv'
+      - 'ops/ledgers/decision_premortem_*.csv'
       - 'tools/decision_inbox.py'
       - 'tests/test_decision_inbox.py'
       - 'tests/test_roadmap_gate.py'
@@ -350,6 +352,7 @@ jobs:
         run: |
           python tools/decision_inbox.py --check
           python tools/decision_inbox.py --check-ai   # 2026-10-09 AI 저널 의견(사람 열과 따로)
+          python tools/decision_inbox.py --check-premortem   # 2026-10-09 B-4 프리모템(편입·규칙 행의 「틀린다면 이유 3가지」)
           PYTHONPATH=src python -m pytest tests/test_decision_inbox.py tests/test_roadmap_gate.py -q
 
       # ★ 2026-10-08 (A-1) — 주간 자기진단 보고. 임시 폴더 픽스처로 보고 생성 · 결정함 제안 행 규격 ·

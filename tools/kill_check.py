@@ -28,6 +28,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import derive_metrics as dm  # noqa: E402, I001  순부채/EBITDA — TTM(FY+YTD)·태그 이중합산 방지를 건전성과 같은 코드로 쓴다
 
 Q_MIN, Q_MAX = 80, 100
+# ★ 2026-10-09 이상값 가드 — 같은 종목·개념의 이웃 분기 중앙값(절댓값)의 이 배수 이상이면 판정에 쓰지 않는다.
+#   첫 사례: GLW CAPEX 2011-03-31 val=100,000,000,000(1,000억 달러) — 이웃은 수억~수십억 달러. 원천 공시 오류로 본다.
+#   원본 facts.csv는 고치지 않는다(여기서 걸러 쓸 뿐). 시험 tests/test_kill_metrics.py가 이 상수를 고정한다.
+OUTLIER_RATIO = 50
+OUTLIER_NEIGHBORS = 4        # 시간상 가장 가까운 이웃 분기 수
+OUTLIER_MIN_NEIGHBORS = 2    # 이웃이 이보다 적으면 판단하지 않는다(지어내지 않는다)
+OUTLIER_FLOOR_RATIO = 0.2    # 이웃 중앙값의 하한 = 그 종목·개념 분기값 전체 절댓값 중앙값 × 이 비율 — 이웃이 우연히 0 근처여도 정상 값을 빼지 않는다
+EXCLUDED = []                # 마지막 q_series 호출들이 걸러 낸 값 [(concept, end, val, median)] — evaluate가 사유로 옮겨 적는다
 Y_MIN, Y_MAX = 350, 380
 OK = NG = 0
 
@@ -74,6 +82,25 @@ def load_facts(rows):
     return D
 
 
+def drop_outliers(vals, concept):
+    """{end: val} → 이웃 분기 중앙값의 OUTLIER_RATIO배 이상인 값을 뺀 새 dict. 뺀 값은 EXCLUDED에 남긴다."""
+    keep = dict(vals)
+    allm = sorted(abs(x) for x in vals.values())
+    floor = OUTLIER_FLOOR_RATIO * (allm[len(allm) // 2] if len(allm) % 2 else (allm[len(allm) // 2 - 1] + allm[len(allm) // 2]) / 2) if allm else 0
+    for en, v in vals.items():
+        near = sorted((e for e in vals if e != en), key=lambda e: abs(days(e, en)))[:OUTLIER_NEIGHBORS]
+        if len(near) < OUTLIER_MIN_NEIGHBORS:
+            continue
+        mags = sorted(abs(vals[e]) for e in near)
+        mid = len(mags) // 2
+        med = mags[mid] if len(mags) % 2 else (mags[mid - 1] + mags[mid]) / 2
+        med = max(med, floor)
+        if med > 0 and abs(v) >= OUTLIER_RATIO * med:
+            del keep[en]
+            EXCLUDED.append((concept, en, v, med))
+    return keep
+
+
 def q_series(d, concept, ytd=True):
     """→ [(end, val, derived)] 최신순. 10-K의 Q4는 연간−3분기로 만든다.
 
@@ -81,7 +108,7 @@ def q_series(d, concept, ytd=True):
       1분기(=YTD 89일)만 남았다(GOOGL이 3월 분기만 보인 까닭). 그래서 3개월 값이 없는 분기는 「누계 − 같은 시작일의 직전 분기말 누계」로 채운다.
       원문에 있는 3개월 값·연간−3분기 값이 있으면 그것이 먼저다(이 규칙은 빈 분기만 채운다). 만든 값은 derived=True.
       ytd=False면 이 차감을 끈다(결측 조사 tools/quarterly_gaps.py가 「고치기 전」을 재는 데 쓴다)."""
-    qs = {en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}
+    qs = drop_outliers({en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}, concept)
     ys = [(st, en, v) for (c, st, en), v in d['dur'].items() if c == concept and Y_MIN <= days(st, en) <= Y_MAX]
     out = {en: (v, False) for en, v in qs.items()}
     for st, en, v in ys:
@@ -98,7 +125,8 @@ def q_series(d, concept, ytd=True):
                 if c == concept and abs(days(p_st, st)) <= 5 and Q_MIN <= days(p_en, en) <= Q_MAX and p_en > p_st]
         if prev:
             out[en] = (v - min(prev, key=lambda x: abs(days(x[0], en) - 91))[1], True)
-    return sorted(((en, v, dv) for en, (v, dv) in out.items()), reverse=True)
+    keep = drop_outliers({en: v for en, (v, _) in out.items()}, concept)     # 파생값(연간−3분기·누계 차감)에 번진 것도 거른다
+    return sorted(((en, v, dv) for en, (v, dv) in out.items() if en in keep), reverse=True)
 
 
 def inst_series(d, concept):
@@ -220,7 +248,15 @@ def evaluate(rule, d):
     m = rule['metric']
     if m not in METRICS:
         return '판정불가', f'모르는 지표 {m}'
+    del EXCLUDED[:]
     s = METRICS[m][1](d)
+    cut = ''.join(f' · 이상값 제외: {c} {en[:7]} {v:,.0f}(이웃 중앙값 {med:,.0f}의 {OUTLIER_RATIO}배 이상)'
+                  for c, en, v, med in dict.fromkeys(EXCLUDED))
+    st, detail = _judge(rule, s, m)
+    return st, detail + cut
+
+
+def _judge(rule, s, m):
     n = int(rule.get('consecutive', 1))
     if len(s) < n:
         return '판정불가', f'재료 없음 ({METRICS[m][0]} · 분기 {len(s)}개 < {n})'

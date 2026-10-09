@@ -1,0 +1,27 @@
+﻿ticker,concept,latest_end,tag_move_suspect_quarters,quarters,status,probe_how
+AAOI,CAPEX,2026-06-30,1,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=AAOI · probe=PaymentsToAcquire|CapitalExpenditure|PropertyPlantAndEquipment
+ABT,GP,2026-03-31,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=ABT · probe=GrossProfit|CostOfRevenue
+AMZN,GP,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=AMZN · probe=GrossProfit|CostOfRevenue
+AVAV,NI,2026-08-01,1,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=AVAV · probe=NetIncomeLoss|ProfitLoss
+AVGO,NI,2026-08-02,7,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=AVGO · probe=NetIncomeLoss|ProfitLoss
+BE,NI,2026-03-31,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=BE · probe=NetIncomeLoss|ProfitLoss
+BKR,GP,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=BKR · probe=GrossProfit|CostOfRevenue
+BKR,OI,2026-06-30,6,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=BKR · probe=OperatingIncomeLoss|OperatingIncome
+COHR,OI,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=COHR · probe=OperatingIncomeLoss|OperatingIncome
+COIN,CAPEX,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=COIN · probe=PaymentsToAcquire|CapitalExpenditure|PropertyPlantAndEquipment
+ETN,OI,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=ETN · probe=OperatingIncomeLoss|OperatingIncome
+GLW,CAPEX,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=GLW · probe=PaymentsToAcquire|CapitalExpenditure|PropertyPlantAndEquipment
+HOOD,CAPEX,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=HOOD · probe=PaymentsToAcquire|CapitalExpenditure|PropertyPlantAndEquipment
+INSM,GP,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=INSM · probe=GrossProfit|CostOfRevenue
+JNJ,OI,2026-06-28,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=JNJ · probe=OperatingIncomeLoss|OperatingIncome
+JPM,REV,2026-06-30,2,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=JPM · probe=Revenue|Sales
+LHX,GP,2026-07-03,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=LHX · probe=GrossProfit|CostOfRevenue
+LLY,CAPEX,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=LLY · probe=PaymentsToAcquire|CapitalExpenditure|PropertyPlantAndEquipment
+MDT,GP,2026-07-31,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=MDT · probe=GrossProfit|CostOfRevenue
+NTRA,GP,2026-06-30,7,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=NTRA · probe=GrossProfit|CostOfRevenue
+NVTS,GP,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=NVTS · probe=GrossProfit|CostOfRevenue
+NVTS,NI,2026-06-30,2,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=NVTS · probe=NetIncomeLoss|ProfitLoss
+ORCL,GP,2026-08-31,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=ORCL · probe=GrossProfit|CostOfRevenue
+PSNL,GP,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=PSNL · probe=GrossProfit|CostOfRevenue
+RVMD,REV,2026-06-30,2,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=RVMD · probe=Revenue|Sales
+SOFI,OI,2026-06-30,8,8,미확인(세션은 SEC 접근 불가),Collect XBRL facts → mode smoke · only=SOFI · probe=OperatingIncomeLoss|OperatingIncome
