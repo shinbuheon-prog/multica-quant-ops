@@ -7820,7 +7820,29 @@
    "의미": "마스터플랜 B-4 프리모템 — 결정함 제안 중 kind=규칙 3행(AAPL K1·건전성 v2·B-3)에 「이 결정이 틀린다면 이유 3가지」(reason_1~3, 근거 경로 포함 120자 이내)와 확인할 날(check_by)을 붙인 표. 앞 4열은 제안 행 열쇠",
    "아닌것": "사람 열(decision·confidence·expected)이 아니다 · 승인 판단이 아니다",
    "근거": "tools/decision_inbox.py 머리 주석 「프리모템」 · --check-premortem"
-  }
+  },
+  {
+  "파일": "Code_v5.25_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v5.25_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 맨 끝에 붙이는 v5.25 패치 — GitHub의 decision_premortem_*.csv(B-4 프리모템)를 읽어 「결정함」 탭 오른쪽 열 premortem(이유 셋을 번호 붙인 세 줄로) · check_by에 같은 열쇠 행으로 보여 준다(refreshDecisionPremortem_). 승인된 행이 check_by를 지나면 칸을 빨갛게. runAll 재정의(refreshDecisionJournalAi_ 바로 뒤 한 줄)",
+  "아닌것": "사람 열 · 세션 여섯 열 · AI 열을 쓰지 않는다 · 프리모템을 Drive로 내보내지 않는다 · 결정을 바꾸지 않는다",
+  "근거": "파일 머리 주석 · tests/gas_decision_premortem_check.js · PR #127 본문 GAS v5.25 요구",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ },
+  {
+  "파일": "gas_decision_premortem_check.js",
+  "경로": "tests/gas_decision_premortem_check.js",
+  "의미": "GAS v5.21~v5.25 결정함 순수 함수를 이어 붙여 node로 검사하는 하네스 — 실제 프리모템 파일이 유효한지, 탭 앞 14열(11열+AI 3열)을 한 칸도 바꾸지 않는지, 세 이유가 세 줄로 붙는지, 승인 행만 기한 지나면 표시되는지, 내보내기가 11열 그대로인지",
+  "아닌것": "시트 · Drive · GitHub를 부르지 않는다",
+  "근거": "tests/test_decision_inbox.py가 호출",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ }
  ],
  "_고친날": "2026-09-23"
 }
