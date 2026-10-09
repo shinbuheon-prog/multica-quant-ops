@@ -350,13 +350,21 @@ def test_레포의_프리모템_파일이_모두_통과한다() -> None:
         assert di.check_premortem_file(f) == [], f.name
 
 
-def test_레포의_규칙_행은_모두_프리모템이_있다() -> None:
-    # 2026-10-09 첫 파일이 낸 시점의 규칙 행 3개 — 새 편입·규칙 제안은 프리모템 없이 들어오지 않게 여기서 센다
-    pm = {di.row_key(r) for f in di.premortem_files() for r in di._read(f)[1]}
-    for f in di.proposed_files():
-        for r in di._read(f)[1]:
-            if r["kind"] in di.PREMORTEM_KINDS and r["proposed_on"] <= "2026-10-09":
-                assert di.row_key(r) in pm, f"{f.name}: 프리모템 없음 — {r['proposal'][:40]}"
+def test_레포의_편입_규칙_행은_모두_프리모템이_있다() -> None:
+    # 기준일 없음 — 이후에 들어오는 제안도 프리모템 없이는 이 시험과 --check-premortem을 못 지난다
+    assert di.missing_premortem() == []
+
+
+def test_프리모템_없는_새_규칙_제안을_막는다(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    _w(root, [RULE_GOOD, GOOD])                      # 규칙 1행 + 확인요청 1행
+    assert len(di.missing_premortem(root)) == 1      # 확인요청은 대상 아님
+    _pm(root, [PM_GOOD])
+    assert di.missing_premortem(root) == []
+    later = RULE_GOOD[:1] + ["session", "AAA", "편입", "다른 날 편입 제안", "ops/ledgers/x.csv"]
+    later[0] = "2026-10-10"
+    _w(root, [later], name="decision_inbox_proposed_20261010.csv")      # 기준일 이후 제안
+    assert len(di.missing_premortem(root)) == 1
 
 
 def test_CLI_check_premortem_종료코드(tmp_path: Path, monkeypatch) -> None:
@@ -367,6 +375,10 @@ def test_CLI_check_premortem_종료코드(tmp_path: Path, monkeypatch) -> None:
     assert di.main(["--check-premortem", str(ok)]) == 0
     bad = _pm(root, [PM_GOOD[:4] + [""] + PM_GOOD[5:]])
     assert di.main(["--check-premortem", str(bad)]) == 1
+    # 프리모템이 없는 새 규칙 제안이 있으면 파일 인자가 있어도 종료코드 1
+    later = ["2026-10-10", "session", "AAA", "규칙", "프리모템 없는 규칙", "ops/ledgers/x.csv"]
+    _w(root, [later], name="decision_inbox_proposed_20261010.csv")
+    assert di.main(["--check-premortem", str(ok)]) == 1
 
 
 # ── 프리모템 옆 열(2026-10-09 · GAS v5.25 · B-4) ──
