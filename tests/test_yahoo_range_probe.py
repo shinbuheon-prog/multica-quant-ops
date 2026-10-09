@@ -38,7 +38,29 @@ def test_150일만_전날_봉이_빠지면_후보_A() -> None:
 
 def test_모두_같으면_범위_탓이_아니다() -> None:
     lines = probe_mod.probe(["AAPL"], lambda s, k: [date(2026, 10, 7)], NOW)
-    assert "네 방식 모두 같은" in lines[-1]
+    assert "방식끼리 마지막 봉이 같다" in lines[-1]
+
+
+def test_실패는_날짜와_섞지_않는다() -> None:
+    """한 방식만 실패해도 「다르다」가 되면 조사가 엉뚱한 쪽으로 간다 — 2026-10-09 Codex 리뷰."""
+    def fetch(symbol: str, kwargs: dict[str, object]) -> list[date]:
+        if kwargs.get("period") == "5d":
+            raise RuntimeError("No data found")
+        return [date(2026, 10, 8)]
+
+    lines = probe_mod.probe(["AAPL"], fetch, NOW)
+    assert "후보 A" not in lines[-1] and "방식끼리 마지막 봉이 같다" in lines[-1]
+
+
+def test_받아_온_방식이_둘_미만이면_판정하지_않는다() -> None:
+    def fetch(symbol: str, kwargs: dict[str, object]) -> list[date]:
+        if symbol == "BAD" and kwargs.get("period") != "150d":
+            raise RuntimeError("No data found")
+        return [date(2026, 10, 7)]
+
+    lines = probe_mod.probe(["AAPL", "BAD"], fetch, NOW)
+    assert "후보 A" not in lines[-1] and lines[-1].endswith("판정 제외(받아 온 방식 2개 미만): BAD")
+    assert "판정 불가" in probe_mod.probe(["BAD"], lambda s, k: [], NOW)[-1]
 
 
 def test_워크플로_탐침은_로그만_찍고_job을_깨지_않는다() -> None:

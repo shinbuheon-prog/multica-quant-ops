@@ -51,25 +51,42 @@ def yfinance_fetch(symbol: str, kwargs: dict[str, object]) -> list[date]:
 
 
 def probe(symbols: list[str], fetch: Fetch, now: datetime) -> list[str]:
-    """찍을 줄들. 실패도 한 줄로 남기고 넘어간다 — 탐침이 수집을 막으면 안 된다."""
+    """찍을 줄들. 실패도 한 줄로 남기고 넘어간다 — 탐침이 수집을 막으면 안 된다.
+
+    판정은 **받아 온 방식끼리만** 견준다. 실패·빈 응답을 날짜와 섞으면 한 방식만 실패해도
+    「방식에 따라 다르다」가 되어 조사를 엉뚱한 쪽으로 보낸다(2026-10-09 Codex 리뷰).
+    받아 온 방식이 둘 미만인 종목은 판정하지 않는다.
+    """
     lines: list[str] = []
-    lasts: dict[str, set[str]] = {}
+    lasts: dict[str, set[date]] = {}
+    got: dict[str, int] = {}
     for symbol in symbols:
+        lasts[symbol], got[symbol] = set(), 0
         for name, kwargs in methods(now.date()):
+            head = f"PROBE {now:%Y-%m-%dT%H:%M}Z {symbol:<6} {name:<12}"
             try:
                 days = fetch(symbol, kwargs)
-                last = days[-1].isoformat() if days else "없음"
-                lines.append(f"PROBE {now:%Y-%m-%dT%H:%M}Z {symbol:<6} {name:<12} 마지막 {last} · {len(days)}봉")
             except Exception as exc:  # noqa: BLE001 — 야후 예외는 종류가 많다. 어느 것이든 한 줄로 남긴다
-                last = f"실패({type(exc).__name__})"
-                lines.append(f"PROBE {now:%Y-%m-%dT%H:%M}Z {symbol:<6} {name:<12} {last}")
-            lasts.setdefault(symbol, set()).add(last)
-    split = sorted(s for s, v in lasts.items() if len(v) > 1)
-    lines.append(
-        "PROBE 판정: 방식에 따라 마지막 봉이 다르다 → 후보 A(범위) — " + " ".join(split)
-        if split else
-        "PROBE 판정: 네 방식 모두 같은 마지막 봉 — 이번 회차로는 범위 탓이 아니다(늦었다면 후보 B)"
-    )
+                lines.append(f"{head} 실패({type(exc).__name__})")
+                continue
+            if not days:
+                lines.append(f"{head} 빈 응답")
+                continue
+            lines.append(f"{head} 마지막 {days[-1].isoformat()} · {len(days)}봉")
+            lasts[symbol].add(days[-1])
+            got[symbol] += 1
+    judged = [s for s in symbols if got[s] >= 2]
+    split = sorted(s for s in judged if len(lasts[s]) > 1)
+    unknown = [s for s in symbols if got[s] < 2]
+    if split:
+        verdict = "방식에 따라 마지막 봉이 다르다 → 후보 A(범위) — " + " ".join(split)
+    elif judged:
+        verdict = "받아 온 방식끼리 마지막 봉이 같다 — 이번 회차로는 범위 탓이 아니다(늦었다면 후보 B)"
+    else:
+        verdict = "판정 불가 — 둘 이상 받아 온 종목이 없다"
+    if unknown and judged:
+        verdict += " · 판정 제외(받아 온 방식 2개 미만): " + " ".join(unknown)
+    lines.append("PROBE 판정: " + verdict)
     return lines
 
 
@@ -86,14 +103,24 @@ def self_test() -> int:
             raise RuntimeError("No data found")
         return [date(2026, 10, 7), date(2026, 10, 8)]
 
+    def one_fails(symbol: str, kwargs: dict[str, object]) -> list[date]:
+        if kwargs.get("period") == "5d":
+            raise RuntimeError("No data found")
+        return [date(2026, 10, 7), date(2026, 10, 8)]
+
     a = probe(["AAPL"], same, now)
     b = probe(["AAPL", "BAD"], short_range_only, now)
+    c = probe(["AAPL"], one_fails, now)
+    d = probe(["BAD"], lambda s, k: [], now)
     ok = (
-        len(a) == 5 and "마지막 2026-10-08 · 2봉" in a[0] and "네 방식 모두 같은" in a[-1]
+        len(a) == 5 and "마지막 2026-10-08 · 2봉" in a[0] and "방식끼리 마지막 봉이 같다" in a[-1]
         and "period=150d  마지막 2026-10-07" in b[2] and "실패(RuntimeError)" in b[4]
-        and "후보 A" in b[-1] and "AAPL" in b[-1] and "BAD" in b[-1]
+        and "후보 A" in b[-1] and "AAPL" in b[-1].split("판정 제외")[0]
+        and "판정 제외(받아 온 방식 2개 미만): BAD" in b[-1]
+        and "실패(RuntimeError)" in c[0] and "방식끼리 마지막 봉이 같다" in c[-1] and "후보 A" not in c[-1]
+        and "빈 응답" in d[0] and "판정 불가" in d[-1]
     )
-    print("  OK self-test" if ok else "  NG self-test\n" + "\n".join(a + b))
+    print("  OK self-test" if ok else "  NG self-test\n" + "\n".join(a + b + c + d))
     return 0 if ok else 1
 
 
