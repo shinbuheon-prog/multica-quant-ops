@@ -24,6 +24,9 @@
 import argparse, csv, datetime as dt, json, os, sys
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derive_metrics as dm  # noqa: E402, I001  순부채/EBITDA — TTM(FY+YTD)·태그 이중합산 방지를 건전성과 같은 코드로 쓴다
+
 Q_MIN, Q_MAX = 80, 100
 Y_MIN, Y_MAX = 350, 380
 OK = NG = 0
@@ -50,7 +53,7 @@ def days(a, b):
 # ───────────────────────── 팩트 → 분기열
 def load_facts(rows):
     """{ticker: {'inst': {(concept,end): v}, 'dur': {(concept,start,end): v}}} — 접수일 없는 행 제외 · 같은 자리는 최초 접수값."""
-    best = {}
+    best, tags = {}, {}
     for r in rows:
         if not (r.get('filed') or '').strip():
             continue
@@ -61,9 +64,13 @@ def load_facts(rows):
         prev = best.get(key)
         if prev is None or (r['filed'], r.get('accn', '')) < prev[0]:
             best[key] = ((r['filed'], r.get('accn', '')), v)
-    D = defaultdict(lambda: {'inst': {}, 'dur': {}})
+        if r.get('tag'):
+            tags[(r['ticker'], r['concept'])] = r['tag']
+    D = defaultdict(lambda: {'inst': {}, 'dur': {}, 'tag': {}})
     for (t, c, st, en), (_, v) in best.items():
         (D[t]['dur'] if st else D[t]['inst'])[((c, st, en) if st else (c, en))] = v
+    for (t, c), tg in tags.items():
+        D[t]['tag'][c] = tg
     return D
 
 
@@ -125,11 +132,14 @@ METRICS = {
     'goodwill_to_equity': ('영업권/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'GW'), inst_series(d, 'EQ'))),
     'debt_to_equity':     ('총부채/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'LIAB'), inst_series(d, 'EQ'))),
     'cash_q':             ('현금및현금성자산(시점 · CASH 미수집이면 빈 열)', lambda d: inst_series(d, 'CASH')),
+    'net_debt_to_ebitda': ('순부채/EBITDA TTM (차입금−현금−단기투자 ÷ 영업이익+감가상각 · 재료·TTM이 안 되면 빈 열)', dm.net_debt_to_ebitda_series),
 }
 OPS = {'<': lambda a, b: a < b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '>=': lambda a, b: a >= b}
 
 
 def fmt(v, metric):
+    if metric == 'net_debt_to_ebitda':
+        return f'{v:.2f}배'
     if metric.endswith('_q') and metric not in ('ocf_q', 'fcf_q', 'cash_q') or metric in ('goodwill_to_equity', 'debt_to_equity'):
         return f'{v*100:.1f}%' if ('margin' in metric or 'yoy' in metric or 'to_rev' in metric) else f'{v:.2f}'
     return f'{v:,.0f}'
@@ -218,6 +228,19 @@ def self_test():
     chk('멀면 미발동', evaluate(r4, D['A'])[0], '미발동')
     r5 = {'ticker': 'A', 'id': 'K2', 'kind': 'quant', 'metric': 'capex_to_rev_q', 'op': '>', 'threshold': 0.2, 'consecutive': 4}
     chk('재료(CAPEX)가 없으면 판정불가 — 0으로 안 채운다', evaluate(r5, D['A'])[0], '판정불가')
+    # 순부채/EBITDA — 2026년 분기 4개로 TTM(4Q)이 서는 시험 자료
+    def inst(c, en, v):
+        return {'ticker': 'N', 'concept': c, 'start': '', 'end': en, 'val': str(v), 'filed': '2026-01-01', 'accn': 'a',
+                'tag': {'LTD': 'LongTermDebtNoncurrent'}.get(c, 'T')}
+    F2 = [inst('ASSETS', '2026-12-31', 1), inst('LTD', '2026-12-31', 900), inst('CASH', '2026-12-31', 300), inst('DEBT_CUR', '2026-12-31', 100)]
+    for st, en in (('2026-01-01', '2026-03-31'), ('2026-04-01', '2026-06-30'), ('2026-07-01', '2026-09-30'), ('2026-10-01', '2026-12-31')):
+        F2 += [row('N', 'OI', st, en, 100), dict(row('N', 'DA', st, en, 50), tag='DepreciationDepletionAndAmortization')]
+    D2 = load_facts(F2)
+    nde = METRICS['net_debt_to_ebitda'][1](D2['N'])
+    chk('순부채/EBITDA = (900+100−300) ÷ (400+200) = 1.1667', [(en, round(v, 4)) for en, v, _ in nde], [('2026-12-31', 1.1667)])
+    rn = {'ticker': 'N', 'id': 'K3', 'kind': 'quant', 'metric': 'net_debt_to_ebitda', 'op': '>', 'threshold': 1.0, 'consecutive': 1}
+    chk('순부채/EBITDA가 1배를 넘으면 발동', evaluate(rn, D2['N'])[0], '발동')
+    chk('재료(감가상각)가 없으면 판정불가 — 0으로 안 채운다', evaluate(rn, D['A'])[0], '판정불가')
     chk('정성 규칙은 판정하지 않는다', evaluate({'ticker': 'A', 'id': 'K3', 'kind': 'qual'}, D['A'])[0], '정성')
     chk('규칙으로 안 옮긴 문장은 미구조화', evaluate({'ticker': 'A', 'id': 'K4'}, D['A'])[0], '미구조화')
     S = summarize(run([r1, r5, {'ticker': 'A', 'id': 'K3', 'kind': 'qual'}], D))

@@ -104,6 +104,19 @@ CONCEPTS = {
               'PaymentsToAcquireProductiveAssets'],          # 설비투자 → FCF = OCF − CAPEX · CAPEX/매출
     'CASH':  ['CashAndCashEquivalentsAtCarryingValue',
               'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],  # 현금 → 존속 여력 규칙
+    # ★ 2026-10-09 추가 — 건전성 v2.1 「레버리지 = 순부채 ÷ EBITDA」(결정함 2026-10-08 승인)의 재료.
+    #   순부채 = LTD(위) + 단기차입 + 커머셜페이퍼 − CASH(위) − 단기투자. 태그 의미가 겹치는 곳(DebtCurrent는 CP를 품는다 ·
+    #   LongTermDebt는 유동분을 품는다)은 tools/derive_metrics.py net_debt_at 이 태그 이름을 보고 이중 합산을 피한다.
+    'DEBT_CUR': ['DebtCurrent',
+                 'LongTermDebtCurrent',
+                 'ShortTermBorrowings'],            # 단기차입(유동 차입금 합계 또는 유동성 장기차입금)
+    'CP':    ['CommercialPaper'],                   # 커머셜페이퍼 — AAPL처럼 별도 보고하는 회사용
+    'MKT':   ['MarketableSecuritiesCurrent',
+              'ShortTermInvestments',
+              'AvailableForSaleSecuritiesDebtSecuritiesCurrent'],   # 단기투자(유동 시장성 증권)
+    'DA':    ['DepreciationDepletionAndAmortization',
+              'DepreciationAndAmortization',
+              'DepreciationAmortizationAndAccretionNet'],           # 감가상각(현금흐름표 · YTD 누계로 오므로 TTM은 ttm_ex가 만든다)
 }
 HEADER = ['ticker', 'concept', 'tag', 'unit', 'start', 'end', 'val',
           'accn', 'form', 'filed', 'fy', 'fp']
