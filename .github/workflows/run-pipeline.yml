@@ -224,6 +224,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 맨 앞 「장기 시세 증분」이 늘린 이력은 층의 성패와 무관한 원천이라 남긴다(다음 회차가 다시 받지 않게).
           git add ops/prices/prices_long_history.csv
+          # 이력이 자랐으면 제약 대장 낡음 목록도 같은 판으로 (「레포에 커밋」 단계 주석 참고)
+          python3 tools/check_constraints_ledger.py --refresh-on "$(date -u +%F)" \
+            || echo "::warning title=제약 대장 NG::check_constraints_ledger.py가 NG를 냈습니다 — 낡음 목록은 다시 만들었습니다."
+          git add ops/ledgers/constraints_staleness.json
           # 가격일 문턱(px_gate)에서 멈춘 회차는 층이 돌지 않았다 — run_summary.json은 지난 회차 것이라
           # 「기준선 미달」로 적으면 거짓이 된다. 이력만 남기고 메시지에 멈춘 이유를 적는다.
           if [ "${{ steps.px_gate.outcome }}" = "failure" ]; then
@@ -297,6 +301,13 @@ jobs:
           git add ops/quant ops/metrics ops/signals
           git add ops/fundamentals/universe.csv
           git add ops/prices/prices_long_history.csv   # 맨 앞 「장기 시세 증분」이 늘린 이력 — 산출물과 같은 판
+          # ★ 2026-10-09 — 제약 대장 낡음 목록을 같은 판으로 다시 만든다. 이 커밋이 그 목록이 세는 실물
+          #   (장기 시세 · universe.csv)을 바꾼다 — 손으로 다시 만들기를 기다리면 이미 해소된 줄이 남아
+          #   test_constraints_ledger가 main에서 빨개진다(10-09 실제로 그랬다). 목록이 그대로면 날짜도 그대로다.
+          #   NG(대장이 실제보다 좋게 말함)는 여기서 막지 않는다 — Verify tags가 본다. 경고로만 남긴다.
+          python3 tools/check_constraints_ledger.py --refresh-on "$(date -u +%F)" \
+            || echo "::warning title=제약 대장 NG::check_constraints_ledger.py가 NG를 냈습니다 — 낡음 목록은 다시 만들었습니다. 위 출력을 보십시오."
+          git add ops/ledgers/constraints_staleness.json
           if git diff --cached --quiet; then
             echo "바뀐 것이 없어 커밋하지 않습니다."
             exit 0
