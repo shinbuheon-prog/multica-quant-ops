@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 
 import pytest
@@ -11,11 +11,13 @@ from multica_quant_ops.data.providers.usage import (
 from multica_quant_ops.data.refresh_daily_prices import (
     PriceRow,
     collect_alphavantage_api_keys,
+    expected_trading_day,
     load_cursor,
     load_existing_prices,
     load_ticker_list,
     main,
     next_cursor_after,
+    parse_close_utc,
     refresh_prices,
     run,
     save_cursor,
@@ -784,3 +786,109 @@ def test_workflow_guards_every_pip_install() -> None:
     lines = [ln.strip() for ln in wf.read_text(encoding="utf-8").splitlines() if ln.strip().startswith("pip install")]
     assert lines, "pip install 줄이 없어졌다 — 시험을 다시 본다"
     assert all("||" in ln for ln in lines), lines
+
+
+# ── 2026-10-09: 예상 거래일 검사 — 「fresh」는 날짜를 보장하지 않는다 ──────────────────
+# 첫 Yahoo 실행(10-09 01:20 UTC = 뉴욕 10-08 저녁)이 70종목 모두 10-07을 주고도 70/70 fresh였다.
+
+US_CLOSE = time(21, 0)
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (datetime(2026, 10, 9, 1, 20, tzinfo=UTC), date(2026, 10, 8)),    # 그 실행: 목 장 마감 뒤
+        (datetime(2026, 10, 8, 15, 0, tzinfo=UTC), date(2026, 10, 7)),    # 목 장중 → 수요일
+        (datetime(2026, 10, 8, 21, 0, tzinfo=UTC), date(2026, 10, 8)),    # 마감 시각 정각
+        (datetime(2026, 10, 12, 1, 0, tzinfo=UTC), date(2026, 10, 9)),    # 월 새벽 → 금요일
+        (datetime(2026, 10, 10, 12, 0, tzinfo=UTC), date(2026, 10, 9)),   # 토요일 → 금요일
+    ],
+)
+def test_expected_trading_day(now: datetime, expected: date) -> None:
+    assert expected_trading_day(now, US_CLOSE) == expected
+
+
+def test_parse_close_utc() -> None:
+    assert parse_close_utc("21:00") == time(21, 0)
+    with pytest.raises(ValueError):
+        parse_close_utc("noon")
+
+
+def _old_quote(symbol: str, day: date, close: float) -> MarketQuote:
+    q = _quote(symbol, close)
+    return MarketQuote(
+        symbol=q.symbol, latest_trading_day=day, open_price=q.open_price, high_price=q.high_price,
+        low_price=q.low_price, price=q.price, previous_close=q.previous_close, volume=q.volume,
+        change_percent=q.change_percent,
+    )
+
+
+def test_run_warns_when_fresh_rows_are_older_than_the_expected_day(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """10-09 재현: 공급자가 답은 했지만 하루 전 날짜를 줬다 → 신선 2/2여도 경고."""
+    tickers_file, output_file, _ = _universe(tmp_path, ["AAPL", "MSFT"])
+    provider = _StubProvider({
+        "AAPL": _old_quote("AAPL", date(2026, 10, 7), 1.0),
+        "MSFT": _old_quote("MSFT", date(2026, 10, 8), 1.0),
+    })
+    run(tickers_file, output_file, provider=provider, source_name="yahoo",
+        expect_close_utc=US_CLOSE, now=datetime(2026, 10, 9, 1, 20, tzinfo=UTC))
+    out = capsys.readouterr().out
+    assert "Fetched 2/2 fresh" in out
+    assert "Expected trading day 2026-10-08 (close 21:00 UTC): 1/2 fresh row(s) carry an older date." in out
+    assert "::warning title=Prices older than expected (yahoo)::1 ticker(s) answered with 2026-10-07" in out
+    assert "AAPL" in out.split("::warning")[1]
+
+
+def test_run_without_expectation_prints_nothing_extra(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    tickers_file, output_file, _ = _universe(tmp_path, ["AAPL"])
+    run(tickers_file, output_file, provider=_StubProvider({"AAPL": _old_quote("AAPL", date(2026, 10, 1), 1.0)}))
+    assert "Expected trading day" not in capsys.readouterr().out
+
+
+def test_select_not_fresh_with_expected_picks_a_whole_list_that_is_one_day_late() -> None:
+    """70종목이 모두 10-07이면 「가장 새 신선한 행」과 같아 예전 규칙으로는 0개 — 예상일을 주면 전부."""
+    existing = {t: _row(t, date(2026, 10, 7)) for t in "ABC"}
+    assert select_not_fresh(list("ABC"), existing, lambda t: t, None) == []
+    assert select_not_fresh(list("ABC"), existing, lambda t: t, None, date(2026, 10, 8)) == list("ABC")
+
+
+def test_run_only_stale_backs_up_rows_older_than_expected(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    names = ["AAPL", "MSFT", "GOOGL"]
+    tickers_file, output_file, _ = _universe(tmp_path, names)
+    write_prices_csv(output_file, {t: _row(t, date(2026, 10, 7)) for t in names})
+    provider = _StubProvider({n: _old_quote(n, date(2026, 10, 8), 5.0) for n in names})
+    run(tickers_file, output_file, provider=provider, batch_size=2, source_name="alphavantage",
+        only_stale=True, expect_close_utc=US_CLOSE, now=datetime(2026, 10, 9, 1, 21, tzinfo=UTC))
+    rows = load_existing_prices(output_file)
+    assert "--only-stale: 3/3 ticker(s) not fresh; attempting 2" in capsys.readouterr().out
+    assert sorted(t for t in names if rows[t].trading_day == date(2026, 10, 8)) == ["AAPL", "MSFT"]
+
+
+def test_workflow_us_steps_expect_the_us_close() -> None:
+    yaml = pytest.importorskip("yaml")
+    wf = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "refresh-daily-prices.yml"
+    steps = yaml.safe_load(wf.read_text(encoding="utf-8"))["jobs"]["refresh-prices"]["steps"]
+    usd = [s["run"] for s in steps if "--currency USD" in s.get("run", "")]
+    assert len(usd) == 3 and all("--expect-close-utc 21:00" in r for r in usd)
+
+
+@pytest.mark.parametrize("provider", ["alphavantage", "stooq", "yahoo"])
+def test_main_forwards_expect_close_utc_for_every_provider(
+    provider: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """stooq 분기만 빠뜨렸다 — 2026-10-09 Codex 리뷰 지적."""
+    captured: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> int:
+        captured.update(kwargs)
+        return 0
+
+    monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "k")
+    monkeypatch.setattr("multica_quant_ops.data.refresh_daily_prices.run", fake_run)
+    tickers = tmp_path / "t.txt"
+    tickers.write_text("AAPL\n", encoding="utf-8")
+    main(["--provider", provider, "--tickers-file", str(tickers), "--output", str(tmp_path / "o.csv"),
+          "--alphavantage-usage-file", str(tmp_path / "u.json"), "--expect-close-utc", "21:00"])
+    assert captured["expect_close_utc"] == time(21, 0)
