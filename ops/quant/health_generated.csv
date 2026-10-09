@@ -1,71 +1,71 @@
 ticker,asof,health_v2,grade_v2,n_items,basis,note,v1,diff
-AAOI,2026-06-30,60,C,5/5,유동성 20(current_ratio 2.78) · 레버리지 20(debt_to_equity 0.38) · 이자감당 0(interest_coverage -19.07) · 지급능력 20(altman_z 8.06) · 현금창출 0(ocf_margin -0.22),,74,-14
-AAPL,2026-06-27,66.9,C,5/5,유동성 3.4(current_ratio 1.00) · 레버리지 3.5(debt_to_equity 2.56) · 이자감당 20(interest_coverage 39.37) · 지급능력 20(altman_z 13.52) · 현금창출 20(ocf_margin 0.31),연간 폴백(TTM 아님): 이자감당,75,-8.1
-ABT,2026-03-31,85,A,5/5,유동성 9.8(current_ratio 1.39) · 레버리지 15.2(debt_to_equity 1.10) · 이자감당 20(interest_coverage 14.38) · 지급능력 20(altman_z 3.21) · 현금창출 20(ocf_margin 0.21),,51,+34
-ALAB,2026-06-30,100,A,4/5,유동성 20(current_ratio 10.05) · 레버리지 20(debt_to_equity 0.12) · 이자감당 — · 지급능력 20(altman_z 198.28) · 현금창출 20(ocf_margin 0.28),4/5 항목으로 환산,100,+0
-AMZN,2026-06-30,80,B,5/5,유동성 3.9(current_ratio 1.03) · 레버리지 16.1(debt_to_equity 0.99) · 이자감당 20(interest_coverage 28.13) · 지급능력 20(altman_z 4.44) · 현금창출 20(ocf_margin 0.21),,77,+3
-ANET,2026-06-30,99.2,A,5/5,유동성 20(current_ratio 2.96) · 레버리지 19.2(debt_to_equity 0.60) · 이자감당 20(interest_coverage 1683.41) · 지급능력 20(altman_z 20.18) · 현금창출 20(ocf_margin 0.50),연간 폴백(TTM 아님): 이자감당,92,+7.2
-ATI,2026-06-28,81.7,B,5/5,유동성 20(current_ratio 2.33) · 레버리지 9(debt_to_equity 1.87) · 이자감당 15.6(interest_coverage 6.48) · 지급능력 20(altman_z 5.94) · 현금창출 17.1(ocf_margin 0.17),연간 폴백(TTM 아님): 이자감당,60,+21.7
-AVAV,2026-08-01,62.9,C,5/5,유동성 20(current_ratio 4.26) · 레버리지 20(debt_to_equity 0.30) · 이자감당 0(interest_coverage -10.44) · 지급능력 20(altman_z 3.90) · 현금창출 2.9(ocf_margin 0.03),연간 폴백(TTM 아님): 이자감당,65,-2.1
+AAOI,2026-06-30,60,C,5/5,유동성 20(current_ratio 2.78) · 레버리지 20(debt_to_equity 0.38) · 이자감당 0(interest_coverage -19.07) · 지급능력 20(altman_z 8.40) · 현금창출 0(ocf_margin -0.22),,74,-14
+AAPL,2026-06-27,66.9,C,5/5,유동성 3.4(current_ratio 1.00) · 레버리지 3.5(debt_to_equity 2.56) · 이자감당 20(interest_coverage 39.37) · 지급능력 20(altman_z 13.49) · 현금창출 20(ocf_margin 0.31),연간 폴백(TTM 아님): 이자감당,75,-8.1
+ABT,2026-03-31,85,A,5/5,유동성 9.8(current_ratio 1.39) · 레버리지 15.2(debt_to_equity 1.10) · 이자감당 20(interest_coverage 14.38) · 지급능력 20(altman_z 3.16) · 현금창출 20(ocf_margin 0.21),,51,+34
+ALAB,2026-06-30,100,A,4/5,유동성 20(current_ratio 10.05) · 레버리지 20(debt_to_equity 0.12) · 이자감당 — · 지급능력 20(altman_z 188.83) · 현금창출 20(ocf_margin 0.28),4/5 항목으로 환산,100,+0
+AMZN,2026-06-30,80,B,5/5,유동성 3.9(current_ratio 1.03) · 레버리지 16.1(debt_to_equity 0.99) · 이자감당 20(interest_coverage 28.13) · 지급능력 20(altman_z 4.49) · 현금창출 20(ocf_margin 0.21),,77,+3
+ANET,2026-06-30,99.2,A,5/5,유동성 20(current_ratio 2.96) · 레버리지 19.2(debt_to_equity 0.60) · 이자감당 20(interest_coverage 1683.41) · 지급능력 20(altman_z 20.55) · 현금창출 20(ocf_margin 0.50),연간 폴백(TTM 아님): 이자감당,92,+7.2
+ATI,2026-06-28,81.7,B,5/5,유동성 20(current_ratio 2.33) · 레버리지 9(debt_to_equity 1.87) · 이자감당 15.6(interest_coverage 6.48) · 지급능력 20(altman_z 6.00) · 현금창출 17.1(ocf_margin 0.17),연간 폴백(TTM 아님): 이자감당,60,+21.7
+AVAV,2026-08-01,62.9,C,5/5,유동성 20(current_ratio 4.26) · 레버리지 20(debt_to_equity 0.30) · 이자감당 0(interest_coverage -10.44) · 지급능력 20(altman_z 3.58) · 현금창출 2.9(ocf_margin 0.03),연간 폴백(TTM 아님): 이자감당,65,-2.1
 AVGO,2026-08-02,96.1,A,4/5,유동성 20(current_ratio 2.50) · 레버리지 16.9(debt_to_equity 0.89) · 이자감당 20(interest_coverage 10.83) · 지급능력 — · 현금창출 20(ocf_margin 0.46),4/5 항목으로 환산 · 연간 폴백(TTM 아님): 이자감당,71,+25.1
-BE,2026-03-31,64,C,5/5,유동성 20(current_ratio 5.03) · 레버리지 0(debt_to_equity 3.92) · 이자감당 11.8(interest_coverage 5.14) · 지급능력 20(altman_z 15.04) · 현금창출 12.2(ocf_margin 0.12),,75,-11
-BEAM,2026-06-30,75,B,4/5,유동성 20(current_ratio 14.57) · 레버리지 20(debt_to_equity 0.30) · 이자감당 — · 지급능력 20(altman_z 3.03) · 현금창출 0(ocf_margin -2.30),4/5 항목으로 환산,76,-1
-BKR,2026-06-30,72.1,B,5/5,유동성 20(current_ratio 2.09) · 레버리지 11(debt_to_equity 1.62) · 이자감당 20(interest_coverage 11.50) · 지급능력 5.1(altman_z 2.11) · 현금창출 16(ocf_margin 0.16),연간 폴백(TTM 아님): 이자감당·지급능력,70,+2.1
-BWXT,2026-06-30,80.3,B,5/5,유동성 20(current_ratio 2.40) · 레버리지 5.5(debt_to_equity 2.32) · 이자감당 20(interest_coverage 12.36) · 지급능력 20(altman_z 4.69) · 현금창출 14.8(ocf_margin 0.15),,80,+0.3
-COHR,2026-06-30,59.9,C,5/5,유동성 20(current_ratio 2.43) · 레버리지 18.8(debt_to_equity 0.65) · 이자감당 0(interest_coverage 0.34) · 지급능력 20(altman_z 5.74) · 현금창출 1.1(ocf_margin 0.01),연간 폴백(TTM 아님): 이자감당·지급능력,71,-11.1
-COIN,2026-06-30,92.7,A,5/5,유동성 20(current_ratio 2.42) · 레버리지 15.8(debt_to_equity 1.02) · 이자감당 16.9(interest_coverage 6.92) · 지급능력 20(altman_z 3.38) · 현금창출 20(ocf_margin 0.42),,80,+12.7
+BE,2026-03-31,64,C,5/5,유동성 20(current_ratio 5.03) · 레버리지 0(debt_to_equity 3.92) · 이자감당 11.8(interest_coverage 5.14) · 지급능력 20(altman_z 14.22) · 현금창출 12.2(ocf_margin 0.12),,75,-11
+BEAM,2026-06-30,75,B,4/5,유동성 20(current_ratio 14.57) · 레버리지 20(debt_to_equity 0.30) · 이자감당 — · 지급능력 20(altman_z 3.10) · 현금창출 0(ocf_margin -2.30),4/5 항목으로 환산,76,-1
+BKR,2026-06-30,71.6,B,5/5,유동성 20(current_ratio 2.09) · 레버리지 11(debt_to_equity 1.62) · 이자감당 20(interest_coverage 11.50) · 지급능력 4.6(altman_z 2.08) · 현금창출 16(ocf_margin 0.16),연간 폴백(TTM 아님): 이자감당·지급능력,70,+1.6
+BWXT,2026-06-30,80.3,B,5/5,유동성 20(current_ratio 2.40) · 레버리지 5.5(debt_to_equity 2.32) · 이자감당 20(interest_coverage 12.36) · 지급능력 20(altman_z 4.76) · 현금창출 14.8(ocf_margin 0.15),,80,+0.3
+COHR,2026-06-30,59.9,C,5/5,유동성 20(current_ratio 2.43) · 레버리지 18.8(debt_to_equity 0.65) · 이자감당 0(interest_coverage 0.34) · 지급능력 20(altman_z 5.85) · 현금창출 1.1(ocf_margin 0.01),연간 폴백(TTM 아님): 이자감당·지급능력,71,-11.1
+COIN,2026-06-30,92.7,A,5/5,유동성 20(current_ratio 2.42) · 레버리지 15.8(debt_to_equity 1.02) · 이자감당 16.9(interest_coverage 6.92) · 지급능력 20(altman_z 3.11) · 현금창출 20(ocf_margin 0.42),,80,+12.7
 CRCL,2026-06-30,,,0/5,,모델 비적용 — 준비금 구조 — score_basis rubric_1of5_reserve_structure_not_applicable,,
-CRSP,2026-06-30,68,C,4/5,유동성 20(current_ratio 17.85) · 레버리지 19.9(debt_to_equity 0.52) · 이자감당 — · 지급능력 14.5(altman_z 2.67) · 현금창출 0(ocf_margin -27.60),4/5 항목으로 환산,62,+6
-CRWD,2026-07-31,66.1,C,5/5,유동성 12.8(current_ratio 1.57) · 레버리지 13.3(debt_to_equity 1.34) · 이자감당 0(interest_coverage -4.48) · 지급능력 20(altman_z 6.07) · 현금창출 20(ocf_margin 0.37),,64,+2.1
-ENPH,2026-03-31,79.1,B,5/5,유동성 20(current_ratio 3.80) · 레버리지 12.2(debt_to_equity 1.47) · 이자감당 20(interest_coverage 30.89) · 지급능력 13.3(altman_z 2.60) · 현금창출 13.6(ocf_margin 0.14),,95,-15.9
-ETN,2026-06-30,73.7,B,5/5,유동성 7.3(current_ratio 1.24) · 레버리지 9.9(debt_to_equity 1.77) · 이자감당 20(interest_coverage 8.26) · 지급능력 20(altman_z 3.02) · 현금창출 16.5(ocf_margin 0.16),연간 폴백(TTM 아님): 이자감당·지급능력,27,+46.7
-FORM,2026-06-27,99.9,A,4/5,유동성 20(current_ratio 4.08) · 레버리지 20(debt_to_equity 0.21) · 이자감당 — · 지급능력 20(altman_z 28.32) · 현금창출 19.9(ocf_margin 0.20),4/5 항목으로 환산,100,-0.1
-GLW,2026-06-30,86.7,A,5/5,유동성 16.9(current_ratio 1.81) · 레버리지 11.9(debt_to_equity 1.51) · 이자감당 17.9(interest_coverage 7.28) · 지급능력 20(altman_z 5.81) · 현금창출 20(ocf_margin 0.23),,80,+6.7
-GOOGL,2026-06-30,100,A,5/5,유동성 20(current_ratio 2.72) · 레버리지 20(debt_to_equity 0.44) · 이자감당 20(interest_coverage 65.55) · 지급능력 20(altman_z 11.07) · 현금창출 20(ocf_margin 0.42),,96,+4
+CRSP,2026-06-30,62.9,C,4/5,유동성 20(current_ratio 17.85) · 레버리지 19.9(debt_to_equity 0.52) · 이자감당 — · 지급능력 10.4(altman_z 2.43) · 현금창출 0(ocf_margin -27.60),4/5 항목으로 환산,62,+0.9
+CRWD,2026-07-31,66.1,C,5/5,유동성 12.8(current_ratio 1.57) · 레버리지 13.3(debt_to_equity 1.34) · 이자감당 0(interest_coverage -4.48) · 지급능력 20(altman_z 6.31) · 현금창출 20(ocf_margin 0.37),,64,+2.1
+ENPH,2026-03-31,79.5,B,5/5,유동성 20(current_ratio 3.80) · 레버리지 12.2(debt_to_equity 1.47) · 이자감당 20(interest_coverage 30.89) · 지급능력 13.7(altman_z 2.62) · 현금창출 13.6(ocf_margin 0.14),,95,-15.5
+ETN,2026-06-30,73,B,5/5,유동성 7.3(current_ratio 1.24) · 레버리지 9.9(debt_to_equity 1.77) · 이자감당 20(interest_coverage 8.26) · 지급능력 19.3(altman_z 2.95) · 현금창출 16.5(ocf_margin 0.16),연간 폴백(TTM 아님): 이자감당·지급능력,27,+46
+FORM,2026-06-27,99.9,A,4/5,유동성 20(current_ratio 4.08) · 레버리지 20(debt_to_equity 0.21) · 이자감당 — · 지급능력 20(altman_z 29.85) · 현금창출 19.9(ocf_margin 0.20),4/5 항목으로 환산,100,-0.1
+GLW,2026-06-30,86.7,A,5/5,유동성 16.9(current_ratio 1.81) · 레버리지 11.9(debt_to_equity 1.51) · 이자감당 17.9(interest_coverage 7.28) · 지급능력 20(altman_z 5.70) · 현금창출 20(ocf_margin 0.23),,80,+6.7
+GOOGL,2026-06-30,100,A,5/5,유동성 20(current_ratio 2.72) · 레버리지 20(debt_to_equity 0.44) · 이자감당 20(interest_coverage 65.55) · 지급능력 20(altman_z 11.19) · 현금창출 20(ocf_margin 0.42),,96,+4
 HOOD,2026-06-30,20.2,F,3/5,유동성 7.1(current_ratio 1.22) · 레버리지 0(debt_to_equity 4.93) · 이자감당 — · 지급능력 — · 현금창출 5(ocf_margin 0.05),3/5 항목으로 환산,72,-51.8
-INSM,2026-06-30,49.8,D,5/5,유동성 20(current_ratio 3.72) · 레버리지 9.8(debt_to_equity 1.78) · 이자감당 0(interest_coverage -10.34) · 지급능력 20(altman_z 7.60) · 현금창출 0(ocf_margin -0.68),,72,-22.2
-IONQ,2026-06-30,48.3,D,5/5,유동성 20(current_ratio 10.66) · 레버리지 15.7(debt_to_equity 1.03) · 이자감당 0(interest_coverage -9.66) · 지급능력 12.6(altman_z 2.55) · 현금창출 0(ocf_margin -1.84),,62,-13.7
-ISRG,2026-06-30,100,A,4/5,유동성 20(current_ratio 4.96) · 레버리지 20(debt_to_equity 0.14) · 이자감당 — · 지급능력 20(altman_z 35.65) · 현금창출 20(ocf_margin 0.34),4/5 항목으로 환산,,
-JNJ,2026-06-28,77.9,B,5/5,유동성 4.8(current_ratio 1.09) · 레버리지 13.1(debt_to_equity 1.37) · 이자감당 20(interest_coverage 21.33) · 지급능력 20(altman_z 5.48) · 현금창출 20(ocf_margin 0.28),연간 폴백(TTM 아님): 이자감당·지급능력,85,-7.1
+INSM,2026-06-30,49.8,D,5/5,유동성 20(current_ratio 3.72) · 레버리지 9.8(debt_to_equity 1.78) · 이자감당 0(interest_coverage -10.34) · 지급능력 20(altman_z 5.89) · 현금창출 0(ocf_margin -0.68),,72,-22.2
+IONQ,2026-06-30,41.4,D,5/5,유동성 20(current_ratio 10.66) · 레버리지 15.7(debt_to_equity 1.03) · 이자감당 0(interest_coverage -9.66) · 지급능력 5.7(altman_z 2.14) · 현금창출 0(ocf_margin -1.84),,62,-20.6
+ISRG,2026-06-30,100,A,4/5,유동성 20(current_ratio 4.96) · 레버리지 20(debt_to_equity 0.14) · 이자감당 — · 지급능력 20(altman_z 36.50) · 현금창출 20(ocf_margin 0.34),4/5 항목으로 환산,,
+JNJ,2026-06-28,77.9,B,5/5,유동성 4.8(current_ratio 1.09) · 레버리지 13.1(debt_to_equity 1.37) · 이자감당 20(interest_coverage 21.33) · 지급능력 20(altman_z 5.30) · 현금창출 20(ocf_margin 0.28),연간 폴백(TTM 아님): 이자감당·지급능력,85,-7.1
 JPM,2026-06-30,,,0/5,,모델 비적용 — 은행 — score_basis rubric_1of5_bank_not_applicable,,
-LEU,2026-06-30,35.5,F,5/5,유동성 20(current_ratio 5.39) · 레버리지 8(debt_to_equity 1.99) · 이자감당 0(interest_coverage 0.52) · 지급능력 7.5(altman_z 2.25) · 현금창출 0(ocf_margin -0.12),,40,-4.5
-LHX,2026-07-03,55.4,C,4/5,유동성 6.4(current_ratio 1.18) · 레버리지 15.1(debt_to_equity 1.11) · 이자감당 — · 지급능력 14.4(altman_z 2.66) · 현금창출 8.4(ocf_margin 0.08),4/5 항목으로 환산,31,+24.4
+LEU,2026-06-30,34.8,F,5/5,유동성 20(current_ratio 5.39) · 레버리지 8(debt_to_equity 1.99) · 이자감당 0(interest_coverage 0.52) · 지급능력 6.8(altman_z 2.21) · 현금창출 0(ocf_margin -0.12),,40,-5.2
+LHX,2026-07-03,55.2,C,4/5,유동성 6.4(current_ratio 1.18) · 레버리지 15.1(debt_to_equity 1.11) · 이자감당 — · 지급능력 14.3(altman_z 2.65) · 현금창출 8.4(ocf_margin 0.08),4/5 항목으로 환산,31,+24.2
 LLY,2026-06-30,48.7,D,3/5,유동성 9.2(current_ratio 1.35) · 레버리지 0(debt_to_equity 3.20) · 이자감당 — · 지급능력 — · 현금창출 20(ocf_margin 0.35),3/5 항목으로 환산,45,+3.7
-MDT,2026-07-31,96,A,5/5,유동성 20(current_ratio 2.07) · 레버리지 17.3(debt_to_equity 0.83) · 이자감당 20(interest_coverage 18.59) · 지급능력 18.7(altman_z 2.91) · 현금창출 20(ocf_margin 0.21),,56,+40
-MP,2026-06-30,58.5,C,5/5,유동성 20(current_ratio 9.51) · 레버리지 18.5(debt_to_equity 0.69) · 이자감당 0(interest_coverage -3.34) · 지급능력 20(altman_z 4.54) · 현금창출 0(ocf_margin -0.27),,96,-37.5
+MDT,2026-07-31,95.7,A,5/5,유동성 20(current_ratio 2.07) · 레버리지 17.3(debt_to_equity 0.83) · 이자감당 20(interest_coverage 18.59) · 지급능력 18.4(altman_z 2.89) · 현금창출 20(ocf_margin 0.21),,56,+39.7
+MP,2026-06-30,58.5,C,5/5,유동성 20(current_ratio 9.51) · 레버리지 18.5(debt_to_equity 0.69) · 이자감당 0(interest_coverage -3.34) · 지급능력 20(altman_z 4.32) · 현금창출 0(ocf_margin -0.27),,96,-37.5
 MRK,2026-06-30,60,C,3/5,유동성 8.7(current_ratio 1.32) · 레버리지 7.3(debt_to_equity 2.09) · 이자감당 — · 지급능력 — · 현금창출 20(ocf_margin 0.30),3/5 항목으로 환산,67,-7
-MRVL,2026-08-01,98.9,A,5/5,유동성 20(current_ratio 3.17) · 레버리지 20(debt_to_equity 0.49) · 이자감당 18.9(interest_coverage 7.63) · 지급능력 20(altman_z 15.87) · 현금창출 20(ocf_margin 0.23),,82,+16.9
-MSFT,2026-06-30,85.5,A,5/5,유동성 7.2(current_ratio 1.23) · 레버리지 18.3(debt_to_equity 0.71) · 이자감당 20(interest_coverage 50.88) · 지급능력 20(altman_z 9.07) · 현금창출 20(ocf_margin 0.55),,81,+4.5
+MRVL,2026-08-01,98.9,A,5/5,유동성 20(current_ratio 3.17) · 레버리지 20(debt_to_equity 0.49) · 이자감당 18.9(interest_coverage 7.63) · 지급능력 20(altman_z 16.60) · 현금창출 20(ocf_margin 0.23),,82,+16.9
+MSFT,2026-06-30,85.5,A,5/5,유동성 7.2(current_ratio 1.23) · 레버리지 18.3(debt_to_equity 0.71) · 이자감당 20(interest_coverage 50.88) · 지급능력 20(altman_z 9.16) · 현금창출 20(ocf_margin 0.55),,81,+4.5
 MUFG,2026-03-31,,,0/5,,모델 비적용 — 은행 — score_basis rubric_1of5_bank_not_applicable,,
-NEE,2026-03-31,31.8,F,4/5,유동성 0(current_ratio 0.54) · 레버리지 5.4(debt_to_equity 2.32) · 이자감당 — · 지급능력 0(altman_z 1.03) · 현금창출 20(ocf_margin 0.44),4/5 항목으로 환산,22,+9.8
-NRIX,2026-05-31,75,B,4/5,유동성 20(current_ratio 6.34) · 레버리지 20(debt_to_equity 0.33) · 이자감당 — · 지급능력 20(altman_z 7.10) · 현금창출 0(ocf_margin -7.99),4/5 항목으로 환산,100,-25
-NTRA,2026-06-30,85.5,A,4/5,유동성 20(current_ratio 3.00) · 레버리지 20(debt_to_equity 0.46) · 이자감당 — · 지급능력 20(altman_z 41.61) · 현금창출 8.4(ocf_margin 0.08),4/5 항목으로 환산,72,+13.5
-NTSK,2026-07-31,25,F,4/5,유동성 20(current_ratio 2.01) · 레버리지 0(debt_to_equity 9.92) · 이자감당 — · 지급능력 0(altman_z -0.04) · 현금창출 0(ocf_margin -0.05),4/5 항목으로 환산,77,-52
-NVTS,2026-06-30,75,B,4/5,유동성 20(current_ratio 21.79) · 레버리지 20(debt_to_equity 0.04) · 이자감당 — · 지급능력 20(altman_z 52.28) · 현금창출 0(ocf_margin -1.82),4/5 항목으로 환산,75,+0
-OII,2026-06-30,84.7,B,5/5,유동성 20(current_ratio 2.18) · 레버리지 13.6(debt_to_equity 1.30) · 이자감당 20(interest_coverage 8.28) · 지급능력 20(altman_z 4.70) · 현금창출 11.1(ocf_margin 0.11),,84,+0.7
+NEE,2026-03-31,31.8,F,4/5,유동성 0(current_ratio 0.54) · 레버리지 5.4(debt_to_equity 2.32) · 이자감당 — · 지급능력 0(altman_z 1.04) · 현금창출 20(ocf_margin 0.44),4/5 항목으로 환산,22,+9.8
+NRIX,2026-05-31,75,B,4/5,유동성 20(current_ratio 6.34) · 레버리지 20(debt_to_equity 0.33) · 이자감당 — · 지급능력 20(altman_z 6.70) · 현금창출 0(ocf_margin -7.99),4/5 항목으로 환산,100,-25
+NTRA,2026-06-30,85.5,A,4/5,유동성 20(current_ratio 3.00) · 레버리지 20(debt_to_equity 0.46) · 이자감당 — · 지급능력 20(altman_z 39.39) · 현금창출 8.4(ocf_margin 0.08),4/5 항목으로 환산,72,+13.5
+NTSK,2026-07-31,25,F,4/5,유동성 20(current_ratio 2.01) · 레버리지 0(debt_to_equity 9.92) · 이자감당 — · 지급능력 0(altman_z 0.26) · 현금창출 0(ocf_margin -0.05),4/5 항목으로 환산,77,-52
+NVTS,2026-06-30,75,B,4/5,유동성 20(current_ratio 21.79) · 레버리지 20(debt_to_equity 0.04) · 이자감당 — · 지급능력 20(altman_z 46.75) · 현금창출 0(ocf_margin -1.82),4/5 항목으로 환산,75,+0
+OII,2026-06-30,84.7,B,5/5,유동성 20(current_ratio 2.18) · 레버리지 13.6(debt_to_equity 1.30) · 이자감당 20(interest_coverage 8.28) · 지급능력 20(altman_z 4.63) · 현금창출 11.1(ocf_margin 0.11),,84,+0.7
 OKLO,2026-06-30,,,2/5,유동성 20(current_ratio 48.46) · 레버리지 20(debt_to_equity 0.03) · 이자감당 — · 지급능력 — · 현금창출 —,산출불가 2/5 (잰 항목이 3개 미만),100,
-ON,2026-07-03,97.1,A,5/5,유동성 20(current_ratio 3.46) · 레버리지 17.1(debt_to_equity 0.86) · 이자감당 20(interest_coverage 10.91) · 지급능력 20(altman_z 4.96) · 현금창출 20(ocf_margin 0.27),,90,+7.1
-ORCL,2026-08-31,36.2,F,5/5,유동성 6.2(current_ratio 1.17) · 레버리지 0(debt_to_equity 3.51) · 이자감당 10(interest_coverage 4.52) · 지급능력 0(altman_z 1.55) · 현금창출 20(ocf_margin 0.65),,28,+8.2
-PANW,2026-07-31,73.9,B,4/5,유동성 1.2(current_ratio 0.87) · 레버리지 17.9(debt_to_equity 0.76) · 이자감당 — · 지급능력 20(altman_z 8.96) · 현금창출 20(ocf_margin 0.40),4/5 항목으로 환산,71,+2.9
-PATH,2026-07-31,100,A,4/5,유동성 20(current_ratio 2.39) · 레버리지 20(debt_to_equity 0.49) · 이자감당 — · 지급능력 20(altman_z 4.45) · 현금창출 20(ocf_margin 0.22),4/5 항목으로 환산,92,+8
+ON,2026-07-03,97.1,A,5/5,유동성 20(current_ratio 3.46) · 레버리지 17.1(debt_to_equity 0.86) · 이자감당 20(interest_coverage 10.91) · 지급능력 20(altman_z 5.05) · 현금창출 20(ocf_margin 0.27),,90,+7.1
+ORCL,2026-08-31,36.2,F,5/5,유동성 6.2(current_ratio 1.17) · 레버리지 0(debt_to_equity 3.51) · 이자감당 10(interest_coverage 4.52) · 지급능력 0(altman_z 1.54) · 현금창출 20(ocf_margin 0.65),,28,+8.2
+PANW,2026-07-31,73.9,B,4/5,유동성 1.2(current_ratio 0.87) · 레버리지 17.9(debt_to_equity 0.76) · 이자감당 — · 지급능력 20(altman_z 9.51) · 현금창출 20(ocf_margin 0.40),4/5 항목으로 환산,71,+2.9
+PATH,2026-07-31,100,A,4/5,유동성 20(current_ratio 2.39) · 레버리지 20(debt_to_equity 0.49) · 이자감당 — · 지급능력 20(altman_z 4.71) · 현금창출 20(ocf_margin 0.22),4/5 항목으로 환산,92,+8
 PFE,2026-06-28,68.3,C,3/5,유동성 7.8(current_ratio 1.27) · 레버리지 13.2(debt_to_equity 1.35) · 이자감당 — · 지급능력 — · 현금창출 20(ocf_margin 0.21),3/5 항목으로 환산,52,+16.3
-PLTR,2026-06-30,100,A,5/5,유동성 20(current_ratio 7.23) · 레버리지 20(debt_to_equity 0.18) · 이자감당 20(interest_coverage 759.27) · 지급능력 20(altman_z 166.38) · 현금창출 20(ocf_margin 0.55),연간 폴백(TTM 아님): 이자감당,100,+0
-PLUG,2026-06-30,21.9,F,5/5,유동성 20(current_ratio 2.32) · 레버리지 1.9(debt_to_equity 2.76) · 이자감당 0(interest_coverage -17.87) · 지급능력 0(altman_z -5.76) · 현금창출 0(ocf_margin -0.65),,25,-3.1
-PSNL,2026-06-30,60,C,5/5,유동성 20(current_ratio 5.28) · 레버리지 20(debt_to_equity 0.33) · 이자감당 0(interest_coverage -536.66) · 지급능력 20(altman_z 9.96) · 현금창출 0(ocf_margin -1.32),,67,-7
-PTC,2026-06-30,80.8,B,5/5,유동성 3.8(current_ratio 1.03) · 레버리지 17(debt_to_equity 0.88) · 이자감당 20(interest_coverage 17.10) · 지급능력 20(altman_z 4.89) · 현금창출 20(ocf_margin 0.32),,56,+24.8
-QBTS,2026-06-30,60,C,5/5,유동성 20(current_ratio 20.55) · 레버리지 20(debt_to_equity 0.07) · 이자감당 0(interest_coverage -41.66) · 지급능력 20(altman_z 50.05) · 현금창출 0(ocf_margin -8.92),,77,-17
-QCOM,2026-06-28,95.4,A,5/5,유동성 20(current_ratio 2.02) · 레버리지 15.4(debt_to_equity 1.07) · 이자감당 20(interest_coverage 14.81) · 지급능력 20(altman_z 6.63) · 현금창출 20(ocf_margin 0.28),,73,+22.4
+PLTR,2026-06-30,100,A,5/5,유동성 20(current_ratio 7.23) · 레버리지 20(debt_to_equity 0.18) · 이자감당 20(interest_coverage 759.27) · 지급능력 20(altman_z 174.28) · 현금창출 20(ocf_margin 0.55),연간 폴백(TTM 아님): 이자감당,100,+0
+PLUG,2026-06-30,21.9,F,5/5,유동성 20(current_ratio 2.32) · 레버리지 1.9(debt_to_equity 2.76) · 이자감당 0(interest_coverage -17.87) · 지급능력 0(altman_z -5.89) · 현금창출 0(ocf_margin -0.65),,25,-3.1
+PSNL,2026-06-30,60,C,5/5,유동성 20(current_ratio 5.28) · 레버리지 20(debt_to_equity 0.33) · 이자감당 0(interest_coverage -536.66) · 지급능력 20(altman_z 9.63) · 현금창출 0(ocf_margin -1.32),,67,-7
+PTC,2026-06-30,80.8,B,5/5,유동성 3.8(current_ratio 1.03) · 레버리지 17(debt_to_equity 0.88) · 이자감당 20(interest_coverage 17.10) · 지급능력 20(altman_z 6.19) · 현금창출 20(ocf_margin 0.32),,56,+24.8
+QBTS,2026-06-30,60,C,5/5,유동성 20(current_ratio 20.55) · 레버리지 20(debt_to_equity 0.07) · 이자감당 0(interest_coverage -41.66) · 지급능력 20(altman_z 41.78) · 현금창출 0(ocf_margin -8.92),,77,-17
+QCOM,2026-06-28,95.4,A,5/5,유동성 20(current_ratio 2.02) · 레버리지 15.4(debt_to_equity 1.07) · 이자감당 20(interest_coverage 14.81) · 지급능력 20(altman_z 6.07) · 현금창출 20(ocf_margin 0.28),,73,+22.4
 QS,2026-06-30,66.7,C,3/5,유동성 20(current_ratio 18.42) · 레버리지 20(debt_to_equity 0.12) · 이자감당 0(interest_coverage -227.31) · 지급능력 — · 현금창출 —,3/5 항목으로 환산,65,+1.7
-RGTI,2026-06-30,75,B,4/5,유동성 20(current_ratio 3.94) · 레버리지 20(debt_to_equity 0.21) · 이자감당 — · 지급능력 20(altman_z 28.05) · 현금창출 0(ocf_margin -4.55),4/5 항목으로 환산,100,-25
-RKLB,2026-06-30,60,C,5/5,유동성 20(current_ratio 5.48) · 레버리지 20(debt_to_equity 0.20) · 이자감당 0(interest_coverage -15.78) · 지급능력 20(altman_z 39.61) · 현금창출 0(ocf_margin -0.29),,100,-40
-RMBS,2026-03-31,100,A,5/5,유동성 20(current_ratio 9.82) · 레버리지 20(debt_to_equity 0.10) · 이자감당 20(interest_coverage 203.01) · 지급능력 20(altman_z 51.84) · 현금창출 20(ocf_margin 0.51),,94,+6
-RVMD,2026-06-30,73.4,B,4/5,유동성 20(current_ratio 11.38) · 레버리지 18.7(debt_to_equity 0.66) · 이자감당 0(interest_coverage -27.42) · 지급능력 20(altman_z 13.58) · 현금창출 —,4/5 항목으로 환산 · 연간 폴백(TTM 아님): 지급능력,,
+RGTI,2026-06-30,75,B,4/5,유동성 20(current_ratio 3.94) · 레버리지 20(debt_to_equity 0.21) · 이자감당 — · 지급능력 20(altman_z 23.57) · 현금창출 0(ocf_margin -4.55),4/5 항목으로 환산,100,-25
+RKLB,2026-06-30,60,C,5/5,유동성 20(current_ratio 5.48) · 레버리지 20(debt_to_equity 0.20) · 이자감당 0(interest_coverage -15.78) · 지급능력 20(altman_z 36.66) · 현금창출 0(ocf_margin -0.29),,100,-40
+RMBS,2026-03-31,100,A,5/5,유동성 20(current_ratio 9.82) · 레버리지 20(debt_to_equity 0.10) · 이자감당 20(interest_coverage 203.01) · 지급능력 20(altman_z 53.41) · 현금창출 20(ocf_margin 0.51),,94,+6
+RVMD,2026-06-30,73.4,B,4/5,유동성 20(current_ratio 11.38) · 레버리지 18.7(debt_to_equity 0.66) · 이자감당 0(interest_coverage -27.42) · 지급능력 20(altman_z 12.34) · 현금창출 —,4/5 항목으로 환산 · 연간 폴백(TTM 아님): 지급능력,,
 SOFI,2026-06-30,,,0/5,,모델 비적용 — 은행지주 · 비분류 대차대조표(ASC 942) — unscored_reasons.json 사유,,
 SPCX,2026-06-30,,,2/5,유동성 20(current_ratio 5.12) · 레버리지 19.9(debt_to_equity 0.52) · 이자감당 — · 지급능력 — · 현금창출 —,산출불가 2/5 (잰 항목이 3개 미만),97,
-TEM,2026-06-30,40,D,5/5,유동성 20(current_ratio 3.30) · 레버리지 0(debt_to_equity 4.32) · 이자감당 0(interest_coverage -5.12) · 지급능력 20(altman_z 4.13) · 현금창출 0(ocf_margin -0.17),,35,+5
-TENB,2026-06-30,21.1,F,5/5,유동성 0(current_ratio 0.79) · 레버리지 0(debt_to_equity 6.93) · 이자감당 1.1(interest_coverage 1.37) · 지급능력 0(altman_z 1.67) · 현금창출 20(ocf_margin 0.26),,38,-16.9
-TSLA,2026-06-30,95.4,A,5/5,유동성 19(current_ratio 1.94) · 레버리지 18.4(debt_to_equity 0.70) · 이자감당 20(interest_coverage 13.09) · 지급능력 20(altman_z 14.19) · 현금창출 18(ocf_margin 0.18),,75,+20.4
-TWST,2026-06-30,59.9,C,5/5,유동성 20(current_ratio 2.67) · 레버리지 19.9(debt_to_equity 0.51) · 이자감당 0(interest_coverage -4999.21) · 지급능력 20(altman_z 27.60) · 현금창출 0(ocf_margin -0.12),연간 폴백(TTM 아님): 이자감당,92,-32.1
-VRT,2026-06-30,74.9,B,5/5,유동성 9.6(current_ratio 1.38) · 레버리지 5.3(debt_to_equity 2.34) · 이자감당 20(interest_coverage 41.42) · 지급능력 20(altman_z 6.89) · 현금창출 20(ocf_margin 0.29),,80,-5.1
+TEM,2026-06-30,40,D,5/5,유동성 20(current_ratio 3.30) · 레버리지 0(debt_to_equity 4.32) · 이자감당 0(interest_coverage -5.12) · 지급능력 20(altman_z 3.22) · 현금창출 0(ocf_margin -0.17),,35,+5
+TENB,2026-06-30,24,F,5/5,유동성 0(current_ratio 0.79) · 레버리지 0(debt_to_equity 6.93) · 이자감당 1.1(interest_coverage 1.37) · 지급능력 2.9(altman_z 1.98) · 현금창출 20(ocf_margin 0.26),,38,-14
+TSLA,2026-06-30,95.4,A,5/5,유동성 19(current_ratio 1.94) · 레버리지 18.4(debt_to_equity 0.70) · 이자감당 20(interest_coverage 13.09) · 지급능력 20(altman_z 14.29) · 현금창출 18(ocf_margin 0.18),,75,+20.4
+TWST,2026-06-30,59.9,C,5/5,유동성 20(current_ratio 2.67) · 레버리지 19.9(debt_to_equity 0.51) · 이자감당 0(interest_coverage -4999.21) · 지급능력 20(altman_z 22.50) · 현금창출 0(ocf_margin -0.12),연간 폴백(TTM 아님): 이자감당,92,-32.1
+VRT,2026-06-30,74.9,B,5/5,유동성 9.6(current_ratio 1.38) · 레버리지 5.3(debt_to_equity 2.34) · 이자감당 20(interest_coverage 41.42) · 지급능력 20(altman_z 6.69) · 현금창출 20(ocf_margin 0.29),,80,-5.1
 XOM,2026-06-30,66.3,C,3/5,유동성 5.6(current_ratio 1.13) · 레버리지 18(debt_to_equity 0.75) · 이자감당 — · 지급능력 — · 현금창출 16.2(ocf_margin 0.16),3/5 항목으로 환산,,
 CCJ,,,,0/5,,"모델 비적용 — SEC companyfacts에 us-gaap 없음(40-F 제출사 · 있는 노드 dei·ifrs-full, collect-facts 2026-10-01 로그 확인) — 건전성 v2는 us-gaap 재무로만 계산하므로 산출하지 않음",,

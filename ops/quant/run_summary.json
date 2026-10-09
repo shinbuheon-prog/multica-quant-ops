@@ -1,7 +1,7 @@
 {
- "measured_on": "2026-10-02",
- "ok": 613,
- "ng": 15,
+ "measured_on": "2026-10-09",
+ "ok": 614,
+ "ng": 12,
  "died": 13,
  "ran": 77,
  "skipped": 29,
@@ -27,7 +27,7 @@
   "s4_view.py": 6,
   "s9n_clusters.py": 5,
   "s9o_ytd_reconcile.py": 9,
-  "build_ops.py": 53,
+  "build_ops.py": 52,
   "basket_build.py": 6,
   "s9f_valuation_signal.py": 86,
   "s9aj_judgment_scorecard.py": 22,
@@ -37,7 +37,7 @@
   "s9ai_nbim_esg.py": 3,
   "s9_sheet_export.py": 32,
   "s9an_signals.py": 3,
-  "s9ac_core_screen.py": 7,
+  "s9ac_core_screen.py": 6,
   "s9m_tag_stall.py": 3,
   "s9k_decision_boundary.py": 7,
   "s9s_doc_guard.py": 2,
@@ -52,10 +52,10 @@
   "s9af_deep_index.py": 12,
   "s9ah_deep_chart.py": 5,
   "s9ag_watchlist_deep.py": 6,
-  "reproducibility_test.py": 5,
   "rubric_sensitivity.py": 1,
+  "reproducibility_test.py": 6,
   "rubric_edge_test.py": 26,
-  "s9u_run_delta.py": 7
+  "s9u_run_delta.py": 9
  },
  "died_layers": [
   "extract_manifest.py",
@@ -78,8 +78,7 @@
   "s9s_doc_guard.py": 2,
   "s9ab_golden_questions.py": 2,
   "s9g_ticker_detail.py": 4,
-  "reproducibility_test.py": 3,
-  "s9u_run_delta.py": 2
+  "reproducibility_test.py": 2
  },
  "skipped_layers": [
   "duckdb_setup.py",
