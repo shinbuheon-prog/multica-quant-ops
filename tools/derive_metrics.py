@@ -330,6 +330,7 @@ def piotroski(d, asof, prev_asof):
 #   · LTD 태그가 'LongTermDebt'면 유동분까지 든 총액이다 → DEBT_CUR의 DebtCurrent·LongTermDebtCurrent는 더하지 않는다
 #     (ShortTermBorrowings는 별개 항목이라 더한다).
 #   · DEBT_CUR 태그가 'DebtCurrent'면 커머셜페이퍼를 품는다 → CP를 따로 더하지 않는다.
+NEW_DEBT_CONCEPTS = ('DEBT_CUR', 'CP', 'MKT', 'DA')   # 2026-10-09 수집에 추가된 항목 — 하나라도 태그가 있으면 이 종목은 재수집된 것
 LTD_TOTAL_TAG = 'LongTermDebt'
 DEBT_CUR_INCLUDES_CP = 'DebtCurrent'
 DEBT_CUR_OVERLAPS_LTD_TOTAL = ('DebtCurrent', 'LongTermDebtCurrent')
@@ -342,9 +343,10 @@ def net_debt_at(d, asof):
       차입금 조각이 하나도 안 보이는 회사는 「무차입」인지 「태그가 다른 것」인지 구분할 수 없어 비운다(0으로 채우지 않는다).
       운용리스 부채는 차입금에 넣지 않는다(제안서의 정의: 차입금 − 현금·단기투자)."""
     tags = d.get('tag', {})
-    if 'DA' not in tags:
-        # 단기차입·CP·단기투자는 감가상각(DA)과 같은 수집 때 처음 들어왔다. DA 태그가 한 행도 없으면 새 재료 수집 전의 facts다 —
+    if not any(c in tags for c in NEW_DEBT_CONCEPTS):
+        # 단기차입·CP·단기투자·감가상각(NEW_DEBT_CONCEPTS)은 같은 수집 때 처음 들어왔다. 넷 중 태그가 하나도 없으면 새 재료 수집 전의 facts다 —
         # 그 상태로 LTD−CASH만 계산하면 AAPL이 순현금 −62B가 아니라 순부채 +32B로 나온다(2026-10-09 실측). 부분 합을 값으로 내지 않는다.
+        # (감가상각 한 가지만 보면 DA 태그가 후보 밖인 회사(ABT·GOOGL·MSFT 등)의 순부채까지 막힌다 — 2026-10-09 정정)
         return None, '', '순부채: 새 재료(단기차입·CP·단기투자·감가상각) 미수집 — collect-facts 재실행 필요'
     ltd, cash = inst_at(d, 'LTD', asof), inst_at(d, 'CASH', asof)
     std, cp, mkt = inst_at(d, 'DEBT_CUR', asof), inst_at(d, 'CP', asof), inst_at(d, 'MKT', asof)

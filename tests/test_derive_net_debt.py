@@ -101,3 +101,12 @@ def test_facts_collected_before_new_concepts_give_blank_not_partial_sum():
     rows = [_row("ASSETS", "", END, 1), _row("LTD", "", END, 900, "LongTermDebtNoncurrent"), _row("CASH", "", END, 300)]
     nd, basis, why = dm.net_debt_at(dm.load(rows)["X"], END)
     assert (nd, basis) == (None, "") and "collect-facts 재실행" in why
+
+
+def test_company_with_unlisted_da_tag_still_gets_net_debt_when_other_new_concepts_collected():
+    # DA 태그가 후보 밖인 회사(감가상각 행 없음)도 단기투자가 수집됐으면 재수집된 종목이다 — 순부채는 낸다, EBITDA만 빈다
+    rows = [_row("ASSETS", "", END, 1), _row("LTD", "", END, 900, "LongTermDebtNoncurrent"),
+            _row("CASH", "", END, 300), _row("MKT", "", END, 100, "ShortTermInvestments")]
+    d = dm.load(rows)["X"]
+    assert dm.net_debt_at(d, END) == (500.0, "ND=LTD-CASH-MKT", "")
+    assert dm.ebitda_ttm(d, END)[0] is None
