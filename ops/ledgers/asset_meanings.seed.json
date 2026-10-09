@@ -7431,10 +7431,10 @@
    "경로": "tools/risk_metrics.py",
    "파일": "risk_metrics.py",
    "블록": "H",
-   "의미": "종목 단위 리스크 열 계산(R-1) — prices_long_history.csv의 adj_close만 읽어 종목별 vol60·vol120(일간 단순수익률 표본표준편차×√252, %) · dd52w(최근 252개 고점 대비, candidates.py dd52와 같은 식) · mdd(전체 기간 최대낙폭) · beta(벤치마크 SPY·1306·069500과 공통 날짜 최근 252개, 최소 120개)를 ops/quant/risk_metrics.csv로 쓰고, --sheet를 주면 sheet_export_generated.csv 맨 뒤에 변동성60%·변동성120%·베타·52주낙폭%·최대낙폭%·리스크기준일·리스크메모 열을 붙인다(기존 열 순서·BOM·CRLF 유지, 다시 돌려도 같음). 시장은 수집 목록(ops/tickers*.txt) 접미사로 정한다. run-pipeline.yml 「레포에 커밋」 단계가 부른다",
-   "아닌것": "점수·등급·매매 신호가 아니다. 보유·평단·평가금액·비중을 읽거나 쓰지 않는다. 벤치마크 수집기를 추가하지 않는다 — 이력에 없으면 베타를 비우고 note에 「벤치마크 없음」. 관측 < 120이면 값을 비운다(0으로 채우지 않음)",
+   "의미": "종목 단위 리스크 열 계산(R-1) — prices_long_history.csv의 adj_close만 읽어 종목별 vol60·vol120(일간 단순수익률 표본표준편차×√252, %) · dd52w(최근 252개 고점 대비, candidates.py dd52와 같은 식) · mdd(전체 기간 최대낙폭) · beta(ops/benchmarks.txt의 시장별 벤치마크 SPY·1306·069500과 공통 날짜 최근 252개, 최소 120개)를 ops/quant/risk_metrics.csv로 쓰고, --sheet를 주면 sheet_export_generated.csv 맨 뒤에 변동성60%·변동성120%·베타·52주낙폭%·최대낙폭%·리스크기준일·리스크메모 열을 붙인다(기존 열 순서·BOM·CRLF 유지, 다시 돌려도 같음). 시장은 수집 목록(ops/tickers*.txt) 접미사로 정하고 벤치마크 자신은 행을 만들지 않는다. run-pipeline.yml 「레포에 커밋」 단계가 부른다",
+   "아닌것": "점수·등급·매매 신호가 아니다. 보유·평단·평가금액·비중을 읽거나 쓰지 않는다. 벤치마크 이력은 backfill_prices.py가 ops/benchmarks.txt로 쌓는다 — 이력에 없으면 베타를 비우고 note에 「벤치마크 없음」. 관측 < 120이면 값을 비운다(0으로 채우지 않음)",
    "소유자": "세션",
-   "근거": "tools/risk_metrics.py 머리 docstring · docs/운영_마스터플랜_20261008.md §5 R-1",
+   "근거": "tools/risk_metrics.py 머리 docstring · docs/운영_마스터플랜_20261008.md §5 R-1 · ops/benchmarks.txt",
    "적은날": "2026-10-09",
    "적은이": "세션"
   },
@@ -7577,6 +7577,39 @@
    "근거": "tools/collect_headlines.py 머리 docstring + collect-headlines.yml 머리 주석",
    "블록": "H",
    "소유자": "파이프라인",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/benchmarks.txt",
+   "파일": "benchmarks.txt",
+   "블록": "H",
+   "의미": "벤치마크 전용 목록(베타 기준 시장지수 ETF 3종) — 한 줄 = 야후 심볼 | 시장 | 용도: SPY(US) · 1306.T(JP, TOPIX 연동) · 069500.KS(KR, KODEX 200). tools/backfill_prices.py(--benchmarks-file)가 장기 시세 백필·주간 증분 때 종목 목록 뒤에 덧붙여 받아 prices_long_history.csv에 쌓고, tools/risk_metrics.py가 시장별 베타 기준으로 읽는다",
+   "아닌것": "종목 목록이 아니다 — ops/tickers*.txt에 섞지 않고 add_ticker.py(CIK·섹터 필수)를 타지 않는다. universe·채점·시트 지표 CSV·투자대기·웹 종목 표에는 들어가지 않는다(tests/test_benchmarks.py가 0행을 못 박는다). 홍콩·중국은 대응 벤치마크가 없다",
+   "소유자": "세션",
+   "근거": "ops/benchmarks.txt 머리 주석 · 오너 승인 2026-10-09(벤치마크 3종을 관심종목이 아닌 전용 목록으로)",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/benchmarks.py",
+   "파일": "benchmarks.py",
+   "블록": "H",
+   "의미": "벤치마크 전용 목록(ops/benchmarks.txt) 읽기 모듈 — 「심볼 | 시장 | 용도」 3열을 Benchmark(symbol·market·purpose·key)로 읽고 by_market()으로 {시장: 이력 키}를 낸다. 형식 오류(열 부족·모르는 시장·시장당 둘)는 ValueError. backfill_prices.py · risk_metrics.py · check_constraints_ledger.py가 import한다",
+   "아닌것": "수집기도 계산기도 아니다 — 네트워크를 타지 않고 표준 라이브러리만 쓴다. 종목 목록(ops/tickers*.txt)은 읽지 않는다",
+   "소유자": "세션",
+   "근거": "tools/benchmarks.py docstring · tests/test_benchmarks.py",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_benchmarks.py",
+   "파일": "test_benchmarks.py",
+   "블록": "H",
+   "의미": "벤치마크 전용 목록의 계약 시험 — 목록 형식과 3종, 키가 backfill_prices.row_key와 같음, 합성 다운로더로 --benchmarks-file/--benchmarks-only 수집(야후 없이), risk_metrics의 시장별 벤치마크 연결(홍콩·중국은 벤치마크 없음)과 벤치마크 자신의 행 없음, universe·채점·시트 지표·투자대기·관심종목 대장·수집 목록에 벤치마크 티커 0행",
+   "아닌것": "야후 실접속 시험이 아니다 — 실제 채움은 머지 후 Backfill long price history(mode=benchmarks) 수동 실행으로 확인한다",
+   "소유자": "세션",
+   "근거": "tests/test_benchmarks.py docstring",
    "적은날": "2026-10-09",
    "적은이": "세션"
   }

@@ -201,8 +201,9 @@ def test_repo_risk_metrics_matches_recompute():
     P = rm.load_prices(REPO / "ops/prices/prices_long_history.csv")
     markets = rm.load_markets(sorted((REPO / "ops").glob("tickers*.txt")))
     saved = {r["ticker"]: r for r in _csv("ops/quant/risk_metrics.csv")}
-    assert set(P) <= set(saved)
-    for t in P:
+    bench = set(rm.load_benchmarks().values())      # 벤치마크 전용 목록의 이력은 계산 대상이 아니다(행 없음)
+    assert set(P) - bench <= set(saved) and not (bench & set(saved))
+    for t in set(P) - bench:
         assert rm.metrics(t, P[t], P, markets) == saved[t], t
 
 
