@@ -63,7 +63,8 @@ Y_MIN, Y_MAX = 350, 380         # 연간으로 볼 기간 길이(일)
 COLS = ['ticker', 'asof', 'current_ratio', 'debt_to_equity', 'interest_coverage',
         'ocf_margin', 'ocf_to_ni',   # 2026-09-26 건전성 v2 「현금창출」 재료 — OCF TTM ÷ 매출 TTM · OCF TTM ÷ 순이익 TTM
         'altman_z', 'altman_z_note', 'piotroski_f', 'piotroski_scaled',
-        'piotroski_detail', 'note', 'ttm_basis']
+        'piotroski_detail', 'note', 'ttm_basis',
+        'net_debt', 'ebitda_ttm', 'net_debt_to_ebitda']   # 2026-10-09 건전성 v2.1 「레버리지」 재료 — 순부채(시점) · EBITDA TTM(영업이익+감가상각) · 둘의 비
 
 # ★ Piotroski 환산 — 2026-09-19 사람이 정함: **잰 것만으로 비례 환산한다**
 #   9개 중 일부를 못 재는 종목이 있다. 못 잰 걸 0점으로 세면 「나쁜 회사」와 「모르는 회사」가
@@ -123,6 +124,7 @@ def load(rows):
       같은 자리에 값이 여러 개면 **가장 먼저 접수된 것**을 쓴다.
     """
     best = {}
+    tags = {}
     for r in rows:
         if not (r.get('filed') or '').strip():
             continue                        # 접수일 없음 — 시점 기준 층이 볼 수 없는 값
@@ -133,13 +135,17 @@ def load(rows):
         prev = best.get(key)
         if prev is None or (r['filed'], r['accn']) < prev[0]:
             best[key] = ((r['filed'], r['accn']), v)
+        if r.get('tag'):
+            tags[(r['ticker'], r['concept'])] = r['tag']   # 수집기가 항목당 태그 하나만 남긴다 — 순부채가 태그 의미를 본다
 
-    D = defaultdict(lambda: {'inst': {}, 'dur': {}})
+    D = defaultdict(lambda: {'inst': {}, 'dur': {}, 'tag': {}})
     for (t, con, st, en), (_, v) in best.items():
         if st:
             D[t]['dur'][(con, st, en)] = v
         else:
             D[t]['inst'][(con, en)] = v
+    for (t, con), tg in tags.items():
+        D[t]['tag'][con] = tg
     return D
 
 
@@ -319,7 +325,74 @@ def piotroski(d, asof, prev_asof):
     return (sum(1 for v in scored if v) if scored else None), len(scored), detail
 
 
-TTM_BASIS_CONCEPTS = ('REV', 'OCF', 'NI', 'OI', 'INT')
+# ═══════════════════════════════════════════════ 순부채 · EBITDA (건전성 v2.1 레버리지, 2026-10-09)
+# 태그 의미가 겹치는 곳을 이름으로 피한다 — 이중 합산이 순부채를 부풀리는 쪽이라 조용히 틀린다.
+#   · LTD 태그가 'LongTermDebt'면 유동분까지 든 총액이다 → DEBT_CUR의 DebtCurrent·LongTermDebtCurrent는 더하지 않는다
+#     (ShortTermBorrowings는 별개 항목이라 더한다).
+#   · DEBT_CUR 태그가 'DebtCurrent'면 커머셜페이퍼를 품는다 → CP를 따로 더하지 않는다.
+LTD_TOTAL_TAG = 'LongTermDebt'
+DEBT_CUR_INCLUDES_CP = 'DebtCurrent'
+DEBT_CUR_OVERLAPS_LTD_TOTAL = ('DebtCurrent', 'LongTermDebtCurrent')
+
+
+def net_debt_at(d, asof):
+    """asof 시점 순부채 = 차입금 − 현금 − 단기투자 → (값, 근거, 사유). 못 만들면 (None, '', 사유).
+
+    ★ 필수 재료: 장기차입금(LTD)과 현금(CASH). 단기차입·CP·단기투자는 **있는 것만** 더하고 뺀다 — 근거(ND=…)에 쓰인 조각이 그대로 남는다.
+      차입금 조각이 하나도 안 보이는 회사는 「무차입」인지 「태그가 다른 것」인지 구분할 수 없어 비운다(0으로 채우지 않는다).
+      운용리스 부채는 차입금에 넣지 않는다(제안서의 정의: 차입금 − 현금·단기투자)."""
+    tags = d.get('tag', {})
+    if 'DA' not in tags:
+        # 단기차입·CP·단기투자는 감가상각(DA)과 같은 수집 때 처음 들어왔다. DA 태그가 한 행도 없으면 새 재료 수집 전의 facts다 —
+        # 그 상태로 LTD−CASH만 계산하면 AAPL이 순현금 −62B가 아니라 순부채 +32B로 나온다(2026-10-09 실측). 부분 합을 값으로 내지 않는다.
+        return None, '', '순부채: 새 재료(단기차입·CP·단기투자·감가상각) 미수집 — collect-facts 재실행 필요'
+    ltd, cash = inst_at(d, 'LTD', asof), inst_at(d, 'CASH', asof)
+    std, cp, mkt = inst_at(d, 'DEBT_CUR', asof), inst_at(d, 'CP', asof), inst_at(d, 'MKT', asof)
+    if cash is None:
+        return None, '', '순부채: 현금 없음'
+    if ltd is None:
+        return None, '', '순부채: 장기차입금 태그 없음(무차입인지 구분 불가)'
+    used, debt = ['LTD'], ltd
+    std_tag = tags.get('DEBT_CUR', '')
+    std_added = False
+    if std is not None and not (tags.get('LTD') == LTD_TOTAL_TAG and std_tag in DEBT_CUR_OVERLAPS_LTD_TOTAL):
+        debt += std
+        used.append('STD')
+        std_added = True
+    if cp is not None and not (std_added and std_tag == DEBT_CUR_INCLUDES_CP):
+        debt += cp
+        used.append('CP')
+    net = debt - cash - (mkt or 0)
+    return net, 'ND=' + '+'.join(used) + '-CASH' + ('-MKT' if mkt is not None else ''), ''
+
+
+def ebitda_ttm(d, asof):
+    """EBITDA TTM = 영업이익 TTM + 감가상각 TTM → (값, 사유). EBIT를 영업이익으로 대신하는 것은 Altman Z와 같다."""
+    oi, da = ttm(d, 'OI', asof), ttm(d, 'DA', asof)
+    if oi is None or da is None:
+        return None, 'EBITDA: ' + ('영업이익' if oi is None else '감가상각') + ' TTM 없음'
+    return oi + da, ''
+
+
+def net_debt_to_ebitda_series(d, limit=8):
+    """킬 판정용 분기말별 [(기간말, 순부채/EBITDA TTM, False)] 최신순.
+
+    연간 폴백(낡은 값)·EBITDA ≤ 0인 시점은 건너뛴다 — 킬 판정에 낡은 값이나 의미 없는 비를 쓰지 않는다."""
+    ends = sorted({k[1] for k in d['inst'] if k[0] == 'ASSETS'}, reverse=True)[:limit]
+    out = []
+    for en in ends:
+        nd, _b, _w = net_debt_at(d, en)
+        if nd is None:
+            continue
+        if any(ttm_ex(d, c, en)[1] in (TTM_BASIS_FY_FALLBACK, TTM_BASIS_NONE) for c in ('OI', 'DA')):
+            continue
+        eb, _w = ebitda_ttm(d, en)
+        if eb is not None and eb > 0:
+            out.append((en, nd / eb, False))
+    return out
+
+
+TTM_BASIS_CONCEPTS = ('REV', 'OCF', 'NI', 'OI', 'INT', 'DA')
 
 
 def ttm_basis_text(d, asof):
@@ -355,6 +428,11 @@ def derive(D, mcaps=None):
         ocf_ni = div(ocf, ni) if (ni is not None and ni > 0) else None
         pf, pn, pdet = (piotroski(d, asof, prev) if prev else (None, 0, {}))
         basis = ttm_basis_text(d, asof)
+        nd, nd_basis, nd_why = net_debt_at(d, asof)
+        eb, eb_why = ebitda_ttm(d, asof)
+        nd_eb = div(nd, eb) if (nd is not None and eb is not None and eb > 0) else None   # EBITDA ≤ 0이면 비는 뜻이 없다(음수 나누기 금지) — 점수 처리는 health_score가 한다
+        if nd_basis:
+            basis += ' ' + nd_basis
 
         # 비례 환산 (위 설명 참고). 원시 n/m은 그대로 두고 옆 칸에 적는다.
         scaled = (round(pf / pn * PIOTROSKI_ITEMS, 1)
@@ -369,6 +447,9 @@ def derive(D, mcaps=None):
         if ic is None: why.append('이자보상: 영업이익·이자비용 없음')
         if ocf_m is None: why.append('현금창출: 영업현금흐름·매출 없음' if (ocf is None or rev is None) else '현금창출: 매출이 0 이하')
         if pf is None: why.append('Piotroski: 전년 시점 없음' if not prev else 'Piotroski: 재료 없음')
+        if nd_why: why.append(nd_why)
+        if eb_why: why.append(eb_why)
+        if eb is not None and eb <= 0: why.append('순부채/EBITDA: EBITDA가 0 이하')
         out.append({
             'ticker': t, 'asof': asof,
             'current_ratio': '' if cr is None else f'{cr:.4f}',
@@ -383,6 +464,9 @@ def derive(D, mcaps=None):
             'piotroski_detail': ' '.join(f'{k}={v}' for k, v in sorted(pdet.items())),
             'note': ' · '.join(why),
             'ttm_basis': basis,
+            'net_debt': '' if nd is None else f'{nd:.0f}',
+            'ebitda_ttm': '' if eb is None else f'{eb:.0f}',
+            'net_debt_to_ebitda': '' if nd_eb is None else f'{nd_eb:.4f}',
         })
     return out
 
