@@ -291,3 +291,79 @@ def test_GAS_v524_runAll은_v522_단계를_그대로_두고_한_줄만_더한다
     assert [s for s in new if "refreshDecisionJournalAi_" not in s] == old
     i = next(n for n, s in enumerate(new) if "refreshDecisionJournalAi_" in s)
     assert "refreshDecisionInbox_" in new[i - 1]
+
+
+# ── B-4 프리모템 (2026-10-09) ───────────────────────────────────────────────────
+RULE_GOOD = ["2026-10-08", "session", "AAA", "규칙", "문턱을 정한다", "ops/ledgers/x.csv"]
+PM_GOOD = ["2026-10-08", "session", "규칙", "문턱을 정한다",
+           "근거가 하나뿐이다 — ops/ledgers/x.csv", "표본이 짧다 — ops/ledgers/x.csv", "정의가 갈린다 — docs/ARCHITECTURE.md",
+           "2026-11-05"]
+PM_NAME = "decision_premortem_20261009.csv"
+
+
+def _pm(root: Path, rows: list[list[str]], **kw) -> Path:
+    return _w(root, rows, name=PM_NAME, header=kw.pop("header", di.PREMORTEM_HEADER), **kw)
+
+
+def test_프리모템_바른_파일은_통과한다(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    _w(root, [RULE_GOOD])
+    assert di.check_premortem_file(_pm(root, [PM_GOOD]), root) == []
+
+
+def test_프리모템_나쁜_행을_막는다(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    _w(root, [RULE_GOOD, GOOD])
+    long = "가" * 110 + " — ops/ledgers/x.csv"          # 120자 초과
+    exact = "가" * (di.PREMORTEM_REASON_MAX - len(" ops/x.csv")) + " ops/x.csv"
+    assert len(exact) == di.PREMORTEM_REASON_MAX
+    assert di.check_premortem_file(_pm(root, [PM_GOOD[:4] + [exact] + PM_GOOD[5:]]), root) == []   # 120자는 통과
+    bad = {
+        "제안에 없는 행": PM_GOOD[:3] + ["없는 제안"] + PM_GOOD[4:],
+        "이유 빈칸": PM_GOOD[:4] + [""] + PM_GOOD[5:],
+        "120자 초과": PM_GOOD[:4] + [long] + PM_GOOD[5:],
+        "근거 경로 없음": PM_GOOD[:4] + ["경로 없는 문장이다"] + PM_GOOD[5:],
+        "이유 두 줄": PM_GOOD[:4] + ["두\n줄 ops/x.csv"] + PM_GOOD[5:],
+        "이유 중복": PM_GOOD[:4] + [PM_GOOD[5]] + PM_GOOD[5:],
+        "확인일 형식": PM_GOOD[:7] + ["11/05"],
+        "확인일이 제안일보다 앞": PM_GOOD[:7] + ["2026-10-01"],
+        "확인요청은 대상 아님": ["2026-10-08", "session", "확인요청", "이름이 맞는지 확인"] + PM_GOOD[4:],
+    }
+    for why, row in bad.items():
+        assert di.check_premortem_file(_pm(root, [row]), root), why
+    assert di.check_premortem_file(_pm(root, [PM_GOOD, PM_GOOD]), root)          # 같은 행 두 번
+    assert di.check_premortem_file(_pm(root, [PM_GOOD], header=di.PREMORTEM_HEADER[:7]), root)   # 머리글 다름
+    assert di.check_premortem_file(_pm(root, [PM_GOOD], bom=False), root)
+    assert di.check_premortem_file(_pm(root, [PM_GOOD], nl="\r\n"), root)
+    assert di.check_premortem_file(_w(root, [PM_GOOD], name="premortem.csv", header=di.PREMORTEM_HEADER), root)
+
+
+def test_프리모템_열쇠_열은_제안_파일과_같다() -> None:
+    assert di.PREMORTEM_HEADER[:4] == ["proposed_on", "source", "kind", "proposal"]
+    assert di.PREMORTEM_KINDS == ("편입", "규칙")
+
+
+def test_레포의_프리모템_파일이_모두_통과한다() -> None:
+    files = di.premortem_files()
+    assert files, "ops/ledgers/decision_premortem_*.csv 가 하나는 있다"
+    for f in files:
+        assert di.check_premortem_file(f) == [], f.name
+
+
+def test_레포의_규칙_행은_모두_프리모템이_있다() -> None:
+    # 2026-10-09 첫 파일이 낸 시점의 규칙 행 3개 — 새 편입·규칙 제안은 프리모템 없이 들어오지 않게 여기서 센다
+    pm = {di.row_key(r) for f in di.premortem_files() for r in di._read(f)[1]}
+    for f in di.proposed_files():
+        for r in di._read(f)[1]:
+            if r["kind"] in di.PREMORTEM_KINDS and r["proposed_on"] <= "2026-10-09":
+                assert di.row_key(r) in pm, f"{f.name}: 프리모템 없음 — {r['proposal'][:40]}"
+
+
+def test_CLI_check_premortem_종료코드(tmp_path: Path, monkeypatch) -> None:
+    root = _root(tmp_path)
+    _w(root, [RULE_GOOD])
+    ok = _pm(root, [PM_GOOD])
+    monkeypatch.setattr(di, "REPO", root)
+    assert di.main(["--check-premortem", str(ok)]) == 0
+    bad = _pm(root, [PM_GOOD[:4] + [""] + PM_GOOD[5:]])
+    assert di.main(["--check-premortem", str(bad)]) == 1
