@@ -74,8 +74,13 @@ def load_facts(rows):
     return D
 
 
-def q_series(d, concept):
-    """→ [(end, val, derived)] 최신순. 10-K의 Q4는 연간−3분기로 만든다."""
+def q_series(d, concept, ytd=True):
+    """→ [(end, val, derived)] 최신순. 10-K의 Q4는 연간−3분기로 만든다.
+
+    ★ 2026-10-09: 현금흐름표(OCF·CAPEX)는 10-Q에 3개월 단독 값이 없고 누계(YTD: 89·180·272일)만 있다. 연간−3분기로는 Q4가 안 만들어져
+      1분기(=YTD 89일)만 남았다(GOOGL이 3월 분기만 보인 까닭). 그래서 3개월 값이 없는 분기는 「누계 − 같은 시작일의 직전 분기말 누계」로 채운다.
+      원문에 있는 3개월 값·연간−3분기 값이 있으면 그것이 먼저다(이 규칙은 빈 분기만 채운다). 만든 값은 derived=True.
+      ytd=False면 이 차감을 끈다(결측 조사 tools/quarterly_gaps.py가 「고치기 전」을 재는 데 쓴다)."""
     qs = {en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}
     ys = [(st, en, v) for (c, st, en), v in d['dur'].items() if c == concept and Y_MIN <= days(st, en) <= Y_MAX]
     out = {en: (v, False) for en, v in qs.items()}
@@ -85,6 +90,14 @@ def q_series(d, concept):
         prior = [q for q in qs if st < q < en]          # 연간 창 안의 분기말들
         if len(prior) == 3:
             out[en] = (v - sum(qs[q] for q in prior), True)
+    cum = [(st, en, v) for (c, st, en), v in d['dur'].items() if ytd and c == concept and Q_MAX < days(st, en) <= Y_MAX]
+    for st, en, v in cum:
+        if en in out:
+            continue
+        prev = [(p_en, pv) for (c, p_st, p_en), pv in d['dur'].items()
+                if c == concept and abs(days(p_st, st)) <= 5 and Q_MIN <= days(p_en, en) <= Q_MAX and p_en > p_st]
+        if prev:
+            out[en] = (v - min(prev, key=lambda x: abs(days(x[0], en) - 91))[1], True)
     return sorted(((en, v, dv) for en, (v, dv) in out.items()), reverse=True)
 
 
