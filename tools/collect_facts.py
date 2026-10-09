@@ -118,6 +118,13 @@ CONCEPTS = {
     'DA':    ['DepreciationDepletionAndAmortization',
               'DepreciationAndAmortization',
               'DepreciationAmortizationAndAccretionNet'],           # 감가상각(현금흐름표 · YTD 누계로 오므로 TTM은 ttm_ex가 만든다)
+    # ★ 2026-10-09 추가 — 킬 지표 dio_q(재고일수 = 재고 ÷ 분기 매출원가 × 91)의 재료. 태그는 후보일 뿐이다 —
+    #   이 세션은 SEC에 못 닿아(프록시 403) 실제 회사 문서로 걸리는지 아직 못 봤다. collect-facts full 로 받은 뒤
+    #   probe/후보 진단으로 확인한다. 안 걸리는 종목은 dio_q가 「판정불가 — 재료 없음」으로 남는다(0으로 안 채운다).
+    'INV':   ['InventoryNet'],                      # 재고자산(시점)
+    'COGS':  ['CostOfGoodsAndServicesSold',
+              'CostOfRevenue',
+              'CostOfGoodsSold'],                   # 매출원가(기간 · 분기 값, 10-K Q4는 kill_check가 연간−3분기로 만든다)
 }
 HEADER = ['ticker', 'concept', 'tag', 'unit', 'start', 'end', 'val',
           'accn', 'form', 'filed', 'fy', 'fp']

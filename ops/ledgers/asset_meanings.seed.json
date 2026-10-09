@@ -7634,6 +7634,17 @@
    "근거": "tests/test_benchmarks.py docstring",
    "적은날": "2026-10-09",
    "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_kill_metrics.py",
+   "파일": "test_kill_metrics.py",
+   "블록": "H",
+   "의미": "tools/kill_check.py 새 킬 지표 4종 시험 — op_margin_q_chg(직전 분기 대비 영업이익률 차이 · 빠진 분기는 이어 붙이지 않음) · fcf_yoy_q((v−전년)÷|전년| · 전년이 음수여도 방향이 맞음) · dio_q(재고÷분기 매출원가×91 · 10-K Q4 파생 표시) · cash_runway_q(현금÷(−분기 FCF)×3 · FCF≥0이면 빈칸=해당 없음, 옛 소진 분기로 지금을 판정하지 않음) — 합성 분기 시계열 손계산 대조 · 재료 없으면 판정불가 · 「n분기 연속」은 이웃한 분기만 센다",
+   "아닌것": "실제 facts.csv 값을 단언하지 않는다(INV·COGS는 collect-facts full 전엔 들어오지 않는다). 규칙 임계값은 kill_rules.json(사람 소유)의 몫",
+   "소유자": "세션",
+   "근거": "tests/test_kill_metrics.py docstring · tools/kill_check.py dio_series·cash_runway_series docstring",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"
