@@ -54,8 +54,10 @@ MANUAL_LIMIT_MIN = 30
 # 결정함(W2-2 · 2026-10-08). 시트 「결정함」 탭이 Drive로 내보낸 것을 세션이 06에 받고, backup-ledgers가 레포 사본으로 가져온다.
 # 머리글 · 어휘는 tools/decision_inbox.py와 같다(시험이 둘을 맞춰 본다). 사람이 decision을 고르고 decided_on이 찍힌 행만 센다.
 INBOX_LOG = "decision_inbox.csv"
-INBOX_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path",
-                "decision", "decided_on", "note"]
+INBOX_HEADER_V1 = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path",
+                   "decision", "decided_on", "note"]
+# v2(R-4 결정 저널) — confidence · expected 열이 뒤에 붙는다. 이 관문은 두 열을 읽지도 세지도 않는다(옛 9열도 계속 읽는다).
+INBOX_HEADER = INBOX_HEADER_V1 + ["confidence", "expected"]
 INBOX_DECISIONS = ("승인", "기각", "보류")
 INBOX_WINDOW_DAYS = 7
 LOCAL_TZ = ZoneInfo("Asia/Seoul")
@@ -141,7 +143,7 @@ def inbox_week(path: Path, today: date) -> dict | None:
     try:
         with path.open(encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
-            if [h.strip() for h in (reader.fieldnames or [])] != INBOX_HEADER:
+            if [h.strip() for h in (reader.fieldnames or [])] not in (INBOX_HEADER, INBOX_HEADER_V1):
                 return None
             rows = list(reader)
     except (OSError, ValueError):

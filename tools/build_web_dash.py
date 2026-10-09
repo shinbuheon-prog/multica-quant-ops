@@ -1287,7 +1287,8 @@ ROUTINE_COLS = ["이름", "주기", "마지막_실행", "경과일", "다음_예
 # 결정함 결과(W2-2 · 2026-10-08) — 시트 「결정함」 탭이 Drive로 내보낸 것의 레포 사본. **결과만** 보인다(입력 폼 없음 · 설계 §4).
 # 선택 입력이다 — 없거나 머리글이 다르면 그 절이 「아직 없음」이고 빌드는 성공한다.
 INBOX_PATH = "ops/ledgers/decision_inbox.csv"
-INBOX_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path", "decision", "decided_on", "note"]
+INBOX_HEADER_V1 = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path", "decision", "decided_on", "note"]
+INBOX_HEADER = INBOX_HEADER_V1 + ["confidence", "expected"]   # v2(R-4) — 새 두 열은 표시하지 않는다(옛 9열도 읽는다)
 INBOX_DECISIONS = ("승인", "기각", "보류")
 INBOX_KEYS = {"승인": "approved", "기각": "rejected", "보류": "deferred"}   # 측정값 열쇠는 영문 · 「held」는 퍼널 보유 단계 전용이라 쓰지 않는다
 INBOX_SHOW = 10
@@ -1295,7 +1296,7 @@ INBOX_COLS = ["decided_on", "decision", "ticker", "kind", "proposal", "note"]
 
 
 def load_inbox(root: Path) -> list[dict] | None:
-    """결정함 사본 — 없거나 · 못 읽거나 · 머리글이 INBOX_HEADER가 아니면 None(그 절은 「아직 없음」)."""
+    """결정함 사본 — 없거나 · 못 읽거나 · 머리글이 INBOX_HEADER(v2)도 INBOX_HEADER_V1(옛 9열)도 아니면 None(그 절은 「아직 없음」)."""
     p = root / INBOX_PATH
     rows = _soft_csv(p)
     if rows is None:
@@ -1304,7 +1305,7 @@ def load_inbox(root: Path) -> list[dict] | None:
         head = next(csv.reader(io.StringIO(p.read_bytes().decode("utf-8-sig"))), [])
     except UnicodeDecodeError:
         return None
-    return rows if [h.strip() for h in head] == INBOX_HEADER else None
+    return rows if [h.strip() for h in head] in (INBOX_HEADER, INBOX_HEADER_V1) else None
 
 
 def inbox_measures(rows: list[dict] | None) -> dict[str, int]:

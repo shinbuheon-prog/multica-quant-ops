@@ -212,7 +212,7 @@ def test_레포의_양식_파일은_헤더가_도구와_같고_BOM_LF다() -> No
 
 # ── 결정함 관문 (W2-2 · 2026-10-08) ─────────────────────────────────────────
 def _inbox(root: Path, rows: list[list[str]], header: list[str] | None = None) -> None:
-    lines = [",".join(header or rg.INBOX_HEADER)] + [",".join(r) for r in rows]
+    lines = [",".join(header or rg.INBOX_HEADER_V1)] + [",".join(r) for r in rows]
     (root / "ops" / "ledgers" / rg.INBOX_LOG).write_text("\ufeff" + "\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -225,8 +225,15 @@ def test_결정함_사본이_없거나_헤더만_있거나_헤더가_다르면_�
     assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
     _inbox(root, [])
     assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
-    _inbox(root, [_P + ["승인", "2026-10-08", ""]], header=rg.INBOX_HEADER[:-1] + ["메모"])
+    _inbox(root, [_P + ["승인", "2026-10-08", ""]], header=rg.INBOX_HEADER_V1[:-1] + ["메모"])
     assert _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"].verdict == rg.UNMEASURED
+
+
+def test_결정함_v2_열이_있어도_같은_수를_센다(tmp_path: Path) -> None:
+    root = _ok_root(tmp_path)
+    _inbox(root, [_P + ["승인", "2026-10-08", "", "4", "마진 개선"], _P + ["", "", "", "", ""]], header=rg.INBOX_HEADER)
+    g = _by_key(rg.judge(rg.measure(root, _TODAY)))["inbox"]
+    assert g.verdict == rg.PASS and g.value == "1행" and "대기 1" in g.note
 
 
 def test_결정함_최근_7일에_처리한_행이_있으면_통과_없으면_미달이다(tmp_path: Path) -> None:
