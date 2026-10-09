@@ -41,6 +41,7 @@ import datetime as dt
 import gzip
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -192,6 +193,35 @@ def ifrs_diag_lines(doc):
                 + ','.join(f'{u}={n}' for u, n in sorted(units.items())) + ' · '
                 + '/'.join(f'{k}{spans[k]}' for k in ('inst', 'Y', 'Q', 'etc') if k in spans) + ' · '
                 + ','.join(f'{f}:{n}' for f, n in sorted(forms.items())) + f' · 최근 {last or "-"}')
+    return lines
+
+
+def probe_tag_lines(doc, pattern):
+    """us-gaap 태그 중 이름이 정규식(대소문자 무시)에 맞는 것을 태그별 한 줄로 요약한다 — 진단 전용.
+
+    ★ 2026-10-09: ABT·GOOGL·MSFT 등이 CONCEPTS의 DA 후보(감가상각)에 한 행도 안 걸려 EBITDA가 비었다.
+      실제로 어떤 태그를 쓰는지는 SEC에서만 보인다 — 후보를 추측으로 늘리지 않으려고 먼저 **본다**.
+      행을 만들지 않고 값도 싣지 않는다(출력 파일 불변). 형식은 ifrs_diag_lines와 같다.
+      CONCEPTS 후보에 이미 든 태그는 끝에 「[후보 ○○]」로 표시한다."""
+    rx = re.compile(pattern, re.IGNORECASE)
+    known = {t: c for c, tags in CONCEPTS.items() for t in tags}
+    tags = ((doc.get('facts') or {}).get('us-gaap') or {})
+    lines = []
+    for tag in sorted(t for t in tags if rx.search(t)):
+        units, forms, spans, last = {}, {}, {}, ''
+        for unit, items in (tags[tag].get('units') or {}).items():
+            for it in items:
+                units[unit] = units.get(unit, 0) + 1
+                f = it.get('form', '') or '-'
+                forms[f] = forms.get(f, 0) + 1
+                k = _span(it)
+                spans[k] = spans.get(k, 0) + 1
+                last = max(last, it.get('end', '') or '')
+        lines.append(
+            f'        {tag}  ' + ','.join(f'{u}={n}' for u, n in sorted(units.items())) + ' · '
+            + '/'.join(f'{k}{spans[k]}' for k in ('inst', 'Y', 'Q', 'etc') if k in spans) + ' · '
+            + ','.join(f'{f}:{n}' for f, n in sorted(forms.items())) + f' · 최근 {last or "-"}'
+            + (f' [후보 {known[tag]}]' if tag in known else ''))
     return lines
 
 
@@ -747,6 +777,15 @@ def _self_test():
             m, w = load_predecessors(repo_map, load_universe(os.path.join(REPO, UNIVERSE)))
             chk('레포 매핑 파일: CRLF · 경고 없음 · XOM이 들어 있다',
                 (raw.count(b'\n') == raw.count(b'\r\n') > 0, w, 'XOM' in m), (True, [], True))
+    pdoc = {'facts': {'us-gaap': {
+        'DepreciationDepletionAndAmortization': {'units': {'USD': [{'start': '2025-01-01', 'end': '2025-12-31', 'val': 1, 'form': '10-K'}]}},
+        'DepreciationAmortizationAndOther': {'units': {'USD': [{'start': '2025-01-01', 'end': '2025-12-31', 'val': 2, 'form': '10-K'},
+                                                               {'start': '2026-01-01', 'end': '2026-03-31', 'val': 1, 'form': '10-Q'}]}},
+        'Assets': {'units': {'USD': [{'end': '2025-12-31', 'val': 9, 'form': '10-K'}]}}}}}
+    pl = probe_tag_lines(pdoc, 'deprec')
+    chk('태그 진단: 이름이 맞는 us-gaap 태그만 (대소문자 무시)', len(pl), 2)
+    chk('태그 진단: 후보에 든 태그는 항목 이름을 단다', '[후보 DA]' in pl[1] and '[후보' not in pl[0], True)
+    chk('태그 진단: 기간 종류·양식·최근 기간말을 보인다', 'Y1/Q1' in pl[0] and '10-Q:1' in pl[0] and '최근 2026-03-31' in pl[0], True)
     print(f'\n  OK {ok} · NG {ng}')
     return 1 if ng else 0
 
@@ -766,6 +805,7 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, default=0, help='앞에서 N종목만 (연기 시험용)')
     ap.add_argument('--only', default='', help='이 종목만 (쉼표로 여러 개). 파일을 쓰지 않는다')
     ap.add_argument('--dry-run', action='store_true', help='파일을 쓰지 않는다')
+    ap.add_argument('--probe-tags', default='', help='--only와 함께 — us-gaap 태그 이름이 이 정규식에 맞는 것을 보여 준다(진단 전용 · 파일 안 씀)')
     ap.add_argument('--universe', default=UNIVERSE)
     ap.add_argument('--predecessors', default=PREDECESSORS)
     ap.add_argument('--out', default=OUT_CSV)
@@ -784,6 +824,9 @@ def main(argv=None):
     for w in warns:
         print(f'  ⚠ {w}')
     pairs = all_pairs
+    if a.probe_tags and not a.only:
+        print('--probe-tags는 --only와 함께 쓴다 (전 종목 진단은 로그가 너무 길다)')
+        return 1
     if a.only:
         want = {t.strip() for t in a.only.split(',') if t.strip()}
         pairs = [p for p in pairs if p[0] in want]
@@ -794,6 +837,22 @@ def main(argv=None):
         a.dry_run = True       # 일부 종목만 받은 결과로 facts.csv를 덮어쓰지 않는다
     if a.limit:
         pairs = pairs[:a.limit]
+    if a.probe_tags:
+        print(f'■ 태그 진단 /{a.probe_tags}/ — {len(pairs)}종목 (파일 안 씀)')
+        bad = 0
+        for ticker, cik10 in pairs:
+            try:
+                doc = sec_fetcher(cik10)
+            except (urllib.error.URLError, urllib.error.HTTPError, ValueError, OSError) as e:
+                bad += 1
+                print(f'  {ticker:<6} 실패 — {type(e).__name__}: {e}')
+                continue
+            ls = probe_tag_lines(doc, a.probe_tags)
+            print(f'  {ticker:<6} CIK {cik10} · 맞는 us-gaap 태그 {len(ls)}개')
+            for ln in ls:
+                print(ln)
+            time.sleep(SLEEP)
+        return 1 if bad else 0
     print(f'대상 {len(pairs)}종목 (universe.csv의 cik 기준) · 이전 CIK 매핑 '
           f'{sum(1 for t, _ in pairs if t in preds)}종목\n')
 

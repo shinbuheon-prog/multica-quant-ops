@@ -19,7 +19,13 @@ from pathlib import Path
 import pytest
 
 from multica_quant_ops.data import refresh_daily_prices as rdp
-from multica_quant_ops.data.providers.yahoo import DailyBar, YahooDataError, YahooMarketDataProvider
+from multica_quant_ops.data.providers.yahoo import (
+    DailyBar,
+    YahooDataError,
+    YahooMarketDataProvider,
+    is_session_closed,
+    session_close_utc,
+)
 
 
 def _bars(days: list[str], base: float) -> list[DailyBar]:
@@ -130,3 +136,76 @@ def test_old_csv_without_currency_column_still_loads(tmp_path: Path):
     rdp.write_prices_csv(out, rows)
     head = out.read_text(encoding="utf-8").splitlines()[0]
     assert head.endswith(",currency"), "column appended at the end -> header-name readers unaffected"
+
+
+# ── 장중 봉 (2026-10-09) ────────────────────────────────────────────────────
+# 예약 21:30 UTC인 매일 시세가 실제로는 00:39~01:50 UTC에 돌았다 — 도쿄·한국 장중이다.
+# 야후는 장중에도 오늘 봉을 주고, 그 값이 종가로(stale=false) 적혀 이력에 영원히 남았다.
+
+AT_0120 = datetime(2026, 10, 9, 1, 20, tzinfo=UTC)   # 10-09 실제 실행 시각
+
+
+@pytest.mark.parametrize(
+    "symbol, hhmm",
+    [("AAPL", "21:00"), ("2802.T", "07:00"), ("005930.KS", "07:00"), ("035720.KQ", "07:00"),
+     ("9880.HK", "08:30"), ("688521.SS", "07:30"), ("000001.SZ", "07:30"), ("X.ZZ", "23:59")],
+)
+def test_session_close_by_suffix(symbol: str, hhmm: str):
+    assert f"{session_close_utc(symbol):%H:%M}" == hhmm
+
+
+def test_session_closed_compares_the_bar_date_with_its_own_close():
+    assert not is_session_closed("2802.T", date(2026, 10, 9), AT_0120)      # 도쿄 10:20 JST — 장중
+    assert is_session_closed("2802.T", date(2026, 10, 8), AT_0120)
+    assert is_session_closed("AAPL", date(2026, 10, 8), AT_0120)           # 뉴욕 전날 21:20 — 마감 뒤
+    assert not is_session_closed("AAPL", date(2026, 10, 9), AT_0120)
+
+
+def test_tokyo_bar_of_an_open_session_is_dropped_and_yesterday_is_the_quote():
+    bars = _bars(["2026-10-07", "2026-10-08", "2026-10-09"], 5290.0)
+    p = YahooMarketDataProvider(downloader=_fake_downloader({"2802.T": bars}), clock=lambda: AT_0120)
+    q = p.fetch_quote("2802.T")
+    assert q.latest_trading_day == date(2026, 10, 8) and q.price == 5291.0 and q.previous_close == 5290.0
+    assert [b.trading_day for b in p.fetch_history("2802.T")] == [date(2026, 10, 7), date(2026, 10, 8)]
+    assert p.dropped_partial == {("2802", date(2026, 10, 9))}, "두 번 불러도 한 건"
+
+
+def test_tokyo_bar_after_the_close_is_kept():
+    bars = _bars(["2026-10-08", "2026-10-09"], 5290.0)
+    late = datetime(2026, 10, 9, 7, 0, tzinfo=UTC)
+    p = YahooMarketDataProvider(downloader=_fake_downloader({"2802.T": bars}), clock=lambda: late)
+    assert p.fetch_quote("2802.T").latest_trading_day == date(2026, 10, 9) and not p.dropped_partial
+
+
+def test_only_an_in_progress_bar_is_a_yahoo_error_not_a_crash():
+    p = YahooMarketDataProvider(downloader=_fake_downloader({"2802.T": _bars(["2026-10-09"], 1.0)}),
+                                clock=lambda: AT_0120)
+    with pytest.raises(YahooDataError):
+        p.fetch_quote("2802.T")
+
+
+def test_run_logs_dropped_bars_and_history_keeps_only_closed_days(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    tickers = tmp_path / "t.txt"
+    tickers.write_text("2802.T\n", encoding="utf-8")
+    out, hist = tmp_path / "d.csv", tmp_path / "h.csv"
+    p = YahooMarketDataProvider(downloader=_fake_downloader({"2802.T": _bars(["2026-10-08", "2026-10-09"], 5290.0)}),
+                                clock=lambda: AT_0120)
+    assert rdp.run(tickers, out, provider=p, source_name="yahoo", currency="JPY", history_file=hist) == 0
+    assert "Dropped 1 in-progress bar(s) dated 2026-10-09" in capsys.readouterr().out
+    row = next(csv.DictReader(out.open(encoding="utf-8")))
+    assert (row["date"], row["stale"]) == ("2026-10-08", "false")
+    assert [r[1] for r in list(csv.reader(hist.open(encoding="utf-8")))[1:]] == ["2026-10-08"]
+
+
+def test_backfill_uses_the_same_close_table_and_passes_its_self_test():
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parents[1]
+    text = (repo / "tools/backfill_prices.py").read_text(encoding="utf-8")
+    assert "from multica_quant_ops.data.providers.yahoo import is_session_closed" in text, "표가 두 벌이 되면 어긋난다"
+    # -I: PYTHONPATH 없이도(파이프라인 venv처럼) 스스로 src를 찾는지
+    done = subprocess.run([sys.executable, "-I", str(repo / "tools/backfill_prices.py"), "--self-test"],
+                          capture_output=True, text=True, cwd=repo / "tests", check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "도쿄 장중(01:45 UTC)에는 오늘 봉을 뗀다" in done.stdout
