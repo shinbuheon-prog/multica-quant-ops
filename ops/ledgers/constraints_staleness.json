@@ -3,11 +3,11 @@
  "generated": "2026-10-06",
  "낡은_항목수": 6,
  "낡은_항목": [
-  "av-overseas-coverage 이력있는_관심종목 — 대장 9 · 실측 13",
-  "av-overseas-coverage 이력없는_관심종목 — 대장 11 · 실측 7",
+  "av-overseas-coverage 이력있는_관심종목 — 대장 9 · 실측 20",
+  "av-overseas-coverage 이력없는_관심종목 — 대장 11 · 실측 0",
   "guide-cols-empty 빈_가이드열 — 대장 5 · 실측 4",
-  "long-series-1000-rows 종목수 — 대장 78 · 실측 83",
+  "long-series-1000-rows 종목수 — 대장 78 · 실측 105",
   "long-series-1000-rows 행1000이상_종목수 — 대장 73 · 실측 74",
-  "long-series-1000-rows 중앙값_행 — 대장 1500 · 실측 1512"
+  "long-series-1000-rows 중앙값_행 — 대장 1500 · 실측 1515"
  ]
 }
