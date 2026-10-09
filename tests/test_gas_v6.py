@@ -1,0 +1,84 @@
+"""GAS v6.0 전체 교체판 — 패치 19개를 합친 판이 마지막 패치들과 같은 함수를 갖는지 본다(2026-10-10).
+
+합칠 때는 node vm으로 「live(v5.15.1까지) + v5.16 … v5.25」와 전역 이름 203개를 대조해 차이 0을 확인했다
+(live 판은 기기 01_AppsScript코드에만 있어 CI가 다시 할 수 없다). 이 시험은 레포에 있는 패치(v5.15 이후)에
+대해 같은 약속을 지킨다: 각 함수의 **마지막 정의**가 v6.0의 정의와 글자까지 같다. 다른 것은 의도한 셋뿐이다.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+GAS = REPO / "gas"
+V6 = GAS / "Code_v6.0_전체교체용.gs.txt"
+PATCHES = ["5.15", "5.15.1", "5.16", "5.17", "5.18", "5.19", "5.19.1", "5.19.2", "5.19.3", "5.20", "5.20.1",
+           "5.20.2", "5.20.3", "5.20.4", "5.21", "5.21.1", "5.22", "5.23", "5.24", "5.25"]
+CHANGED_IN_V6 = {"runAll", "arrangeTabs", "runPortfolioViews_"}
+HEAD = re.compile(r"^function ([A-Za-z0-9_$]+)\(")
+
+
+def _blocks(text: str) -> list[tuple[str, str]]:
+    """맨 앞 칸의 function 선언을 (이름, 본문)으로. 한 줄짜리(괄호가 그 줄에서 닫히는 것)도 받는다."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        m = HEAD.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        if lines[i].count("{") and lines[i].count("{") == lines[i].count("}"):
+            out.append((m.group(1), lines[i]))
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j] != "}":
+            j += 1
+        out.append((m.group(1), "\n".join(lines[i:j + 1])))
+        i = j + 1
+    return out
+
+
+def _fns(text: str) -> dict[str, str]:
+    return dict(_blocks(text))                # 같은 이름이면 나중 것이 이긴다(GAS와 같은 규칙)
+
+
+def test_패치의_마지막_정의가_v6과_같다() -> None:
+    last: dict[str, str] = {}
+    for v in PATCHES:
+        last.update(_fns((GAS / f"Code_v{v}_붙여넣기용.gs.txt").read_text(encoding="utf-8")))
+    v6 = _fns(V6.read_text(encoding="utf-8"))
+    missing = sorted(set(last) - set(v6))
+    assert not missing, missing
+    differ = sorted(n for n in last if n not in CHANGED_IN_V6 and last[n] != v6[n])
+    assert not differ, differ
+
+
+def test_v6에는_같은_이름의_함수가_한_번만_있다() -> None:
+    names = [n for n, _ in _blocks(V6.read_text(encoding="utf-8"))]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    assert not dup, dup
+
+
+def test_v6_runAll은_마지막_패치의_단계를_그대로_두고_파생_탭_갱신만_더한다() -> None:
+    def steps(body: str) -> list[str]:
+        return [ln.strip() for ln in body.splitlines()[1:] if ln.strip() and ln.strip() != "}"]
+    old = steps(_fns((GAS / "Code_v5.25_붙여넣기용.gs.txt").read_text(encoding="utf-8"))["runAll"])
+    new = steps(_fns(V6.read_text(encoding="utf-8"))["runAll"])
+    assert [s for s in new if "runPortfolioViews_" not in s] == old
+    i = next(n for n, s in enumerate(new) if "runPortfolioViews_" in s)
+    assert "exportPositions_" in new[i - 1]        # 보유현황 · NAV가 만들어진 뒤
+    body = _fns(V6.read_text(encoding="utf-8"))["runPortfolioViews_"]
+    for fn in ("snapshotNav", "buildRiskMetrics", "computeRebalancing", "computeRegionAllocation", "buildBasketMapping"):
+        assert fn in body, fn
+
+
+def test_탭_순서와_숨김이_서로_맞다() -> None:
+    t = V6.read_text(encoding="utf-8")
+    order = re.findall(r"'([^']+)'", re.search(r"TAB_ORDER: \[(.*?)\]", t, re.S).group(1))
+    hidden = re.findall(r"'([^']+)'", re.search(r"HIDDEN_TABS: \[(.*?)\]", t, re.S).group(1))
+    assert len(order) == len(set(order))
+    assert set(hidden) <= set(order)
+    assert order[:4] == ["결정함", "지표", "투자대기", "채점초안"]
+    assert "(CFG.HIDDEN_TABS || []).indexOf" in _fns(t)["arrangeTabs"]
