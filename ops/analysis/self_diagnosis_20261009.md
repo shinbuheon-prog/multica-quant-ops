@@ -8,11 +8,11 @@
 
 ## ① 관문 (`tools/roadmap_gate.py` judge 그대로)
 
-loop_health 기준일 2026-10-08 · 관문 「자기진단 보고」는 이 보고를 포함해 센다.
+loop_health 기준일 2026-10-09 · 관문 「자기진단 보고」는 이 보고를 포함해 센다.
 
 | 단계 | 관문 | 값 | 문턱 | 판정 | 메모 |
 |---|---|---|---|---|---|
-| 0→1 | 밀림 · 임박 루틴 | 4 | = 0 | 미달 | loop_health.json — 밀린 루틴이 있으면 새 일을 얹기 전에 그것부터 |
+| 0→1 | 밀림 · 임박 루틴 | 2 | = 0 | 미달 | loop_health.json — 밀린 루틴이 있으면 새 일을 얹기 전에 그것부터 |
 | 0→1 | 증거 없음 · 사유 미기재 | 0 [] | = 0 | 통과 | 증거가 없는 것은 괜찮다. 왜 없는지 안 적힌 것이 문제다 |
 | 0→1 | 지금 없음 자산 중 뜻 없는 것 | 0 | = 0 | 통과 | 되살릴 수 없는 산출물의 기록은 남겨 둔다 — 뜻만 있으면 된다 |
 | 0→1 | 의미 빈칸 자산 | 0 | = 0 | 통과 | — |
@@ -23,14 +23,12 @@ loop_health 기준일 2026-10-08 · 관문 「자기진단 보고」는 이 보�
 
 ## ② 밀림 · 임박 루틴 (`ops/ledgers/loop_health.json`)
 
-checked_on 2026-10-08 · 정상 3 · 임박 4 · 밀림 0 · 기록없음 15
+checked_on 2026-10-09 · 정상 5 · 임박 2 · 밀림 0 · 기록없음 15
 
 | id | 이름 | 상태 | 마지막 실행 | 경과일 | 허용 | 다음 예정 |
 |---|---|---|---|---|---|---|
-| pipeline-run | 파이프라인 실행 (Actions 주간 · 수동 실행 가능) | 임박 | 2026-10-02 | 6 | 2 | 2026-10-09 |
-| deep-analysis | 심층분석 1종목 (stock-deep-analysis 스킬) | 임박 | 2026-09-29 | 9 | 10 | 2026-10-06 |
-| external-jobs | 예약 작업 결과 확인 (주간 스냅샷 · 공시 감지) | 임박 | 2026-09-27 | 11 | 8 | 2026-10-04 |
-| ark-refresh | ARK 보유 공시 갱신 (PDF 7종 → 빌더 → ARK_v3 GAS 교체) | 임박 | 2026-09-04 | 34 | 30 | 2026-10-04 |
+| external-jobs | 예약 작업 결과 확인 (주간 스냅샷 · 공시 감지) | 임박 | 2026-10-04 | 5 | 8 | 2026-10-11 |
+| ark-refresh | ARK 보유 공시 갱신 (PDF 7종 → 빌더 → ARK_v3 GAS 교체) | 임박 | 2026-09-04 | 35 | 30 | 2026-10-04 |
 
 ## ③ NG 층 · 터진 층 (`ops/quant/run_summary.json` · 기준선 `ops/verify_floor.json`)
 
@@ -56,7 +54,7 @@ NG 층 6개 · NG 12건: reproducibility_test.py 2, s2_factors.py 1, s9ab_golden
 | candidates | ops/quant/candidates.csv | 2026-10-09 | 0 | — | 가격일 최대 |
 | changes | ops/signals/local_change_events.csv | 2026-10-08 | 1 | — | run_date 최대 |
 | run_summary | ops/quant/run_summary.json | 2026-10-09 | 0 | — | measured_on |
-| loop_health | ops/ledgers/loop_health.json | 2026-10-08 | 1 | — | checked_on |
+| loop_health | ops/ledgers/loop_health.json | 2026-10-09 | 0 | — | checked_on |
 | kill_status | ops/quant/kill_status.csv | 2026-10-09 | 0 | — | run_summary.measured_on (run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님) |
 | health | ops/quant/health_generated.csv | 2026-10-09 | 0 | — | run_summary.measured_on (run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님) |
 | core_watch (사람 파일) | ops/ledgers/core_watch.csv | 2026-09-07 | 32 | 미측정 | 마지막 편입일 |
@@ -83,12 +81,10 @@ NG 층 6개 · NG 12건: reproducibility_test.py 2, s2_factors.py 1, s9ab_golden
 
 ## ⑥ 사람이 할 일 (규칙 문장 — 위 표에서 기계적으로 뽑았다)
 
-1. 관문 0→1 「밀림 · 임박 루틴」 미달 (4, 문턱 = 0) — loop_health.json — 밀린 루틴이 있으면 새 일을 얹기 전에 그것부터
+1. 관문 0→1 「밀림 · 임박 루틴」 미달 (2, 문턱 = 0) — loop_health.json — 밀린 루틴이 있으면 새 일을 얹기 전에 그것부터
 2. 관문 0→1 「주간 손작업 시간(기계적)」 미측정 (—, 문턱 ≤ 30분) — 재는 자료가 없다 — 기기 06의 manual_time_log.csv에 금요일마다 적고 backup-ledgers로 가져온다
 3. 관문 1→2 「자기진단 보고 연속 도착」 미달 (1주 (2건), 문턱 ≥ 4주) — 보고 파일 ops/analysis/self_diagnosis_<날짜>.md — 아직 없으면 1단계 산출물이 없다는 뜻
-4. 루틴 「파이프라인 실행 (Actions 주간 · 수동 실행 가능)」 임박 — 다음 예정 2026-10-09 · 밀리면: 상단 「데이터 기준」과 모든 탭의 숫자가 그대로 머문다
-5. 루틴 「심층분석 1종목 (stock-deep-analysis 스킬)」 임박 — 다음 예정 2026-10-06 · 밀리면: 종목별 상세 머리 카드의 커버리지가 멈춘다
-6. 루틴 「예약 작업 결과 확인 (주간 스냅샷 · 공시 감지)」 임박 — 다음 예정 2026-10-04 · 밀리면: 루프 카드가 회색 — 예약작업 결과를 확인하지 못한 상태
-7. 루틴 「ARK 보유 공시 갱신 (PDF 7종 → 빌더 → ARK_v3 GAS 교체)」 임박 — 다음 예정 2026-10-04 · 밀리면: 시트 「ARK편입수」에 ⚠만료
-8. 사람 파일 ops/ledgers/watchlist_priceonly.csv 기준일 2026-09-26 (13일 전) — 갱신이 필요한지 사람이 본다
-9. 시트에 아직 안 들어간 제안 2행 — 시트 「결정함」 탭을 새로고침한다
+4. 루틴 「예약 작업 결과 확인 (주간 스냅샷 · 공시 감지)」 임박 — 다음 예정 2026-10-11 · 밀리면: 루프 카드가 회색 — 예약작업 결과를 확인하지 못한 상태
+5. 루틴 「ARK 보유 공시 갱신 (PDF 7종 → 빌더 → ARK_v3 GAS 교체)」 임박 — 다음 예정 2026-10-04 · 밀리면: 시트 「ARK편입수」에 ⚠만료
+6. 사람 파일 ops/ledgers/watchlist_priceonly.csv 기준일 2026-09-26 (13일 전) — 갱신이 필요한지 사람이 본다
+7. 시트에 아직 안 들어간 제안 2행 — 시트 「결정함」 탭을 새로고침한다
