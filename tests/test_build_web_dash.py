@@ -1090,7 +1090,7 @@ def _inbox_file(root: Path, rows: list[list[str]], header: list[str] | None = No
     p.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow(header or bw.INBOX_HEADER)
+    w.writerow(header or bw.INBOX_HEADER_V1)
     w.writerows(rows)
     p.write_text("﻿" + buf.getvalue(), encoding="utf-8")
 
@@ -1125,8 +1125,17 @@ def test_inbox_counts_and_recent_rows_match_file(fixture_root, tmp_path):
     assert [r["decided_on"] for r in ops["recent"]] == ["2026-10-08", "2026-10-07"]   # 최근 처리 먼저 · 대기 행 없음
 
 
+def test_inbox_v2_columns_are_ignored_not_shown(fixture_root, tmp_path):
+    _inbox_file(fixture_root, [_IB + ["승인", "2026-10-07", "", "4", "비밀예상문구"], _IB[:4] + ["대기", _IB[5], "", "", "", "", ""]],
+                header=bw.INBOX_HEADER)
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    m = meta["measures"]
+    assert (m["inbox.rows"], m["inbox.done"], m["inbox.pending"]) == (2, 1, 1)
+    assert "비밀예상문구" not in (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+
+
 def test_inbox_wrong_header_is_none_not_guess(fixture_root, tmp_path):
-    _inbox_file(fixture_root, [_IB + ["승인", "2026-10-07"]], header=bw.INBOX_HEADER[:-1])
+    _inbox_file(fixture_root, [_IB + ["승인", "2026-10-07"]], header=bw.INBOX_HEADER_V1[:-1])
     meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
     assert "inbox.rows" not in meta["measures"]
 
@@ -1136,7 +1145,7 @@ def test_inbox_header_matches_tools():
     assert spec and spec.loader
     di = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(di)
-    assert bw.INBOX_HEADER == di.INBOX_HEADER and bw.INBOX_DECISIONS == di.DECISIONS
+    assert bw.INBOX_HEADER == di.INBOX_HEADER and bw.INBOX_HEADER_V1 == di.INBOX_HEADER_V1 and bw.INBOX_DECISIONS == di.DECISIONS
     assert bw.INBOX_PATH == f"{di.LEDGERS}/{di.INBOX_FILE}" and bw.INBOX_PATH in bw.GATE_FILES
 
 
