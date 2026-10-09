@@ -11,6 +11,7 @@
 import csv
 import importlib.util
 import io
+from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -95,27 +96,65 @@ def test_레포에_커밋된_제안_파일은_모두_통과한다() -> None:
 def test_내보낸_사본_현황을_센다(tmp_path: Path) -> None:
     root = _root(tmp_path)
     assert di.summarize(root / "없음.csv") is None
-    p = root / "ops" / "ledgers" / di.INBOX_FILE
     rows = [GOOD + ["승인", "2026-10-08", ""], GOOD + ["", "", ""], GOOD + ["몰라", "2026-10-08", ""],
             GOOD + ["보류", "2026-10-08", "다음 주"]]
-    b = io.StringIO()
-    w = csv.writer(b, lineterminator="\n")
-    w.writerow(di.INBOX_HEADER)
-    w.writerows(rows)
-    p.write_text("\ufeff" + b.getvalue(), encoding="utf-8")
+    p = _write_inbox(root, di.INBOX_HEADER_V1, rows)
     s = di.summarize(p)
     assert s == {"행": 4, "대기": 1, "건너뜀": 1, "승인": 1, "기각": 0, "보류": 1}
 
 
+def _write_inbox(root: Path, header: list[str], rows: list[list[str]]) -> Path:
+    p = root / "ops" / "ledgers" / di.INBOX_FILE
+    b = io.StringIO()
+    w = csv.writer(b, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    p.write_text("\ufeff" + b.getvalue(), encoding="utf-8")
+    return p
+
+
+def test_옛_9열_사본도_계속_읽는다(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    assert di.INBOX_HEADER_V1 == di.INBOX_HEADER[:9] and di.INBOX_HEADER[9:] == ["confidence", "expected"]
+    p = _write_inbox(root, di.INBOX_HEADER_V1, [GOOD + ["승인", "2026-10-08", ""], GOOD + ["", "", ""]])
+    assert di.summarize(p) == {"행": 2, "대기": 1, "건너뜀": 0, "승인": 1, "기각": 0, "보류": 0}
+    # 관문 · 웹도 옛 9열을 읽는다
+    assert rg.inbox_week(p, date(2026, 10, 8))["처리"] == 1
+
+
+def test_v2_사본은_저널_열을_개수만_센다(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    p = _write_inbox(root, di.INBOX_HEADER, [
+        GOOD + ["승인", "2026-10-08", "", "4", "다음 분기 마진 개선"],
+        GOOD + ["기각", "2026-10-08", "", "", ""],                 # 빈칸 허용
+        GOOD + ["보류", "2026-10-08", "", "6", ""],                # 범위 밖
+        GOOD + ["", "", "", "", "a" * 121]])                       # 120자 초과
+    s = di.summarize(p)
+    assert s == {"행": 4, "대기": 1, "건너뜀": 0, "승인": 1, "기각": 1, "보류": 1,
+                 "확신도기록": 1, "예상기록": 1, "저널오류": 2}
+    assert rg.inbox_week(p, date(2026, 10, 8))["처리"] == 3
+
+
+def test_저널_열_검증_규칙() -> None:
+    ok = ["", "1", "5", " 3 "]
+    assert all(di.journal_problem({"confidence": c}) == "" for c in ok)
+    for bad in ("0", "6", "3.5", "-1", "abc", "٣"):
+        assert di.journal_problem({"confidence": bad}), bad
+    assert di.journal_problem({"expected": "가" * 120}) == ""
+    assert di.journal_problem({"expected": "가" * 121})
+    assert di.journal_problem({"expected": "두\n줄"})
+    assert di.journal_problem({}) == ""
+
+
 def test_관문_도구와_머리글_어휘가_같다() -> None:
-    assert di.INBOX_HEADER == rg.INBOX_HEADER
+    assert di.INBOX_HEADER == rg.INBOX_HEADER and di.INBOX_HEADER_V1 == rg.INBOX_HEADER_V1
     assert tuple(di.DECISIONS) == tuple(rg.INBOX_DECISIONS)
     assert di.INBOX_FILE == rg.INBOX_LOG
 
 
 def test_GAS_패치와_머리글_어휘가_같다() -> None:
     gs = (REPO / "gas" / "Code_v5.21_붙여넣기용.gs.txt").read_text(encoding="utf-8")
-    for word in di.PROPOSED_HEADER + di.HUMAN_COLS + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
+    for word in di.PROPOSED_HEADER + di.HUMAN_COLS_V1 + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
         assert f"'{word}'" in gs, word
     assert f"'{di.INBOX_FILE}'" in gs
 

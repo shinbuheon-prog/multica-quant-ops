@@ -12,7 +12,7 @@
 
 ## 지키는 것
 
-  · 세션은 사람 열(decision · decided_on · note)을 쓰지 않는다 — 제안 파일에는 그 열이 아예 없다.
+  · 세션은 사람 열(decision · decided_on · note · confidence · expected)을 쓰지 않는다 — 제안 파일에는 그 열이 아예 없다.
   · 근거 없는 제안은 받지 않는다 — evidence_path가 `ops/…` 또는 `repo:<경로>`이고 레포에 실제로 있어야 한다.
   · 회사 자료(고객사 이름 · 파일 제목 · 메일 주소)는 제안 문장에 쓰지 않는다 — 이 도구가 막지는 못하므로 쓰는 쪽이 지킨다.
 
@@ -38,9 +38,16 @@ LEDGERS = "ops/ledgers"
 
 PROPOSED_RE = re.compile(r"^decision_inbox_proposed_(\d{8})\.csv$")
 PROPOSED_HEADER = ["proposed_on", "source", "ticker", "kind", "proposal", "evidence_path"]
-HUMAN_COLS = ["decision", "decided_on", "note"]
+# 결정 저널(마스터플랜 R-4 · Farnam Street) — confidence · expected는 v2에서 HUMAN_COLS 뒤에 붙은 사람 열이다.
+# 적중률 대조는 2027-01 이후의 일이다: 이 도구는 열을 검사하고 **개수만** 센다(측정·적중률 계산 없음).
+HUMAN_COLS_V1 = ["decision", "decided_on", "note"]
+JOURNAL_COLS = ["confidence", "expected"]
+HUMAN_COLS = HUMAN_COLS_V1 + JOURNAL_COLS
 INBOX_FILE = "decision_inbox.csv"           # 시트가 내보낸 것(06 원본 · 레포 사본)
-INBOX_HEADER = PROPOSED_HEADER + HUMAN_COLS
+INBOX_HEADER_V1 = PROPOSED_HEADER + HUMAN_COLS_V1     # 옛 9열 — 계속 읽는다
+INBOX_HEADER = PROPOSED_HEADER + HUMAN_COLS           # v2 11열
+CONFIDENCE_RANGE = (1, 5)
+EXPECTED_MAX = 120
 
 SOURCES = ("self-diagnosis", "street-check", "valuation-checker", "red-team", "session")
 KINDS = ("결함", "규칙", "편입", "확인요청", "삭제제안")
@@ -63,6 +70,21 @@ def _read(path: Path) -> tuple[list[str], list[dict]]:
     header = [h.strip() for h in (reader.fieldnames or [])]
     rows = [{(k or "").strip(): (v or "") for k, v in r.items()} for r in reader]
     return header, rows
+
+
+def journal_problem(r: dict) -> str:
+    """confidence(정수 1~5 · 빈칸 허용) · expected(한 줄 120자 이내 · 빈칸 허용) 검사. 문제가 없으면 빈 문자열."""
+    conf = (r.get("confidence") or "").strip()
+    if conf:
+        lo, hi = CONFIDENCE_RANGE
+        if not (conf.isascii() and conf.isdigit() and lo <= int(conf) <= hi):
+            return f"confidence는 정수 {lo}~{hi} 또는 빈칸 — {conf!r}"
+    exp = r.get("expected") or ""
+    if "\n" in exp or "\r" in exp:
+        return "expected는 한 줄"
+    if len(exp.strip()) > EXPECTED_MAX:
+        return f"expected는 {EXPECTED_MAX}자 이내 — {len(exp.strip())}자"
+    return ""
 
 
 def evidence_ok(ev: str, root: Path) -> str:
@@ -146,10 +168,19 @@ def summarize(path: Path) -> dict | None:
         header, rows = _read(path)
     except (OSError, UnicodeDecodeError, csv.Error):
         return None
-    if header != INBOX_HEADER:
+    if header not in (INBOX_HEADER, INBOX_HEADER_V1):
         return None
+    v2 = header == INBOX_HEADER
     out = {"행": len(rows), "대기": 0, "건너뜀": 0, **{d: 0 for d in DECISIONS}}
+    if v2:      # 저널 열은 개수만 센다 — 적중률 계산은 2027-01 이후
+        out.update({"확신도기록": 0, "예상기록": 0, "저널오류": 0})
     for r in rows:
+        if v2:
+            if journal_problem(r):
+                out["저널오류"] += 1
+            else:
+                out["확신도기록"] += bool(r["confidence"].strip())
+                out["예상기록"] += bool(r["expected"].strip())
         dec = r["decision"].strip()
         if not dec:
             out["대기"] += 1
@@ -169,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.summary:
         s = summarize(Path(a.summary))
         if s is None:
-            print(f"미측정 — {a.summary} 가 없거나 머리글이 {INBOX_HEADER}가 아니다")
+            print(f"미측정 — {a.summary} 가 없거나 머리글이 {INBOX_HEADER} (또는 옛 9열 {INBOX_HEADER_V1})가 아니다")
             return 1
         print(" · ".join(f"{k} {v}" for k, v in s.items()))
         return 0
