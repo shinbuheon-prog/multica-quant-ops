@@ -33,13 +33,26 @@ the pipeline needs to know Yahoo's suffix.
 returns the last N daily bars in one call, so a brand-new ticker gets ~100 days
 of history on its first run instead of accumulating one row per day. The
 history writer in refresh_daily_prices.py consumes it.
+
+In-progress bars (2026-10-09)
+-----------------------------
+Yahoo's daily series includes *today's* bar while the session is still open.
+The scheduled run is booked for 21:30 UTC but has started 3h09m-4h20m late on
+every run measured (00:39-01:50 UTC, 2026-10-01..09) -- inside the Tokyo and
+Korea sessions and around the Hong Kong / Shanghai open. Those partial bars were
+written as closes with ``stale=false``, and the append-only history kept them:
+2802's 10-08 row was 5305 at 05:26 UTC, 5290 at 06:23 UTC, and closed at 5293;
+2802 and 5801 each had 9 of 167 history dates that differ from the closed
+values. ``fetch_history`` therefore drops a bar until its market's close has
+passed (``SESSION_CLOSE_UTC`` by symbol suffix, ``is_session_closed``).
+tools/backfill_prices.py uses the same table.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 from multica_quant_ops.data.providers.base import MarketDataProvider, MarketQuote
@@ -57,6 +70,39 @@ class DailyBar:
     low_price: float
     close_price: float
     volume: int
+
+
+# When a day's bar is final, in UTC, by Yahoo symbol suffix. Each is the latest
+# close of the year (winter time where the market observes DST) plus the
+# closing auction and a margin -- dropping a finished bar until the next run
+# costs a day of latency, keeping an unfinished one writes a wrong close forever.
+SESSION_CLOSE_UTC: dict[str, time] = {
+    "": time(21, 0),  # US: 16:00 New York = 21:00 UTC in winter (20:00 in summer)
+    ".T": time(7, 0),  # Tokyo: 15:30 JST = 06:30 UTC
+    ".KS": time(7, 0),  # Korea KOSPI: 15:30 KST = 06:30 UTC
+    ".KQ": time(7, 0),  # Korea KOSDAQ: same session
+    ".HK": time(8, 30),  # Hong Kong: closing auction ends 16:10 HKT = 08:10 UTC
+    ".SS": time(7, 30),  # Shanghai: 15:00 CST = 07:00 UTC (fixed-price after-hours to 15:30)
+    ".SZ": time(7, 30),  # Shenzhen: same session
+}
+# A suffix not in the table is treated as closing at the very end of the UTC
+# day: a finished bar may wait one run, an unfinished one is never kept.
+UNKNOWN_SESSION_CLOSE_UTC = time(23, 59)
+
+
+def session_close_utc(symbol: str) -> time:
+    """``2802.T`` -> 07:00, ``AAPL`` -> 21:00. See ``SESSION_CLOSE_UTC``."""
+    suffix = "." + symbol.rsplit(".", 1)[1].upper() if "." in symbol else ""
+    return SESSION_CLOSE_UTC.get(suffix, UNKNOWN_SESSION_CLOSE_UTC)
+
+
+def is_session_closed(symbol: str, trading_day: date, now: datetime) -> bool:
+    """Has the session that produced ``trading_day``'s bar ended by ``now``?
+
+    Every market in the table closes before 24:00 UTC on its own local date, so
+    the bar's date and its close share one UTC date.
+    """
+    return now >= datetime.combine(trading_day, session_close_utc(symbol), tzinfo=UTC)
 
 
 # A "downloader" is anything that, given a Yahoo symbol and a number of calendar
@@ -108,9 +154,18 @@ class YahooMarketDataProvider(MarketDataProvider):
     Yahoo returns only trading days inside that window).
     """
 
-    def __init__(self, downloader: Downloader | None = None, history_days: int = 150) -> None:
+    def __init__(
+        self,
+        downloader: Downloader | None = None,
+        history_days: int = 150,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
         self.downloader: Downloader = downloader or _yfinance_downloader
         self.history_days = history_days
+        self.clock: Callable[[], datetime] = clock or (lambda: datetime.now(UTC))
+        # (row key, trading day) of every in-progress bar dropped this run, for the run's log line.
+        # A set: fetch_quote and the history writer each call fetch_history for the same symbol.
+        self.dropped_partial: set[tuple[str, date]] = set()
 
     @staticmethod
     def row_key(symbol: str) -> str:
@@ -125,6 +180,9 @@ class YahooMarketDataProvider(MarketDataProvider):
         except Exception as exc:  # yfinance raises a zoo of exception types; all mean "no data"
             raise YahooDataError(f"Yahoo fetch failed for {symbol}: {exc}") from exc
         bars = sorted((b for b in bars if b.close_price > 0), key=lambda b: b.trading_day)
+        now = self.clock()
+        while bars and not is_session_closed(symbol, bars[-1].trading_day, now):
+            self.dropped_partial.add((self.row_key(symbol), bars.pop().trading_day))
         if not bars:
             raise YahooDataError(f"Yahoo returned no daily bars for {symbol}.")
         return bars
