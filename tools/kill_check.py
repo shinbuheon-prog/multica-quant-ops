@@ -34,6 +34,7 @@ Q_MIN, Q_MAX = 80, 100
 OUTLIER_RATIO = 50
 OUTLIER_NEIGHBORS = 4        # 시간상 가장 가까운 이웃 분기 수
 OUTLIER_MIN_NEIGHBORS = 2    # 이웃이 이보다 적으면 판단하지 않는다(지어내지 않는다)
+OUTLIER_FLOOR_RATIO = 0.2    # 이웃 중앙값의 하한 = 그 종목·개념 분기값 전체 절댓값 중앙값 × 이 비율 — 이웃이 우연히 0 근처여도 정상 값을 빼지 않는다
 EXCLUDED = []                # 마지막 q_series 호출들이 걸러 낸 값 [(concept, end, val, median)] — evaluate가 사유로 옮겨 적는다
 Y_MIN, Y_MAX = 350, 380
 OK = NG = 0
@@ -84,6 +85,8 @@ def load_facts(rows):
 def drop_outliers(vals, concept):
     """{end: val} → 이웃 분기 중앙값의 OUTLIER_RATIO배 이상인 값을 뺀 새 dict. 뺀 값은 EXCLUDED에 남긴다."""
     keep = dict(vals)
+    allm = sorted(abs(x) for x in vals.values())
+    floor = OUTLIER_FLOOR_RATIO * (allm[len(allm) // 2] if len(allm) % 2 else (allm[len(allm) // 2 - 1] + allm[len(allm) // 2]) / 2) if allm else 0
     for en, v in vals.items():
         near = sorted((e for e in vals if e != en), key=lambda e: abs(days(e, en)))[:OUTLIER_NEIGHBORS]
         if len(near) < OUTLIER_MIN_NEIGHBORS:
@@ -91,6 +94,7 @@ def drop_outliers(vals, concept):
         mags = sorted(abs(vals[e]) for e in near)
         mid = len(mags) // 2
         med = mags[mid] if len(mags) % 2 else (mags[mid - 1] + mags[mid]) / 2
+        med = max(med, floor)
         if med > 0 and abs(v) >= OUTLIER_RATIO * med:
             del keep[en]
             EXCLUDED.append((concept, en, v, med))

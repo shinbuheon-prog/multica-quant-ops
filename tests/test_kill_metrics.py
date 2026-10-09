@@ -259,3 +259,24 @@ def test_facts_csv_glw_2011_is_dropped_but_file_untouched():
     got = kc.q_series(d, "CAPEX")
     assert "2011-03-31" not in [en for en, _, _ in got]
     assert any(r["ticker"] == "GLW" and r["concept"] == "CAPEX" and r["end"] == "2011-03-31" and r["val"] == "100000000000" for r in rows)
+
+
+def _series(vals):
+    ends = [("2024-01-01", "2024-03-31"), ("2024-04-01", "2024-06-30"), ("2024-07-01", "2024-09-30"), ("2024-10-01", "2024-12-31"),
+            ("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30"), ("2025-10-01", "2025-12-31")]
+    return _load(_dur("CAPEX", vals, ends[:len(vals)]))
+
+
+def test_outlier_guard_keeps_normal_values_when_neighbors_are_near_zero_or_mixed_sign():
+    # 이웃 중앙값이 우연히 0 근처(1)여도 — 종목 분기값 중앙값(1000)의 20% = 200이 하한이라 50배(10,000) 문턱이 서고 1,000은 남는다
+    del kc.EXCLUDED[:]
+    d = _series([1000, 1000, 1000, 1000, 1, 1, 1, 1000])
+    assert len(kc.q_series(d, "CAPEX")) == 8 and not kc.EXCLUDED
+    # 부호가 섞여도 절댓값으로 본다 — 정상 음수·양수 혼합은 남는다
+    d = _series([-200, 210, -190, 205, -210, 195])
+    assert len(kc.q_series(d, "CAPEX")) == 6 and not kc.EXCLUDED
+    # 하한이 있어도 진짜 극단은 빠진다 — 음수 극단 −1,000억도
+    d = _series([-200, 210, -190, 205, -100_000_000_000, 195])
+    got = kc.q_series(d, "CAPEX")
+    assert len(got) == 5 and [x[2] for x in kc.EXCLUDED] == [-100_000_000_000]
+    assert kc.OUTLIER_FLOOR_RATIO == 0.2   # 기준값 고정
