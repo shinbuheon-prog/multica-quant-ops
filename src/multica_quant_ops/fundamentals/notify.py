@@ -15,6 +15,7 @@ docs/FUNDAMENTALS_INTEGRATION.md section 6, mirrored from the existing
 
 import argparse
 import os
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from multica_quant_ops.discord_notify import (
@@ -56,6 +57,63 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+@dataclass
+class DeliveryResult:
+    """Per-channel outcome of one deliver() call.
+
+    skipped = credentials absent (not an error); failed = the service refused or was unreachable.
+    """
+
+    sent: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)
+
+
+def deliver(
+    message: str,
+    channels: list[str],
+    env: dict[str, str],
+    label: str = "filing-alert",
+) -> DeliveryResult:
+    """Send one message to each channel using the shared Discord/Telegram senders.
+
+    Shared by the filing alert (run below) and tools/notify_signals.py so both read the same
+    DISCORD_WEBHOOK_URL / TELEGRAM_* Secrets and print the same status lines.
+    """
+    result = DeliveryResult()
+    for channel in channels:
+        if channel == "discord":
+            webhook_url = env.get("DISCORD_WEBHOOK_URL")
+            if not webhook_url:
+                print("DISCORD_WEBHOOK_URL not set; skipping Discord.")
+                result.skipped.append(channel)
+                continue
+            try:
+                send_discord_message(DiscordConfig(webhook_url=webhook_url), message)
+            except DiscordDeliveryError as error:
+                print(f"Discord delivery failed: {error}")
+                result.failed.append(channel)
+                continue
+            print(f"Discord {label} notification sent.")
+            result.sent.append(channel)
+        elif channel == "telegram":
+            bot_token = env.get("TELEGRAM_BOT_TOKEN")
+            chat_id = env.get("TELEGRAM_CHAT_ID")
+            if not bot_token or not chat_id:
+                print("TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set; skipping Telegram.")
+                result.skipped.append(channel)
+                continue
+            try:
+                send_telegram_message(TelegramConfig(bot_token=bot_token, chat_id=chat_id), message)
+            except TelegramDeliveryError as error:
+                print(f"Telegram delivery failed: {error}")
+                result.failed.append(channel)
+                continue
+            print(f"Telegram {label} notification sent.")
+            result.sent.append(channel)
+    return result
+
+
 def run(
     filing_alert_json: Path,
     channels: list[str],
@@ -74,35 +132,8 @@ def run(
         print(message)
         return 0
 
-    sent_any = False
-    for channel in channels:
-        if channel == "discord":
-            webhook_url = env.get("DISCORD_WEBHOOK_URL")
-            if not webhook_url:
-                print("DISCORD_WEBHOOK_URL not set; skipping Discord.")
-                continue
-            try:
-                send_discord_message(DiscordConfig(webhook_url=webhook_url), message)
-            except DiscordDeliveryError as error:
-                print(f"Discord delivery failed: {error}")
-                continue
-            print("Discord filing-alert notification sent.")
-            sent_any = True
-        elif channel == "telegram":
-            bot_token = env.get("TELEGRAM_BOT_TOKEN")
-            chat_id = env.get("TELEGRAM_CHAT_ID")
-            if not bot_token or not chat_id:
-                print("TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set; skipping Telegram.")
-                continue
-            try:
-                send_telegram_message(TelegramConfig(bot_token=bot_token, chat_id=chat_id), message)
-            except TelegramDeliveryError as error:
-                print(f"Telegram delivery failed: {error}")
-                continue
-            print("Telegram filing-alert notification sent.")
-            sent_any = True
-
-    return 0 if sent_any or dry_run else 1
+    result = deliver(message, channels, env, label="filing-alert")
+    return 0 if result.sent or dry_run else 1
 
 
 def main(argv: list[str] | None = None) -> int:

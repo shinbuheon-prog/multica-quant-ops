@@ -152,10 +152,20 @@ def test_관문_도구와_머리글_어휘가_같다() -> None:
     assert di.INBOX_FILE == rg.INBOX_LOG
 
 
+# B-2(2026-10-09): source 어휘 'signal'을 레포 도구가 먼저 받는다. 시트(GAS v5.21 DECISION_INBOX.SOURCES)는
+# Cowork가 패치할 때까지 이 어휘의 행을 「source 어휘 밖」으로 건너뛴다.
+GAS_PATCH_PENDING = {"signal"}
+
+
 def test_GAS_패치와_머리글_어휘가_같다() -> None:
     gs = (REPO / "gas" / "Code_v5.21_붙여넣기용.gs.txt").read_text(encoding="utf-8")
     for word in di.PROPOSED_HEADER + di.HUMAN_COLS_V1 + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
+        if word in GAS_PATCH_PENDING:
+            continue
         assert f"'{word}'" in gs, word
+    # 대기 목록은 실제로 GAS에 아직 없는 낱말만 — GAS가 패치되면 이 목록에서 지워야 시험이 계속 의미를 가진다
+    for word in GAS_PATCH_PENDING:
+        assert f"'{word}'" not in gs, f"{word}가 GAS에 들어갔다 — GAS_PATCH_PENDING에서 지운다"
     assert f"'{di.INBOX_FILE}'" in gs
 
 

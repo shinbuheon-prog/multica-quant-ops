@@ -41,6 +41,7 @@ on:
       - Collect IR texts
       - Collect metrics
       - Collect quarterly
+      - Notify signals
       - Refresh daily prices
       - Run pipeline
       - Self diagnosis

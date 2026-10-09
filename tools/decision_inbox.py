@@ -49,7 +49,7 @@ INBOX_HEADER = PROPOSED_HEADER + HUMAN_COLS           # v2 11열
 CONFIDENCE_RANGE = (1, 5)
 EXPECTED_MAX = 120
 
-SOURCES = ("self-diagnosis", "street-check", "valuation-checker", "red-team", "session")
+SOURCES = ("self-diagnosis", "street-check", "valuation-checker", "red-team", "session", "signal")
 KINDS = ("결함", "규칙", "편입", "확인요청", "삭제제안")
 DECISIONS = ("승인", "기각", "보류")
 PROPOSAL_MAX = 300
@@ -153,6 +153,41 @@ def check_file(path: Path, root: Path = REPO) -> list[str]:
             probs.append(f"{where}: 같은 제안이 두 번 — {prop[:40]}")
         seen.add(k)
     return probs
+
+
+def merge_proposed(path: Path, rows: list[dict]) -> int:
+    """같은 날 파일이 있으면 없는 행만 덧붙인다(없으면 BOM+LF로 새로 만든다). 덧붙인 행 수를 돌려준다.
+
+    기존 행은 순서·바이트를 건드리지 않는다. 머리글이 다르면 덮지 않고 멈춘다.
+    self_diagnosis(A-1)와 notify_signals(B-2)가 같은 규칙으로 쓴다.
+    """
+    existing: list[dict] = []
+    if path.is_file():
+        head, existing = _read(path)
+        if head != PROPOSED_HEADER:
+            raise SystemExit(f"{path}: 머리글이 {PROPOSED_HEADER}가 아니다 — 덮지 않고 멈춘다")
+    seen = {row_key(r) for r in existing}
+    new = []
+    for r in rows:
+        k = row_key(r)
+        if k not in seen:
+            seen.add(k)
+            new.append(r)
+    if not new:
+        return 0
+    buf = io.StringIO(newline="")
+    w = csv.DictWriter(buf, fieldnames=PROPOSED_HEADER, lineterminator="\n")
+    if not path.is_file():
+        w.writeheader()
+    w.writerows(new)
+    if path.is_file():
+        raw = path.read_bytes()
+        prefix = raw if raw.endswith(b"\n") else raw + b"\n"
+    else:
+        prefix = b"\xef\xbb\xbf"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(prefix + buf.getvalue().encode("utf-8"))
+    return len(new)
 
 
 def proposed_files(root: Path = REPO) -> list[Path]:
