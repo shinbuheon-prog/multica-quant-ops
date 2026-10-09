@@ -18,10 +18,10 @@ core_watch.csv,고아입력·반드시,2,,,,3363,b87df81d841f605930640003b3d6eb9
 decision_inbox.csv,그래프밖,0,,,,3689,aff2d629d548f1181b1dbdfcb03d436039a387e9b04ea3b2da056794951ca2df,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 decision_roles.json,고아입력,2,,,,7521,4ef12e8d648ec8a07c8a7de0164e903654667ba3e66b6ef579da341ed5d55938,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 deep_analysis_index.csv,그래프밖·반드시,0,,,,2552,0d13caf1ade7b4c7920d41ed3484352524baaba1c0a5383aa92887297bee6f09,2026-10-09,"스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다"
-defect_ledger.json,고아입력,2,,,,76372,f707929ed12523f5e08bfee510deb9b7bf57165d6d933e526850fae71c9fe25f,2026-10-09,레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다
+defect_ledger.json,고아입력,2,,,,76372,85410897fe60bca5b1f004759c291dff50cef3ccfeb656365b352353095e3f3c,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 doc_lost.json,그래프밖,0,,,,911,7ea334281b26d23d463d740ea01b332689f30c530e57df9f47a374b15c876546,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 drive_sync_state.json,고아입력,1,,,,3854,bd63ee033ab795a0145e0be6b9d3570e495f58eae3dd018e6b1fc0bc2490414a,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
-external_runs.json,고아입력,1,,,,6329,303caf0b365f24b0a3ad87aa76562d29334ebf267e4876dfc2b137a6dcd9456a,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
+external_runs.json,고아입력,1,,,,6730,841a2b750f3850223548d28df0112fa772773c14aa24ac5533255982f07232a0,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 feedback_export.csv,고아입력,1,,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 feedback_log.csv,재생성가능·반드시,1,s9b_feedback.py,s9b_feedback.py,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 filing_alerts.csv,고아입력,1,,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -46,7 +46,7 @@ kb_house_view.csv,그래프밖,0,,,,5821,2c829ea76a086d98a34c05cafefaabfab7b4c2a
 kill_rules.json,그래프밖,0,,,,69623,1f4253cb4295f8ae310c346e3bbfad8e24f81e2875206359cfbbf3af397c6c3c,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 layer_graph.json,재생성가능·반드시,1,s9y_layer_graph.py,s9y_layer_graph.py,,25064,ee89bd1042bdcad1384ebb8276394bbcb02a8cb4f4a79ef6eb6111c64837cab5,2026-10-09,복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다
 light_valuation.json,생산자유실,2,light_valuation_calc.py,,,5511,e8e8a10f1cd1a8de6bb223b3f94289829f8c79ee96e14d7e5cb8b4acc7cb49c6,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
-loop_health.json,그래프밖,0,,,,10426,9487cfb94caa7255390d41a117a7e08108a69cbba988926277ecdf383598ae7d,2026-10-09,레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다
+loop_health.json,그래프밖,0,,,,10424,246e2ad564ffd1b9d668eb76e5af4d01d29b0291d05b4f399aa793ce7bd9eb8f,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 loop_remind_state.json,그래프밖,0,,,,228,fb7ac2b4634d5b1cf65362cf80777be7edad61f5dcfa6774ba5e98967edcc882,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 macro_series.csv,그래프밖,0,,,,35962,d4a2e999648b01995e27a369fe79362261ef83c5cc1e81d63b593cbb1e28222d,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 mitsubishielectric_6503_detail.json,생산자유실,1,mitsubishielectric_6503_calc.py,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -86,9 +86,9 @@ review_report8.json,고아입력,2,,,,,,2026-10-09,원본을 찾지 못했다 �
 review_v21.json,생산자유실,0,build_price_section.py,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 robostar_090360_detail.json,생산자유실,1,robostar_090360_calc.py,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 routines.json,그래프밖,0,,,,27461,e1ae490163a82954934c998190eec15fdb97a110d141f8734378a06e3114cd54,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
-run_baseline.json,재생성가능·반드시,0,s9u_run_delta.py,s9u_run_delta.py,,2862,e9b0a422204978b223896dc9aa84ff4084fa3f4a5a72f1f27f4559ab8862f9a3,2026-10-09,레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다
+run_baseline.json,재생성가능·반드시,0,s9u_run_delta.py,s9u_run_delta.py,,2862,420731e01d1fcb15b4526b8a0a67ad4cdcf54643baca386adcdbeb28c3ec06f6,2026-10-09,사고 이전 기준선 — 다시 돌리면 오늘 값으로 덮여 영영 사라진다
 run_pipeline.sh,고아입력,2,,,fundamentals_pipeline/run_pipeline.sh,,,2026-10-09,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
-run_shrink_reasons.json,그래프밖,0,,,,1829,2c40be813c64d1c55993804350a5ebe90592363fd4074757b177f2d0e201e64c,2026-10-09,레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다
+run_shrink_reasons.json,그래프밖,0,,,,1829,bd043d8a7e470b981ade4792016014cac9f635d5ac307255ede8eedb7235e6a5,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 s1_normalize.py,고아입력,1,,,fundamentals_pipeline/pipeline/s1_normalize.py,,,2026-10-09,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 sa_probe.csv,그래프밖,0,,,,13,d4cd0b0efae5d8efa1f43698762b9b3169afbc38826c588ef373fca0054dedbc,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 samsungheavy_010140_detail.json,생산자유실,0,samsungheavy_010140_calc.py,,,,,2026-10-09,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -112,6 +112,6 @@ watchlist_priceonly.csv,재생성가능·반드시,6,basket_build.py,basket_buil
 watchlist_priceonly_export.csv,그래프밖,0,,,,14648,8c783e171254db611abc6ad1ebc031bcc2c481f85a9d0f1be3b53f8f78f16f58,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 watchlist_researched_manifest.json,고아입력,2,,,,12365,3b663441dd980507598847bf737bde915d934a441e4a0a4cfbb8e15b27d780ad,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 workbook_exclusions.json,그래프밖,0,,,,1952,6dc3cf4997ca54451fd2a4d48fc7f6bf24887f3854bd95f3b5811c9d94ee18f9,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
-ytd_open_items.json,그래프밖,0,,,,3434,0466086344c3e9ad3b064636da11cb688b2bdab12698b6c146bb8d9f8ddd3489,2026-10-09,레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다
+ytd_open_items.json,그래프밖,0,,,,3434,c29b997cd5a862c221c48f3812912f10f96aa7df37322fd7fc8ffb1bae0a2bea,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 온톨로지.md,고아입력,1,,,,194152,527fa4dfe8cbee7ce0af9da1fa225f3050aaa63e5977f318e7d1a51441f1a186,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
 폴더안내.md,고아입력,1,,,,13170,c7395a21721e9df8c827fb23da4ea247dde29a5dc19dfd793049123346509fdb,2026-10-09,사람·외부 소유. 지우면 되살릴 방법이 없다
