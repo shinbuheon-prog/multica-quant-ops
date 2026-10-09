@@ -1,0 +1,13 @@
+# 벤치마크 전용 목록 — 시장 지수 대용 ETF. 종목이 아니다 (2026-10-09, 오너 승인).
+# 한 줄 = 야후 심볼 | 시장 | 용도.  '#' 이후는 주석.
+#
+# ★ 이 목록을 읽는 곳은 둘뿐이다:
+#     · tools/backfill_prices.py (장기 시세 백필 · 주간 증분) — prices_long_history.csv에 이력을 쌓는다
+#     · tools/risk_metrics.py — 시장별 베타 기준으로 쓴다
+#   universe · 채점 · 시트 지표 CSV · 투자대기 · 웹 종목 표에는 들어가지 않는다
+#   (tests/test_benchmarks.py가 못 박는다). 그래서 add_ticker.py(CIK · 섹터 필수)를 타지 않고,
+#   ops/tickers*.txt(수집 목록)에도 넣지 않는다 — 넣으면 매일 시세 · 관심종목 대장 쪽으로 새 나간다.
+# ★ 시장 코드는 risk_metrics.py의 시장 판정과 같다: US · JP · KR. 홍콩 · 중국은 대응 벤치마크가 없다(「벤치마크 없음」).
+SPY       | US | beta 기준 (S&P 500 ETF)
+1306.T    | JP | beta 기준 (TOPIX 연동 ETF)
+069500.KS | KR | beta 기준 (KODEX 200)

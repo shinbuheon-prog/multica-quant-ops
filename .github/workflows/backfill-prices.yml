@@ -16,6 +16,8 @@
 # 쓰는 법: Actions 탭 → 이 워크플로 → Run workflow
 #   1) 먼저 mode=smoke 로 한 번 (3종목, 파일 안 씀) — 야후가 응답하는지만 본다
 #   2) 괜찮으면 mode=full 로 본 실행
+#   ★ 벤치마크 3종(ops/benchmarks.txt: SPY · 1306.T · 069500.KS)만 채우려면 mode=benchmarks (3종목, 파일 씀 · 커밋)
+#     — 베타 기준 이력이 비어 있을 때 전체 백필 없이 이것만 돌린다. full도 종목 뒤에 벤치마크를 덧붙여 받는다(smoke는 앞 3종목뿐이라 벤치마크에 안 닿는다).
 #
 # 2026-09-18 smoke 실측: days=1500 이면 종목당 1,500봉(2020-09-28~2026-09-17)이 왔다.
 # yfinance 의 period="1500d" 는 달력 일수가 아니라 **거래일 수**로 동작한다.
@@ -29,11 +31,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "smoke = 3종목 조회만(파일 안 씀) · full = 전 종목 수집 후 커밋"
+        description: "smoke = 3종목 조회만(파일 안 씀) · full = 전 종목 수집 후 커밋 · benchmarks = 벤치마크 3종만 수집 후 커밋"
         required: true
         default: smoke
         type: choice
-        options: [smoke, full]
+        options: [smoke, full, benchmarks]
       days:
         description: "요청할 봉 수 (1500 = 약 6년치 거래일, 실측 확인됨)"
         required: false
@@ -70,6 +72,7 @@ jobs:
             --tickers-file ops/tickers_cn.txt \
             --tickers-file ops/tickers_kr.txt \
             --tickers-file ops/tickers_us_po.txt \
+            --benchmarks-file ops/benchmarks.txt \
             --days "${{ inputs.days || '30' }}" \
             --limit 3 \
             --dry-run
@@ -84,14 +87,25 @@ jobs:
             --tickers-file ops/tickers_cn.txt \
             --tickers-file ops/tickers_kr.txt \
             --tickers-file ops/tickers_us_po.txt \
+            --benchmarks-file ops/benchmarks.txt \
             --days "${{ inputs.days || '30' }}" \
+            --output ops/prices/prices_long_history.csv
+
+      # 벤치마크만 — 종목 목록은 읽지 않는다. 이력이 이미 있으면 새 행만 더한다(기존 행은 덮지 않는다).
+      - name: Backfill (benchmarks only)
+        if: inputs.mode == 'benchmarks'
+        run: |
+          python3 tools/backfill_prices.py \
+            --benchmarks-file ops/benchmarks.txt \
+            --benchmarks-only \
+            --days "${{ inputs.days || '1500' }}" \
             --output ops/prices/prices_long_history.csv
 
       # 2026-09-18 수정: 먼저 `git add` 한 뒤 **스테이지된** 변경을 본다.
       # `git diff`(작업트리↔인덱스)는 추적되지 않는 새 파일을 아예 보지 않으므로,
       # 첫 실행에서 "바뀐 것이 없다"고 판단해 파일을 버리고 끝나 버린다.
       - name: Commit history
-        if: inputs.mode == 'full'
+        if: inputs.mode == 'full' || inputs.mode == 'benchmarks'
         run: |
           if [ ! -f ops/prices/prices_long_history.csv ]; then
             echo "::warning::이력 파일이 만들어지지 않았습니다 — 커밋할 것이 없습니다."

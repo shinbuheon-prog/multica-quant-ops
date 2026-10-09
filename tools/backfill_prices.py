@@ -52,6 +52,9 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import benchmarks  # 벤치마크 전용 목록 읽기 — 종목 목록과 분리
+
 # 장중 봉 판정은 매일 시세와 **같은 표**를 쓴다(providers/yahoo.py SESSION_CLOSE_UTC) — 두 벌이면 어긋난다.
 # 그 모듈은 표준 라이브러리만 쓴다(yfinance는 다운로더 안에서만 부른다) — 파이프라인 venv에서도 읽힌다.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -223,6 +226,9 @@ def self_test() -> int:
     check("홍콩 심볼도 접미사를 뗀다", row_key("9880.HK"), "9880")
     check("상해 심볼도 접미사를 뗀다", row_key("688521.SS"), "688521")
 
+    check("벤치마크 키 규칙이 row_key와 같다", [benchmarks.key_of(x) == row_key(x) for x in
+          ("SPY", "1306.T", "069500.KS", "0700.HK", "688521.SS")], [True] * 5)
+
     store: dict[tuple[str, str], list[str]] = {}
     check("처음 병합은 2행을 넣는다", merge(store, "AAPL", fake), 2)
     check("같은 것을 다시 넣으면 0행", merge(store, "AAPL", fake), 0)
@@ -268,6 +274,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tickers-file", action="append", default=[], metavar="PATH",
                         help="종목 목록 파일. 여러 번 줄 수 있다(미국+도쿄).")
+    parser.add_argument("--benchmarks-file", metavar="PATH", default="",
+                        help="벤치마크 전용 목록(ops/benchmarks.txt). 종목 목록 뒤에 덧붙여 받는다 — "
+                             "종목 목록(ops/tickers*.txt)에는 섞지 않는다.")
+    parser.add_argument("--benchmarks-only", action="store_true",
+                        help="--benchmarks-file의 벤치마크만 받는다(종목 목록은 읽지 않는다).")
     parser.add_argument("--output", default="ops/prices/prices_long_history.csv")
     parser.add_argument("--days", type=int, default=1500, help="요청할 달력 일수 (기본 1500 ≈ 1000거래일)")
     parser.add_argument("--limit", type=int, default=0, help="앞에서 N종목만 (연기 시험용)")
@@ -278,7 +289,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return self_test()
 
-    files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt",
+    if args.benchmarks_only and not args.benchmarks_file:
+        parser.error("--benchmarks-only는 --benchmarks-file이 필요합니다")
+    files = [] if args.benchmarks_only else args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt",
                                   "ops/tickers_kr.txt", "ops/tickers_us_po.txt"]
     symbols: list[str] = []
     for name in files:
@@ -289,6 +302,10 @@ def main(argv: list[str] | None = None) -> int:
         found = read_tickers(path)
         print(f"  · {path}: {len(found)}종목")
         symbols.extend(found)
+    if args.benchmarks_file:
+        bench = benchmarks.load(args.benchmarks_file)    # 형식이 틀리면 ValueError로 멈춘다(조용히 넘기지 않는다)
+        print(f"  · {args.benchmarks_file}: 벤치마크 {len(bench)}종 ({' '.join(b.symbol for b in bench)})")
+        symbols.extend(b.symbol for b in bench if b.symbol not in symbols)
     if args.limit:
         symbols = symbols[: args.limit]
     if not symbols:

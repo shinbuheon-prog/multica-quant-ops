@@ -12,14 +12,15 @@
   dd52w    마지막 가격 ÷ 최근 252개 가격 중 최고 − 1 (%, ≤ 0) — tools/candidates.py technicals()의 dd52와 같은 식
   mdd      전체 기간 최대낙폭: min_t(p_t ÷ max_{s≤t} p_s − 1) (%, ≤ 0)
   beta     cov(r_종목, r_벤치) ÷ var(r_벤치) — 두 이력의 **공통 날짜**만으로 수익률을 만들고 최근 252개(최소 120개)
-           벤치마크: 미국 SPY · 일본 1306(TOPIX ETF) · 한국 069500(KODEX 200). 이력에 없으면 비우고 note에 「벤치마크 없음」.
+           벤치마크: ops/benchmarks.txt — 미국 SPY · 일본 1306(TOPIX ETF) · 한국 069500(KODEX 200). 이력에 없으면 비우고 note에 「벤치마크 없음」.
            시장은 수집 목록(ops/tickers*.txt)의 접미사로 정한다(.T 일본 · .KS/.KQ 한국 · .HK 홍콩 · .SS/.SZ 중국 · 없음 미국).
            티커 모양으로 짐작하지 않는다 — 홍콩 4자리(9880)와 일본 4자리, 중국 6자리와 한국 6자리가 겹친다.
   관측 부족(obs < 120)이면 모든 값을 비우고 note에 사유를 적는다. 0으로 채우지 않는다.
 
 ★ 하지 않는 것
   · 보유 · 평단 · 평가금액 · 비중은 다루지 않는다(build_web_dash.FORBIDDEN_COLUMNS) — 입력도 출력도 시세뿐이다.
-  · 벤치마크 수집기를 추가하지 않는다(제안만 — note 문구 참고). 사람 소유 파일은 읽지도 않는다.
+  · 벤치마크 이력은 ops/benchmarks.txt(전용 목록)를 backfill_prices.py가 받아 prices_long_history.csv에 쌓는다.
+    벤치마크 자신은 이 CSV · 시트 열에 행을 만들지 않는다. 사람 소유 파일은 읽지도 않는다.
 
 ★ 산출
   ops/quant/risk_metrics.csv  ticker, asof, vol60, vol120, beta, dd52w, mdd, obs, note
@@ -40,18 +41,26 @@ import os
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import benchmarks  # 벤치마크 전용 목록 ops/benchmarks.txt 읽기
+
 ANNUAL = 252
 MIN_OBS = 120          # 이보다 적으면 전부 비운다
 VOL_SHORT, VOL_LONG = 60, 120
 DD_WINDOW = 252        # 52주 ≈ 252 거래일 (candidates.py와 같은 창)
 BETA_WINDOW, BETA_MIN = 252, 120
-BENCHMARKS = {"US": "SPY", "JP": "1306", "KR": "069500"}
+BENCH_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), benchmarks.DEFAULT_PATH)
 SUFFIX_MARKET = {"T": "JP", "JP": "JP", "KS": "KR", "KQ": "KR", "HK": "HK", "SS": "CN", "SZ": "CN"}
 COLS = ["ticker", "asof", "vol60", "vol120", "beta", "dd52w", "mdd", "obs", "note"]
 # 시트 열 이름 ← risk_metrics.csv 열. 52주낙폭%는 candidates.csv 열과 같은 이름 · 같은 식이다.
 # 리스크기준일 = 계산에 쓴 마지막 시세 날짜 — 시트의 「가격일」(층이 읽은 날)과 다를 수 있어 따로 보인다.
 SHEET_COLS = [("변동성60%", "vol60"), ("변동성120%", "vol120"), ("베타", "beta"),
               ("52주낙폭%", "dd52w"), ("최대낙폭%", "mdd"), ("리스크기준일", "asof"), ("리스크메모", "note")]
+
+
+def load_benchmarks(path=BENCH_FILE):
+    """{시장: 이력 키} — ops/benchmarks.txt(벤치마크 전용 목록). 파일이 없으면 빈 것(= 모든 시장 「벤치마크 없음」)."""
+    return benchmarks.by_market(path) if os.path.exists(path) else {}
 
 
 def num(v):
@@ -135,8 +144,9 @@ def beta(series, bench, window=BETA_WINDOW, min_n=BETA_MIN):
     return sum((x - ms) * (y - mb) for x, y in zip(rs, rb)) / var, n
 
 
-def metrics(ticker, series, P, markets):
-    """한 종목의 행. series = [(date, adj_close)] 오름차순."""
+def metrics(ticker, series, P, markets, bench_map=None):
+    """한 종목의 행. series = [(date, adj_close)] 오름차순. bench_map = {시장: 벤치마크 이력 키}(기본: 벤치마크 목록)."""
+    bench_map = load_benchmarks() if bench_map is None else bench_map
     row = dict.fromkeys(COLS, "")
     row["ticker"] = ticker
     if not series:
@@ -158,13 +168,13 @@ def metrics(ticker, series, P, markets):
         notes.append(f"52주 미만 이력({len(px)}개)의 고점 기준")
     row["mdd"] = fmt(max_drawdown(px))
     mk = markets.get(ticker.upper())
-    bench = BENCHMARKS.get(mk or "")
+    bench = bench_map.get(mk or "")
     if mk is None or mk == "?":
         notes.append("시장 미상 — 벤치마크 없음")
     elif bench is None:
         notes.append(f"벤치마크 없음({mk} 벤치마크 미정)")
     elif bench not in P:
-        notes.append(f"벤치마크 없음({bench} 이력 없음 — 수집 목록 추가 제안)")
+        notes.append(f"벤치마크 없음({bench} 이력 없음 — 벤치마크 수집 대기)")
     else:
         b, n = beta(series, P[bench])
         row["beta"] = fmt(b)
@@ -174,8 +184,24 @@ def metrics(ticker, series, P, markets):
     return row
 
 
-def build(P, markets, tickers=None):
-    return [metrics(t, P.get(t, []), P, markets) for t in sorted(tickers if tickers is not None else P)]
+def bench_warnings(P, bench_map):
+    """벤치마크 수정주가가 BETA_MIN+1(121)개 미만이면 GitHub Actions ::warning:: 한 줄씩(멈추지 않는다).
+    공통 수익률 BETA_MIN(120)개를 만들려면 가격이 121개는 있어야 한다. 이력이 아예 없어도(0개) 경고한다."""
+    out = []
+    for mk, key in sorted(bench_map.items()):
+        n = len(P.get(key, []))
+        if n < BETA_MIN + 1:
+            out.append(f"::warning title=벤치마크 이력 부족 ({key})::{mk} 벤치마크 {key}의 수정주가가 {n}개 "
+                       f"(< {BETA_MIN + 1}) — {mk} 종목의 베타를 비웁니다. Backfill long price history mode=benchmarks로 채우십시오")
+    return out
+
+
+def build(P, markets, tickers=None, bench_map=None):
+    """벤치마크 키는 계산 대상이 아니다 — 베타의 기준일 뿐이라 행을 만들지 않는다(시트 · 웹 종목 표에 새지 않게)."""
+    bench_map = load_benchmarks() if bench_map is None else bench_map
+    skip = set(bench_map.values())
+    return [metrics(t, P.get(t, []), P, markets, bench_map)
+            for t in sorted(tickers if tickers is not None else P) if t not in skip]
 
 
 # ── 출력 ────────────────────────────────────────────────────────────────────
@@ -283,9 +309,11 @@ def main(argv=None):
     print(f"■ 리스크 열 {done}/{len(rows)}종목 · 베타 {with_beta}종목 → {a.out}")
     if sheet_raw is not None:
         print(f"   열 {len(SHEET_COLS)}개를 {a.sheet} 맨 뒤에 붙였다(기존 열 순서 유지)")
-    missing = sorted({b for b in BENCHMARKS.values() if b not in P})
+    for w in bench_warnings(P, load_benchmarks()):
+        print(w)
+    missing = sorted({b for b in load_benchmarks().values() if b not in P})
     if missing:
-        print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(수집 목록 추가는 제안만)")
+        print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(Backfill long price history 수동 실행으로 채운다)")
     for r in rows:
         if not r["vol60"]:
             print(f"   {r['ticker']:7s} — {r['note']}")

@@ -75,7 +75,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import benchmarks
+
 REPO = Path(__file__).resolve().parents[1]
+BENCHMARKS = REPO / "ops/benchmarks.txt"
 LEDGER = REPO / "ops/ledgers/constraints_ledger.json"
 FLOOR = REPO / "ops/constraints_floor.json"
 STALENESS = REPO / "ops/ledgers/constraints_staleness.json"
@@ -112,7 +116,9 @@ def _rows(path: Path) -> list[dict]:
 
 
 def _long_rows_by_ticker() -> Counter:
-    return Counter(r["ticker"] for r in _rows(PRICES_LONG))
+    """종목별 행 수. 벤치마크 전용 목록(ops/benchmarks.txt)의 이력은 종목이 아니라 세지 않는다."""
+    bench = {b.key for b in benchmarks.load(BENCHMARKS)} if BENCHMARKS.exists() else set()
+    return Counter(r["ticker"] for r in _rows(PRICES_LONG) if r["ticker"] not in bench)
 
 
 # ══════════════════════════════════ 세는 법 ══════════════════════════════════
