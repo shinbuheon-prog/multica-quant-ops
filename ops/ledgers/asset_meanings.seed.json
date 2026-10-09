@@ -7395,6 +7395,17 @@
    "적은이": "세션"
   },
   {
+   "파일": "kill_rules.B3제안_20261009.json",
+   "경로": "ops/ledgers/kill_rules.B3제안_20261009.json",
+   "의미": "마스터플랜 B-3 1차 — 코어 22종목 중 kill_rules.json에서 unstructured인 10종목 33건을 quant 3 · quant_대기(새 지표 5종) · qual 25로 나누고 규칙마다 확인 예정일(직전 10-Q 기준 다음 실적 추정일)을 붙인 제안. 사람이 승인한 행만 06 원본으로 옮긴다",
+   "아닌것": "kill_rules.json 자체가 아니다 — 원본·사본을 고치지 않는다. 확인 예정일은 추정이지 회사 발표 일정이 아니다",
+   "근거": "ops/ledgers/kill_rules.json source_text · tools/kill_check.py METRICS · ops/filings/filings.txt · docs/운영_마스터플랜_20261008.md §5 B-3",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
    "경로": "ops/ledgers/health_rubric.v2.1.candidate.json",
    "파일": "health_rubric.v2.1.candidate.json",
    "블록": "H",
