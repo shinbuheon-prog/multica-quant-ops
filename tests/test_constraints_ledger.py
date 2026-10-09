@@ -156,3 +156,44 @@ def test_해소된_GOAL은_지우지_않고_DONE으로_남는다(항목: list[di
     assert x is not None, "해소된 항목을 지웠습니다 — DONE으로 남겨야 합니다"
     assert x["종류"] == "DONE"
     assert x["해소일"] and x["무엇이_해소됐나"] and x["남은_것"]
+
+
+def _res(낡음: list[tuple[str, str, int, int]]) -> dict:
+    return {"낡은_것": [{"id": i, "칸": c, "기대": a, "실측": b} for i, c, a, b in 낡음], "px_obs_어긋남": []}
+
+
+def test_다시_만들기는_목록이_그대로면_날짜도_그대로() -> None:
+    """파이프라인이 매주 부른다 — 줄이 같으면 날짜만 바뀐 커밋을 만들지 않는다."""
+    t = _tool()
+    기존 = t.staleness_payload("2026-10-06", _res([("x", "칸", 1, 2)]))
+    assert t.refresh_payload(기존, "2026-10-12", _res([("x", "칸", 1, 2)])) == 기존
+
+
+def test_다시_만들기는_해소된_줄을_빼고_날짜를_올린다() -> None:
+    """2026-10-09 실제로 난 일 — 장기 시세가 자라 해소된 줄이 남아 시험이 main에서 빨개졌다."""
+    t = _tool()
+    기존 = t.staleness_payload("2026-10-06", _res([("x", "칸", 1, 2), ("y", "칸", 5, 9)]))
+    새것 = t.refresh_payload(기존, "2026-10-12", _res([("y", "칸", 5, 10)]))
+    assert 새것["generated"] == "2026-10-12"
+    assert 새것["낡은_항목"] == ["y 칸 — 대장 5 · 실측 10"] and 새것["낡은_항목수"] == 1
+
+
+def test_다시_만들기는_빈_원장에서도_오늘로_쓴다() -> None:
+    t = _tool()
+    assert t.refresh_payload({}, "2026-10-12", _res([]))["generated"] == "2026-10-12"
+
+
+def test_파이프라인은_커밋할_때_낡음_목록을_같은_판으로_다시_만든다() -> None:
+    """성공 회차·실패 회차 둘 다 장기 시세를 커밋한다 — 둘 다 목록을 다시 만들어 같이 올려야 한다."""
+    yaml = pytest.importorskip("yaml")
+    wf = REPO / ".github/workflows/run-pipeline.yml"
+    steps = {s.get("name"): s.get("run", "") for s in yaml.safe_load(wf.read_text(encoding="utf-8"))["jobs"]["run"]["steps"]}
+    for 이름 in ("레포에 커밋", "기준선 미달이어도 집계는 남긴다"):
+        run = steps[이름]
+        다시 = run.index("check_constraints_ledger.py --refresh-on")
+        올림 = run.index("git add ops/ledgers/constraints_staleness.json")
+        assert 다시 < 올림 < run.index("git commit"), 이름
+        assert 'date -u +%F' in run[다시 - 80 : 다시 + 120], f"{이름}: 측정일은 실행 날짜여야 한다(날짜 리터럴 금지)"
+    성공 = steps["레포에 커밋"]
+    assert 성공.index("cp out/universe.csv     ops/fundamentals/universe.csv") < 성공.index("--refresh-on"), \
+        "universe.csv를 되쓴 뒤에 세야 같은 판이다"
