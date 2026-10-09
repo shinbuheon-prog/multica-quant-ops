@@ -711,7 +711,13 @@ def main(argv: list[str] | None = None) -> int:
         # ticker degrades to stale=true via the same per-symbol failure path as
         # any other Stooq outage.
         stooq_provider = StooqMarketDataProvider(api_key=os.environ.get("STOOQ_API_KEY") or None)
-        return run(args.tickers_file, args.output, provider=stooq_provider, source_name="stooq")
+        return run(
+            args.tickers_file,
+            args.output,
+            provider=stooq_provider,
+            source_name="stooq",
+            expect_close_utc=args.expect_close_utc,
+        )
 
     api_keys = collect_alphavantage_api_keys()
     if not api_keys:

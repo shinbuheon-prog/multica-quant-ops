@@ -872,3 +872,23 @@ def test_workflow_us_steps_expect_the_us_close() -> None:
     steps = yaml.safe_load(wf.read_text(encoding="utf-8"))["jobs"]["refresh-prices"]["steps"]
     usd = [s["run"] for s in steps if "--currency USD" in s.get("run", "")]
     assert len(usd) == 3 and all("--expect-close-utc 21:00" in r for r in usd)
+
+
+@pytest.mark.parametrize("provider", ["alphavantage", "stooq", "yahoo"])
+def test_main_forwards_expect_close_utc_for_every_provider(
+    provider: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """stooq 분기만 빠뜨렸다 — 2026-10-09 Codex 리뷰 지적."""
+    captured: dict[str, object] = {}
+
+    def fake_run(*args: object, **kwargs: object) -> int:
+        captured.update(kwargs)
+        return 0
+
+    monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "k")
+    monkeypatch.setattr("multica_quant_ops.data.refresh_daily_prices.run", fake_run)
+    tickers = tmp_path / "t.txt"
+    tickers.write_text("AAPL\n", encoding="utf-8")
+    main(["--provider", provider, "--tickers-file", str(tickers), "--output", str(tmp_path / "o.csv"),
+          "--alphavantage-usage-file", str(tmp_path / "u.json"), "--expect-close-utc", "21:00"])
+    assert captured["expect_close_utc"] == time(21, 0)
