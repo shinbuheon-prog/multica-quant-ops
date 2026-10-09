@@ -7059,7 +7059,7 @@
    "파일": "decision_inbox.py",
    "블록": "H",
    "의미": "결정함(W2-2) 도구 — 세션 제안 파일 ops/ledgers/decision_inbox_proposed_<날짜>.csv를 검사(머리글 · source/kind 어휘 · 근거 경로가 레포에 실재 · 사람 열 없음 · BOM/LF)하고, 시트가 내보낸 decision_inbox.csv의 처리 현황(승인 · 기각 · 보류 · 대기)을 센다",
-   "아닌것": "결정을 내리지 않는다 — decision · decided_on · note는 사람이 시트 「결정함」 탭에서만 적는다. 파일을 쓰지 않는다(읽기 전용)",
+   "아닌것": "결정을 내리지 않는다 — decision · decided_on · note는 사람이 시트 「결정함」 탭에서만 적는다. --check · --summary는 읽기 전용이다 — 쓰는 것은 merge_proposed(제안 파일에 행 덧붙이기)뿐",
    "소유자": "세션",
    "근거": "tools/decision_inbox.py 머리 docstring · tests/test_decision_inbox.py · 설계 docs/운영통합_방향설계_20260929.md §12-3",
    "경로": "tools/decision_inbox.py",
@@ -7632,6 +7632,72 @@
    "아닌것": "야후 실접속 시험이 아니다 — 실제 채움은 머지 후 Backfill long price history(mode=benchmarks) 수동 실행으로 확인한다",
    "소유자": "세션",
    "근거": "tests/test_benchmarks.py docstring",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/notify_signals.py",
+   "파일": "notify_signals.py",
+   "블록": "H",
+   "의미": "신호 알림 도구(B-1·B-2) — ops/signals/local_change_events.csv(50/200일선 교차 · 급변)와 ops/quant/kill_status.csv(발동 · 근접만)에서 notify_state.json에 없는 **새 이벤트만** 골라 「확인 요청」 문구(고정 어휘 · 금칙어 검사)로 만들고, 공시 알림과 같은 발송기(fundamentals/notify.deliver — DISCORD_WEBHOOK_URL · TELEGRAM_* Secrets)로 보낸 뒤 결정함 제안(source=signal · kind=확인요청)과 상태를 쓴다. 상태 파일이 없으면 기준선만 저장. 발송 실패면 상태·결정함 모두 안 씀(다음 회차 재시도), Secrets가 없으면 발송을 건너뛰고 결정함 행만",
+   "아닌것": "매수 · 매도 · 목표가 · 도달 같은 지시형 문구를 쓰지 않는다 · 보유 · 평단을 읽거나 쓰지 않는다 · 새 비밀값을 만들지 않는다 · 주문을 내지 않는다 · 판단하지 않는다(승인·기각은 사람이 시트 결정함에서)",
+   "소유자": "세션",
+   "근거": "tools/notify_signals.py 머리 docstring · tests/test_notify_signals.py · docs/운영_마스터플랜_20261008.md §5 B-1·B-2",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/notify_signals_bot.sh",
+   "파일": "notify_signals_bot.sh",
+   "블록": "H",
+   "의미": "신호 알림 봇 셸 — notify_signals.py(발송) → 상태·제안 스테이지 → tagging scan --write → seed --write(적용만) → verify NG 0 · 제안 --check → 허용 경로(상태 · 결정함 제안 · assets.jsonl)만 「notify-signals: … [notify-signals] [skip ci]」로 커밋해 push. 발송 실패(1)·금칙어(2)면 커밋 없음. push 거절이면 **다시 발송하지 않고** main 최신 위로 rebase(원장 충돌만 main 쪽을 받고 재스캔, 그 밖 충돌은 중단·실패)",
+   "아닌것": "의미를 짓지 않는다 · 허용 경로 밖 파일을 커밋하지 않는다 · 거절돼도 알림을 되풀이하지 않는다(self_diagnosis_bot과 다른 점)",
+   "소유자": "세션",
+   "근거": "tools/notify_signals_bot.sh 머리 주석 · tests/test_notify_signals_bot.py",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": ".github/workflows/notify-signals.yml",
+   "파일": "notify-signals.yml",
+   "블록": "H",
+   "의미": "신호 알림 워크플로(B-1) — Run pipeline이 main에서 끝나면(성공·실패 무관, workflow_run) 또는 수동으로 뜬다. main 최신을 받아 tools/notify_signals_bot.sh를 부른다. 공시 알림과 같은 Secrets 세 개(DISCORD_WEBHOOK_URL · TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID)만 쓴다. 권한 contents write, concurrency notify-signals. 루프 가드: push로 뜨지 않음 · GITHUB_TOKEN push · [notify-signals] [skip ci]. rescan-ledger의 workflow_run 목록에 이 이름이 있다",
+   "아닌것": "실제로 돈 결과가 아니다(머지 뒤 Actions 화면으로 확인 전까지 미확인) · Secrets가 설정됐는지 보증하지 않는다(없으면 발송을 건너뛰고 결정함 행만 남는다)",
+   "소유자": "세션",
+   "근거": ".github/workflows/notify-signals.yml 머리글 · tests/test_notify_signals.py",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_notify_signals.py",
+   "파일": "test_notify_signals.py",
+   "블록": "H",
+   "의미": "신호 알림 시험 — 상태 없으면 기준선만 · 변화분만 · 재발송 억제(킬은 풀렸다 다시 걸리면 재알림) · 발송 실패면 상태·결정함 미저장 후 재시도 · 한 채널만 성공해도 실패 · Secrets 없으면 결정함 행만(진짜 deliver) · 금칙어(모든 낱말 · 문구 · 결정함 행) · 이벤트 문장은 고정 어휘로만 · 결정함 행이 decision_inbox.check_file 통과 · 같은 날 파일 덮지 않음 · dry-run · 깨진 상태 파일 · 긴 문구 한도 · 워크플로 구조",
+   "아닌것": "Discord·Telegram에 실제로 보내는 시험이 아니다(발송기는 가짜) · Actions에서 도는지 보는 시험이 아니다",
+   "소유자": "세션",
+   "근거": "tests/test_notify_signals.py 머리 docstring",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_notify_signals_bot.py",
+   "파일": "test_notify_signals_bot.py",
+   "블록": "H",
+   "의미": "신호 알림 봇 셸 시험 — 임시 git 레포(맨 원격 + 작업 클론)에서 가짜 CLI로 실제 실행: 상태·제안·원장만 커밋 · 발송 실패(1)·금칙어(2)면 커밋 없음 · 무변화 · 허용 경로 밖 · verify NG · 제안 검사 NG · push 거절 시 재발송 없이 rebase(원장 충돌 해소) · 원장 밖 충돌이면 중단",
+   "아닌것": "진짜 태깅 CLI를 쓰지 않는다 · Actions 시험이 아니다",
+   "소유자": "세션",
+   "근거": "tests/test_notify_signals_bot.py 머리 docstring",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "ops/signals/notify_state.json",
+   "파일": "notify_state.json",
+   "블록": "H",
+   "의미": "신호 알림 재발송 억제 상태 — 지난 회차까지 본 이벤트 열쇠(chg|run_date|ticker|event · kill|ticker|id|status)와 갱신일. 킬 열쇠는 지금 걸린 것만 남고(풀렸다 다시 걸리면 재알림) 변화 열쇠는 120일 보관. 봇 커밋 파일",
+   "아닌것": "알림 내용이 아니다 · 보유·평단 정보가 없다 · 사람이 고치지 않는다(지우면 다음 회차는 기준선만 저장하고 보내지 않는다)",
+   "소유자": "세션",
+   "근거": "tools/notify_signals.py next_state_keys · tests/test_notify_signals.py",
    "적은날": "2026-10-09",
    "적은이": "세션"
   }

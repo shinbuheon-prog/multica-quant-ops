@@ -41,7 +41,6 @@ from __future__ import annotations
 import argparse
 import csv
 import importlib.util
-import io
 import json
 import subprocess
 import sys
@@ -235,34 +234,7 @@ def proposals(today: date, routines: dict, inputs: dict) -> list[dict]:
 
 def merge_proposals(path: Path, rows: list[dict]) -> int:
     """같은 날 파일이 있으면 없는 행만 덧붙인다. 덧붙인 행 수를 돌려준다. 기존 행은 순서·바이트를 건드리지 않는다."""
-    header = inbox.PROPOSED_HEADER
-    existing: list[dict] = []
-    if path.is_file():
-        head, existing = inbox._read(path)
-        if head != header:
-            raise SystemExit(f"{path}: 머리글이 {header}가 아니다 — 덮지 않고 멈춘다")
-    seen = {inbox.row_key(r) for r in existing}
-    new = []
-    for r in rows:
-        k = inbox.row_key(r)
-        if k not in seen:
-            seen.add(k)
-            new.append(r)
-    if not new:
-        return 0
-    buf = io.StringIO(newline="")
-    w = csv.DictWriter(buf, fieldnames=header, lineterminator="\n")
-    if not path.is_file():
-        w.writeheader()
-    w.writerows(new)
-    if path.is_file():
-        raw = path.read_bytes()
-        prefix = raw if raw.endswith(b"\n") else raw + b"\n"
-    else:
-        prefix = b"\xef\xbb\xbf"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(prefix + buf.getvalue().encode("utf-8"))
-    return len(new)
+    return inbox.merge_proposed(path, rows)
 
 
 # ── ⑥ 사람이 할 일 (규칙 문장) ─────────────────────────────────────────────
