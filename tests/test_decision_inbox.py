@@ -367,3 +367,45 @@ def test_CLI_check_premortem_종료코드(tmp_path: Path, monkeypatch) -> None:
     assert di.main(["--check-premortem", str(ok)]) == 0
     bad = _pm(root, [PM_GOOD[:4] + [""] + PM_GOOD[5:]])
     assert di.main(["--check-premortem", str(bad)]) == 1
+
+
+# ── 프리모템 옆 열(2026-10-09 · GAS v5.25 · B-4) ──
+
+def test_GAS_v525_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    gs = [str(REPO / "gas" / n) for n in (*GAS_INBOX_FILES, "Code_v5.24_붙여넣기용.gs.txt", "Code_v5.25_붙여넣기용.gs.txt")]
+    props = ";".join(str(p) for p in di.proposed_files())
+    r = subprocess.run([node, str(REPO / "tests" / "gas_decision_premortem_check.js"), *gs, props,
+                        str(di.ai_files()[-1]), str(di.premortem_files()[-1])],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_GAS_v525_runAll은_v524_단계를_그대로_두고_한_줄만_더한다() -> None:
+    def steps(path: Path) -> list[str]:
+        t = path.read_text(encoding="utf-8")
+        body = t[t.rindex("function runAll()"):]
+        return [ln.strip() for ln in body.splitlines()[1:] if ln.strip() and ln.strip() != "}"]
+    old = steps(REPO / "gas" / "Code_v5.24_붙여넣기용.gs.txt")
+    new = steps(REPO / "gas" / "Code_v5.25_붙여넣기용.gs.txt")
+    assert [s for s in new if "refreshDecisionPremortem_" not in s] == old
+    i = next(n for n, s in enumerate(new) if "refreshDecisionPremortem_" in s)
+    assert "refreshDecisionJournalAi_" in new[i - 1]
+
+
+def test_GAS_v525_어휘와_열이_파이썬과_같다() -> None:
+    import re
+
+    gs = (REPO / "gas" / "Code_v5.25_붙여넣기용.gs.txt").read_text(encoding="utf-8")
+    m = re.search(r"KINDS: \[([^\]]+)\]", gs)
+    assert m and tuple(re.findall(r"'([^']+)'", m.group(1))) == tuple(di.PREMORTEM_KINDS)
+    for col in di.PREMORTEM_HEADER[4:]:
+        assert col in gs, col

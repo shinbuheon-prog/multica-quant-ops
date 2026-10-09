@@ -1,0 +1,146 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.25 — 파일 **맨 끝에** 붙이는 판 (2026-10-09) · 「결정함」 옆 열에 프리모템 (마스터플랜 B-4)
+   ★ 왜
+     편입 · 규칙 결정을 고르기 전에 「이 결정이 틀린다면 이유 3가지」와 다시 볼 날을 같은 줄에서 본다(PR #127).
+     세션이 ops/ledgers/decision_premortem_<YYYYMMDD>.csv 를 쓰고(tools/decision_inbox.py --check-premortem 통과),
+     이 판이 탭 오른쪽 열 premortem(세 줄을 한 칸에) · check_by 에 보여 준다.
+   ★ 무엇을
+     · refreshDecisionPremortem_(): GitHub(main)의 decision_premortem_*.csv 를 모두 읽어(뒤 날짜가 앞을 덮음)
+       같은 열쇠(diKey_)의 탭 행에 두 열만 적는다. 사람 열 · 세션 여섯 열 · AI 열은 읽기만 한다.
+       check_by 가 오늘(Asia/Seoul) 이전이거나 같고 decision이 「승인」인 행은 check_by 칸을 연한 빨강으로 — 다시 볼 때가 됐다.
+     · runAll()을 다시 정의해 refreshDecisionJournalAi_ 바로 뒤에서 부른다(실패해도 회차는 계속).
+     · 실행 드롭다운 refreshDecisionPremortem ▶ 로 언제든 따로.
+     · 내보내기(diExportRows_)는 11열 그대로 — 프리모템 열은 Drive로 나가지 않는다(원본은 레포 파일).
+   ★ 붙이는 자리 — v5.24 아래(파일 맨 끝). 붙이고 저장 → refreshDecisionPremortem ▶ → 오른쪽 끝 두 열 확인.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var DECISION_PREMORTEM = {
+  DIR: 'ops/ledgers',
+  FILE_RE: /^decision_premortem_(\d{8})\.csv$/,
+  COLS: ['premortem', 'check_by'],
+  KINDS: ['편입', '규칙'],
+  BG: '#fdf6e3', BG_DUE: '#f4cccc'
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** 프리모템 행 검사 — 문제가 없으면 ''. 레포 도구 check_premortem_file 의 핵심 규칙만(어휘 · 빈칸 · 날짜). */
+function pmInvalid_(o) {
+  if (DECISION_PREMORTEM.KINDS.indexOf(diStr_(o.kind)) < 0) return 'kind는 편입 · 규칙만';
+  if (!diStr_(o.reason_1) || !diStr_(o.reason_2) || !diStr_(o.reason_3)) return '이유 셋 중 빈칸';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(diStr_(o.check_by))) return 'check_by 날짜 아님';
+  return '';
+}
+
+/** 세 이유 → 한 칸(번호 붙여 줄바꿈). */
+function pmText_(o) {
+  return ['① ' + diStr_(o.reason_1), '② ' + diStr_(o.reason_2), '③ ' + diStr_(o.reason_3)].join('\n');
+}
+
+/** 다시 볼 때가 됐나 — 승인된 행이고 check_by ≤ today(둘 다 yyyy-MM-dd 문자열). */
+function pmDue_(checkBy, today, decision) {
+  return diStr_(decision) === '승인' && !!diStr_(checkBy) && diStr_(checkBy) <= today;
+}
+
+/**
+ * 탭 값(머리글 포함) + 프리모템 행(앞 파일 → 뒤 파일) + today → { grid, cols, filled, orphan, due:[0부터 행번호] }.
+ * 두 열이 머리글에 없으면 오른쪽 끝에 붙인다. 바뀌는 것은 두 열뿐이다.
+ */
+function pmApply_(values, pmRows, today, fmt) {
+  var C = DECISION_PREMORTEM.COLS;
+  var grid = (values && values.length) ? values.map(function (r) { return r.slice(); }) : [[]];
+  var h = grid[0].map(function (x) { return diStr_(x); });
+  C.forEach(function (c) { if (h.indexOf(c) < 0) h.push(c); });
+  var w = h.length;
+  grid[0] = h;
+  for (var r = 1; r < grid.length; r++) while (grid[r].length < w) grid[r].push('');
+  var idx = {}; h.forEach(function (x, i) { idx[x] = i; });
+  var byKey = {};
+  pmRows.forEach(function (p) { byKey[diKey_(p)] = p; });
+  var used = {}, filled = 0, due = [];
+  for (var i = 1; i < grid.length; i++) {
+    var row = grid[i], o = {};
+    DECISION_INBOX.KEY.forEach(function (c) { o[c] = idx[c] === undefined ? '' : diStr_(row[idx[c]], fmt); });
+    var k = diKey_(o), p = byKey[k];
+    if (!p || !o.proposal) continue;
+    used[k] = true; filled++;
+    row[idx.premortem] = pmText_(p);
+    row[idx.check_by] = diStr_(p.check_by);
+    var dec = idx.decision === undefined ? '' : diStr_(row[idx.decision]);
+    if (pmDue_(p.check_by, today, dec)) due.push(i);
+  }
+  var orphan = Object.keys(byKey).filter(function (k) { return !used[k]; }).length;
+  return { grid: grid, cols: { premortem: idx.premortem, check_by: idx.check_by }, filled: filled, orphan: orphan, due: due };
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+function refreshDecisionPremortem_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshDecisionPremortem_', '주의', 'GITHUB_PAT 없음 — 건너뜀'); return 0; }
+  var list = ghListNames_(DECISION_PREMORTEM.DIR, pat);
+  if (!list.ok) { audit_('refreshDecisionPremortem_', '주의', DECISION_PREMORTEM.DIR + ' 목록 — ' + list.reason); return 0; }
+  var names = list.names.filter(function (n) { return DECISION_PREMORTEM.FILE_RE.test(n); }).sort();
+  var rows = [], bad = [], rejected = 0;
+  names.forEach(function (name) {
+    var got = fetchGithubRaw_(DECISION_PREMORTEM.DIR + '/' + name, pat);
+    if (!got.ok) { bad.push(name + ' ' + got.reason); return; }
+    qdParse_(got.text).rows.forEach(function (o) { if (pmInvalid_(o)) rejected++; else rows.push(o); });
+  });
+  var s = ss_().getSheetByName(DECISION_INBOX.SHEET);
+  if (!s || s.getLastRow() < 1) { audit_('refreshDecisionPremortem_', '주의', '결정함 탭 없음 — refreshDecisionInbox 먼저'); return 0; }
+  var v = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+  var today = Utilities.formatDate(new Date(), DECISION_INBOX.TZ, 'yyyy-MM-dd');
+  var m = pmApply_(v, rows, today, diFmt_());
+  var n = m.grid.length;
+  DECISION_PREMORTEM.COLS.forEach(function (c) {
+    var col = m.cols[c] + 1;
+    var rng = s.getRange(1, col, n, 1);
+    rng.setNumberFormat('@');
+    rng.setValues(m.grid.map(function (r) { return [r[col - 1]]; }));
+    if (n > 1) s.getRange(2, col, n - 1, 1).setBackground(DECISION_PREMORTEM.BG);
+  });
+  var cP = m.cols.premortem + 1, cB = m.cols.check_by + 1;
+  if (n > 1) s.getRange(2, cP, n - 1, 1).setWrap(true);
+  m.due.forEach(function (i) { s.getRange(i + 1, cB).setBackground(DECISION_PREMORTEM.BG_DUE); });
+  s.getRange(1, cP, 1, 2).setFontWeight('bold');
+  s.getRange(1, cP).setNote('프리모템(B-4) — 이 결정이 틀린다면 이유 셋(세션이 ops/ledgers/decision_premortem_<날짜>.csv에 씀). 참고용 · Drive로 내보내지 않는다.');
+  s.getRange(1, cB).setNote('다시 볼 날. 승인된 행이 이 날을 지나면 칸이 빨개진다.');
+  writeMeta_({ '프리모템': stamp_(new Date()) + ' · 파일 ' + names.length + ' · 채움 ' + m.filled + ' · 다시 볼 때 ' + m.due.length });
+  audit_('refreshDecisionPremortem_', bad.length ? '주의' : 'OK',
+         '파일 ' + names.length + ' · 채움 ' + m.filled + ' · 다시 볼 때 ' + m.due.length +
+         (m.orphan ? ' · 탭에 없는 행 ' + m.orphan : '') + (rejected ? ' · 받지 않은 행 ' + rejected : '') +
+         (bad.length ? ' · ' + bad.join(' / ') : ''));
+  return m.filled;
+}
+
+function refreshDecisionPremortem() { try { var k = refreshDecisionPremortem_(); ss_().toast('프리모템 ' + k + '행'); } catch (e) { audit_('refreshDecisionPremortem', 'NG', String(e)); ss_().toast('프리모템 실패 — ' + e); } }
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates_', 'NG', String(e)); }           // v5.20
+  try { refreshDecisionInbox_(); } catch (e) { audit_('refreshDecisionInbox_', 'NG', String(e)); }     // v5.21
+  try { refreshDecisionJournalAi_(); } catch (e) { audit_('refreshDecisionJournalAi_', 'NG', String(e)); } // v5.24
+  try { refreshDecisionPremortem_(); } catch (e) { audit_('refreshDecisionPremortem_', 'NG', String(e)); } // v5.25
+  try { exportDecisionInbox_(); } catch (e) { audit_('exportDecisionInbox_', 'NG', String(e)); }       // v5.21
+  try { mirrorSelfDiagnosis_(); } catch (e) { audit_('mirrorSelfDiagnosis_', 'NG', String(e)); }       // v5.22
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}
