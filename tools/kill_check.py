@@ -118,6 +118,51 @@ def diff_series(a, b):
     return [(en, v - B[en], dv) for en, v, dv in a if en in B]
 
 
+def yoy_change_series(s):
+    """같은 분기의 1년 전 대비 변화율 (v − 전년) ÷ |전년|. 부호가 바뀌는 FCF에 쓴다.
+
+    yoy_series는 v/|전년|−1이라 전년이 음수일 때 방향이 뒤집힌다(−100 → −50이 −150%로 나온다). FCF는 음수가 흔해서 따로 둔다."""
+    by = {en: v for en, v, _ in s}
+    out = []
+    for en, v, dv in s:
+        prev = next((p for p in by if 350 <= days(p, en) <= 380), None)
+        if prev and by[prev]:
+            out.append((en, (v - by[prev]) / abs(by[prev]), dv))
+    return out
+
+
+def qoq_diff_series(s):
+    """직전 분기 대비 차이 (v − 직전). 직전 분기(80~100일 전)가 없으면 건너뛴다 — 중간 분기가 빠진 자리를 이어 붙이지 않는다."""
+    by = {en: v for en, v, _ in s}
+    out = []
+    for en, v, dv in s:
+        prev = next((p for p in by if Q_MIN <= days(p, en) <= Q_MAX), None)
+        if prev is not None:
+            out.append((en, v - by[prev], dv))
+    return out
+
+
+def dio_series(d):
+    """재고일수 = 분기말 재고 ÷ 그 분기 매출원가 × 91. 재고·매출원가 미수집이면 빈 열."""
+    cogs = {en: (v, dv) for en, v, dv in q_series(d, 'COGS')}
+    # 파생 표시는 분모(매출원가)에서 온다 — 재고는 시점 값이라 항상 원문. ratio_series는 분자 표시만 따라가서 직접 센다.
+    return [(en, v / cogs[en][0] * 91, cogs[en][1]) for en, v, _ in inst_series(d, 'INV') if en in cogs and cogs[en][0]]
+
+
+def cash_runway_series(d):
+    """현금 런웨이(개월) = 분기말 현금 ÷ (−분기 FCF) × 3. 분기 FCF ≥ 0(소진 없음)이면 빈칸 = 해당 없음.
+
+    최신 분기부터 이어진 소진 분기만 돌려준다 — 최신 분기 FCF가 0 이상이면 빈 열이다.
+    (건너뛰고 옛 소진 분기를 내놓으면 낡은 값으로 지금을 판정하게 된다.)"""
+    cash = {en: v for en, v, _ in inst_series(d, 'CASH')}
+    out = []
+    for en, f, dv in diff_series(q_series(d, 'OCF'), q_series(d, 'CAPEX')):    # fcf_q와 같은 정의 · 최신순
+        if f >= 0 or en not in cash:
+            break
+        out.append((en, cash[en] / -f * 3, dv))
+    return out
+
+
 METRICS = {
     # 이름: (설명, 계산) — 계산은 d(팩트) → [(end, val, derived)] 최신순
     'gross_margin_q': ('분기 매출총이익률 GP/REV', lambda d: ratio_series(q_series(d, 'GP'), q_series(d, 'REV'))),
@@ -132,6 +177,10 @@ METRICS = {
     'goodwill_to_equity': ('영업권/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'GW'), inst_series(d, 'EQ'))),
     'debt_to_equity':     ('총부채/자기자본(시점)', lambda d: ratio_series(inst_series(d, 'LIAB'), inst_series(d, 'EQ'))),
     'cash_q':             ('현금및현금성자산(시점 · CASH 미수집이면 빈 열)', lambda d: inst_series(d, 'CASH')),
+    'op_margin_q_chg':    ('분기 영업이익률의 직전 분기 대비 변화(%p)', lambda d: qoq_diff_series(ratio_series(q_series(d, 'OI'), q_series(d, 'REV')))),
+    'fcf_yoy_q':          ('분기 FCF 전년동기 대비 (CAPEX 미수집이면 빈 열)', lambda d: yoy_change_series(diff_series(q_series(d, 'OCF'), q_series(d, 'CAPEX')))),
+    'dio_q':              ('재고일수 INV÷분기 COGS×91 (재고·매출원가 미수집이면 빈 열)', dio_series),
+    'cash_runway_q':      ('현금 런웨이(개월) CASH÷(−분기 FCF)×3 (FCF≥0이면 빈칸 = 해당 없음)', cash_runway_series),
     'net_debt_to_ebitda': ('순부채/EBITDA TTM (차입금−현금−단기투자 ÷ 영업이익+감가상각 · 재료·TTM이 안 되면 빈 열)', dm.net_debt_to_ebitda_series),
 }
 OPS = {'<': lambda a, b: a < b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '>=': lambda a, b: a >= b}
@@ -140,6 +189,12 @@ OPS = {'<': lambda a, b: a < b, '<=': lambda a, b: a <= b, '>': lambda a, b: a >
 def fmt(v, metric):
     if metric == 'net_debt_to_ebitda':
         return f'{v:.2f}배'
+    if metric == 'op_margin_q_chg':
+        return f'{v*100:+.2f}%p'
+    if metric == 'dio_q':
+        return f'{v:.0f}일'
+    if metric == 'cash_runway_q':
+        return f'{v:.1f}개월'
     if metric.endswith('_q') and metric not in ('ocf_q', 'fcf_q', 'cash_q') or metric in ('goodwill_to_equity', 'debt_to_equity'):
         return f'{v*100:.1f}%' if ('margin' in metric or 'yoy' in metric or 'to_rev' in metric) else f'{v:.2f}'
     return f'{v:,.0f}'
@@ -158,6 +213,9 @@ def evaluate(rule, d):
         return '판정불가', f'재료 없음 ({METRICS[m][0]} · 분기 {len(s)}개 < {n})'
     op, thr = OPS[rule['op']], float(rule['threshold'])
     recent = s[:n]
+    # 「n분기 연속」은 이웃한 분기여야 한다. 중간 분기가 빠진 열(예: 3월 분기만 수집된 종목)을 이어 붙이면 연속이 아닌 것을 연속으로 센다.
+    if n > 1 and any(not Q_MIN <= days(recent[i + 1][0], recent[i][0]) <= Q_MAX for i in range(n - 1)):
+        return '판정불가', f"재료 없음 (최근 {n}개 분기가 이웃하지 않음: " + ' · '.join(en[:7] for en, _, _ in recent) + ')'
     hit = all(op(v, thr) for _, v, _ in recent)
     latest_en, latest_v, latest_dv = s[0]
     obs = ' · '.join(f"{en[:7]} {fmt(v, m)}{'*' if dv else ''}" for en, v, dv in recent)
