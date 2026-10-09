@@ -2156,7 +2156,7 @@
   },
   {
    "경로": "src/multica_quant_ops/data/providers/yahoo.py",
-   "의미": "yfinance로 Yahoo 일봉을 받는 공급자 — Alpha Vantage 무료판이 안 주는 도쿄 상장 관심종목 9개(.T 심볼)를 위해 2026-09-12에 만들었다",
+   "의미": "yfinance로 Yahoo 일봉을 받는 공급자 — Alpha Vantage 무료판이 안 주는 도쿄 상장 관심종목 9개(.T 심볼)를 위해 2026-09-12에 만들었다. 2026-10-09부터 장이 아직 안 끝난 날의 봉은 뗀다 — 심볼 접미사별 마감 시각(UTC) 표 SESSION_CLOSE_UTC(미국 21:00 · 도쿄·한국 07:00 · 상해·심천 07:30 · 홍콩 08:30 · 모르는 접미사 23:59)를 지나야 그날 봉을 종가로 쓴다. backfill_prices.py도 이 표를 쓴다",
    "아닌것": "공식 API가 아니다 — 브라우저가 쓰는 엔드포인트를 긁으므로 해마다 몇 번 깨진다고 스스로 적었다. 세션 프록시에서는 막혀 Actions에서만 돈다",
    "근거": "src/multica_quant_ops/data/providers/yahoo.py docstring",
    "블록": "H",
@@ -2376,7 +2376,7 @@
   },
   {
    "경로": ".github/workflows/refresh-daily-prices.yml",
-   "의미": "일일 종가 갱신 워크플로 — Cowork 세션과 무관하게 GitHub에서 ops/tickers.txt 전 종목을 갱신해 커밋한다. 가격 낡음 공백을 닫는 자리. 2026-10-08부터 미국 목록은 Yahoo가 70종목 전부(주), Alpha Vantage는 Yahoo가 못 받은 종목만 --only-stale로 최대 20(예비). 미국 USD 세 단계는 --expect-close-utc 21:00으로 하루 늦은 날짜를 잡는다(2026-10-09). 도쿄·홍콩·상해·한국·미국 가격전용은 Yahoo. 두 가격 파일은 공개 저장소 multica-quant-prices로 미러",
+   "의미": "일일 종가 갱신 워크플로 — Cowork 세션과 무관하게 GitHub에서 ops/tickers.txt 전 종목을 갱신해 커밋한다. 가격 낡음 공백을 닫는 자리. 2026-10-08부터 미국 목록은 Yahoo가 70종목 전부(주), Alpha Vantage는 Yahoo가 못 받은 종목만 --only-stale로 최대 20(예비). 미국 USD 세 단계는 --expect-close-utc 21:00으로 하루 늦은 날짜를 잡는다(2026-10-09). 도쿄·홍콩·상해·한국·미국 가격전용은 Yahoo. 두 가격 파일은 공개 저장소 multica-quant-prices로 미러. 미국 Yahoo 단계 뒤에 로그만 찍는 야후 범위 탐침 단계가 있다(2026-10-09 조사용 — 원인이 가려지면 지운다)",
    "아닌것": "당일 모의거래 준비가 아니다. 장기 이력 백필이 아니다(backfill-prices.yml)",
    "근거": ".github/workflows/refresh-daily-prices.yml 머리글",
    "블록": "H",
@@ -3025,7 +3025,7 @@
   },
   {
    "경로": "tests/test_yahoo_and_history.py",
-   "의미": "Yahoo(도쿄) 공급자와 가격 이력 파일을 네트워크 없이 시험한다 — 행 키가 시트가 아는 티커(2802)이지 Yahoo 심볼(2802.T)이 아닌지, 실패 종목만 stale로 이월되는지, 이력 파일이 append-only·스키마 그대로인지",
+   "의미": "Yahoo(도쿄) 공급자와 가격 이력 파일을 네트워크 없이 시험한다 — 행 키가 시트가 아는 티커(2802)이지 Yahoo 심볼(2802.T)이 아닌지, 실패 종목만 stale로 이월되는지, 이력 파일이 append-only·스키마 그대로인지. 장중 봉(2026-10-09): 접미사별 마감 시각, 도쿄 장중 01:20 UTC에 오늘 봉을 떼고 전날 봉이 시세가 되는지, 마감 뒤엔 두는지, 이력에 확정일만 들어가는지, backfill_prices.py가 같은 표를 쓰고 PYTHONPATH 없이 자기 시험을 통과하는지",
    "아닌것": "Yahoo에 실제로 붙지 않는다",
    "근거": "tests/test_yahoo_and_history.py docstring",
    "블록": "H",
@@ -3058,13 +3058,35 @@
   },
   {
    "경로": "tools/backfill_prices.py",
-   "의미": "장기 가격 이력 백필 — 컨테이너 초기화로 사라진 가격 저장소(prices_long, 59종목 × 500~1000거래일)를 한 번 돌려 다시 만든다",
+   "의미": "장기 가격 이력 백필 — 컨테이너 초기화로 사라진 가격 저장소(prices_long, 59종목 × 500~1000거래일)를 한 번 돌려 다시 만든다. 주간 파이프라인의 장기 시세 증분(--days 30)도 이것이다. 2026-10-09부터 장이 안 끝난 날의 봉은 떼고 넣는다(마감 시각 표는 providers/yahoo.py와 같은 것을 import) — 이 파일은 같은 날짜를 다시 받지 않아 장중 값이 들어가면 영원히 남기 때문",
    "아닌것": "매일 도는 갱신이 아니다(refresh_daily_prices.py는 하루치만 쌓는다). backfill-prices.yml에서 손으로 돌린다",
    "근거": "tools/backfill_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
    "파일": "backfill_prices.py",
    "적은날": "2026-09-23",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tools/yahoo_range_probe.py",
+   "파일": "yahoo_range_probe.py",
+   "블록": "H",
+   "의미": "야후가 미국 종목의 전날 봉을 빠뜨리는 조건을 가르는 조사용 탐침 — 같은 순간에 period 5d·30d·150d·start/end 네 방식으로 받아 종목별 마지막 봉 날짜와 판정(방식끼리 다르면 범위 탓 · 같으면 범위 탓 아님)을 로그로만 찍는다. 2026-10-09 01:20 UTC 매일 시세(150d)가 미국 71종목의 10-08 봉을 빠뜨렸고 25분 뒤 파이프라인 증분(30d)은 받은 것이 계기. refresh-daily-prices.yml의 미국 Yahoo 단계 바로 뒤에서 돈다",
+   "아닌것": "수집기가 아니다 — 파일을 쓰지 않고 실패해도 job을 깨지 않는다. 원인이 가려지면 지울 임시 도구다",
+   "근거": "tools/yahoo_range_probe.py 머리말",
+   "소유자": "도구",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
+  },
+  {
+   "경로": "tests/test_yahoo_range_probe.py",
+   "파일": "test_yahoo_range_probe.py",
+   "블록": "H",
+   "의미": "야후 범위 탐침의 시험 — 네 방식이 매일 시세(150d)·파이프라인(30d) 범위를 포함하는지, 150일만 전날 봉이 빠지면 범위 탓으로 판정하는지, 모두 같으면 아니라고 하는지, 워크플로 단계가 로그만 찍고(continue-on-error) 미국 Yahoo 단계 바로 뒤에 있는지",
+   "아닌것": "야후에 실제로 붙지 않는다",
+   "근거": "tests/test_yahoo_range_probe.py의 시험 함수 이름",
+   "소유자": "도구",
+   "적은날": "2026-10-09",
    "적은이": "세션"
   },
   {

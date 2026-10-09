@@ -81,6 +81,15 @@ jobs:
             --expect-close-utc 21:00 \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::US Yahoo step failed -- Alpha Vantage backup below fills what it can"
 
+      # ★ 2026-10-09 조사용 탐침 — 로그만 찍고 아무것도 쓰지 않는다(tools/yahoo_range_probe.py 머리말).
+      #   10-09 01:20 UTC에 이 job의 미국 Yahoo 단계(period=150d)는 71종목 모두 전날 봉(10-08)을 빠뜨렸고,
+      #   25분 뒤 파이프라인 증분(period=30d)은 받았다. 같은 순간 네 방식(5d·30d·150d·start/end)으로
+      #   받아 마지막 봉 날짜를 나란히 찍는다 — 방식끼리 다르면 범위 탓, 같은데 늦으면 시각 탓.
+      #   원인이 가려지면 이 단계를 지운다. 실패해도 job을 깨지 않는다.
+      - name: Yahoo range probe (log only — why the US step can miss yesterday's bar)
+        continue-on-error: true
+        run: python tools/yahoo_range_probe.py --symbols AAPL MSFT ARQQ
+
       - name: Run daily price refresh (US, Alpha Vantage — backup for what Yahoo missed)
         env:
           PYTHONPATH: src

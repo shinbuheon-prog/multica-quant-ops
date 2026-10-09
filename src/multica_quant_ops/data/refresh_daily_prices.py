@@ -541,6 +541,15 @@ def run(
         f"Fetched {fresh}/{len(batch)} fresh in this run's batch, "
         f"{kept} kept the previous price (stale), {len(batch) - len(batch_results)} have none -> {output_file}"
     )
+    dropped = sorted(getattr(provider, "dropped_partial", ()))
+    if dropped:
+        # Yahoo serves today's bar while the session is still open (providers/yahoo.py
+        # "In-progress bars"); those rows keep yesterday's close instead.
+        days = sorted({str(day) for _, day in dropped})
+        print(
+            f"Dropped {len(dropped)} in-progress bar(s) dated {', '.join(days)} -- "
+            "their market had not closed yet; the previous closed bar was used."
+        )
     if expected is not None:
         late = sorted(t for t, row in batch_results.items() if not row.stale and row.trading_day < expected)
         print(

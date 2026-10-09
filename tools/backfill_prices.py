@@ -49,8 +49,13 @@ import csv
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+
+# 장중 봉 판정은 매일 시세와 **같은 표**를 쓴다(providers/yahoo.py SESSION_CLOSE_UTC) — 두 벌이면 어긋난다.
+# 그 모듈은 표준 라이브러리만 쓴다(yfinance는 다운로더 안에서만 부른다) — 파이프라인 venv에서도 읽힌다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from multica_quant_ops.data.providers.yahoo import is_session_closed
 
 HEADER = ["ticker", "timestamp", "open", "high", "low", "close", "adj_close", "volume"]
 
@@ -111,6 +116,20 @@ def yfinance_downloader(symbol: str, days: int) -> list[Bar]:
             )
         )
     return bars
+
+
+def drop_unclosed(symbol: str, bars: list[Bar], now: datetime) -> tuple[list[Bar], list[date]]:
+    """장이 아직 안 끝난 날의 봉을 뗀다 — 2026-10-09.
+
+    야후는 장중에도 오늘 봉을 준다. 파이프라인이 01:45 UTC(도쿄 장중)에 돌아 2802의 10-09 봉이
+    거래량 1,065,800(평소의 절반쯤)인 채로 들어갔고, 이 파일은 같은 날짜를 다시 받지 않으므로
+    그 값이 영원히 남는다. 마감 시각은 매일 시세와 같은 표(providers/yahoo.py)를 쓴다.
+    """
+    kept = sorted(bars, key=lambda b: b.day)
+    dropped: list[date] = []
+    while kept and not is_session_closed(symbol, kept[-1].day, now):
+        dropped.append(kept.pop().day)
+    return kept, dropped
 
 
 def read_tickers(path: Path) -> list[str]:
@@ -228,6 +247,19 @@ def self_test() -> int:
     merge(store, "AAPL", changed)
     check("출처가 값을 바꿔 와도 기존 행은 그대로", store[("AAPL", "2026-09-01")][5], "10.5000")
 
+    # 장중 봉 — 도쿄 15:30 JST(06:30 UTC) 전이면 오늘 봉은 뗀다. 미국 봉은 그날 21:00 UTC 뒤에야 확정.
+    jp = [Bar(date(2026, 10, 8), 1, 1, 1, 5293, 5293, 1892600), Bar(date(2026, 10, 9), 1, 1, 1, 5354, 5354, 1065800)]
+    at_0145 = datetime(2026, 10, 9, 1, 45, tzinfo=UTC)
+    kept, dropped = drop_unclosed("2802.T", jp, at_0145)
+    check("도쿄 장중(01:45 UTC)에는 오늘 봉을 뗀다", ([b.day for b in kept], dropped),
+          ([date(2026, 10, 8)], [date(2026, 10, 9)]))
+    check("도쿄 마감 뒤(07:00 UTC)에는 그대로 둔다",
+          len(drop_unclosed("2802.T", jp, datetime(2026, 10, 9, 7, 0, tzinfo=UTC))[0]), 2)
+    us = [Bar(date(2026, 10, 8), 1, 1, 1, 340.42, 340.42, 1)]
+    check("미국 전날 봉은 다음 날 01:45 UTC에 확정이다", len(drop_unclosed("AAPL", us, at_0145)[0]), 1)
+    check("미국 봉은 그날 장중(15:00 UTC)에는 뗀다",
+          drop_unclosed("AAPL", us, datetime(2026, 10, 8, 15, 0, tzinfo=UTC))[1], [date(2026, 10, 8)])
+
     print(f"\n  OK {ok} · NG {ng}")
     return 1 if ng else 0
 
@@ -270,6 +302,8 @@ def main(argv: list[str] | None = None) -> int:
     added_total = 0
     failed: list[tuple[str, str]] = []
     no_adj: list[str] = []
+    partial: list[str] = []
+    now = datetime.now(UTC)
     for index, symbol in enumerate(symbols, 1):
         try:
             bars = yfinance_downloader(symbol, args.days)
@@ -277,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
             failed.append((symbol, f"{type(exc).__name__}: {exc}"[:120]))
             print(f"  [{index:>3}/{len(symbols)}] {symbol:<12} 실패 — 건너뜀")
             continue
+        bars, dropped = drop_unclosed(symbol, bars, now)
+        if dropped:
+            partial.append(f"{row_key(symbol)}({', '.join(d.isoformat() for d in dropped)})")
         if not bars:
             failed.append((symbol, "봉이 하나도 오지 않음"))
             print(f"  [{index:>3}/{len(symbols)}] {symbol:<12} 빈 응답 — 건너뜀")
@@ -289,6 +326,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [{index:>3}/{len(symbols)}] {symbol:<12} {len(bars):>4}봉 {span} · 신규 {added}")
 
     print(f"\n신규 {added_total}행 · 합계 {len(store)}행 · 실패 {len(failed)}종목")
+    if partial:
+        print(f"장 마감 전이라 뗀 봉({len(partial)}종목 — 다음 회차가 확정값으로 받는다): {' '.join(partial[:20])}"
+              + (" …" if len(partial) > 20 else ""))
     if no_adj:
         print(f"수정주가 없음({len(no_adj)}종목, adj_close 공란): {' '.join(no_adj[:20])}"
               + (" …" if len(no_adj) > 20 else ""))
