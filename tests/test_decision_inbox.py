@@ -367,6 +367,16 @@ def test_프리모템_없는_새_규칙_제안을_막는다(tmp_path: Path) -> N
     assert len(di.missing_premortem(root)) == 1
 
 
+def test_깨진_프리모템_파일이_있어도_역방향_검사는_죽지_않는다(tmp_path: Path, monkeypatch) -> None:
+    root = _root(tmp_path)
+    _w(root, [RULE_GOOD])
+    broken = root / "ops" / "ledgers" / PM_NAME
+    broken.write_bytes(b"\xef\xbb\xbf\xff\xfe broken")          # UTF-8이 아니다
+    assert len(di.missing_premortem(root)) == 1                     # 크래시 없이 「프리모템 없음」으로 센다
+    monkeypatch.setattr(di, "REPO", root)
+    assert di.main(["--check-premortem", str(broken)]) == 1         # 통제된 NG
+
+
 def test_CLI_check_premortem_종료코드(tmp_path: Path, monkeypatch) -> None:
     root = _root(tmp_path)
     _w(root, [RULE_GOOD])

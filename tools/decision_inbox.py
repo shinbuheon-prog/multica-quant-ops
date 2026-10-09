@@ -365,7 +365,12 @@ def missing_premortem(root: Path = REPO) -> list[str]:
     """제안 파일의 kind=편입·규칙 행 중 프리모템 파일에 없는 것(역방향 검사). 새 제안이 프리모템 없이 들어오지 못하게 한다.
 
     기준일을 두지 않는다 — 2026-10-09 첫 프리모템 이후의 모든 제안이 대상이다(그 전 행은 첫 파일이 이미 채웠다)."""
-    have = {row_key(r) for f in premortem_files(root) for r in _read(f)[1]}
+    have: set[str] = set()
+    for f in premortem_files(root):
+        try:
+            have |= {row_key(r) for r in _read(f)[1]}
+        except (UnicodeDecodeError, csv.Error):
+            continue        # 읽지 못한 파일은 check_premortem_file이 이미 NG로 센다 — 여기서 죽지 않는다
     out = []
     for f in proposed_files(root):
         for r in _read(f)[1]:
