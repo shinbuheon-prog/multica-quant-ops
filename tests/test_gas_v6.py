@@ -82,3 +82,17 @@ def test_탭_순서와_숨김이_서로_맞다() -> None:
     assert set(hidden) <= set(order)
     assert order[:4] == ["결정함", "지표", "투자대기", "채점초안"]
     assert "(CFG.HIDDEN_TABS || []).indexOf" in _fns(t)["arrangeTabs"]
+
+
+def test_지표_탭_머리글이_전부_색_사전에_있다() -> None:
+    """v6.0 사전 + v6.1 이후 패치의 METRIC_TIER_MAP_['열'] = … 줄 ⊇ sheet_export_generated.csv 머리글."""
+    import csv
+
+    keys = set(re.findall(r"'([^']+)':", re.search(r"var METRIC_TIER_MAP_ = \{(.*?)\n\};",
+                                                   V6.read_text(encoding="utf-8"), re.S).group(1)))
+    for p in sorted(GAS.glob("Code_v6.*_붙여넣기용.gs.txt")):
+        keys |= set(re.findall(r"METRIC_TIER_MAP_\['([^']+)'\] = '", p.read_text(encoding="utf-8")))
+    with (REPO / "ops" / "quant" / "sheet_export_generated.csv").open(encoding="utf-8-sig", newline="") as f:
+        head = next(csv.reader(f))
+    missing = [h for h in head if h not in keys]
+    assert not missing, f"지표 탭 새 열이 머리글 색 사전에 없다 — gas 패치에 METRIC_TIER_MAP_ 줄을 더한다: {missing}"

@@ -280,3 +280,34 @@ def test_outlier_guard_keeps_normal_values_when_neighbors_are_near_zero_or_mixed
     got = kc.q_series(d, "CAPEX")
     assert len(got) == 5 and [x[2] for x in kc.EXCLUDED] == [-100_000_000_000]
     assert kc.OUTLIER_FLOOR_RATIO == 0.2   # 기준값 고정
+
+
+# ── gross_margin_q: GP 미공시 회사는 REV − COGS (2026-10-10) ────────────────────
+def test_gross_margin_falls_back_to_rev_minus_cogs_when_gp_missing():
+    # 매출 100·200, 매출원가 60·150, GP 없음 → 매출총이익 40·50 → 이익률 0.40·0.25 (파생 표시)
+    qs = QS[:2]
+    d = _load(_dur("REV", [100, 200], qs) + _dur("COGS", [60, 150], qs))
+    got = kc.METRICS["gross_margin_q"][1](d)
+    assert [(en, round(v, 6), dv) for en, v, dv in got] == [("2025-06-30", 0.25, True), ("2025-03-31", 0.4, True)]
+
+
+def test_gross_margin_keeps_reported_gp_and_fills_only_missing_quarters():
+    # 1분기는 원문 GP 45(REV−COGS면 40이지만 원문이 먼저), 2분기는 GP 없음 → 200−150 = 50
+    qs = QS[:2]
+    d = _load(_dur("REV", [100, 200], qs) + _dur("COGS", [60, 150], qs) + _dur("GP", [45], qs[:1]))
+    got = {en: (round(v, 6), dv) for en, v, dv in kc.METRICS["gross_margin_q"][1](d)}
+    assert got["2025-03-31"] == (0.45, False)
+    assert got["2025-06-30"] == (0.25, True)
+
+
+def test_gross_margin_without_gp_or_cogs_stays_empty():
+    d = _load(_dur("REV", [100, 200], QS[:2]))
+    assert kc.METRICS["gross_margin_q"][1](d) == []
+
+
+def test_gross_margin_does_not_derive_when_cogs_exceeds_revenue():
+    # 금융사처럼 「매출원가」가 매출보다 큰 분기(130 > 100)는 만들지 않는다 — 음의 이익률을 지어내지 않는다
+    qs = QS[:2]
+    d = _load(_dur("REV", [100, 200], qs) + _dur("COGS", [130, 150], qs))
+    got = kc.METRICS["gross_margin_q"][1](d)
+    assert [(en, round(v, 6)) for en, v, _ in got] == [("2025-06-30", 0.25)]

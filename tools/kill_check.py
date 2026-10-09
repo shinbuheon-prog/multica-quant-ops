@@ -183,6 +183,22 @@ def qoq_diff_series(s):
     return out
 
 
+def gp_series(d):
+    """분기 매출총이익 — 원문 GP가 있는 분기는 그 값, 없는 분기는 REV − COGS(파생 표시). 최신순.
+
+    ★ 2026-10-10: 결측 조사(tag_move_suspects_20261009.csv)의 GP 의심 행 다수는 태그 이동이 아니라
+      손익계산서에 매출총이익 줄을 두지 않는 회사(ABT · AMZN · ORCL · LHX 등)였다. 그 회사들은 매출원가(COGS)는
+      공시하므로 매출 − 매출원가로 채운다. 원문 GP가 있는 분기를 덮지 않는다. 회사마다 매출원가 범위(물류비 포함 여부 등)가
+      달라 종목 간 비교용이 아니라 같은 종목의 분기 추이용이다. 매출원가가 매출보다 크거나 음수인 분기는 만들지 않는다 —
+      금융사(SOFI 등)의 「매출원가」 태그는 다른 개념이라 그대로 빼면 음의 이익률이 나온다(2026-10-10 실측 −30%)."""
+    gp = {en: (v, dv) for en, v, dv in q_series(d, 'GP')}
+    rev = {en: (v, dv) for en, v, dv in q_series(d, 'REV')}
+    for en, c, _ in q_series(d, 'COGS'):
+        if en not in gp and en in rev and rev[en][0] > 0 and 0 <= c <= rev[en][0]:
+            gp[en] = (rev[en][0] - c, True)
+    return sorted(((en, v, dv) for en, (v, dv) in gp.items()), reverse=True)
+
+
 def dio_series(d):
     """재고일수 = 분기말 재고 ÷ 그 분기 매출원가 × 91. 재고·매출원가 미수집이면 빈 열."""
     cogs = {en: (v, dv) for en, v, dv in q_series(d, 'COGS')}
@@ -206,7 +222,7 @@ def cash_runway_series(d):
 
 METRICS = {
     # 이름: (설명, 계산) — 계산은 d(팩트) → [(end, val, derived)] 최신순
-    'gross_margin_q': ('분기 매출총이익률 GP/REV', lambda d: ratio_series(q_series(d, 'GP'), q_series(d, 'REV'))),
+    'gross_margin_q': ('분기 매출총이익률 GP/REV (GP 미공시 분기는 REV−COGS · 파생 표시)', lambda d: ratio_series(gp_series(d), q_series(d, 'REV'))),
     'op_margin_q':    ('분기 영업이익률 OI/REV',   lambda d: ratio_series(q_series(d, 'OI'), q_series(d, 'REV'))),
     'net_margin_q':   ('분기 순이익률 NI/REV',     lambda d: ratio_series(q_series(d, 'NI'), q_series(d, 'REV'))),
     'rev_yoy_q':      ('분기 매출 전년동기 대비',   lambda d: yoy_series(q_series(d, 'REV'))),
