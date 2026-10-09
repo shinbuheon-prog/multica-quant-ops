@@ -63,6 +63,7 @@
     python3 tools/check_constraints_ledger.py           # 세고 보여 준다
     python3 tools/check_constraints_ledger.py --write    # 낡음 목록을 원장에 쓴다
     python3 tools/check_constraints_ledger.py --json     # 기계가 읽을 모양
+    python3 tools/check_constraints_ledger.py --refresh-on 2026-10-09   # 파이프라인용 — 목록이 바뀐 때만 날짜를 올린다
 """
 
 import argparse
@@ -325,6 +326,21 @@ def staleness_payload(측정일: str, res: dict) -> dict:
     }
 
 
+def refresh_payload(기존: dict, 오늘: str, res: dict) -> dict:
+    """파이프라인이 매 회차 부르는 모양 — 목록이 **바뀐 때만** 측정일을 오늘로 올린다.
+
+    2026-10-09: 장기 시세가 주간 파이프라인에서 자라게 되자(#103) 손으로 다시 만들던 이 목록이
+    바로 낡았다. 실물이 좋아진 줄이 남아 `test_낡음_목록에_이미_사실이_아닌_줄이_없다`가
+    main에서 빨개졌다(#113·#114가 같은 날 손으로 다시 만듦). 그래서 실물을 바꾸는 쪽
+    (`run-pipeline.yml`)이 커밋할 때 같이 다시 만든다.
+    줄이 그대로면 날짜도 그대로 둔다 — 날짜만 바뀐 커밋이 매주 쌓이지 않게.
+    """
+    새것 = staleness_payload(기존.get("generated") or 오늘, res)
+    if 새것["낡은_항목"] != 기존.get("낡은_항목"):
+        새것["generated"] = 오늘
+    return 새것
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="제약 대장에 박힌 숫자를 실물과 대조합니다.")
     ap.add_argument("--json", action="store_true", help="기계가 읽을 모양으로 냅니다")
@@ -332,6 +348,8 @@ def main(argv: list[str] | None = None) -> int:
                     help=f"낡음 목록을 {STALENESS.relative_to(REPO)} 에 씁니다")
     ap.add_argument("--measured-on", metavar="ISO",
                     help="측정일. 안 주면 원장에 이미 적힌 날을 그대로 둡니다")
+    ap.add_argument("--refresh-on", metavar="ISO",
+                    help="파이프라인용 --write — 목록이 바뀐 때만 측정일을 이 날로 올립니다")
     args = ap.parse_args(argv)
 
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
@@ -368,7 +386,13 @@ def main(argv: list[str] | None = None) -> int:
             print("          0층(fundamentals_pipeline/pipeline/s0_universe.py)이 세어 만드는 값입니다."
                   " 손으로 고치면 두 벌이 됩니다")
 
-    if args.write:
+    if args.refresh_on:
+        기존 = json.loads(STALENESS.read_text(encoding="utf-8")) if STALENESS.exists() else {}
+        새것 = refresh_payload(기존, args.refresh_on, res)
+        STALENESS.write_text(json.dumps(새것, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        바뀜 = "바뀌어 측정일을 올렸습니다" if 새것["generated"] != 기존.get("generated") else "그대로입니다"
+        print(f"     다시 만들었습니다: {STALENESS.relative_to(REPO)} (낡은 항목 {새것['낡은_항목수']}건 · {바뀜})")
+    elif args.write:
         기존 = json.loads(STALENESS.read_text(encoding="utf-8")) if STALENESS.exists() else {}
         측정일 = args.measured_on or 기존.get("generated") or ""
         if not 측정일:
