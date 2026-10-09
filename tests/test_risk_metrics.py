@@ -244,3 +244,30 @@ def test_web_classifies_risk_columns_as_calc():
         assert bw.column_kind(n) == bw.CALC, n
         assert n in bw.INPUTS["sheet_export"]["known"], n          # 계약 밖 「새 열」 경고가 아니다
         assert n not in bw.INPUTS["sheet_export"]["cols"], n       # 필수 아님 — 붙기 전 회차도 빌드된다
+
+
+# ── ⑥ 벤치마크 수집 목록 (2026-10-09) ────────────────────────────────────────
+def test_bench_list_matches_benchmarks_and_markets():
+    m = rm.load_markets([REPO / "ops/tickers_bench.txt"])
+    assert m == {b: mk for mk, b in rm.BENCHMARKS.items()}      # SPY→US · 1306→JP · 069500→KR
+    # 전체 목록으로 읽어도 시장이 겹쳐 「모름」이 되지 않는다
+    allm = rm.load_markets(sorted((REPO / "ops").glob("tickers*.txt")))
+    assert all(allm[b] == mk for mk, b in rm.BENCHMARKS.items())
+
+
+def test_bench_not_in_stock_lists():
+    """벤치마크는 종목이 아니다 — tickers.txt(SEC 수집 · 0층 명단)와 관심종목 목록에 넣지 않는다."""
+    for f in (REPO / "ops").glob("tickers*.txt"):
+        if f.name == "tickers_bench.txt":
+            continue
+        keys = set(rm.load_markets([f]))
+        assert not keys & set(rm.BENCHMARKS.values()), f.name
+
+
+def test_bench_list_is_collected():
+    rp = (REPO / ".github/workflows/run-pipeline.yml").read_text(encoding="utf-8")
+    i = rp.index("--tickers-file ops/tickers_bench.txt")
+    assert "--days 1500" in rp[i:i + 120]                      # 30일 증분으로는 120 표본에 못 닿는다
+    bf = (REPO / ".github/workflows/backfill-prices.yml").read_text(encoding="utf-8")
+    assert bf.count("--tickers-file ops/tickers_bench.txt") == 2   # smoke · full
+    assert '"ops/tickers_bench.txt"' in (REPO / "tools/backfill_prices.py").read_text(encoding="utf-8")

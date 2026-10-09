@@ -1,0 +1,10 @@
+# Benchmark ETFs for beta in tools/risk_metrics.py (R-1). Long price history only (backfill_prices.py).
+# Not stocks: do NOT add these to tickers.txt / watchlists -- that list feeds SEC filings collection and
+# the layer-0 universe. One Yahoo symbol per line; the CSV row key is the bare code (SPY · 1306 · 069500).
+# Keys must match risk_metrics.BENCHMARKS (tests/test_risk_metrics.py checks this). Created 2026-10-09.
+# 미국 — SPDR S&P 500 ETF
+SPY
+# 일본 — NEXT FUNDS TOPIX ETF (TOPIX 대용)
+1306.T
+# 한국 — KODEX 200 (KOSPI200 대용)
+069500.KS

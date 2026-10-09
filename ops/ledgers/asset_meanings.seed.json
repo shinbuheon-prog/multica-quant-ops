@@ -7579,6 +7579,17 @@
    "소유자": "파이프라인",
    "적은날": "2026-10-09",
    "적은이": "세션"
+  },
+  {
+   "경로": "ops/tickers_bench.txt",
+   "파일": "tickers_bench.txt",
+   "블록": "H",
+   "의미": "베타용 벤치마크 ETF 수집 목록(R-1) — SPY(미국) · 1306.T(일본 TOPIX ETF) · 069500.KS(한국 KODEX 200). Yahoo 심볼 한 줄씩, 행 키는 접미사를 뗀 코드. run-pipeline.yml이 이 셋만 매주 1500일을 요청해 prices_long_history.csv에 추가 전용으로 넣고(30일 증분으로는 베타 최소 표본 120에 못 닿음), backfill-prices.yml·backfill_prices.py 기본 목록도 읽는다. risk_metrics.py가 시장별 베타의 분모로 쓴다",
+   "아닌것": "종목·관심종목 명단이 아니다 — tickers.txt(SEC 수집·0층 명단)나 watchlist에 넣지 않고 add_ticker.py로 다루지 않는다. 매일 시세(daily_prices) 수집 목록도 아니다",
+   "소유자": "세션",
+   "근거": "ops/tickers_bench.txt 머리 주석 · tools/risk_metrics.py BENCHMARKS · .github/workflows/run-pipeline.yml 「장기 시세 증분」 · tests/test_risk_metrics.py ⑥",
+   "적은날": "2026-10-09",
+   "적은이": "세션"
   }
  ],
  "_고친날": "2026-09-23"

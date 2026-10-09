@@ -74,6 +74,13 @@ jobs:
             --tickers-file ops/tickers_us_po.txt \
             --days 30 \
             --output ops/prices/prices_long_history.csv
+          # ★ 2026-10-09 R-1 — 베타용 벤치마크 ETF 3개(SPY · 1306 · 069500)는 30일 증분으로는 베타 최소 표본(120)에
+          #   영영 못 닿는다(처음 넣은 주에 20봉). 그래서 이 셋만 매주 1500일을 요청한다 — (종목, 날짜) 추가 전용이라
+          #   이미 있는 날은 늘지 않고, 손으로 전체 백필을 돌리지 않아도 첫 회차에 이력이 찬다. 요청 3번이 전부다.
+          /tmp/yf/bin/python tools/backfill_prices.py \
+            --tickers-file ops/tickers_bench.txt \
+            --days 1500 \
+            --output ops/prices/prices_long_history.csv
 
       # 층이 읽을 시세가 daily_prices를 따라왔는지 — **종목마다** 그 종목의 daily_prices 날짜와 견준다.
       # 파일 최대만 보면 한 종목만 받아도 신선해 보인다(backfill_prices.py는 일부 종목이 실패해도 0으로 끝난다).

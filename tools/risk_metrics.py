@@ -19,7 +19,8 @@
 
 ★ 하지 않는 것
   · 보유 · 평단 · 평가금액 · 비중은 다루지 않는다(build_web_dash.FORBIDDEN_COLUMNS) — 입력도 출력도 시세뿐이다.
-  · 벤치마크 수집기를 추가하지 않는다(제안만 — note 문구 참고). 사람 소유 파일은 읽지도 않는다.
+  · 벤치마크를 직접 받지 않는다 — 이력은 ops/tickers_bench.txt를 run-pipeline.yml이 백필한다(2026-10-09). 사람 소유 파일은 읽지도 않는다.
+  · 벤치마크 ETF 자신도 이력에 있으므로 risk_metrics.csv에 행이 생긴다(베타 1.00). 시트에는 붙지 않는다(시트 종목이 아님).
 
 ★ 산출
   ops/quant/risk_metrics.csv  ticker, asof, vol60, vol120, beta, dd52w, mdd, obs, note
@@ -164,7 +165,7 @@ def metrics(ticker, series, P, markets):
     elif bench is None:
         notes.append(f"벤치마크 없음({mk} 벤치마크 미정)")
     elif bench not in P:
-        notes.append(f"벤치마크 없음({bench} 이력 없음 — 수집 목록 추가 제안)")
+        notes.append(f"벤치마크 없음({bench} 이력 없음 — ops/tickers_bench.txt 수집 대기)")
     else:
         b, n = beta(series, P[bench])
         row["beta"] = fmt(b)
@@ -285,7 +286,7 @@ def main(argv=None):
         print(f"   열 {len(SHEET_COLS)}개를 {a.sheet} 맨 뒤에 붙였다(기존 열 순서 유지)")
     missing = sorted({b for b in BENCHMARKS.values() if b not in P})
     if missing:
-        print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(수집 목록 추가는 제안만)")
+        print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(ops/tickers_bench.txt 수집 대기)")
     for r in rows:
         if not r["vol60"]:
             print(f"   {r['ticker']:7s} — {r['note']}")

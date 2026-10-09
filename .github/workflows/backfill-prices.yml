@@ -70,6 +70,7 @@ jobs:
             --tickers-file ops/tickers_cn.txt \
             --tickers-file ops/tickers_kr.txt \
             --tickers-file ops/tickers_us_po.txt \
+            --tickers-file ops/tickers_bench.txt \
             --days "${{ inputs.days || '30' }}" \
             --limit 3 \
             --dry-run
@@ -84,6 +85,7 @@ jobs:
             --tickers-file ops/tickers_cn.txt \
             --tickers-file ops/tickers_kr.txt \
             --tickers-file ops/tickers_us_po.txt \
+            --tickers-file ops/tickers_bench.txt \
             --days "${{ inputs.days || '30' }}" \
             --output ops/prices/prices_long_history.csv
 

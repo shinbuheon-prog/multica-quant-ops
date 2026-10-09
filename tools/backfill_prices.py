@@ -247,7 +247,8 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
 
     files = args.tickers_file or ["ops/tickers.txt", "ops/tickers_jp.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt",
-                                  "ops/tickers_kr.txt", "ops/tickers_us_po.txt"]
+                                  "ops/tickers_kr.txt", "ops/tickers_us_po.txt",
+                                  "ops/tickers_bench.txt"]  # 벤치마크 ETF(베타용, 2026-10-09)
     symbols: list[str] = []
     for name in files:
         path = Path(name)
