@@ -1,0 +1,68 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.23 — 파일 **맨 끝에** 붙이는 판 (2026-10-09) · 「결정함」 v2 — 출처 signal · 결정 저널 두 열 (B-2 · R-4)
+   ★ 왜
+     · B-2(PR #123): 신호 알림(tools/notify_signals.py)이 「확인 요청」을 결정함 제안 파일에 source=signal 로 쓴다.
+       v5.21 시트는 이 행을 「source 어휘 밖」으로 받지 않았다.
+     · R-4(PR #122): 결정 저널 — 사람이 고를 때 확신도(confidence 1~5)와 예상(expected 한 줄)을 같이 남긴다.
+       레포 도구는 9열 · 11열을 모두 읽지만, v5.21 시트는 9열만 내보내 두 열이 Drive에서 빠졌다.
+       적중률 대조는 2027-01 이후의 일이다 — 이 판은 적는 자리만 만든다(계산 없음).
+   ★ 무엇을 — 설정 세 줄 + 한 번 돌리는 함수 하나. v5.21의 다른 함수 · runAll은 그대로다.
+     ① DECISION_INBOX.SOURCES 에 'signal' 을 더한다 → refreshDecisionInbox_ 가 신호 제안을 받는다.
+     ② DECISION_INBOX.HUMAN 뒤에 'confidence' · 'expected' 를 붙인다 → diMerge_ 가 탭 머리글을 11열로 늘리고
+        (옛 행 · 사람이 고른 값 · 사람이 덧붙인 열은 이름으로 옮겨 그대로 둔다), diExportRows_ 가 Drive로 11열을 내보낸다.
+        열 순서: proposed_on · source · ticker · kind · proposal · evidence_path ‖ decision · decided_on · note · confidence · expected
+        (tools/decision_inbox.py INBOX_HEADER 와 같다 — 시험이 맞춰 본다)
+     ③ setupDecisionJournal ▶ 한 번: 결정함을 새로고침해 11열로 만들고, confidence 칸에 1~5 목록 ·
+        expected 칸에 「한 줄 · 120자 이내」 검사를 건다(어긋난 값은 입력이 막힌다). 머리글에 설명 메모를 단다.
+   ★ 붙이는 자리 — v5.22 아래(파일 맨 끝). 붙이고 저장 → setupDecisionJournal ▶ (한 번) → 탭에서 J · K열 확인.
+     그다음부터는 runAll · exportDecisionInbox ▶ 가 11열로 내보낸다. 이미 고른 행에 확신도를 적었다면 exportDecisionInbox ▶ 한 번.
+   ※ A1 메모의 「오른쪽 세 열」 문구는 v5.21 refresh가 다시 쓰므로 그대로 남는다 — 사람 열은 decision부터 expected까지 다섯이다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+DECISION_INBOX.SOURCES = ['self-diagnosis', 'street-check', 'valuation-checker', 'red-team', 'session', 'signal'];
+DECISION_INBOX.HUMAN = ['decision', 'decided_on', 'note', 'confidence', 'expected'];
+DECISION_INBOX.JOURNAL = { CONFIDENCE: ['1', '2', '3', '4', '5'], EXPECTED_MAX: 120 };
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** tools/decision_inbox.py journal_problem 과 같은 규칙. 문제가 없으면 ''. 빈칸은 허용. */
+function diJournalProblem_(o) {
+  var c = diStr_(o.confidence);
+  if (c && DECISION_INBOX.JOURNAL.CONFIDENCE.indexOf(c) < 0) return 'confidence는 정수 1~5 또는 빈칸';
+  var e = (o.expected === null || o.expected === undefined) ? '' : String(o.expected);
+  if (/[\r\n]/.test(e)) return 'expected는 한 줄';
+  if (e.trim().length > DECISION_INBOX.JOURNAL.EXPECTED_MAX) return 'expected는 ' + DECISION_INBOX.JOURNAL.EXPECTED_MAX + '자 이내';
+  return '';
+}
+
+/** expected 칸 검사 수식(시트 사용자 지정 수식). col = 'K' 같은 열 글자. */
+function diExpectedFormula_(col) {
+  return '=OR(' + col + '2="",AND(LEN(' + col + '2)<=' + DECISION_INBOX.JOURNAL.EXPECTED_MAX +
+         ',ISERROR(FIND(CHAR(10),' + col + '2))))';
+}
+
+/* ───────── 시트 ───────── */
+
+function diColLetter_(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; }
+
+function setupDecisionJournal_() {
+  refreshDecisionInbox_();                                  // 머리글을 11열로 — 옛 값은 이름으로 옮겨 그대로
+  var s = sheet_(DECISION_INBOX.SHEET);
+  var h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(function (x) { return diStr_(x); });
+  var cC = h.indexOf('confidence') + 1, cE = h.indexOf('expected') + 1;
+  if (!cC || !cE) throw new Error('결정함 머리글에 confidence/expected 없음 — v5.23 설정 줄이 v5.21 아래에 붙었는지 확인');
+  var n = Math.max(s.getMaxRows() - 1, 999);
+  s.getRange(2, cC, n, 1).setNumberFormat('@').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(DECISION_INBOX.JOURNAL.CONFIDENCE, true)
+      .setAllowInvalid(false).setHelpText('확신도 1(낮음)~5(높음) · 빈칸 가능').build());
+  s.getRange(2, cE, n, 1).setNumberFormat('@').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireFormulaSatisfied(diExpectedFormula_(diColLetter_(cE)))
+      .setAllowInvalid(false).setHelpText('예상 결과 한 줄 · ' + DECISION_INBOX.JOURNAL.EXPECTED_MAX + '자 이내 · 빈칸 가능').build());
+  s.getRange(1, cC).setNote('결정 저널(R-4) — 고를 때의 확신도 1~5. 사람만 적는다. 적중률 대조는 2027-01 이후.');
+  s.getRange(1, cE).setNote('결정 저널(R-4) — 이 결정으로 예상하는 결과 한 줄(120자 이내). 사람만 적는다.');
+  writeMeta_({ '결정 저널 열': stamp_(new Date()) + ' · confidence ' + diColLetter_(cC) + '열 · expected ' + diColLetter_(cE) + '열' });
+  audit_('setupDecisionJournal_', 'OK', '머리글 ' + h.length + '열 · 검사 ' + diColLetter_(cC) + '/' + diColLetter_(cE) + ' 2~' + (n + 1) + '행');
+  return h.length;
+}
+
+function setupDecisionJournal() { try { var k = setupDecisionJournal_(); ss_().toast('결정함 ' + k + '열 · 저널 열 준비'); } catch (e) { audit_('setupDecisionJournal', 'NG', String(e)); ss_().toast('결정 저널 설정 실패 — ' + e); } }

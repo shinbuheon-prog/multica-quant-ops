@@ -7711,7 +7711,29 @@
    "근거": "tools/notify_signals.py next_state_keys · tests/test_notify_signals.py",
    "적은날": "2026-10-09",
    "적은이": "세션"
-  }
+  },
+  {
+  "파일": "Code_v5.23_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v5.23_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 맨 끝에 붙이는 v5.23 패치 — 결정함 v2: DECISION_INBOX.SOURCES에 'signal'(B-2 신호 알림 제안)을, HUMAN 뒤에 결정 저널 열 confidence(1~5) · expected(한 줄 120자)를 더해 탭과 Drive decision_inbox.csv를 11열로 만든다. setupDecisionJournal ▶ 한 번이 탭을 새로고침하고 두 열에 입력 검사를 건다",
+  "아닌것": "사람 열을 채우지 않는다 · 적중률을 계산하지 않는다(R-4 측정은 2027-01 이후) · runAll을 다시 정의하지 않는다(v5.21 함수가 바뀐 설정을 그대로 쓴다)",
+  "근거": "파일 머리 주석 · tools/decision_inbox.py INBOX_HEADER · SOURCES · tests/gas_decision_journal_check.js",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ },
+  {
+  "파일": "gas_decision_journal_check.js",
+  "경로": "tests/gas_decision_journal_check.js",
+  "의미": "GAS v5.21 + v5.21.1 + v5.23 결정함 순수 함수를 이어 붙여 node로 검사하는 하네스 — signal 출처 수용 · 옛 9열 탭이 11열로 늘 때 사람 값 보존 · 내보내기 11열이 파이썬 INBOX_HEADER와 같은지 · 저널 검사가 journal_problem과 같은지",
+  "아닌것": "시트 · Drive · GitHub를 부르지 않는다. 코드를 복사해 두지 않는다(붙여넣기 파일의 순수 구간을 읽어 실행)",
+  "근거": "tests/test_decision_inbox.py가 호출",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ }
  ],
  "_고친날": "2026-09-23"
 }

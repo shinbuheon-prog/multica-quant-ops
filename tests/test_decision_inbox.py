@@ -152,21 +152,46 @@ def test_관문_도구와_머리글_어휘가_같다() -> None:
     assert di.INBOX_FILE == rg.INBOX_LOG
 
 
-# B-2(2026-10-09): source 어휘 'signal'을 레포 도구가 먼저 받는다. 시트(GAS v5.21 DECISION_INBOX.SOURCES)는
-# Cowork가 패치할 때까지 이 어휘의 행을 「source 어휘 밖」으로 건너뛴다.
-GAS_PATCH_PENDING = {"signal"}
+# B-2 · R-4(2026-10-09): 시트가 실제로 쓰는 어휘는 v5.21 원판 + v5.21.1 + v5.23(맨 끝에 붙인 판들)을 이어 붙인 것이다.
+# v5.23이 source 'signal'과 사람 열 confidence · expected를 더했다 — 레포 어휘 전부가 시트에 있어야 한다.
+GAS_INBOX_FILES = ("Code_v5.21_붙여넣기용.gs.txt", "Code_v5.21.1_붙여넣기용.gs.txt", "Code_v5.23_붙여넣기용.gs.txt")
 
 
 def test_GAS_패치와_머리글_어휘가_같다() -> None:
-    gs = (REPO / "gas" / "Code_v5.21_붙여넣기용.gs.txt").read_text(encoding="utf-8")
-    for word in di.PROPOSED_HEADER + di.HUMAN_COLS_V1 + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
-        if word in GAS_PATCH_PENDING:
-            continue
+    gs = "\n".join((REPO / "gas" / n).read_text(encoding="utf-8") for n in GAS_INBOX_FILES)
+    for word in di.PROPOSED_HEADER + di.HUMAN_COLS + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
         assert f"'{word}'" in gs, word
-    # 대기 목록은 실제로 GAS에 아직 없는 낱말만 — GAS가 패치되면 이 목록에서 지워야 시험이 계속 의미를 가진다
-    for word in GAS_PATCH_PENDING:
-        assert f"'{word}'" not in gs, f"{word}가 GAS에 들어갔다 — GAS_PATCH_PENDING에서 지운다"
     assert f"'{di.INBOX_FILE}'" in gs
+
+
+def test_GAS_v523이_사람_열과_출처를_파이썬과_같은_순서로_다시_정한다() -> None:
+    import re
+
+    gs = (REPO / "gas" / "Code_v5.23_붙여넣기용.gs.txt").read_text(encoding="utf-8")
+    m = re.search(r"DECISION_INBOX\.HUMAN = \[([^\]]+)\]", gs)
+    assert m and re.findall(r"'([^']+)'", m.group(1)) == di.HUMAN_COLS
+    m = re.search(r"DECISION_INBOX\.SOURCES = \[([^\]]+)\]", gs)
+    assert m and tuple(re.findall(r"'([^']+)'", m.group(1))) == di.SOURCES
+    assert f"EXPECTED_MAX: {di.EXPECTED_MAX}" in gs
+    lo, hi = di.CONFIDENCE_RANGE
+    assert f"CONFIDENCE: {[str(i) for i in range(lo, hi + 1)]}" in gs   # ['1', '2', '3', '4', '5']
+
+
+def test_GAS_v523_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    files = di.proposed_files()
+    r = subprocess.run([node, str(REPO / "tests" / "gas_decision_journal_check.js"),
+                        *(str(REPO / "gas" / n) for n in GAS_INBOX_FILES), str(files[0]), ",".join(di.INBOX_HEADER)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
 
 
 def test_GAS_순수_함수를_node로_실제_제안_파일에_돌린다() -> None:
