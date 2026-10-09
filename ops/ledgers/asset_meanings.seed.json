@@ -7431,7 +7431,7 @@
    "경로": "tools/risk_metrics.py",
    "파일": "risk_metrics.py",
    "블록": "H",
-   "의미": "종목 단위 리스크 열 계산(R-1) — prices_long_history.csv의 adj_close만 읽어 종목별 vol60·vol120(일간 단순수익률 표본표준편차×√252, %) · dd52w(최근 252개 고점 대비, candidates.py dd52와 같은 식) · mdd(전체 기간 최대낙폭) · beta(ops/benchmarks.txt의 시장별 벤치마크 SPY·1306·069500과 공통 날짜 최근 252개, 최소 120개)를 ops/quant/risk_metrics.csv로 쓰고, --sheet를 주면 sheet_export_generated.csv 맨 뒤에 변동성60%·변동성120%·베타·52주낙폭%·최대낙폭%·리스크기준일·리스크메모 열을 붙인다(기존 열 순서·BOM·CRLF 유지, 다시 돌려도 같음). 시장은 수집 목록(ops/tickers*.txt) 접미사로 정하고 벤치마크 자신은 행을 만들지 않는다. run-pipeline.yml 「레포에 커밋」 단계가 부른다",
+   "의미": "종목 단위 리스크 열 계산(R-1) — prices_long_history.csv의 adj_close만 읽어 종목별 vol60·vol120(일간 단순수익률 표본표준편차×√252, %) · dd52w(최근 252개 고점 대비, candidates.py dd52와 같은 식) · mdd(전체 기간 최대낙폭) · beta(ops/benchmarks.txt의 시장별 벤치마크 SPY·1306·069500과 공통 날짜 최근 252개, 최소 120개)를 ops/quant/risk_metrics.csv로 쓰고, --sheet를 주면 sheet_export_generated.csv 맨 뒤에 변동성60%·변동성120%·베타·52주낙폭%·최대낙폭%·리스크기준일·리스크메모 열을 붙인다(기존 열 순서·BOM·CRLF 유지, 다시 돌려도 같음). 시장은 수집 목록(ops/tickers*.txt) 접미사로 정하고 벤치마크 자신은 행을 만들지 않는다. run-pipeline.yml 「레포에 커밋」 단계가 부른다. 벤치마크 수정주가가 121개 미만이면 bench_warnings가 ::warning:: 한 줄씩 낸다(멈추지 않음)",
    "아닌것": "점수·등급·매매 신호가 아니다. 보유·평단·평가금액·비중을 읽거나 쓰지 않는다. 벤치마크 이력은 backfill_prices.py가 ops/benchmarks.txt로 쌓는다 — 이력에 없으면 베타를 비우고 note에 「벤치마크 없음」. 관측 < 120이면 값을 비운다(0으로 채우지 않음)",
    "소유자": "세션",
    "근거": "tools/risk_metrics.py 머리 docstring · docs/운영_마스터플랜_20261008.md §5 R-1 · ops/benchmarks.txt",

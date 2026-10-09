@@ -184,6 +184,18 @@ def metrics(ticker, series, P, markets, bench_map=None):
     return row
 
 
+def bench_warnings(P, bench_map):
+    """벤치마크 수정주가가 BETA_MIN+1(121)개 미만이면 GitHub Actions ::warning:: 한 줄씩(멈추지 않는다).
+    공통 수익률 BETA_MIN(120)개를 만들려면 가격이 121개는 있어야 한다. 이력이 아예 없어도(0개) 경고한다."""
+    out = []
+    for mk, key in sorted(bench_map.items()):
+        n = len(P.get(key, []))
+        if n < BETA_MIN + 1:
+            out.append(f"::warning title=벤치마크 이력 부족 ({key})::{mk} 벤치마크 {key}의 수정주가가 {n}개 "
+                       f"(< {BETA_MIN + 1}) — {mk} 종목의 베타를 비웁니다. Backfill long price history mode=benchmarks로 채우십시오")
+    return out
+
+
 def build(P, markets, tickers=None, bench_map=None):
     """벤치마크 키는 계산 대상이 아니다 — 베타의 기준일 뿐이라 행을 만들지 않는다(시트 · 웹 종목 표에 새지 않게)."""
     bench_map = load_benchmarks() if bench_map is None else bench_map
@@ -297,6 +309,8 @@ def main(argv=None):
     print(f"■ 리스크 열 {done}/{len(rows)}종목 · 베타 {with_beta}종목 → {a.out}")
     if sheet_raw is not None:
         print(f"   열 {len(SHEET_COLS)}개를 {a.sheet} 맨 뒤에 붙였다(기존 열 순서 유지)")
+    for w in bench_warnings(P, load_benchmarks()):
+        print(w)
     missing = sorted({b for b in load_benchmarks().values() if b not in P})
     if missing:
         print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(Backfill long price history 수동 실행으로 채운다)")

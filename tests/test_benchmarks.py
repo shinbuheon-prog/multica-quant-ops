@@ -148,6 +148,16 @@ def test_missing_history_note_points_at_benchmark_backfill():
     assert row["beta"] == "" and "벤치마크 없음(SPY 이력 없음" in row["note"]
 
 
+def test_bench_warnings_below_beta_min_plus_one():
+    bm_map = rm.load_benchmarks(BENCH_FILE)
+    n = rm.BETA_MIN + 1
+    P = {"SPY": _wavy(n), "1306": _wavy(n - 1)}          # SPY 121개 = 충분 · 1306 120개 · 069500 없음
+    w = rm.bench_warnings(P, bm_map)
+    assert len(w) == 2 and all(x.startswith("::warning") for x in w)
+    assert "1306" in w[0] and "120개" in w[0] and "069500" in w[1] and "0개" in w[1]
+    assert rm.bench_warnings({k: _wavy(n) for k in bm_map.values()}, bm_map) == []
+
+
 def test_missing_list_file_means_no_benchmarks(tmp_path):
     assert rm.load_benchmarks(tmp_path / "none.txt") == {}
 
