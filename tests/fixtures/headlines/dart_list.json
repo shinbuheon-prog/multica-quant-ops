@@ -1,0 +1,19 @@
+{
+ "_fixture_note": "손으로 만든 fixture — SEC/EDINET/DART에 이 환경에서 닿지 못해(프록시 403) 공개 문서의 응답 형식에 맞춰 적었다. 실제 녹화본이 아니다. Actions 첫 실행 결과로 교체 후보.",
+ "status": "000",
+ "message": "정상",
+ "list": [
+  {
+   "corp_name": "삼성전자",
+   "report_nm": "주요사항보고서(자기주식취득결정)",
+   "rcept_no": "20261005000123",
+   "rcept_dt": "20261005"
+  },
+  {
+   "corp_name": "삼성전자",
+   "report_nm": "",
+   "rcept_no": "20261005000124",
+   "rcept_dt": "20261005"
+  }
+ ]
+}

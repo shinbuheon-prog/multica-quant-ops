@@ -1,0 +1,24 @@
+﻿ticker,source_kind,url,terms_note
+ALAB,sec_8k,https://data.sec.gov/submissions/CIK0001736297.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+GOOGL,sec_8k,https://data.sec.gov/submissions/CIK0001652044.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+PLTR,sec_8k,https://data.sec.gov/submissions/CIK0001321655.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+AAPL,sec_8k,https://data.sec.gov/submissions/CIK0000320193.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+MSFT,sec_8k,https://data.sec.gov/submissions/CIK0000789019.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+ANET,sec_8k,https://data.sec.gov/submissions/CIK0001596532.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+AMZN,sec_8k,https://data.sec.gov/submissions/CIK0001018724.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+HOOD,sec_8k,https://data.sec.gov/submissions/CIK0001783879.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+JNJ,sec_8k,https://data.sec.gov/submissions/CIK0000200406.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+OII,sec_8k,https://data.sec.gov/submissions/CIK0000073756.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+ON,sec_8k,https://data.sec.gov/submissions/CIK0001097864.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+RMBS,sec_8k,https://data.sec.gov/submissions/CIK0000917273.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+VRT,sec_8k,https://data.sec.gov/submissions/CIK0001674101.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+FORM,sec_8k,https://data.sec.gov/submissions/CIK0001039399.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+BKR,sec_8k,https://data.sec.gov/submissions/CIK0001701605.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+BWXT,sec_8k,https://data.sec.gov/submissions/CIK0001486957.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+GLW,sec_8k,https://data.sec.gov/submissions/CIK0000024741.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+NTRA,sec_8k,https://data.sec.gov/submissions/CIK0001604821.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+AVGO,sec_8k,https://data.sec.gov/submissions/CIK0001730168.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+JPM,sec_8k,https://data.sec.gov/submissions/CIK0000019617.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+SPCX,sec_8k,https://data.sec.gov/submissions/CIK0001181412.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장
+MUFG,sec_6k,https://data.sec.gov/submissions/CIK0000067088.json,SEC 공개 데이터 — User-Agent에 연락처 필수 · 초당 10건 이하(수집기는 0.2초 간격) · 제목·날짜·링크만 저장 · 외국민간발행인이라 8-K가 아닌 6-K
+MUFG,edinet,https://api.edinet-fsa.go.jp/api/v2/documents.json?secCode=83060,EDINET API v2 — 키는 GitHub Secrets EDINET_API_KEY(없으면 건너뜀) · 1분 1회 이하(수집기는 61초 간격) · 증권코드 8306 · 제목·날짜·링크만
