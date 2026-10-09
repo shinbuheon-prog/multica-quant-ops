@@ -7733,6 +7733,38 @@
   "소유자": "세션",
   "적은날": "2026-10-09",
   "적은이": "세션"
+ },
+  {
+  "파일": "Code_v5.24_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v5.24_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 맨 끝에 붙이는 v5.24 패치 — GitHub의 decision_journal_ai_*.csv(세션의 AI 저널 의견)를 읽어 「결정함」 탭 오른쪽 회색 열 ai_confidence · ai_expected · ai_basis에 같은 열쇠 행으로 보여 준다(refreshDecisionJournalAi_). runAll 재정의(refreshDecisionInbox_ 바로 뒤 한 줄)",
+  "아닌것": "사람 열 confidence · expected를 쓰지 않는다 · AI 열을 Drive로 내보내지 않는다 · 세션 여섯 열과 사람 열은 읽기만 한다",
+  "근거": "파일 머리 주석 · tests/gas_decision_journal_ai_check.js · 2026-10-09 사용자 요청(확신도 · 예상 AI 분석) + 지침 4",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ },
+  {
+  "파일": "gas_decision_journal_ai_check.js",
+  "경로": "tests/gas_decision_journal_ai_check.js",
+  "의미": "GAS v5.21 + v5.21.1 + v5.23 + v5.24 순수 함수를 이어 붙여 node로 검사하는 하네스 — 실제 AI 의견 파일이 모두 유효한지, 탭 앞 11열을 한 칸도 바꾸지 않고 AI 세 열만 채우는지, 재실행 시 열이 늘지 않는지, 내보내기가 11열 그대로인지",
+  "아닌것": "시트 · Drive · GitHub를 부르지 않는다",
+  "근거": "tests/test_decision_inbox.py가 호출",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
+ },
+  {
+  "경로패턴": "ops/ledgers/decision_journal_ai_*.csv",
+  "의미": "결정함 제안 행에 대한 AI 저널 의견(세션 작성) — 제안 열쇠(proposed_on · source · kind · proposal) + ai_confidence(1~5) · ai_expected(한 줄 120자) · ai_basis(근거 한 줄). 시트 v5.24가 탭 옆 열에 보여 주고, 2027-01 적중률 대조 때 사람 판단과 나란히 본다. tools/decision_inbox.py --check-ai로 검사",
+  "아닌것": "사람의 결정 · 확신도가 아니다(사람 열은 decision_inbox.csv의 confidence · expected) · 결정을 대신하지 않는다 · 결정 뒤에 쓴 행은 ai_basis에 「사후 작성」이라고 적는다",
+  "근거": "tools/decision_inbox.py 머리글 · 2026-10-09 사용자 요청 · 지침 4",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-09",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"

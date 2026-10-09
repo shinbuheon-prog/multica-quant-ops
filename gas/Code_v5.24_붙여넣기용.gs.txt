@@ -1,0 +1,129 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v5.24 — 파일 **맨 끝에** 붙이는 판 (2026-10-09) · 「결정함」 옆 열에 AI 저널 의견 (R-4 보조)
+   ★ 왜
+     사람이 고를 때 확신도 · 예상을 적기 전에 AI 의견을 옆에서 보고 싶다(2026-10-09 사용자 요청).
+     그러나 confidence · expected(J · K)는 사람 열이다 — 2027-01 적중률 대조는 **사람 판단**을 잰다(지침 4).
+     그래서 AI 의견은 따로 둔다: 세션이 ops/ledgers/decision_journal_ai_<YYYYMMDD>.csv 를 쓰고(tools/decision_inbox.py --check-ai 통과),
+     이 판이 그 값을 탭 오른쪽 회색 열 ai_confidence · ai_expected · ai_basis 에 보여 준다.
+     동의하면 사람이 J · K로 옮겨 적는다(복사 · 고쳐 적기 · 무시 모두 사람 몫). 나중에 사람과 AI 적중률을 나란히 볼 수 있다.
+   ★ 무엇을
+     · refreshDecisionJournalAi_(): GitHub(main)의 decision_journal_ai_*.csv 를 모두 읽어(뒤 날짜가 앞을 덮음)
+       같은 열쇠(proposed_on · source · kind · proposal — diKey_)의 탭 행에 AI 세 열을 적는다. **AI 세 열만** 쓴다 —
+       사람 열 · 세션 여섯 열은 읽기만 한다. 탭에 없는 행의 AI 의견은 감사로그에 개수만 남긴다.
+     · runAll()을 다시 정의해 refreshDecisionInbox_ 바로 뒤에서 부른다(실패해도 회차는 계속).
+     · 실행 드롭다운 refreshDecisionJournalAi ▶ 로 언제든 따로.
+     · 내보내기(diExportRows_)는 11열 그대로 — AI 열은 Drive로 나가지 않는다(원본은 레포 파일).
+   ★ 붙이는 자리 — v5.23 아래(파일 맨 끝). 붙이고 저장 → refreshDecisionJournalAi ▶ → L · M · N열 확인.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var DECISION_JOURNAL_AI = {
+  DIR: 'ops/ledgers',
+  FILE_RE: /^decision_journal_ai_(\d{8})\.csv$/,
+  COLS: ['ai_confidence', 'ai_expected', 'ai_basis'],
+  BG: '#eeeeee', FG: '#555555'
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** AI 행 검사 — 문제가 없으면 ''. diJournalProblem_(v5.23)과 같은 규칙 + 빈칸 금지. */
+function djAiInvalid_(o) {
+  if (!diStr_(o.ai_confidence) || !diStr_(o.ai_expected)) return 'ai_confidence · ai_expected 빈칸';
+  var p = diJournalProblem_({ confidence: o.ai_confidence, expected: o.ai_expected });
+  if (p) return 'ai_' + p;
+  if (!diStr_(o.ai_basis)) return 'ai_basis 빈칸';
+  return '';
+}
+
+/**
+ * 탭 값(머리글 포함) + AI 행(앞 파일 → 뒤 파일 순) → { grid, cols:{이름:0부터 열}, filled, orphan }.
+ * AI 열이 머리글에 없으면 오른쪽 끝에 붙인다. 바뀌는 것은 AI 세 열뿐이다(다른 칸은 읽은 값 그대로).
+ */
+function djApplyAi_(values, aiRows, fmt) {
+  var C = DECISION_JOURNAL_AI.COLS;
+  var grid = (values && values.length) ? values.map(function (r) { return r.slice(); }) : [[]];
+  var h = grid[0].map(function (x) { return diStr_(x); });
+  C.forEach(function (c) { if (h.indexOf(c) < 0) h.push(c); });
+  var w = h.length;
+  grid[0] = h;
+  for (var r = 1; r < grid.length; r++) while (grid[r].length < w) grid[r].push('');
+  var idx = {}; h.forEach(function (x, i) { idx[x] = i; });
+  var byKey = {};
+  aiRows.forEach(function (a) { byKey[diKey_(a)] = a; });          // 뒤 파일이 앞을 덮는다
+  var used = {}, filled = 0;
+  for (var i = 1; i < grid.length; i++) {
+    var row = grid[i], o = {};
+    DECISION_INBOX.KEY.forEach(function (c) { o[c] = idx[c] === undefined ? '' : diStr_(row[idx[c]], fmt); });
+    var k = diKey_(o), a = byKey[k];
+    if (!a || !o.proposal) continue;
+    used[k] = true; filled++;
+    C.forEach(function (c) { row[idx[c]] = diStr_(a[c]); });
+  }
+  var orphan = Object.keys(byKey).filter(function (k) { return !used[k]; }).length;
+  var cols = {}; C.forEach(function (c) { cols[c] = idx[c]; });
+  return { grid: grid, cols: cols, filled: filled, orphan: orphan };
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+function refreshDecisionJournalAi_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('refreshDecisionJournalAi_', '주의', 'GITHUB_PAT 없음 — 건너뜀'); return 0; }
+  var list = ghListNames_(DECISION_JOURNAL_AI.DIR, pat);
+  if (!list.ok) { audit_('refreshDecisionJournalAi_', '주의', DECISION_JOURNAL_AI.DIR + ' 목록 — ' + list.reason); return 0; }
+  var names = list.names.filter(function (n) { return DECISION_JOURNAL_AI.FILE_RE.test(n); }).sort();
+  var rows = [], bad = [], rejected = 0;
+  names.forEach(function (name) {
+    var got = fetchGithubRaw_(DECISION_JOURNAL_AI.DIR + '/' + name, pat);
+    if (!got.ok) { bad.push(name + ' ' + got.reason); return; }
+    qdParse_(got.text).rows.forEach(function (o) { if (djAiInvalid_(o)) rejected++; else rows.push(o); });
+  });
+  var s = ss_().getSheetByName(DECISION_INBOX.SHEET);
+  if (!s || s.getLastRow() < 1) { audit_('refreshDecisionJournalAi_', '주의', '결정함 탭 없음 — refreshDecisionInbox 먼저'); return 0; }
+  var v = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+  var m = djApplyAi_(v, rows, diFmt_());
+  var n = m.grid.length;
+  DECISION_JOURNAL_AI.COLS.forEach(function (c) {
+    var col = m.cols[c] + 1;
+    var rng = s.getRange(1, col, n, 1);
+    rng.setNumberFormat('@');
+    rng.setValues(m.grid.map(function (r) { return [r[col - 1]]; }));
+    if (n > 1) s.getRange(2, col, n - 1, 1).setBackground(DECISION_JOURNAL_AI.BG).setFontColor(DECISION_JOURNAL_AI.FG);
+  });
+  s.getRange(1, m.cols.ai_confidence + 1, 1, 3).setFontWeight('bold');
+  s.getRange(1, m.cols.ai_confidence + 1).setNote('AI 의견(세션이 ops/ledgers/decision_journal_ai_<날짜>.csv에 씀). 참고용 — 사람 칸 confidence · expected에는 사람이 직접 적는다. Drive로 내보내지 않는다.');
+  writeMeta_({ 'AI 저널 의견': stamp_(new Date()) + ' · 파일 ' + names.length + ' · 채움 ' + m.filled });
+  audit_('refreshDecisionJournalAi_', bad.length ? '주의' : 'OK',
+         '파일 ' + names.length + ' · 채움 ' + m.filled + (m.orphan ? ' · 탭에 없는 행 ' + m.orphan : '') +
+         (rejected ? ' · 받지 않은 행 ' + rejected : '') + (bad.length ? ' · ' + bad.join(' / ') : ''));
+  return m.filled;
+}
+
+function refreshDecisionJournalAi() { try { var k = refreshDecisionJournalAi_(); ss_().toast('AI 저널 의견 ' + k + '행'); } catch (e) { audit_('refreshDecisionJournalAi', 'NG', String(e)); ss_().toast('AI 저널 의견 실패 — ' + e); } }
+
+function runAll() {
+  try { checkConnections(); } catch (e) { audit_('checkConnections', 'NG', String(e)); }   // v5.13
+  var synced = {};
+  try { synced = syncAllFromGithub(); } catch (e) { audit_('syncAllFromGithub', 'NG', String(e)); } // v5.15
+  refreshMetrics();
+  try { paintSignals_(); } catch (e) { audit_('paintSignals_', 'NG', String(e)); }          // v5.18
+  try { refreshQualityDrafts_(); } catch (e) { audit_('refreshQualityDrafts_', 'NG', String(e)); }     // v5.19
+  try { exportQualityApprovals_(); } catch (e) { audit_('exportQualityApprovals_', 'NG', String(e)); } // v5.19
+  try { refreshCandidates_(); } catch (e) { audit_('refreshCandidates_', 'NG', String(e)); }           // v5.20
+  try { refreshDecisionInbox_(); } catch (e) { audit_('refreshDecisionInbox_', 'NG', String(e)); }     // v5.21
+  try { refreshDecisionJournalAi_(); } catch (e) { audit_('refreshDecisionJournalAi_', 'NG', String(e)); } // v5.24
+  try { exportDecisionInbox_(); } catch (e) { audit_('exportDecisionInbox_', 'NG', String(e)); }       // v5.21
+  try { mirrorSelfDiagnosis_(); } catch (e) { audit_('mirrorSelfDiagnosis_', 'NG', String(e)); }       // v5.22
+  try { checkExportAge_(); } catch (e) { audit_('checkExportAge_', 'NG', String(e)); }      // v5.14
+  refreshPrices(); rebuildPositions(); computeValuation();
+  try { exportPositions_(); } catch (e) { audit_('exportPositions_', 'NG', String(e)); }    // v5.14
+  var stamp = watchlistStamp_(synced['관심종목']);                                              // v5.15.1
+  var applied = watchlistApplied_();
+  if (watchlistNeedsRefresh_(stamp, applied)) {
+    try { refreshWatchlistAndMark_(stamp); }
+    catch (e) { audit_('refreshWatchlist', 'NG', String(e) + ' — 반영본을 적지 않음, 다음 회차에 다시'); }
+  } else {
+    audit_('refreshWatchlist', 'OK', stamp ? '건너뜀 — 반영본과 같음 (' + stamp + ')' : '건너뜀 — GitHub 사본 없음');
+  }
+  runChecks();
+  try { exportRunLog_(); } catch (e) { audit_('exportRunLog_', 'NG', String(e)); }          // v5.14
+}
