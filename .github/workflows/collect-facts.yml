@@ -30,6 +30,11 @@ on:
         required: false
         default: ""
         type: string
+      probe:
+        description: "smoke + only와 함께 — us-gaap 태그 이름 정규식(예: deprec|amortiz). 맞는 태그를 로그에 보여 준다. 파일은 안 쓴다"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -54,8 +59,11 @@ jobs:
         if: inputs.mode == 'smoke'
         env:
           ONLY: ${{ inputs.only }}
+          PROBE: ${{ inputs.probe }}
         run: |
-          if [ -n "$ONLY" ]; then
+          if [ -n "$ONLY" ] && [ -n "$PROBE" ]; then
+            python3 tools/collect_facts.py --only "$ONLY" --probe-tags "$PROBE"
+          elif [ -n "$ONLY" ]; then
             python3 tools/collect_facts.py --only "$ONLY"
           else
             python3 tools/collect_facts.py --limit 3 --dry-run
