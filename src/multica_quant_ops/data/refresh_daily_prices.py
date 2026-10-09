@@ -40,7 +40,7 @@ import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 from multica_quant_ops.data.providers.alphavantage import (
@@ -206,11 +206,40 @@ def select_ticker_batch(tickers: list[str], cursor: int, batch_size: int) -> tup
     return batch, next_cursor
 
 
+def expected_trading_day(now: datetime, close_utc: time) -> date:
+    """The latest weekday whose session close (`close_utc`) is already behind `now`.
+
+    2026-10-09: the first Yahoo run for the US list (01:20 UTC, i.e. the evening
+    of 10-08 in New York) got 10-07 as the last bar for all 70 tickers and still
+    printed "70/70 fresh" -- `fresh` only means "the provider answered", not
+    "the provider answered with the latest session". This is the date a fresh
+    row *should* carry. No holiday calendar: on a market holiday this expects a
+    day that never traded, so the check can only over-warn, never under-warn.
+    """
+    day = now.astimezone(UTC).date()
+    while True:
+        if day.weekday() < 5 and now >= datetime.combine(day, close_utc, tzinfo=UTC):
+            return day
+        day -= timedelta(days=1)
+
+
+def parse_close_utc(text: str) -> time:
+    """'21:00' -> time(21, 0). Raises ValueError on anything else."""
+    hh, _, mm = text.partition(":")
+    return time(int(hh), int(mm or 0))
+
+
 def select_not_fresh(
-    tickers: list[str], existing: Mapping[str, "PriceRow"], key_of: Any, limit: int | None
+    tickers: list[str],
+    existing: Mapping[str, "PriceRow"],
+    key_of: Any,
+    limit: int | None,
+    expected: date | None = None,
 ) -> list[str]:
     """Tickers in `tickers` whose current row is missing, stale, or older than
-    the newest fresh row among them -- oldest first, at most `limit`.
+    the newest fresh row among them -- oldest first, at most `limit`. With
+    `expected`, a row older than that trading day also counts as not fresh
+    (so a whole list that came back one session late is still backed up).
 
     This is the backup pass (`--only-stale`, 2026-10-08): the US list is now
     fetched from Yahoo for all 70 tickers every day, and Alpha Vantage only
@@ -223,7 +252,12 @@ def select_not_fresh(
     newest = max(fresh_days) if fresh_days else None
 
     def behind(row: "PriceRow | None") -> bool:
-        return row is None or row.stale or (newest is not None and row.trading_day < newest)
+        return (
+            row is None
+            or row.stale
+            or (newest is not None and row.trading_day < newest)
+            or (expected is not None and row.trading_day < expected)
+        )
 
     def day_of(row: "PriceRow | None") -> date:
         return row.trading_day if row is not None else date.min
@@ -443,17 +477,20 @@ def run(
     currency: str = "",
     history_file: Path | None = None,
     only_stale: bool = False,
+    expect_close_utc: time | None = None,
+    now: datetime | None = None,
 ) -> int:
     provider = provider or StooqMarketDataProvider(api_key=api_key)
     tickers = load_ticker_list(tickers_file)
     existing = load_existing_prices(output_file)
-    now = datetime.now(UTC)
+    now = now or datetime.now(UTC)
+    expected = expected_trading_day(now, expect_close_utc) if expect_close_utc is not None else None
 
     rotating = not only_stale and cursor_file is not None and batch_size is not None
     cursor = 0
     if only_stale:
         key_of_sel = getattr(provider, "row_key", None) or (lambda symbol: symbol)
-        candidates = select_not_fresh(tickers, existing, key_of_sel, None)
+        candidates = select_not_fresh(tickers, existing, key_of_sel, None, expected)
         batch, next_cursor = candidates[: batch_size if batch_size is not None else len(candidates)], None
         print(
             f"--only-stale: {len(candidates)}/{len(tickers)} ticker(s) not fresh; "
@@ -504,6 +541,21 @@ def run(
         f"Fetched {fresh}/{len(batch)} fresh in this run's batch, "
         f"{kept} kept the previous price (stale), {len(batch) - len(batch_results)} have none -> {output_file}"
     )
+    if expected is not None:
+        late = sorted(t for t, row in batch_results.items() if not row.stale and row.trading_day < expected)
+        print(
+            f"Expected trading day {expected} (close {expect_close_utc:%H:%M} UTC): "
+            f"{len(late)}/{fresh} fresh row(s) carry an older date."
+        )
+        if late:
+            # Annotation only, like the one below. The --only-stale backup pass with
+            # the same --expect-close-utc retries these.
+            days = sorted({str(batch_results[t].trading_day) for t in late})
+            print(
+                f"::warning title=Prices older than expected ({source_name})::{len(late)} ticker(s) "
+                f"answered with {', '.join(days)} instead of {expected}: {' '.join(late[:15])}"
+                + (" ..." if len(late) > 15 else "")
+            )
     if batch and fresh == 0:
         # Annotation only: the workflow's later steps (other markets, the commit)
         # must still run, so this never changes the exit code.
@@ -612,6 +664,17 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--expect-close-utc",
+        type=parse_close_utc,
+        default=None,
+        metavar="HH:MM",
+        help=(
+            "Session close in UTC for this list (e.g. 21:00 for US). Fresh rows dated before the "
+            "latest weekday whose close has passed are reported (::warning), and --only-stale "
+            "treats them as not fresh. No holiday calendar -- it can over-warn on holidays."
+        ),
+    )
+    parser.add_argument(
         "--alphavantage-usage-file",
         type=Path,
         default=Path("ops/prices/alphavantage_usage.json"),
@@ -637,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
             source_name="yahoo",
             currency=args.currency,
             history_file=args.history_file,
+            expect_close_utc=args.expect_close_utc,
         )
 
     if args.provider == "stooq":
@@ -698,6 +762,7 @@ def main(argv: list[str] | None = None) -> int:
         cursor_file=None if args.only_stale else args.cursor_file,
         batch_size=batch_size,
         only_stale=args.only_stale,
+        expect_close_utc=args.expect_close_utc,
         source_name="alphavantage",
         currency=args.currency,
         history_file=args.history_file,

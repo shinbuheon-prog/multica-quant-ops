@@ -64,6 +64,10 @@ jobs:
       #   · AV 단계(--only-stale): Yahoo가 못 받아 stale이거나 뒤처진 종목만, 오래된 것부터 최대 20.
       #     Yahoo가 다 받았으면 AV는 한 번도 부르지 않는다. 행의 source가 실제로 받은 쪽을 적는다.
       #   · 둘 다 실패해도 job을 깨지 않는다(|| echo) — 뒤의 다른 시장·커밋 단계가 돌아야 한다.
+      #   · --expect-close-utc 21:00 (2026-10-09): 「신선」은 공급자가 답했다는 뜻일 뿐 최신 거래일이라는 뜻이
+      #     아니다. 첫 Yahoo 실행(01:20 UTC)은 70종목 모두 10-07을 주고도 70/70 fresh였다(같은 밤 파이프라인
+      #     증분은 10-08을 받음). 장 마감(21:00 UTC — EST 기준, EDT면 1시간 여유)이 지난 가장 최근 평일보다
+      #     이른 행을 ::warning::으로 세고, AV 예비가 그 행들도 다시 받는다(최대 20). 공휴일 달력은 없다.
       - name: Run daily price refresh (US, Yahoo — primary)
         env:
           PYTHONPATH: src
@@ -74,6 +78,7 @@ jobs:
             --tickers-file ops/tickers.txt \
             --output ops/prices/daily_prices.csv \
             --currency USD \
+            --expect-close-utc 21:00 \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::US Yahoo step failed -- Alpha Vantage backup below fills what it can"
 
       - name: Run daily price refresh (US, Alpha Vantage — backup for what Yahoo missed)
@@ -88,6 +93,7 @@ jobs:
             --tickers-file ops/tickers.txt \
             --output ops/prices/daily_prices.csv \
             --currency USD \
+            --expect-close-utc 21:00 \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::US Alpha Vantage backup step failed -- previous rows carried forward"
 
       # 2026-09-12: Tokyo-listed price-only watchlist (9 tickers) via Yahoo.
@@ -158,6 +164,7 @@ jobs:
             --tickers-file ops/tickers_us_po.txt \
             --output ops/prices/daily_prices.csv \
             --currency USD \
+            --expect-close-utc 21:00 \
             --history-file ops/prices/prices_av_backup.csv || echo "::warning::US price-only step failed -- previous rows carried forward"
 
       - name: Commit updated prices
