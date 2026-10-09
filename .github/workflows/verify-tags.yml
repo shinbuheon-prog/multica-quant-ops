@@ -132,6 +132,7 @@ on:
       # 결정함(W2-2 · 2026-10-08) — 관문이 사본을 세고, 세션 제안 파일은 tools/decision_inbox.py가 검사한다
       - 'ops/ledgers/decision_inbox.csv'
       - 'ops/ledgers/decision_inbox_proposed_*.csv'
+      - 'ops/ledgers/decision_journal_ai_*.csv'
       - 'tools/decision_inbox.py'
       - 'tests/test_decision_inbox.py'
       - 'tests/test_roadmap_gate.py'
@@ -258,6 +259,7 @@ on:
       # 결정함(W2-2 · 2026-10-08) — 관문이 사본을 세고, 세션 제안 파일은 tools/decision_inbox.py가 검사한다
       - 'ops/ledgers/decision_inbox.csv'
       - 'ops/ledgers/decision_inbox_proposed_*.csv'
+      - 'ops/ledgers/decision_journal_ai_*.csv'
       - 'tools/decision_inbox.py'
       - 'tests/test_decision_inbox.py'
       - 'tests/test_roadmap_gate.py'
@@ -347,6 +349,7 @@ jobs:
       - name: 결정함 — 제안 파일 검사 · 관문
         run: |
           python tools/decision_inbox.py --check
+          python tools/decision_inbox.py --check-ai   # 2026-10-09 AI 저널 의견(사람 열과 따로)
           PYTHONPATH=src python -m pytest tests/test_decision_inbox.py tests/test_roadmap_gate.py -q
 
       # ★ 2026-10-08 (A-1) — 주간 자기진단 보고. 임시 폴더 픽스처로 보고 생성 · 결정함 제안 행 규격 ·

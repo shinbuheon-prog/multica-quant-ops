@@ -21,6 +21,15 @@
   python3 tools/decision_inbox.py --check                  # ops/ledgers/decision_inbox_proposed_*.csv 전부
   python3 tools/decision_inbox.py --check <파일> [...]
   python3 tools/decision_inbox.py --summary ops/ledgers/decision_inbox.csv
+  python3 tools/decision_inbox.py --check-ai                # ops/ledgers/decision_journal_ai_*.csv 전부
+
+## AI 저널 제안 (2026-10-09 · 사용자 요청 「확신도 · 예상도 AI 분석으로」)
+
+  사람 열 confidence · expected는 그대로 사람 몫이다(지침 4 — 적중률은 사람 판단을 잰다).
+  세션은 같은 제안의 AI 의견을 `ops/ledgers/decision_journal_ai_<YYYYMMDD>.csv`에 따로 쓴다
+  (proposed_on · source · kind · proposal = 제안 행 열쇠, ai_confidence 1~5 · ai_expected 한 줄 120자 · ai_basis 근거).
+  시트 v5.24가 이 파일을 「결정함」 탭 옆 열(ai_confidence · ai_expected · ai_basis)에 보여 준다 — 내보내기에는 들어가지 않는다.
+  2027-01 적중률 대조 때 사람과 AI를 나란히 볼 수 있게 남겨 두는 기록이다.
 """
 
 from __future__ import annotations
@@ -53,6 +62,10 @@ SOURCES = ("self-diagnosis", "street-check", "valuation-checker", "red-team", "s
 KINDS = ("결함", "규칙", "편입", "확인요청", "삭제제안")
 DECISIONS = ("승인", "기각", "보류")
 PROPOSAL_MAX = 300
+
+AI_RE = re.compile(r"^decision_journal_ai_(\d{8})\.csv$")
+AI_HEADER = ["proposed_on", "source", "kind", "proposal", "ai_confidence", "ai_expected", "ai_basis"]
+AI_BASIS_MAX = 300
 
 
 def row_key(r: dict) -> str:
@@ -226,12 +239,68 @@ def summarize(path: Path) -> dict | None:
     return out
 
 
+def ai_files(root: Path = REPO) -> list[Path]:
+    d = root / LEDGERS
+    return sorted(d.glob("decision_journal_ai_*.csv")) if d.is_dir() else []
+
+
+def check_ai_file(path: Path, root: Path = REPO) -> list[str]:
+    """AI 저널 제안 파일 하나의 문제 목록. 모든 행은 제안 파일에 있는 행(같은 열쇠)을 가리켜야 한다."""
+    if not AI_RE.match(path.name):
+        return [f"{path.name}: 파일 이름이 decision_journal_ai_<YYYYMMDD>.csv가 아니다"]
+    raw = path.read_bytes()
+    probs: list[str] = []
+    if not raw.startswith(b"\xef\xbb\xbf"):
+        probs.append(f"{path.name}: UTF-8 BOM이 없다")
+    if b"\r" in raw:
+        probs.append(f"{path.name}: 줄끝이 CRLF다(LF로)")
+    try:
+        header, rows = _read(path)
+    except (UnicodeDecodeError, csv.Error) as e:
+        return probs + [f"{path.name}: 읽지 못함 — {e}"]
+    if header != AI_HEADER:
+        return probs + [f"{path.name}: 머리글이 {AI_HEADER}가 아니다 — {header}"
+                        + (" (사람 열 confidence · expected는 쓰지 않는다)" if set(HUMAN_COLS) & set(header) else "")]
+    if not rows:
+        probs.append(f"{path.name}: 행이 없다")
+    known = {row_key(r) for f in proposed_files(root) for r in _read(f)[1]}
+    seen: set[str] = set()
+    for i, r in enumerate(rows, start=2):
+        where = f"{path.name}:{i}"
+        k = row_key(r)
+        if k not in known:
+            probs.append(f"{where}: 제안 파일에 없는 행 — {r['proposal'][:40]}")
+        if k in seen:
+            probs.append(f"{where}: 같은 행이 두 번")
+        seen.add(k)
+        if not r["ai_confidence"].strip() or not r["ai_expected"].strip():
+            probs.append(f"{where}: ai_confidence · ai_expected는 빈칸이 아니어야 한다")
+        why = journal_problem({"confidence": r["ai_confidence"], "expected": r["ai_expected"]})
+        if why:
+            probs.append(f"{where}: ai_{why}")
+        basis = r["ai_basis"]
+        if not basis.strip() or "\n" in basis or len(basis.strip()) > AI_BASIS_MAX:
+            probs.append(f"{where}: ai_basis는 한 줄 · {AI_BASIS_MAX}자 이내 · 빈칸 아님")
+    return probs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="결정함 제안 파일 검사 · 처리 현황")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--check", nargs="*", metavar="CSV", help="제안 파일 검사(인자 없으면 ops/ledgers 전부)")
     g.add_argument("--summary", metavar="CSV", help="시트가 내보낸 decision_inbox.csv 현황")
+    g.add_argument("--check-ai", nargs="*", metavar="CSV", help="AI 저널 제안 파일 검사(인자 없으면 ops/ledgers 전부)")
     a = ap.parse_args(argv)
+    if a.check_ai is not None:
+        files = [Path(p) for p in a.check_ai] if a.check_ai else ai_files()
+        bad = 0
+        for f in files:
+            probs = check_ai_file(f) if f.is_file() else [f"{f}: 파일이 없다"]
+            print(("OK " if not probs else "NG ") + f"{f.name}")
+            for p in probs:
+                print("   " + p)
+            bad += bool(probs)
+        return 1 if bad else 0
     if a.summary:
         s = summarize(Path(a.summary))
         if s is None:
