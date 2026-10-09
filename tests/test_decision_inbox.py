@@ -152,11 +152,46 @@ def test_관문_도구와_머리글_어휘가_같다() -> None:
     assert di.INBOX_FILE == rg.INBOX_LOG
 
 
+# B-2 · R-4(2026-10-09): 시트가 실제로 쓰는 어휘는 v5.21 원판 + v5.21.1 + v5.23(맨 끝에 붙인 판들)을 이어 붙인 것이다.
+# v5.23이 source 'signal'과 사람 열 confidence · expected를 더했다 — 레포 어휘 전부가 시트에 있어야 한다.
+GAS_INBOX_FILES = ("Code_v5.21_붙여넣기용.gs.txt", "Code_v5.21.1_붙여넣기용.gs.txt", "Code_v5.23_붙여넣기용.gs.txt")
+
+
 def test_GAS_패치와_머리글_어휘가_같다() -> None:
-    gs = (REPO / "gas" / "Code_v5.21_붙여넣기용.gs.txt").read_text(encoding="utf-8")
-    for word in di.PROPOSED_HEADER + di.HUMAN_COLS_V1 + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
+    gs = "\n".join((REPO / "gas" / n).read_text(encoding="utf-8") for n in GAS_INBOX_FILES)
+    for word in di.PROPOSED_HEADER + di.HUMAN_COLS + list(di.SOURCES) + list(di.KINDS) + list(di.DECISIONS):
         assert f"'{word}'" in gs, word
     assert f"'{di.INBOX_FILE}'" in gs
+
+
+def test_GAS_v523이_사람_열과_출처를_파이썬과_같은_순서로_다시_정한다() -> None:
+    import re
+
+    gs = (REPO / "gas" / "Code_v5.23_붙여넣기용.gs.txt").read_text(encoding="utf-8")
+    m = re.search(r"DECISION_INBOX\.HUMAN = \[([^\]]+)\]", gs)
+    assert m and re.findall(r"'([^']+)'", m.group(1)) == di.HUMAN_COLS
+    m = re.search(r"DECISION_INBOX\.SOURCES = \[([^\]]+)\]", gs)
+    assert m and tuple(re.findall(r"'([^']+)'", m.group(1))) == di.SOURCES
+    assert f"EXPECTED_MAX: {di.EXPECTED_MAX}" in gs
+    lo, hi = di.CONFIDENCE_RANGE
+    assert f"CONFIDENCE: {[str(i) for i in range(lo, hi + 1)]}" in gs   # ['1', '2', '3', '4', '5']
+
+
+def test_GAS_v523_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    files = di.proposed_files()
+    r = subprocess.run([node, str(REPO / "tests" / "gas_decision_journal_check.js"),
+                        *(str(REPO / "gas" / n) for n in GAS_INBOX_FILES), str(files[0]), ",".join(di.INBOX_HEADER)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
 
 
 def test_GAS_순수_함수를_node로_실제_제안_파일에_돌린다() -> None:
@@ -187,3 +222,72 @@ def test_GAS_패치의_같은_행_열쇠가_파이썬과_같다() -> None:
         m = re.search(pat, (REPO / "gas" / name).read_text(encoding="utf-8"))
         assert m, name
         assert re.findall(r"'([^']+)'", m.group(1)) == want, name
+
+
+# ── AI 저널 의견(2026-10-09 · v5.24) — 사람 열은 그대로 사람 몫, AI 의견은 따로 둔 파일 · 탭 옆 열 ──
+
+AI_GOOD = ["2026-10-08", "session", "확인요청", "이름이 맞는지 확인", "4", "맞다 — 수정 없음", "근거 ops/ledgers/x.csv"]
+
+
+def test_AI_의견_파일_검사(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    _w(root, [GOOD])
+    name = "decision_journal_ai_20261009.csv"
+    assert di.check_ai_file(_w(root, [AI_GOOD], name=name, header=di.AI_HEADER), root) == []
+    bad = {
+        "제안에 없는 행": AI_GOOD[:3] + ["없는 제안"] + AI_GOOD[4:],
+        "확신도 6": AI_GOOD[:4] + ["6"] + AI_GOOD[5:],
+        "확신도 빈칸": AI_GOOD[:4] + [""] + AI_GOOD[5:],
+        "예상 두 줄": AI_GOOD[:5] + ["두\n줄"] + AI_GOOD[6:],
+        "근거 빈칸": AI_GOOD[:6] + [""],
+    }
+    for why, row in bad.items():
+        assert di.check_ai_file(_w(root, [row], name=name, header=di.AI_HEADER), root), why
+    assert di.check_ai_file(_w(root, [AI_GOOD, AI_GOOD], name=name, header=di.AI_HEADER), root)
+    # 사람 열 이름을 쓰면 머리글에서 막는다
+    human = di.AI_HEADER[:4] + ["confidence", "expected", "ai_basis"]
+    probs = di.check_ai_file(_w(root, [AI_GOOD], name=name, header=human), root)
+    assert probs and "사람 열" in probs[0]
+    assert di.check_ai_file(_w(root, [AI_GOOD], name="journal_ai.csv", header=di.AI_HEADER), root)
+
+
+def test_AI_열은_사람_열_내보내기_머리글과_겹치지_않는다() -> None:
+    assert not set(di.AI_HEADER[4:]) & set(di.INBOX_HEADER)
+    assert di.AI_HEADER[:4] == ["proposed_on", "source", "kind", "proposal"]   # = row_key 열
+
+
+def test_레포의_AI_의견_파일이_모두_통과한다() -> None:
+    files = di.ai_files()
+    assert files, "ops/ledgers/decision_journal_ai_*.csv 가 하나는 있다"
+    for f in files:
+        assert di.check_ai_file(f) == [], f.name
+
+
+def test_GAS_v524_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    gs = [str(REPO / "gas" / n) for n in (*GAS_INBOX_FILES, "Code_v5.24_붙여넣기용.gs.txt")]
+    props = ";".join(str(p) for p in di.proposed_files())
+    r = subprocess.run([node, str(REPO / "tests" / "gas_decision_journal_ai_check.js"), *gs, props,
+                        str(di.ai_files()[-1])],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_GAS_v524_runAll은_v522_단계를_그대로_두고_한_줄만_더한다() -> None:
+    def steps(path: Path) -> list[str]:
+        t = path.read_text(encoding="utf-8")
+        body = t[t.rindex("function runAll()"):]
+        return [ln.strip() for ln in body.splitlines()[1:] if ln.strip() and ln.strip() != "}"]
+    old = steps(REPO / "gas" / "Code_v5.22_붙여넣기용.gs.txt")
+    new = steps(REPO / "gas" / "Code_v5.24_붙여넣기용.gs.txt")
+    assert [s for s in new if "refreshDecisionJournalAi_" not in s] == old
+    i = next(n for n, s in enumerate(new) if "refreshDecisionJournalAi_" in s)
+    assert "refreshDecisionInbox_" in new[i - 1]
