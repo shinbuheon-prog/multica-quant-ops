@@ -271,3 +271,13 @@ def test_bench_list_is_collected():
     bf = (REPO / ".github/workflows/backfill-prices.yml").read_text(encoding="utf-8")
     assert bf.count("--tickers-file ops/tickers_bench.txt") == 2   # smoke · full
     assert '"ops/tickers_bench.txt"' in (REPO / "tools/backfill_prices.py").read_text(encoding="utf-8")
+
+
+def test_bench_warnings_when_short_or_missing():
+    """수집 실패가 조용히 지나가지 않는다 — 벤치마크가 없거나 121개 미만이면 Actions 경고(PR #117 리뷰)."""
+    w = rm.bench_warnings({})
+    assert len(w) == 3 and all(x.startswith("::warning::") for x in w)
+    full = _series(_alt(rm.BETA_MIN))                        # 가격 121개 = 수익률 120개 → 충분
+    P = {"SPY": full, "1306": full, "069500": full[:-1]}     # 069500만 120개
+    w = rm.bench_warnings(P)
+    assert len(w) == 1 and "069500" in w[0]

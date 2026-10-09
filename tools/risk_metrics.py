@@ -179,6 +179,19 @@ def build(P, markets, tickers=None):
     return [metrics(t, P.get(t, []), P, markets) for t in sorted(tickers if tickers is not None else P)]
 
 
+def bench_warnings(P):
+    """벤치마크 이력이 베타 최소 표본에 못 미치면 Actions 경고 줄(::warning::)을 돌려준다.
+    수집 단계는 continue-on-error이고 가격일 검사는 daily_prices에 없는 ETF를 빼므로, 여기서 말하지 않으면
+    베타가 조용히 영영 빈다(PR #117 리뷰). 멈추지는 않는다 — 베타는 참고 열이다."""
+    out = []
+    for mk, b in sorted(BENCHMARKS.items()):
+        n = len(P.get(b, []))
+        if n < BETA_MIN + 1:
+            out.append(f"::warning::벤치마크 {b}({mk}) 수정주가 {n}개 < {BETA_MIN + 1} — 그 시장 베타는 빈칸"
+                       " (ops/tickers_bench.txt 수집 실패 또는 대기 · 장기 시세 증분 단계 로그 확인)")
+    return out
+
+
 # ── 출력 ────────────────────────────────────────────────────────────────────
 def write_csv(rows, path):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -284,9 +297,8 @@ def main(argv=None):
     print(f"■ 리스크 열 {done}/{len(rows)}종목 · 베타 {with_beta}종목 → {a.out}")
     if sheet_raw is not None:
         print(f"   열 {len(SHEET_COLS)}개를 {a.sheet} 맨 뒤에 붙였다(기존 열 순서 유지)")
-    missing = sorted({b for b in BENCHMARKS.values() if b not in P})
-    if missing:
-        print(f"   벤치마크 이력 없음: {' · '.join(missing)} — 베타는 비운다(ops/tickers_bench.txt 수집 대기)")
+    for line in bench_warnings(P):
+        print(line)
     for r in rows:
         if not r["vol60"]:
             print(f"   {r['ticker']:7s} — {r['note']}")
