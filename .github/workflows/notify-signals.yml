@@ -1,4 +1,4 @@
-# 신호 알림 — Run pipeline이 끝나면(성공·실패 무관) tools/notify_signals.py로 지난 회차 이후 **새로 생긴** 신호
+# 신호 알림 — Run pipeline · Condition cards daily가 끝나면(성공·실패 무관) tools/notify_signals.py로 지난 회차 이후 **새로 생긴** 신호
 # (50/200일선 교차 · 급변 · 킬 기준 발동/근접)만 Discord/Telegram에 「확인 요청」으로 보내고,
 # 보낸 이벤트를 결정함 제안(source=signal · kind=확인요청)과 재발송 억제 상태(notify_state.json)로 봇이 커밋한다.
 #
@@ -19,6 +19,7 @@ on:
   workflow_run:
     workflows:
       - Run pipeline
+      - Condition cards daily   # 2026-10-10 — 매일 가격 계열 회차 뒤에도(같은 날 두 번은 notify_state 열쇠가 막는다)
     types: [completed]
     branches: [main]
   workflow_dispatch: {}
