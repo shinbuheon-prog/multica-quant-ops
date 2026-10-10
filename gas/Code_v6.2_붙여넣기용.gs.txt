@@ -1,0 +1,153 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v6.2 — 파일 **맨 끝에** 붙이는 판 (2026-10-10) · AI 부대표(주간 보고 · 매일 운영 점검)의 눈
+   ★ 왜
+     대표(사람)는 저점 매수 후보와 시스템 전체 상태를 한 곳에서 보고, AI 부대표(Cowork 예약 작업)가
+     매주 보고하고 매일 가동 현황을 점검한다(docs/AI부대표_운영설계_20261010.md).
+     예약 작업은 비공개 레포 · 시트를 직접 읽지 못한다(2026-09-19 실측). 그래서 이 시트가 매일 아침
+     필요한 것을 Drive에 고정 이름으로 옮겨 둔다(11시 — 시세 갱신 Actions가 06:30 KST 예약이지만 실측 최대 4시간 가까이 늦게 돈다) — 부대표가 읽는 곳은 Drive 하나다.
+   ★ 무엇을
+     ① mirrorVpInputs_() — 레포(main) 파일 6개를 Drive 고정 이름으로 복사:
+        condition_cards · today_signals · candidates · kill_status(ops/quant) · run_summary.json · loop_health.json
+     ② writeVpStatus_() — Drive 「vp_status_latest.json」: 이 시트의 활동 현황 한 장.
+        연결상태 탭 · 최근 24시간 감사로그(OK/주의/NG 수 · NG 10건) · _메타 · GitHub Actions 워크플로별 마지막 실행
+        (main · 결론 · 시각 · 최근 실패 수). Actions 조회 권한이 없으면 그 사유만 적는다(멈추지 않는다).
+     ③ vpDaily — 위 둘 + 기존 자기진단 복사(mirrorSelfDiagnosis_)를 한 번에. installVpTrigger ▶ 한 번이면
+        매일 11시(KST)에 돈다(기존 금 · 월 자기진단 트리거는 지우고 이것 하나로 합친다).
+   ★ 지키는 것 — 보유 · 원장 · 평단은 Drive로 내보내지 않는다. 시트 값을 바꾸지 않는다(읽기 · Drive 쓰기만).
+   ★ 붙이는 자리 — v6.1 아래(파일 맨 끝). 붙이고 저장 → vpDaily ▶ 한 번 → installVpTrigger ▶ 한 번.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var VP_MIRROR = {
+  FILES: [
+    ['ops/quant/condition_cards.csv', 'condition_cards_latest.csv'],
+    ['ops/quant/today_signals.csv', 'today_signals_latest.csv'],
+    ['ops/quant/candidates.csv', 'candidates_latest.csv'],
+    ['ops/quant/kill_status.csv', 'kill_status_latest.csv'],
+    ['ops/quant/run_summary.json', 'run_summary_latest.json'],
+    ['ops/ledgers/loop_health.json', 'loop_health_latest.json']
+  ],
+  STATUS_NAME: 'vp_status_latest.json',
+  RUNS_PER_PAGE: 60,
+  NG_KEEP: 10,
+  TRIGGER_FN: 'vpDaily',
+  HOUR: 11
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** 감사로그 시각 셀 → epoch ms. Date면 그대로, 'yyyy-MM-dd H:mm' 문자열이면 tzOffsetMin(분)을 빼서 UTC로. 못 읽으면 null. */
+function vpParseStamp_(v, tzOffsetMin) {
+  if (v instanceof Date) return v.getTime();
+  var m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})/.exec(String(v || '').trim());
+  if (!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - (tzOffsetMin || 0) * 60000;
+}
+
+/** 감사로그 행(머리글 제외) → 최근 hours시간 { ok, warn, ng, other, ngItems:[{at,fn,detail}] }. */
+function vpAuditSummary_(rows, nowMs, hours, tzOffsetMin, keep) {
+  var from = nowMs - hours * 3600000, out = { ok: 0, warn: 0, ng: 0, other: 0, ngItems: [] };
+  rows.forEach(function (r) {
+    var t = vpParseStamp_(r[0], tzOffsetMin);
+    if (t === null || t < from || t > nowMs + 60000) return;
+    var res = String(r[2] || '').trim();
+    if (res === 'OK') out.ok++;
+    else if (res === '주의' || res === 'WARN') out.warn++;
+    else if (res === 'NG') { out.ng++; out.ngItems.push({ at: String(r[0]), fn: String(r[1]), detail: String(r[3] || '').slice(0, 200) }); }
+    else out.other++;
+  });
+  out.ngItems = out.ngItems.slice(-(keep || 10));
+  return out;
+}
+
+/** GitHub Actions runs(최신순) → 워크플로 이름별 { name, last:{status,conclusion,at,url,event}, fails } (main만). */
+function vpLatestRuns_(runs) {
+  var by = {}, order = [];
+  (runs || []).forEach(function (r) {
+    if (r.head_branch && r.head_branch !== 'main') return;
+    var n = r.name || '(이름 없음)';
+    if (!by[n]) { by[n] = { name: n, last: { status: r.status, conclusion: r.conclusion, at: r.created_at, url: r.html_url, event: r.event }, fails: 0, seen: 0 }; order.push(n); }
+    by[n].seen++;
+    if (r.conclusion === 'failure' || r.conclusion === 'timed_out') by[n].fails++;
+  });
+  return order.map(function (n) { return by[n]; });
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+function vpTzOffsetMin_() {
+  var z = Utilities.formatDate(new Date(), ss_().getSpreadsheetTimeZone(), 'Z');   // +0900
+  var sgn = z.charAt(0) === '-' ? -1 : 1;
+  return sgn * (parseInt(z.substr(1, 2), 10) * 60 + parseInt(z.substr(3, 2), 10));
+}
+
+function mirrorVpInputs_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('mirrorVpInputs_', '주의', 'GITHUB_PAT 없음 — 부대표 사본 건너뜀'); return 0; }
+  var done = [], bad = [];
+  VP_MIRROR.FILES.forEach(function (f) {
+    var got = fetchGithubRaw_(f[0], pat);
+    if (!got.ok) { bad.push(f[0] + ' ' + got.reason); return; }
+    if (/\.json$/.test(f[1])) writeDriveText_(f[1], got.text, 'application/json');
+    else writeDriveCsv_(f[1], '', got.text);
+    done.push(f[1]);
+  });
+  writeMeta_({ '부대표 Drive 사본': stamp_(new Date()) + ' · ' + done.length + '/' + VP_MIRROR.FILES.length });
+  audit_('mirrorVpInputs_', bad.length ? '주의' : 'OK', done.length + '/' + VP_MIRROR.FILES.length + (bad.length ? ' · 못 옮김: ' + bad.join(' / ') : ''));
+  return done.length;
+}
+
+function vpActionsRuns_(pat) {
+  var url = 'https://api.github.com/repos/' + GITHUB_SYNC_CONFIG.REPO + '/actions/runs?per_page=' + VP_MIRROR.RUNS_PER_PAGE;
+  try {
+    var res = UrlFetchApp.fetch(url, { headers: { 'Authorization': 'token ' + pat, 'Accept': 'application/vnd.github+json' }, muteHttpExceptions: true });
+    var code = res.getResponseCode();
+    if (code !== 200) return { ok: false, reason: 'HTTP ' + code + (code === 403 || code === 404 ? ' (PAT에 Actions 읽기 권한 없음일 수 있음)' : '') };
+    return { ok: true, workflows: vpLatestRuns_(JSON.parse(res.getContentText()).workflow_runs) };
+  } catch (e) { return { ok: false, reason: 'fetch 실패: ' + e }; }
+}
+
+function writeVpStatus_() {
+  var ss = ss_(), now = new Date(), tzo = vpTzOffsetMin_();
+  var st = { generated_at: stamp_(now), tz_offset_min: tzo, note: '보유·원장·평단은 담지 않는다' };
+  var conn = ss.getSheetByName(CFG.SHEET_CONN);
+  if (conn && conn.getLastRow() > 1) {
+    var cv = conn.getDataRange().getValues(), h = cv[0];
+    st.connections = cv.slice(1).filter(function (r) { return String(r[0]).trim() && String(r[1]).trim(); })
+      .map(function (r) { var o = {}; h.forEach(function (k, i) { if (k) o[String(k)] = r[i] instanceof Date ? stamp_(r[i]) : r[i]; }); return o; });
+  }
+  var au = ss.getSheetByName(CFG.SHEET_AUDIT);
+  if (au && au.getLastRow() > 1) {
+    var n = Math.min(au.getLastRow() - 1, 400);
+    st.audit_24h = vpAuditSummary_(au.getRange(au.getLastRow() - n + 1, 1, n, 4).getValues(), now.getTime(), 24, tzo, VP_MIRROR.NG_KEEP);
+  }
+  var me = ss.getSheetByName(CFG.SHEET_META);
+  if (me && me.getLastRow() > 1) {
+    st.meta = {};
+    me.getRange(2, 1, me.getLastRow() - 1, 2).getValues().forEach(function (r) {
+      if (String(r[0]).trim()) st.meta[String(r[0])] = r[1] instanceof Date ? stamp_(r[1]) : String(r[1]);
+    });
+  }
+  var pat = githubPat_();
+  st.actions = pat ? vpActionsRuns_(pat) : { ok: false, reason: 'GITHUB_PAT 없음' };
+  writeDriveText_(VP_MIRROR.STATUS_NAME, JSON.stringify(st, null, 1), 'application/json');
+  audit_('writeVpStatus_', 'OK', '감사 24h NG ' + (st.audit_24h ? st.audit_24h.ng : '?') +
+         ' · Actions ' + (st.actions.ok ? st.actions.workflows.length + '개 워크플로' : st.actions.reason));
+  return st;
+}
+
+function vpDaily() {
+  try { mirrorSelfDiagnosis_(); } catch (e) { audit_('mirrorSelfDiagnosis_', 'NG', String(e)); }
+  try { mirrorVpInputs_(); } catch (e) { audit_('mirrorVpInputs_', 'NG', String(e)); }
+  try { writeVpStatus_(); } catch (e) { audit_('writeVpStatus_', 'NG', String(e)); }
+}
+
+/** 한 번만 실행 — 기존 자기진단 트리거(금·월)와 vpDaily 트리거를 지우고 매일 06시 하나를 건다. */
+function installVpTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var h = t.getHandlerFunction();
+    if (h === VP_MIRROR.TRIGGER_FN || h === SELF_DIAG_MIRROR.TRIGGER_FN) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger(VP_MIRROR.TRIGGER_FN).timeBased().everyDays(1).atHour(VP_MIRROR.HOUR).create();
+  audit_('installVpTrigger', 'OK', '매일 ' + VP_MIRROR.HOUR + '시 vpDaily (자기진단 금·월 트리거 통합)');
+  ss_().toast('부대표 매일 트리거 설치 — ' + VP_MIRROR.HOUR + '시');
+}

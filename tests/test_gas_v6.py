@@ -96,3 +96,38 @@ def test_지표_탭_머리글이_전부_색_사전에_있다() -> None:
         head = next(csv.reader(f))
     missing = [h for h in head if h not in keys]
     assert not missing, f"지표 탭 새 열이 머리글 색 사전에 없다 — gas 패치에 METRIC_TIER_MAP_ 줄을 더한다: {missing}"
+
+
+# ── v6.2 AI 부대표의 눈(2026-10-10) ──
+V62 = GAS / "Code_v6.2_붙여넣기용.gs.txt"
+
+
+def test_v62_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / "gas_vp_check.js"), str(V62)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_v62_복사_대상이_레포에_있고_보유_파일은_없다() -> None:
+    t = V62.read_text(encoding="utf-8")
+    block = re.search(r"FILES: \[(.*?)\n  \]", t, re.S).group(1)
+    pairs = re.findall(r"\['([^']+)', '([^']+)'\]", block)
+    assert len(pairs) == 6
+    for src, dst in pairs:
+        assert (REPO / src).exists(), src
+        assert dst.endswith("_latest.csv") or dst.endswith("_latest.json"), dst
+    banned = ("positions", "ledger_export", "원장", "보유")
+    assert not any(b in src for src, _ in pairs for b in banned)
+
+
+def test_v62는_runAll을_다시_정의하지_않는다() -> None:
+    assert "runAll" not in _fns(V62.read_text(encoding="utf-8"))
