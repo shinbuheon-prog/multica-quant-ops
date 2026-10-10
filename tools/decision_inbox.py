@@ -43,7 +43,7 @@
 
   kind=편입 · 규칙 제안 행에는 「이 결정이 틀린다면 이유 3가지」를 `ops/ledgers/decision_premortem_<YYYYMMDD>.csv`에 붙인다
   (proposed_on · source · kind · proposal = 제안 행 열쇠, reason_1~3 · check_by = 확인할 날 YYYY-MM-DD).
-  이유는 한 줄 · 120자 이내 · 근거 경로(ops/·tools/·docs/…)가 들어간 문장. `--check-premortem`이 머리글 · 열쇠 실재 · 빈칸 · 길이 · 경로를 본다.
+  이유는 한 줄 · 120자 이내 · 근거 경로(ops/·tools/·docs/…)가 들어간 문장. `--check-premortem`이 머리글 · 열쇠 실재 · 빈칸 · 길이 · 경로를 보고, 거꾸로 프리모템이 없는 편입·규칙 제안 행도 막는다(기준일 없음).
   시트 반영(GAS)은 별도 — 결정함 옆 열 premortem(3줄 합쳐 보여 주기).
 """
 
@@ -361,6 +361,24 @@ def check_premortem_file(path: Path, root: Path = REPO) -> list[str]:
     return probs
 
 
+def missing_premortem(root: Path = REPO) -> list[str]:
+    """제안 파일의 kind=편입·규칙 행 중 프리모템 파일에 없는 것(역방향 검사). 새 제안이 프리모템 없이 들어오지 못하게 한다.
+
+    기준일을 두지 않는다 — 2026-10-09 첫 프리모템 이후의 모든 제안이 대상이다(그 전 행은 첫 파일이 이미 채웠다)."""
+    have: set[str] = set()
+    for f in premortem_files(root):
+        try:
+            have |= {row_key(r) for r in _read(f)[1]}
+        except (UnicodeDecodeError, csv.Error):
+            continue        # 읽지 못한 파일은 check_premortem_file이 이미 NG로 센다 — 여기서 죽지 않는다
+    out = []
+    for f in proposed_files(root):
+        for r in _read(f)[1]:
+            if r["kind"].strip() in PREMORTEM_KINDS and row_key(r) not in have:
+                out.append(f"{f.name}: 프리모템 없음 — kind={r['kind'].strip()} · {r['proposal'].strip()[:40]}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="결정함 제안 파일 검사 · 처리 현황")
     g = ap.add_mutually_exclusive_group(required=True)
@@ -378,7 +396,10 @@ def main(argv: list[str] | None = None) -> int:
             for p in probs:
                 print("   " + p)
             bad += bool(probs)
-        return 1 if bad else 0
+        lacking = missing_premortem(REPO)
+        for p in lacking:
+            print("NG " + p)
+        return 1 if bad or lacking else 0
     if a.check_ai is not None:
         files = [Path(p) for p in a.check_ai] if a.check_ai else ai_files()
         bad = 0

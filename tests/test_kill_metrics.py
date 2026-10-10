@@ -211,12 +211,13 @@ def test_outlier_ratio_is_pinned():
     assert kc.OUTLIER_RATIO == 50
     assert kc.OUTLIER_NEIGHBORS == 4
     assert kc.OUTLIER_MIN_NEIGHBORS == 2
+    assert kc.OUTLIER_ASSET_MULT == 1.0
 
 
 def _glw_like(first):
     # GLW CAPEX 2011-03-31 val=1000억 달러 사례를 줄인 것 — 이웃 분기는 2억 안팎
     qs = [("2011-01-01", "2011-03-31"), ("2011-04-01", "2011-06-30"), ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")]
-    return _load(_dur("CAPEX", [first, 200, 210, 190], qs))
+    return _load(_dur("CAPEX", [first, 200, 210, 190], qs) + _inst("ASSETS", [5_000], ["2011-12-31"]))   # 최대 총자산 5,000
 
 
 def test_outlier_quarter_is_excluded_from_series_and_noted():
@@ -236,7 +237,7 @@ def test_value_just_under_ratio_is_kept():
 
 
 def test_too_few_neighbors_is_not_judged():
-    d = _load(_dur("CAPEX", [100_000_000_000, 200], QS[:2]))
+    d = _load(_dur("CAPEX", [100_000_000_000, 200], QS[:2]) + _inst("ASSETS", [5_000], ["2025-06-30"]))
     assert len(kc.q_series(d, "CAPEX")) == 2
 
 
@@ -244,7 +245,8 @@ def test_evaluate_leaves_exclusion_reason_in_detail():
     d = _glw_like(100_000_000_000)
     rule = {"ticker": "X", "id": "K1", "kind": "quant", "metric": "ocf_q", "op": "<", "threshold": 0, "consecutive": 1}
     d2 = _load(_dur("OCF", [100_000_000_000, 200, 210, 190], [("2011-01-01", "2011-03-31"), ("2011-04-01", "2011-06-30"),
-                                                                ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")]))
+                                                                ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")])
+               + _inst("ASSETS", [5_000], ["2011-12-31"]))
     st, detail = kc.evaluate(rule, d2)
     assert st == "미발동" and "이상값 제외: OCF 2011-03" in detail
     st, detail = kc.evaluate(rule, d)       # OCF 없음 — 사유 꼬리표가 남지 않는다
@@ -264,7 +266,7 @@ def test_facts_csv_glw_2011_is_dropped_but_file_untouched():
 def _series(vals):
     ends = [("2024-01-01", "2024-03-31"), ("2024-04-01", "2024-06-30"), ("2024-07-01", "2024-09-30"), ("2024-10-01", "2024-12-31"),
             ("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30"), ("2025-10-01", "2025-12-31")]
-    return _load(_dur("CAPEX", vals, ends[:len(vals)]))
+    return _load(_dur("CAPEX", vals, ends[:len(vals)]) + _inst("ASSETS", [5_000], ["2025-12-31"]))
 
 
 def test_outlier_guard_keeps_normal_values_when_neighbors_are_near_zero_or_mixed_sign():
@@ -311,3 +313,49 @@ def test_gross_margin_does_not_derive_when_cogs_exceeds_revenue():
     d = _load(_dur("REV", [100, 200], qs) + _dur("COGS", [130, 150], qs))
     got = kc.METRICS["gross_margin_q"][1](d)
     assert [(en, round(v, 6)) for en, v, _ in got] == [("2025-06-30", 0.25)]
+
+
+# ── 이상값 가드 ②: 규모 개연성 + 결측 조사 분리 (2026-10-09 후속) ───────────────────
+def test_ratio_alone_does_not_exclude_a_real_jump():
+    # OKLO CAPEX형: 이웃의 100배가 넘게 뛰었어도 총자산(3,357백만) 안의 값이면 정상이다
+    qs = [("2024-01-01", "2024-03-31"), ("2025-01-01", "2025-03-31"), ("2026-01-01", "2026-03-31")]
+    d = _load(_dur("CAPEX", [97_000, 332_000, 32_810_000], qs) + _inst("ASSETS", [3_357_882_000], ["2026-03-31"]))
+    del kc.EXCLUDED[:]
+    assert len(kc.q_series(d, "CAPEX")) == 3 and not kc.EXCLUDED
+
+
+def test_asset_scale_alone_does_not_exclude_when_neighbors_are_similar():
+    # 값이 총자산보다 커도 이웃이 비슷하면(비율 < 50) 뺄 근거가 없다
+    d = _series([6_000, 7_000, 6_500, 6_200, 6_800, 7_100])
+    del kc.EXCLUDED[:]
+    assert len(kc.q_series(d, "CAPEX")) == 6 and not kc.EXCLUDED
+
+
+def test_no_assets_means_no_judgment():
+    d = _load(_dur("CAPEX", [100_000_000_000, 200, 210, 190], [("2011-01-01", "2011-03-31"), ("2011-04-01", "2011-06-30"),
+                                                                ("2011-07-01", "2011-09-30"), ("2011-10-01", "2011-12-31")]))
+    del kc.EXCLUDED[:]
+    assert len(kc.q_series(d, "CAPEX")) == 4 and not kc.EXCLUDED
+
+
+def test_guard_off_keeps_the_outlier_for_gap_measurement():
+    del kc.EXCLUDED[:]
+    got = kc.q_series(_glw_like(100_000_000_000), "CAPEX", guard=False)
+    assert len(got) == 4 and not kc.EXCLUDED
+
+
+def test_real_facts_only_the_impossible_value_is_excluded():
+    import csv
+    with open(REPO / "ops/facts/facts.csv", encoding="utf-8-sig") as fh:
+        D = kc.load_facts(list(csv.DictReader(fh)))
+    kept = {("BKR", "OI", "2020-03-31"), ("BKR", "NI", "2020-03-31"), ("CRSP", "REV", "2021-06-30"), ("OKLO", "CAPEX", "2026-03-31")}
+    for t, c, en in kept:      # 2026-10-09 전수 측정에서 중앙값 배수만으로 잘못 빠졌던 실제 값
+        assert en in [x[0] for x in kc.q_series(D[t], c)], (t, c, en)
+    assert "2011-03-31" not in [x[0] for x in kc.q_series(D["GLW"], "CAPEX")]
+
+
+def test_quarterly_gaps_does_not_use_the_guard():
+    import re
+    src = (REPO / "tools" / "quarterly_gaps.py").read_text(encoding="utf-8")
+    calls = re.findall(r"kc\.q_series\([^)]*\)", src)
+    assert calls and all("guard=False" in c for c in calls), calls
