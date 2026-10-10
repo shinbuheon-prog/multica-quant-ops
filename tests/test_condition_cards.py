@@ -475,6 +475,86 @@ def test_prices_only_carries_financial_rows(tmp_path):
     assert not any(c in cc.FIN_IDS for _, c, _ in got)
 
 
+def test_prices_only_overlays_daily_prices(tmp_path):
+    """매일 회차는 장기 이력(목요일에만 늚)에 daily_prices.csv의 더 새로운 봉을 얹는다 — stale 행 · 옛 행은 쓰지 않는다(리뷰 #133 P1)."""
+    root = make_root(tmp_path)
+    cc.run(root)
+    nxt = (ASOF + timedelta(days=1)).isoformat()
+    write_csv(root / cc.DAILY_REL, [
+        {"ticker": "DIP", "date": nxt, "close": "95", "stale": "false"},          # 새 봉 → 얹음
+        {"ticker": "UP", "date": nxt, "close": "1", "stale": "true"},             # 낡음 표시 → 버림
+        {"ticker": "JP1", "date": ASOF.isoformat(), "close": "1", "stale": "false"},  # 이력과 같은 날 → 버림
+    ], ["ticker", "date", "close", "stale"])
+    res = cc.run(root, prices_only=True)
+    C = cards_of(root)
+    assert res["asof"].isoformat() == nxt and res["ctx"]["daily_overlaid"] == 1
+    assert C[("DIP", "A3")]["상태"] == cc.NOT and "-5.0%" in C[("DIP", "A3")]["근거값"]   # 95/100−1
+    assert "179.5" in C[("UP", "A2")]["근거값"]                                          # stale 1.0을 쓰지 않음
+    # 전체 회차(목요일)는 daily_prices를 얹지 않는다 — 장기 이력이 같은 날 늘어 있으므로
+    assert cc.run(root)["asof"] == ASOF
+
+
+def test_prices_only_does_not_overlay_split_like_jump(tmp_path):
+    """목요일 갱신 뒤 분할이 있으면 수정주가 없는 매일 시세는 가짜 급락이 된다 — 얹지 않고 A3 확인 불가(리뷰 #134)."""
+    root = make_root(tmp_path)
+    cc.run(root)
+    nxt = (ASOF + timedelta(days=1)).isoformat()
+    write_csv(root / cc.DAILY_REL, [
+        {"ticker": "DIP", "date": nxt, "close": "35", "stale": "false"},       # 70 → 35 (×0.5, 2:1 분할 모양)
+        {"ticker": "UP", "date": nxt, "close": "170", "stale": "false"},       # 179.5 → 170 (×0.95, 정상)
+    ], ["ticker", "date", "close", "stale"])
+    res = cc.run(root, prices_only=True)
+    C = cards_of(root)
+    assert res["ctx"]["daily_overlaid"] == 1 and set(res["ctx"]["daily_suspect"]) == {"DIP"}
+    assert C[("DIP", "A3")]["상태"] == cc.UNK and "분할 · 병합 의심" in C[("DIP", "A3")]["근거값"]
+    assert "현재가 70" in C[("DIP", "A2")]["근거값"]                           # 의심 봉은 현재가로도 쓰지 않는다
+    assert "현재가 170" in C[("UP", "A2")]["근거값"]
+
+
+# ── 컨센서스 원천(2026-10-10): 없음 · 대장 메모 · CSV 우선 ──────────────────────
+def test_no_consensus_source_is_not_applicable(tmp_path):
+    root = make_root(tmp_path, consensus=[], watch=[])
+    S = cc.summarize(cc.run(root)["cards"])
+    C = cards_of(root)
+    assert (C[("DIP", "A2")]["상태"], C[("DIP", "B1")]["상태"]) == (cc.NA, cc.NA)
+    assert "컨센서스 원천 없음" in C[("DIP", "A2")]["근거값"]
+    assert S["DIP"]["m"] == 4 and S["JP1"]["m"] == 1                        # A2가 분모에서 빠짐(JP1은 A3만 남음)
+
+
+def test_watch_note_consensus_is_used_as_mean(tmp_path):
+    note = "investing.com 애널리스트 11인 평균 목표주가(매수 7·보유 2), 조회 2026-09-20"
+    root = make_root(tmp_path)
+    (root / cc.WATCH_REL).write_text(  # 열 순서 그대로 다시 쓴다(make_root 기본 열엔 메모가 없다)
+        "ticker,target_price,target_price_date,target_price_note\n"
+        f"JP1,1250,2026-09-20,\"{note}\"\nJP2,500,2026-09-20,WiseReport 단일 기관 목표\n", encoding="utf-8")
+    cand = cc.read_csv(root / cc.CANDIDATES_REL) + [
+        {"구분": "TYO", "티커": "JP2", "종목명": "일본2", "건전성v2등급": "", "P/E백분위": "", "P/S백분위": "", "가격일": ""}]
+    write_csv(root / cc.CANDIDATES_REL, cand, CAND_COLS)
+    _shift_prices(root, {"JP2": [400.0] * 30}, ASOF)
+    cc.run(root)
+    C = cards_of(root)
+    # JP1 현재가 1000 ≤ 1250×0.85 = 1062.5 → 충족 · 최저는 원천에 없어 묻지 않는다 · 최고 없음 → B1 해당 없음
+    assert C[("JP1", "A2")]["상태"] == cc.MET
+    assert "대장 target_price(메모: investing.com 평균) 1,250×0.85=1,062.5" in C[("JP1", "A2")]["근거값"]
+    assert C[("JP1", "B1")]["상태"] == cc.NA
+    # JP2: target_price는 있으나 메모가 컨센서스 평균이 아님 → 확인 불가(해당 없음 아님)
+    assert C[("JP2", "A2")]["상태"] == cc.UNK and "메모 확인" in C[("JP2", "A2")]["근거값"]
+
+
+def test_consensus_csv_beats_watch_note(tmp_path):
+    note = "한경 컨센서스 평균 목표주가, 기준일 2026-09-20"
+    root = make_root(tmp_path, consensus=[
+        {"ticker": "JP1", "consensus_mean": "1100", "consensus_low": "900", "consensus_high": "1300", "n_analysts": "5",
+         "collected_on": "2026-09-28", "source": "x"}])
+    (root / cc.WATCH_REL).write_text("ticker,target_price,target_price_date,target_price_note\n"
+                                     f"JP1,2000,2026-09-20,\"{note}\"\n", encoding="utf-8")
+    cc.run(root)
+    C = cards_of(root)
+    # CSV 쓰면: 1000 ≤ 최저 900? 아니오 · ≤ 1100×0.85=935? 아니오 → 미충족 (대장 2000을 썼다면 충족)
+    assert C[("JP1", "A2")]["상태"] == cc.NOT and "컨센서스 최저 900" in C[("JP1", "A2")]["근거값"]
+    assert C[("JP1", "B1")]["상태"] == cc.NOT                                  # 1000 < 최고 1300
+
+
 def test_signal_log_keeps_signals_across_runs(tmp_path):
     root = make_root(tmp_path)
     cc.run(root)
