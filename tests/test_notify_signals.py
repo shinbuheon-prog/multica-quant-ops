@@ -340,3 +340,47 @@ def test_봇_커밋은_skip_ci와_표식을_단다():
 def test_rescan_ledger가_이_봇을_듣는다():
     r = yaml.safe_load((ROOT / ".github/workflows/rescan-ledger.yml").read_text(encoding="utf-8"))
     assert "Notify signals" in r.get("on", r.get(True))["workflow_run"]["workflows"]
+
+
+# ── 조건 카드 변화(today_signals.csv · 2026-10-10) ────────────────────────────
+COND_HEAD = "asof,직전asof,티커,종목명,분류,묶음,변화,조건ID,조건,직전상태,상태,요약,근거값\n"
+C1 = "2026-10-09,2026-10-02,GOOGL,Alphabet,SEC,진입 조건,새로 충족,A2,밸류(컨센서스) 현재가 위치,미충족,충족,진입 조건 충족 3/5 · 확인 불가 1,x"
+C2 = "2026-10-09,2026-10-02,PLTR,Palantir,SEC,이익실현 구간,이익실현 구간 도달,B1,이익실현 구간,구간 밖,구간 안,진입 조건 충족 0/5,y"
+
+
+def write_cond(root: Path, rows: list[str]) -> None:
+    (root / ns.COND_REL).write_text(COND_HEAD + "".join(r + "\n" for r in rows), encoding="utf-8")
+
+
+def test_조건_변화는_보내되_결정함_행은_만들지_않는다(root, sender):
+    write_inputs(root, [], [])
+    write_cond(root, [])
+    run(root)                                           # 기준선
+    write_cond(root, [C1, C2])
+    assert run(root, NEXT) == 0
+    (msg,) = sender.messages
+    assert "■ 조건 상태 변화" in msg
+    assert "GOOGL Alphabet (2026-10-09): 새로 충족 — A2" in msg and "이익실현 구간 도달 — B1" in msg
+    assert not inbox_file(root, NEXT).exists()           # 승인 대기 단계를 만들지 않는다
+    assert {"cond|2026-10-09|GOOGL|A2|새로 충족", "cond|2026-10-09|PLTR|B1|이익실현 구간 도달"} <= state_keys(root)
+
+
+def test_조건_변화는_파일이_바뀌어도_다시_보내지_않는다(root, sender):
+    write_inputs(root, [], [])
+    write_cond(root, [])
+    run(root)
+    write_cond(root, [C1])
+    run(root, NEXT)
+    write_cond(root, [])                                # 다음 회차 today_signals는 새로 쓰인다(0행)
+    run(root, date(2026, 10, 11))
+    write_cond(root, [C1])                              # 같은 asof 같은 변화가 다시 보여도
+    run(root, date(2026, 10, 12))
+    assert len(sender.messages) == 1                    # RETAIN_DAYS 동안 열쇠를 남겨 재발송하지 않는다
+
+
+def test_상태_구절_밖의_진입은_여전히_막는다():
+    ns.check_forbidden("진입 조건 충족 2/5 · 이익실현 구간 도달", ns.STATE_PHRASES)
+    with pytest.raises(ns.ForbiddenWordError):
+        ns.check_forbidden("지금 진입", ns.STATE_PHRASES)
+    with pytest.raises(ns.ForbiddenWordError):
+        ns.check_forbidden("진입 조건 충족")             # allowed 없이는 기존처럼 걸린다
