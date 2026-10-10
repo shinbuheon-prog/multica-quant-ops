@@ -102,7 +102,7 @@ def test_real_build_writes_everything(real_build):
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "{{" not in html and "}}" not in html  # 템플릿 자리가 전부 채워졌다
     assert "매매 신호 아님" in html
-    assert [t for t, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]
+    assert [t for t, _ in bw.TABS] == ["today", "overview", "queue", "stocks", "ops"]   # 「오늘」은 2026-10-10 사용자 지시
     assert "cdn" not in html.lower() and "<script src" not in html  # 외부 스크립트 없음
 
 
@@ -625,7 +625,7 @@ def test_clicks_go_to_existing_tables_only(real_build):
         assert "data-goto" not in stage_html(html, stage)
     for tab, target in (("stocks", "stocks-table"), ("queue", "queue-table")):
         assert f'id="{target}"' in html and f'data-tab="{tab}"' in html
-    assert [k for k, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]      # 새 탭 없음
+    assert [k for k, _ in bw.TABS] == ["today", "overview", "queue", "stocks", "ops"]   # 그 밖의 새 탭 없음(「오늘」은 2026-10-10 사용자 지시)
 
 
 @pytest.mark.parametrize("key", OPT_KEYS)
@@ -1006,7 +1006,7 @@ def test_every_ticker_has_button_and_detail_real(real_build):
     for t in sx | po:
         assert f'data-t="{t}"' in html
         _tpl(html, t)
-    assert [k for k, _ in bw.TABS] == ["overview", "queue", "stocks", "ops"]      # 새 탭 없음
+    assert [k for k, _ in bw.TABS] == ["today", "overview", "queue", "stocks", "ops"]   # 그 밖의 새 탭 없음(「오늘」은 2026-10-10 사용자 지시)
     assert '<dialog id="detail"' in html
 
 

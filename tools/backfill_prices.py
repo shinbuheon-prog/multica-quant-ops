@@ -192,6 +192,20 @@ def merge(
     return added
 
 
+def days_for(symbol: str, store: dict[tuple[str, str], list[str]], days: int, deep_days: int, deep_below: int) -> int:
+    """종목마다 요청할 일수 — 이미 받은 봉이 deep_below개 미만이면 deep_days(벤치마크와 같은 장기), 아니면 증분 days.
+
+    2026-10-10: 가격전용 목록(한국 · 홍콩 · 상해 · 가격전용 미국 · 뒤늦게 든 도쿄)은 10-08에 생겨 처음부터 증분
+    30일만 받았다 — 봉 30개로는 52주 낙폭 · 200일선을 잴 수 없다(condition_cards A3가 「확인 불가」). 손 백필을
+    기다리지 않고 짧은 종목만 길게 받는다. 상장이 짧아 정말 봉이 적은 종목(예: 신규 상장)은 매 회차 길게 요청하지만
+    추가 전용이라 이미 있는 날짜는 다시 쓰지 않는다. deep_days <= 0이면 끈다(옛 동작)."""
+    if deep_days <= 0:
+        return days
+    key = row_key(symbol)
+    have = sum(1 for (t, _) in store if t == key)
+    return max(days, deep_days) if have < deep_below else days
+
+
 def write(path: Path, rows: dict[tuple[str, str], list[str]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     ordered = sorted(rows.values(), key=lambda r: (r[0], r[1]))
@@ -266,6 +280,15 @@ def self_test() -> int:
     check("미국 봉은 그날 장중(15:00 UTC)에는 뗀다",
           drop_unclosed("AAPL", us, datetime(2026, 10, 8, 15, 0, tzinfo=UTC))[1], [date(2026, 10, 8)])
 
+    # 장기 요청 대상 — 봉이 문턱 미만인 종목만 길게(2026-10-10)
+    short = {("009540", f"2026-08-{d:02d}"): [] for d in range(1, 31)}
+    longh = {("AAPL", f"d{i}"): [] for i in range(1200)}
+    both = {**short, **longh}
+    check("짧은 가격전용(봉 30)은 1500일을 요청", days_for("009540.KS", both, 30, 1500, 1000), 1500)
+    check("이미 긴 종목은 증분 30일", days_for("AAPL", both, 30, 1500, 1000), 30)
+    check("이력에 없는 새 종목도 장기", days_for("NEW1.T", both, 30, 1500, 1000), 1500)
+    check("deep_days 0이면 옛 동작(증분)", days_for("009540.KS", both, 30, 0, 1000), 30)
+
     print(f"\n  OK {ok} · NG {ng}")
     return 1 if ng else 0
 
@@ -281,6 +304,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="--benchmarks-file의 벤치마크만 받는다(종목 목록은 읽지 않는다).")
     parser.add_argument("--output", default="ops/prices/prices_long_history.csv")
     parser.add_argument("--days", type=int, default=1500, help="요청할 달력 일수 (기본 1500 ≈ 1000거래일)")
+    parser.add_argument("--deep-days", type=int, default=0,
+                        help="이미 받은 봉이 --deep-below개 미만인 종목만 이 일수로 요청한다(가격전용 장기 이력 · 0이면 끔)")
+    parser.add_argument("--deep-below", type=int, default=1000, help="--deep-days를 적용할 봉 수 문턱(기본 1000)")
     parser.add_argument("--limit", type=int, default=0, help="앞에서 N종목만 (연기 시험용)")
     parser.add_argument("--dry-run", action="store_true", help="조회는 하되 파일은 쓰지 않는다")
     parser.add_argument("--self-test", action="store_true", help="네트워크 없이 로직만 검증")
@@ -321,9 +347,13 @@ def main(argv: list[str] | None = None) -> int:
     no_adj: list[str] = []
     partial: list[str] = []
     now = datetime.now(UTC)
+    wants = {s: days_for(s, store, args.days, args.deep_days, args.deep_below) for s in symbols}   # 병합 전 이력으로 정한다
+    deep = [s for s in symbols if wants[s] > args.days]
+    if deep:
+        print(f"장기 요청({args.deep_days}일 · 봉 {args.deep_below}개 미만 {len(deep)}종목): {' '.join(row_key(s) for s in deep)}\n")
     for index, symbol in enumerate(symbols, 1):
         try:
-            bars = yfinance_downloader(symbol, args.days)
+            bars = yfinance_downloader(symbol, wants[symbol])
         except Exception as exc:  # 종목 하나가 실패해도 나머지는 살린다
             failed.append((symbol, f"{type(exc).__name__}: {exc}"[:120]))
             print(f"  [{index:>3}/{len(symbols)}] {symbol:<12} 실패 — 건너뜀")

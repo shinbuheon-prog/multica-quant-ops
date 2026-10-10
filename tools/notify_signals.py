@@ -5,20 +5,26 @@
 
   · ops/signals/local_change_events.csv — 50/200일선 교차 · 급변 (열: run_date · ticker · event)
   · ops/quant/kill_status.csv           — 킬 기준 판정 중 「발동」 · 「근접」만
+  · ops/quant/today_signals.csv         — 조건 카드(tools/condition_cards.py)의 직전 회차 대비 변화
+                                          (새로 충족 · 해제 · 이익실현 구간 도달/이탈 · 점검 사유 발생, 2026-10-10)
 
 ## 흐름 (운영 마스터플랜 §5 B-1 · B-2)
 
-  ① 두 파일에서 이벤트 열쇠를 만든다 — 변화: chg|<run_date>|<ticker>|<event> · 킬: kill|<ticker>|<id>|<status>
+  ① 세 파일에서 이벤트 열쇠를 만든다 — 변화: chg|<run_date>|<ticker>|<event> · 킬: kill|<ticker>|<id>|<status>
+     · 조건: cond|<asof>|<ticker>|<조건ID>|<변화>
   ② ops/signals/notify_state.json(지난 회차까지 본 열쇠)에 없는 것만 새 이벤트다.
   ③ 문구를 만들어 금칙어(매매 지시형 · 보유 언급)를 검사한다 — 걸리면 보내지 않고 멈춘다.
   ④ 공시 알림과 같은 발송기(fundamentals/notify.deliver — DISCORD_WEBHOOK_URL · TELEGRAM_* Secrets)로 보낸다.
   ⑤ 보낸(또는 Secrets가 없어 건너뛴) 이벤트를 ops/ledgers/decision_inbox_proposed_<Asia/Seoul 날짜>.csv에
      source=signal · kind=확인요청 행으로 적는다 → 사람이 시트에서 승인/기각.
+     **조건 변화(cond)는 보내기만 하고 결정함 행을 만들지 않는다** — 조건 카드 운영 모델은 「승인을 기다리는 단계를
+     만들지 않는다」(사람은 신호를 보고 직접 정한다). 발송 실패 시 상태를 안 쓰는 규칙은 같다.
   ⑥ 상태를 저장한다. **발송이 실패하면 상태도 결정함 행도 쓰지 않는다** — 다음 회차가 같은 이벤트를 다시 시도한다.
 
 ## 지키는 것
 
   · 문구는 「확인 요청」 고정. 매수 · 매도 · 목표가 · 도달 같은 지시형 낱말을 쓰지 않는다(FORBIDDEN, 시험이 검사).
+    조건 카드의 상태 구절(STATE_PHRASES — 「진입 조건」 · 「이익실현 구간 도달/이탈」)만 지운 뒤 검사한다.
   · 보유 · 평단 · 수량을 읽지도 쓰지도 않는다 — 입력은 위 두 파일뿐.
   · 이벤트 문장은 정해진 어휘(정규식)로만 옮긴다 — 파일의 자유 문장을 그대로 싣지 않는다.
   · 새 비밀값 없음. 상태 파일은 열쇠(티커 · 이벤트 종류)만 담는다.
@@ -55,6 +61,8 @@ from multica_quant_ops.fundamentals.notify import deliver
 
 EVENTS_REL = "ops/signals/local_change_events.csv"
 KILL_REL = "ops/quant/kill_status.csv"
+COND_REL = "ops/quant/today_signals.csv"
+COND_LOG_REL = "ops/quant/condition_signal_log.csv"   # condition_cards가 RETAIN_DAYS만큼 쌓는다 — 발송 실패분도 남는다
 STATE_REL = "ops/signals/notify_state.json"
 LEDGERS_REL = "ops/ledgers"
 LOCAL_TZ = ZoneInfo("Asia/Seoul")
@@ -98,7 +106,7 @@ inbox = _load_inbox()
 @dataclass(frozen=True)
 class Item:
     key: str
-    kind: str            # "chg" | "kill"
+    kind: str            # "chg" | "kill" | "cond"
     ticker: str
     text: str            # 사람이 읽는 한 줄(고정 어휘)
     run_date: str = ""
@@ -141,6 +149,25 @@ def kill_items(root: Path) -> list[Item]:
     return items
 
 
+def cond_items(root: Path) -> list[Item]:
+    """조건 카드 변화 — today_signals.csv와 신호 로그(condition_signal_log.csv)의 합집합, 한 행이 한 이벤트.
+    today_signals는 다음 회차가 새로 쓰므로, 발송이 실패한 회차의 변화는 로그에서 다시 고른다(리뷰 #132 P2).
+    문장은 그 파일의 고정 어휘(변화 · 조건ID · 조건 · 요약)만 옮긴다."""
+    items: list[Item] = []
+    seen: set[str] = set()
+    for r in _read_csv(root / COND_LOG_REL) + _read_csv(root / COND_REL):
+        asof, t, cid, change = r.get("asof", ""), r.get("티커", ""), r.get("조건ID", ""), r.get("변화", "")
+        if not (asof and t and cid and change):
+            continue
+        name = f" {r['종목명']}" if r.get("종목명") else ""
+        text = f"{change} — {cid} {r.get('조건', '')} ({r.get('요약', '')})"
+        key = f"cond|{asof}|{t}|{cid}|{change}"
+        if key not in seen:
+            seen.add(key)
+            items.append(Item(key, "cond", t + name, text, asof))
+    return items
+
+
 # ── 상태 ─────────────────────────────────────────────────────────────────────
 def load_state(root: Path) -> set[str] | None:
     """상태 파일의 열쇠 집합. 파일이 없으면 None(기준선 회차). 깨졌으면 덮지 않고 멈춘다."""
@@ -158,10 +185,10 @@ def load_state(root: Path) -> set[str] | None:
 
 
 def next_state_keys(prev: set[str], items: list[Item], today: date) -> list[str]:
-    """다음 상태 열쇠. 킬은 지금 걸린 것만(풀렸다가 다시 걸리면 다시 알린다), 변화는 RETAIN_DAYS 동안 + 파일에 있는 것."""
+    """다음 상태 열쇠. 킬은 지금 걸린 것만(풀렸다가 다시 걸리면 다시 알린다), 변화 · 조건은 RETAIN_DAYS 동안 + 파일에 있는 것."""
     current = {i.key for i in items}
     cutoff = (today - timedelta(days=RETAIN_DAYS)).isoformat()
-    keep = {k for k in prev if k.startswith("chg|") and k.split("|", 2)[1] >= cutoff}
+    keep = {k for k in prev if k.startswith(("chg|", "cond|")) and k.split("|", 2)[1] >= cutoff}
     return sorted(keep | current)
 
 
@@ -186,6 +213,7 @@ def check_forbidden(text: str, allowed: tuple[str, ...] = ()) -> None:
 def build_message(new: list[Item], today: date) -> str:
     chg = [i for i in new if i.kind == "chg"]
     kill = [i for i in new if i.kind == "kill"]
+    cond = [i for i in new if i.kind == "cond"]
     lines = [f"[신호 확인 요청] {today.isoformat()} — 지난 회차 이후 새로 생긴 변화 {len(new)}건"]
     if kill:
         lines.append("■ 킬 기준 상태 — 원문을 확인해 주세요")
@@ -193,13 +221,16 @@ def build_message(new: list[Item], today: date) -> str:
     if chg:
         lines.append("■ 이동평균선 · 급변 — 차트를 확인해 주세요")
         lines += [f"- {i.ticker} ({i.run_date}): {i.text}" for i in chg]
+    if cond:
+        lines.append("■ 조건 상태 변화 — 종목 카드(웹 「오늘」 탭)를 확인해 주세요")
+        lines += [f"- {i.ticker} ({i.run_date}): {i.text}" for i in cond]
     lines.append("판단은 결정함(시트)에서 사람이 합니다. 이 알림은 확인 요청이며 지시가 아닙니다.")
     msg = "\n".join(lines)
     if len(msg) > MESSAGE_MAX:
         cut = msg[:MESSAGE_MAX].rsplit("\n", 1)[0]
         shown = cut.count("\n- ") + (1 if cut.startswith("- ") else 0)
-        msg = cut + f"\n… 외 {max(len(new) - shown, 0)}건은 결정함 제안 파일에서 확인하세요."
-    check_forbidden(msg)
+        msg = cut + f"\n… 외 {max(len(new) - shown, 0)}건은 결정함 제안 파일 · 웹 「오늘」 탭에서 확인하세요."
+    check_forbidden(msg, STATE_PHRASES)
     return msg
 
 
@@ -231,7 +262,7 @@ def _row(today: date, ticker: str, proposal: str, evidence: str) -> dict:
 def run(root: Path, today: date, env: dict[str, str], channels: list[str] | None = None,
         dry_run: bool = False, baseline: bool = False) -> int:
     channels = channels or CHANNELS
-    items = kill_items(root) + change_items(root)
+    items = kill_items(root) + change_items(root) + cond_items(root)
     prev = load_state(root)
 
     if baseline or prev is None:

@@ -136,6 +136,20 @@ table.mini td { white-space:normal; max-width:none; overflow-wrap:break-word; }
 table.mini td:first-child { white-space:nowrap; }
 table.mini th { cursor:default; }
 @media (max-width: 640px) { .d-bar .muted { display:none; } .d-facts { grid-template-columns:1fr 1fr; } }
+/* 「오늘」 탭(2026-10-10) — 조건 카드 상태. 상태 어휘만, 색은 기존 토큰 */
+.t-note { font-size:12px; color:var(--ink2); background:var(--accentSoft); border-radius:4px; padding:4px 10px; margin:0 0 10px; }
+.blk { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px; min-width:0; }
+.blk.pinned { border-color:var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.blk h3 { font-size:14px; margin:0 0 2px; }
+.blk h3 .badge.stale { vertical-align:middle; }
+.blk .scroll { border:0; border-radius:0; }
+.t-src { font-size:11px; color:var(--muted); margin:0 0 6px; overflow-wrap:anywhere; }
+.sg { font-size:11px; font-weight:600; border-radius:3px; padding:0 6px; white-space:nowrap; }
+.sg-met { color:var(--good); background:var(--goodSoft); } .sg-off { color:var(--muted); background:var(--panel2); }
+.sg-zone { color:var(--human); background:var(--humanSoft); } .sg-check { color:var(--gap); background:var(--gapSoft); }
+td.st { text-align:center; font-weight:700; } td.st-met { color:var(--good); } td.st-not { color:var(--muted); }
+td.st-unk { color:var(--human); } td.st-na { color:var(--lineStrong); font-weight:400; }
+.blk ul.plain li { overflow-wrap:anywhere; margin-bottom:2px; }
 footer { max-width:1280px; margin:0 auto; padding:12px 16px 24px; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
 footer a { color:var(--accent); }
 @media (max-width: 640px) { .two { grid-template-columns:1fr; } .t-num { font-size:22px; } }

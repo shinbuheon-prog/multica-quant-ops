@@ -2387,13 +2387,13 @@
   },
   {
    "경로": ".github/workflows/run-pipeline.yml",
-   "의미": "파이프라인을 러너에서 돌리고 산출물을 레포에 커밋하는 워크플로 — 컨테이너가 같은 날 두 번 초기화돼 목요일 루틴이 멈춘 뒤 생겼다(2026-09-18 신설). 커밋할 때 제약 대장 낡음 목록(constraints_staleness.json)도 같은 판으로 다시 만들어 올린다(2026-10-09)",
+   "의미": "파이프라인을 러너에서 돌리고 산출물을 레포에 커밋하는 워크플로 — 컨테이너가 같은 날 두 번 초기화돼 목요일 루틴이 멈춘 뒤 생겼다(2026-09-18 신설). 커밋 rebase가 조건 카드 세 파일만 충돌하면 이 회차 쪽을 택한다(2026-10-10 매일 회차와의 엇갈림). 커밋할 때 제약 대장 낡음 목록(constraints_staleness.json)도 같은 판으로 다시 만들어 올린다(2026-10-09)",
    "아닌것": "검사만 하는 워크플로가 아니다(verify-pipeline.yml)",
    "근거": ".github/workflows/run-pipeline.yml 머리글",
    "블록": "H",
    "소유자": "사람",
    "파일": "run-pipeline.yml",
-   "적은날": "2026-09-23",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -3058,13 +3058,13 @@
   },
   {
    "경로": "tools/backfill_prices.py",
-   "의미": "장기 가격 이력 백필 — 컨테이너 초기화로 사라진 가격 저장소(prices_long, 59종목 × 500~1000거래일)를 한 번 돌려 다시 만든다. 주간 파이프라인의 장기 시세 증분(--days 30)도 이것이다. 2026-10-09부터 장이 안 끝난 날의 봉은 떼고 넣는다(마감 시각 표는 providers/yahoo.py와 같은 것을 import) — 이 파일은 같은 날짜를 다시 받지 않아 장중 값이 들어가면 영원히 남기 때문",
+   "의미": "장기 가격 이력 백필 — 컨테이너 초기화로 사라진 가격 저장소(prices_long, 59종목 × 500~1000거래일)를 한 번 돌려 다시 만든다. 주간 파이프라인의 장기 시세 증분(--days 30)도 이것이다. 2026-10-10부터 --deep-days 1500 --deep-below 1000으로 봉이 1000개 미만인 종목(가격전용 · 신규 상장)만 1500일을 받는다(days_for). 2026-10-09부터 장이 안 끝난 날의 봉은 떼고 넣는다(마감 시각 표는 providers/yahoo.py와 같은 것을 import) — 이 파일은 같은 날짜를 다시 받지 않아 장중 값이 들어가면 영원히 남기 때문",
    "아닌것": "매일 도는 갱신이 아니다(refresh_daily_prices.py는 하루치만 쌓는다). backfill-prices.yml에서 손으로 돌린다",
    "근거": "tools/backfill_prices.py docstring",
    "블록": "H",
    "소유자": "사람",
    "파일": "backfill_prices.py",
-   "적은날": "2026-09-23",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -6551,13 +6551,13 @@
   },
   {
    "경로": "tools/build_web_dash.py",
-   "의미": "웹 대시보드 렌더러(W1-1) — 레포 산출물(universe·sheet_export·candidates·kill_status·health·local_change_events·run_summary·loop_health)만 읽어 web/dist/에 4탭 정적 HTML(개요·우선순위 큐·종목 표·운영 캘린더)과 data/*.json 스냅샷·build.json(입력 내용만의 input_sha·입력별 기준일·경고, 따로 built_at·git_sha)·_headers(no-cache)를 굽는다. 필수 열 없음·빈 파일·기준일 없음·유니버스와 종목 표 고유 티커 불일치면 실패, 새 열·보조 입력 누락은 경고, 10일 이상은 낡음 배지. 열마다 사람·계산·수집·식별 분류(없으면 미분류) · 종목 표와 우선순위 큐에 채점일 「n일 전 · 사람」 · 계산일이 없거나 계산일이 아닌 입력(kill_status·health)은 run_summary 날짜 차용+원래 날짜 병기, 포지션 열·이메일·토큰이 산출물에 있으면 실패. --check · --self-test",
+   "의미": "웹 대시보드 렌더러(W1-1) — 레포 산출물(universe·sheet_export·candidates·kill_status·health·local_change_events·run_summary·loop_health)만 읽어 web/dist/에 5탭 정적 HTML(2026-10-10 첫 탭 「오늘」 — 조건 카드 condition_cards.csv · today_signals.csv 상태와 결정함 대기 수, 패널 금칙어 검사 · 개요·우선순위 큐·종목 표·운영 캘린더)과 data/*.json 스냅샷·build.json(입력 내용만의 input_sha·입력별 기준일·경고, 따로 built_at·git_sha)·_headers(no-cache)를 굽는다. 필수 열 없음·빈 파일·기준일 없음·유니버스와 종목 표 고유 티커 불일치면 실패, 새 열·보조 입력 누락은 경고, 10일 이상은 낡음 배지. 열마다 사람·계산·수집·식별 분류(없으면 미분류) · 종목 표와 우선순위 큐에 채점일 「n일 전 · 사람」 · 계산일이 없거나 계산일이 아닌 입력(kill_status·health)은 run_summary 날짜 차용+원래 날짜 병기, 포지션 열·이메일·토큰이 산출물에 있으면 실패. --check · --self-test",
    "아닌것": "배포가 아니다(W1-2 deploy-web.yml) · 레포에 쓰지 않는다(--out만) · 포지션·시트 로그를 읽지 않는다 · 매매 신호를 만들지 않는다 · 값을 다시 계산하지 않고 입력을 보인다",
    "근거": "tools/build_web_dash.py 머리 docstring · --self-test 18개 · tests/test_build_web_dash.py · 설계도 §2-1·§2-3·§3-2·§17 ⑨ · 2026-09-30 사용자 확인(4탭 · 필수 열 부분집합+새 열 경고 · kill 기준일 차용)",
    "파일": "build_web_dash.py",
    "블록": "H",
    "소유자": "세션",
-   "적은날": "2026-09-30",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -6573,13 +6573,13 @@
   },
   {
    "경로": "web/templates/base.html",
-   "의미": "웹 대시보드 뼈대 템플릿 — 머리(개인 전용·매매 신호 아님)·탭 4개·바닥글(빌드 시각·커밋·입력 해시) 자리와 라이트/다크 색 토큰(share 정본 페이지에서 가져옴), 탭 전환·표 정렬(값 전체가 숫자일 때만 숫자, ISO 날짜는 사전식 — 시험이 꺼내 돌리는 표식 구간)·큐 필터·종목 표 열 묶음/검색 JS(외부 CDN 없음)",
+   "의미": "웹 대시보드 뼈대 템플릿 — 머리(개인 전용·매매 신호 아님)·탭 5개(2026-10-10 「오늘」이 첫 탭 · .blk/.sg/.st 상태 스타일)·바닥글(빌드 시각·커밋·입력 해시) 자리와 라이트/다크 색 토큰(share 정본 페이지에서 가져옴), 탭 전환·표 정렬(값 전체가 숫자일 때만 숫자, ISO 날짜는 사전식 — 시험이 꺼내 돌리는 표식 구간)·큐 필터·종목 표 열 묶음/검색 JS(외부 CDN 없음)",
    "아닌것": "데이터를 담지 않는다 — {{자리}}는 tools/build_web_dash.py가 채운다 · 채울 값이 없으면 빌드가 실패한다",
    "근거": "web/templates/base.html · tools/build_web_dash.py 머리 docstring · docs/AI투자시스템_3층구조_설계도_20260929.md §3-2",
    "파일": "base.html",
    "블록": "H",
    "소유자": "세션",
-   "적은날": "2026-09-30",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -7650,11 +7650,11 @@
    "경로": "tools/notify_signals.py",
    "파일": "notify_signals.py",
    "블록": "H",
-   "의미": "신호 알림 도구(B-1·B-2) — ops/signals/local_change_events.csv(50/200일선 교차 · 급변)와 ops/quant/kill_status.csv(발동 · 근접만)에서 notify_state.json에 없는 **새 이벤트만** 골라 「확인 요청」 문구(고정 어휘 · 금칙어 검사)로 만들고, 공시 알림과 같은 발송기(fundamentals/notify.deliver — DISCORD_WEBHOOK_URL · TELEGRAM_* Secrets)로 보낸 뒤 결정함 제안(source=signal · kind=확인요청)과 상태를 쓴다. 상태 파일이 없으면 기준선만 저장. 발송 실패면 상태·결정함 모두 안 씀(다음 회차 재시도), Secrets가 없으면 발송을 건너뛰고 결정함 행만",
+   "의미": "신호 알림 도구(B-1·B-2) — ops/signals/local_change_events.csv(50/200일선 교차 · 급변)와 ops/quant/kill_status.csv(발동 · 근접만)과 조건 카드 변화(today_signals.csv ∪ condition_signal_log.csv — 2026-10-10, 결정함 행은 만들지 않음 · 상태 구절 STATE_PHRASES만 허용)에서 notify_state.json에 없는 **새 이벤트만** 골라 「확인 요청」 문구(고정 어휘 · 금칙어 검사)로 만들고, 공시 알림과 같은 발송기(fundamentals/notify.deliver — DISCORD_WEBHOOK_URL · TELEGRAM_* Secrets)로 보낸 뒤 결정함 제안(source=signal · kind=확인요청)과 상태를 쓴다. 상태 파일이 없으면 기준선만 저장. 발송 실패면 상태·결정함 모두 안 씀(다음 회차 재시도), Secrets가 없으면 발송을 건너뛰고 결정함 행만",
    "아닌것": "매수 · 매도 · 목표가 · 도달 같은 지시형 문구를 쓰지 않는다 · 보유 · 평단을 읽거나 쓰지 않는다 · 새 비밀값을 만들지 않는다 · 주문을 내지 않는다 · 판단하지 않는다(승인·기각은 사람이 시트 결정함에서)",
    "소유자": "세션",
    "근거": "tools/notify_signals.py 머리 docstring · tests/test_notify_signals.py · docs/운영_마스터플랜_20261008.md §5 B-1·B-2",
-   "적은날": "2026-10-09",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -7672,11 +7672,11 @@
    "경로": ".github/workflows/notify-signals.yml",
    "파일": "notify-signals.yml",
    "블록": "H",
-   "의미": "신호 알림 워크플로(B-1) — Run pipeline이 main에서 끝나면(성공·실패 무관, workflow_run) 또는 수동으로 뜬다. main 최신을 받아 tools/notify_signals_bot.sh를 부른다. 공시 알림과 같은 Secrets 세 개(DISCORD_WEBHOOK_URL · TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID)만 쓴다. 권한 contents write, concurrency notify-signals. 루프 가드: push로 뜨지 않음 · GITHUB_TOKEN push · [notify-signals] [skip ci]. rescan-ledger의 workflow_run 목록에 이 이름이 있다",
+   "의미": "신호 알림 워크플로(B-1) — Run pipeline · Condition cards daily(2026-10-10)가 main에서 끝나면(성공·실패 무관, workflow_run) 또는 수동으로 뜬다. main 최신을 받아 tools/notify_signals_bot.sh를 부른다. 공시 알림과 같은 Secrets 세 개(DISCORD_WEBHOOK_URL · TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID)만 쓴다. 권한 contents write, concurrency notify-signals. 루프 가드: push로 뜨지 않음 · GITHUB_TOKEN push · [notify-signals] [skip ci]. rescan-ledger의 workflow_run 목록에 이 이름이 있다",
    "아닌것": "실제로 돈 결과가 아니다(머지 뒤 Actions 화면으로 확인 전까지 미확인) · Secrets가 설정됐는지 보증하지 않는다(없으면 발송을 건너뛰고 결정함 행만 남는다)",
    "소유자": "세션",
    "근거": ".github/workflows/notify-signals.yml 머리글 · tests/test_notify_signals.py",
-   "적은날": "2026-10-09",
+   "적은날": "2026-10-10",
    "적은이": "세션"
   },
   {
@@ -7869,7 +7869,7 @@
   "경로": "tools/condition_cards.py",
   "파일": "condition_cards.py",
   "블록": "H",
-  "의미": "종목별 조건 카드 엔진 — candidates.csv 종목마다 진입 조건(A1 자기 이력 P/E·P/S 백분위 · A2 컨센서스 대비 현재가 · A3 52주 낙폭·200일선 · A4 건전성 v2 등급 · A5 킬 미발동) · 이익실현 구간(B1 컨센서스 최고 · B2 P/E 백분위 상단 · B3 관심종목 대장 target_price) · 논지 점검(C1 킬 발동·근접 · C2 건전성 등급 하락 · C3 킬 확인 예정일 · C4 프리모템 check_by · C5 심층분석 경과일)의 상태(충족·미충족·확인 불가·해당 없음)를 세 값 논리로 재서 ops/quant/condition_cards.csv에 쓰고, 직전 카드 대비 바뀐 것만 ops/quant/today_signals.csv에 쓴다. 임계값은 condition_defaults.json(사람 확정) 또는 최신 condition_defaults.제안_<날짜>.json, 종목별 condition_overrides.csv가 이긴다. 금칙어는 notify_signals.FORBIDDEN을 STATE_PHRASES만 지우고 재사용. run-pipeline.yml이 candidates 뒤에 부른다",
+  "의미": "종목별 조건 카드 엔진 — candidates.csv 종목마다 진입 조건(A1 자기 이력 P/E·P/S 백분위 · A2 컨센서스 대비 현재가 · A3 52주 낙폭·200일선 · A4 건전성 v2 등급 · A5 정량 킬 미발동 — 정량 규칙이 없으면 해당 없음) · 이익실현 구간(B1 컨센서스 최고 · B2 P/E 백분위 상단 · B3 관심종목 대장 target_price) · 논지 점검(C1 킬 발동·근접 · C2 건전성 등급 하락 · C3 정량 킬 확인 예정일 · C6 정성 킬 확인 예정일(정본 없으면 제안본) · C4 프리모템 check_by · C5 심층분석 경과일)의 상태(충족·미충족·확인 불가·해당 없음)를 세 값 논리로 재서 ops/quant/condition_cards.csv에 쓰고, 직전 카드 대비 바뀐 것만 ops/quant/today_signals.csv에 쓴다. 임계값은 condition_defaults.json(사람 확정) 또는 최신 condition_defaults.제안_<날짜>.json, 종목별 condition_overrides.csv가 이긴다. 금칙어는 notify_signals.FORBIDDEN을 STATE_PHRASES만 지우고 재사용. run-pipeline.yml이 candidates 뒤에, condition-cards-daily.yml이 --prices-only(재무 계열 FIN_IDS는 직전 카드 값)로 매일 부른다. 신호는 condition_signal_log.csv에도 쌓는다 · 사람 파일 CP949도 읽는다",
   "아닌것": "매매 지시·점수·목표가가 아니다 — 상태만 적는다. 보유·포지션 파일을 읽지 않는다. 미측정·낡음·판정불가를 충족으로 세지 않는다. 과거 수익률로 임계값을 고르지 않는다. 사람 소유 파일(watchlist_priceonly·kill_rules·deep_analysis_index·condition_overrides)은 읽기만",
   "소유자": "세션",
   "근거": "tools/condition_cards.py 머리 docstring · 사용자 작업 지시 2026-10-10 PR 1",
@@ -7891,7 +7891,7 @@
   "경로": "ops/quant/condition_cards.csv",
   "파일": "condition_cards.csv",
   "블록": "H",
-  "의미": "condition_cards.py 산출 — 종목 × 조건 13행(asof·티커·종목명·분류 SEC/가격전용·묶음·조건ID·조건·상태·근거값·기준·기준출처 세션 제안/사람 확정/사람 덮어쓰기·근거asof). asof는 가격 이력 마지막 날짜. 다음 회차가 직전 상태로 읽는다(C2 등급 하락 · 변화 감지)",
+  "의미": "condition_cards.py 산출 — 종목 × 조건 14행(2026-10-10 C6 추가)(asof·티커·종목명·분류 SEC/가격전용·묶음·조건ID·조건·상태·근거값·기준·기준출처 세션 제안/사람 확정/사람 덮어쓰기·근거asof). asof는 가격 이력 마지막 날짜. 다음 회차가 직전 상태로 읽는다(C2 등급 하락 · 변화 감지)",
   "아닌것": "매매 신호·지시가 아니다. 포지션·비중 열 없음. 2026-10-10 첫 판은 기준선(직전 없음) — C2는 전 종목 확인 불가",
   "소유자": "파이프라인",
   "근거": "tools/condition_cards.py docstring 「출력」 · 머리행 실물",
@@ -7917,6 +7917,61 @@
   "아닌것": "과거 수익률로 고른 값이 아니다 — 종목 자신의 분포·컨센서스·킬 기준·candidate_rules.json 폭에서 왔다. 종목별 덮어쓰기 파일(condition_overrides.csv)은 아니다",
   "소유자": "세션",
   "근거": "파일 _설명 · _원칙 · params 근거",
+  "적은날": "2026-10-10",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_web_today.py",
+  "파일": "test_web_today.py",
+  "블록": "H",
+  "의미": "웹 「오늘」 탭(build_web_dash.render_today) 시험 — 첫 탭·선택됨 · 머리 문구(세션 제안 기본값) · 블록 순서(바뀐 신호 → SEC 표 → 가격전용 표 → 이익실현 구간 → 논지 점검) · data-measure 숫자가 condition_cards.summarize 재계산과 같음 · 정렬(충족 수 → 확인 불가 적은 순) · 가격전용 분모에서 해당 없음 제외 · 바뀐 신호 칩 · 0행 문구 · 컨센서스 낡으면 기대는 블록 제목에만 「입력 낡음」 · 카드 없으면 「입력 없음」(빌드 성공) · 사람 확정·덮어쓰기 표시 · 근거값(title) 금칙어면 빌드 실패 · 결정함 대기 수 · 실제 레포 빌드 숫자 대조",
+  "아닌것": "화면 모양(스크린샷)은 보지 않는다 — 목업 비교는 세션 절차. 조건 판정 자체는 test_condition_cards.py 몫",
+  "소유자": "세션",
+  "근거": "tests/test_web_today.py 머리 docstring",
+  "적은날": "2026-10-10",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/condition_cards_bot.sh",
+  "파일": "condition_cards_bot.sh",
+  "블록": "H",
+  "의미": "조건 카드 매일 회차 봇 — condition_cards.py --prices-only를 돌려 ops/quant/condition_cards.csv · today_signals.csv · condition_signal_log.csv만 커밋해 main에 push([condition-cards-daily] [skip ci]). push 거절이면 main 최신으로 되돌려 다시 잰다(최대 3회 — 발송하지 않으므로 무해). 허용 경로 밖 변경 · 카드 CLI 실패면 커밋하지 않는다",
+  "아닌것": "알림을 보내지 않는다(notify-signals.yml 몫). 원장 재스캔을 하지 않는다(rescan-ledger.yml 몫). 재무 계열을 새로 재지 않는다",
+  "소유자": "세션",
+  "근거": "tools/condition_cards_bot.sh 머리 주석",
+  "적은날": "2026-10-10",
+  "적은이": "세션"
+ },
+ {
+  "경로": ".github/workflows/condition-cards-daily.yml",
+  "파일": "condition-cards-daily.yml",
+  "블록": "H",
+  "의미": "조건 카드 매일 회차 워크플로 — Refresh daily prices가 main에서 성공으로 끝나면(workflow_run) 또는 수동으로 뜬다. 자체검사 뒤 tools/condition_cards_bot.sh. 끝나면 notify-signals.yml과 rescan-ledger.yml이 이 이름을 듣고 뒤따른다",
+  "아닌것": "비밀값을 쓰지 않는다. push로 뜨지 않는다. 시세가 실패한 날은 돌지 않는다",
+  "소유자": "세션",
+  "근거": "워크플로 머리 주석",
+  "적은날": "2026-10-10",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_condition_cards_daily.py",
+  "파일": "test_condition_cards_daily.py",
+  "블록": "H",
+  "의미": "매일 회차 시험 — 임시 git 레포에서 봇 셸을 실제로 돌림(바뀐 카드만 커밋 · 변화 없으면 커밋 없음 · 허용 경로 밖이면 멈춤 · 카드 CLI 실패 종료코드 전달 · push 거절이면 main 최신 위에서 다시 잼) · 워크플로 구조(시세 성공 뒤만 · 비밀값 없음 · 알림/재스캔이 듣는다) · run-pipeline 커밋 단계에서 조건 카드만 충돌하면 파이프라인 쪽, 다른 파일이면 멈춤",
+  "아닌것": "Actions에서 실제로 도는지는 보지 않는다 — 첫 매일 회차가 확인한다",
+  "소유자": "세션",
+  "근거": "tests/test_condition_cards_daily.py 머리 docstring",
+  "적은날": "2026-10-10",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/condition_signal_log.csv",
+  "파일": "condition_signal_log.csv",
+  "블록": "H",
+  "의미": "condition_cards.py 산출 — 조건 카드 신호(today_signals.csv와 같은 열)를 열쇠 asof·티커·조건ID·변화로 중복 없이 쌓은 로그, notify_signals.RETAIN_DAYS(120일)보다 오래된 행은 버린다. notify_signals가 today_signals와 합쳐 읽어 발송이 실패한 회차의 변화도 다시 고른다",
+  "아닌것": "발송 기록이 아니다(보냈는지는 notify_state.json). 매매 지시가 아니다. 2026-10-10 첫 판은 머리글만(기준선)",
+  "소유자": "파이프라인",
+  "근거": "tools/condition_cards.py append_log docstring",
   "적은날": "2026-10-10",
   "적은이": "세션"
  }
