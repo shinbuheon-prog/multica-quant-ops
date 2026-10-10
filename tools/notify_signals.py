@@ -62,6 +62,7 @@ from multica_quant_ops.fundamentals.notify import deliver
 EVENTS_REL = "ops/signals/local_change_events.csv"
 KILL_REL = "ops/quant/kill_status.csv"
 COND_REL = "ops/quant/today_signals.csv"
+COND_LOG_REL = "ops/quant/condition_signal_log.csv"   # condition_cards가 RETAIN_DAYS만큼 쌓는다 — 발송 실패분도 남는다
 STATE_REL = "ops/signals/notify_state.json"
 LEDGERS_REL = "ops/ledgers"
 LOCAL_TZ = ZoneInfo("Asia/Seoul")
@@ -149,15 +150,21 @@ def kill_items(root: Path) -> list[Item]:
 
 
 def cond_items(root: Path) -> list[Item]:
-    """조건 카드 변화 — today_signals.csv 한 행이 한 이벤트. 문장은 그 파일의 고정 어휘(변화 · 조건ID · 조건 · 요약)만 옮긴다."""
-    items = []
-    for r in _read_csv(root / COND_REL):
+    """조건 카드 변화 — today_signals.csv와 신호 로그(condition_signal_log.csv)의 합집합, 한 행이 한 이벤트.
+    today_signals는 다음 회차가 새로 쓰므로, 발송이 실패한 회차의 변화는 로그에서 다시 고른다(리뷰 #132 P2).
+    문장은 그 파일의 고정 어휘(변화 · 조건ID · 조건 · 요약)만 옮긴다."""
+    items: list[Item] = []
+    seen: set[str] = set()
+    for r in _read_csv(root / COND_LOG_REL) + _read_csv(root / COND_REL):
         asof, t, cid, change = r.get("asof", ""), r.get("티커", ""), r.get("조건ID", ""), r.get("변화", "")
         if not (asof and t and cid and change):
             continue
         name = f" {r['종목명']}" if r.get("종목명") else ""
         text = f"{change} — {cid} {r.get('조건', '')} ({r.get('요약', '')})"
-        items.append(Item(f"cond|{asof}|{t}|{cid}|{change}", "cond", t + name, text, asof))
+        key = f"cond|{asof}|{t}|{cid}|{change}"
+        if key not in seen:
+            seen.add(key)
+            items.append(Item(key, "cond", t + name, text, asof))
     return items
 
 

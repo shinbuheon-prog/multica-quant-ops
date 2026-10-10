@@ -13,11 +13,13 @@
           A2 밸류(컨센서스) 현재가 ≤ 컨센서스 최저 또는 ≤ 평균 × cons_mean_ratio
           A3 가격 위치 52주낙폭 ≤ dd52_max 이면서 200일선 ≥ ma200_min                         — 가격전용도
           A4 건전성 v2 등급 ∈ health_grades                                                   — SEC만
-          A5 논지 킬 기준 미발동 (미구조화 · 정성 · 판정불가가 하나라도 있으면 확인 불가)
+          A5 논지 정량 킬 기준 미발동 — 정량(quant) 규칙만 본다. 정량 규칙이 없으면 해당 없음(정성 규칙만) · 정량인데
+             판정불가가 있으면 확인 불가 (2026-10-10 수정 — 전엔 미구조화 · 정성까지 확인 불가로 세어 전 종목이 확인 불가였다)
   이익실현 B1 현재가 ≥ 컨센서스 최고 · B2 P/E백분위 ≥ pe_pct_profit_min(SEC만) · B3 현재가 ≥ 관심종목 대장 target_price(있을 때)
           하나라도 충족이면 「이익실현 구간 도달」. 구간 표시만 한다 — 분할 · 수량은 만들지 않는다.
-  논지 점검 C1 킬 발동 · 근접 · C2 건전성 등급 하락(직전 회차 카드 대비) · C3 킬 확인 예정일 kill_due_days 이내
-          · C4 프리모템 check_by 도래 · C5 심층분석 deep_stale_days 경과
+  논지 점검 C1 정량 킬 발동 · 근접 · C2 건전성 등급 하락(직전 회차 카드 대비) · C3 정량 킬 확인 예정일 kill_due_days 이내
+          · C4 프리모템 check_by 도래 · C5 심층분석 deep_stale_days 경과 · C6 정성 · 미구조화 킬 기준의 확인 예정일
+          (정본 kill_rules.json에 없으면 제안본 kill_rules.*제안*.json의 「확인_예정」 — 근거값에 「제안본」이라 적는다)
 
   「또는」 · 「이면서」는 세 값 논리(Kleene)다: 충족 OR 확인 불가 = 충족 · 미충족 OR 확인 불가 = 확인 불가 ·
   미충족 AND 확인 불가 = 미충족 · 충족 AND 확인 불가 = 확인 불가. 미측정 · 낡음 · 판정불가는 절대 충족으로 세지 않는다.
@@ -39,9 +41,18 @@
     · 같은 asof로 다시 돌면(같은 날 재실행) 이미 적힌 같은 asof 신호를 지우지 않고 합친다.
   문구는 상태 어휘만 쓴다. tools/notify_signals.py의 FORBIDDEN을 그대로 쓰고, 상태 구절(STATE_PHRASES)만 지운 뒤 검사한다.
 
+## 매일 가벼운 회차 (--prices-only · 2026-10-10)
+
+  refresh-daily-prices가 성공하면 condition-cards-daily.yml이 이 모드로 돈다. 가격 계열(A2 · A3 · B1 · B3)과 날짜 계열
+  (C3 · C4 · C5 · C6)만 새로 재고, 재무 계열(FIN_IDS — A1 밸류 백분위 · A4 건전성 · A5 킬 · B2 · C1 · C2)은 직전 카드
+  값을 그대로 옮긴다(목요일 파이프라인 값). 직전 카드가 없으면 전체를 잰다.
+  신호는 ops/quant/condition_signal_log.csv에도 쌓는다(열쇠 asof · 티커 · 조건ID · 변화로 중복 없이, notify_signals.RETAIN_DAYS만큼).
+  today_signals.csv는 다음 회차가 새로 쓰지만, 알림 발송이 실패해 아직 못 보낸 변화도 이 로그에 남아 다음 발송이 다시 고른다.
+
 ## 쓰는 법
 
   python3 tools/condition_cards.py                # 기본 경로로 카드 · 신호를 쓴다
+  python3 tools/condition_cards.py --prices-only  # 매일 회차 — 재무 계열은 직전 카드 값
   python3 tools/condition_cards.py --self-test
 
 종료코드: 0 정상 · 1 입력 오류(기본값 파일 없음 등) · 2 금칙어
@@ -52,6 +63,7 @@ from __future__ import annotations
 import argparse
 import csv
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -74,6 +86,8 @@ DEFAULTS_HUMAN = "condition_defaults.json"
 DEFAULTS_PROPOSED_RE = re.compile(r"^condition_defaults\.제안_(\d{8})\.json$")
 CARDS_REL = "ops/quant/condition_cards.csv"
 SIGNALS_REL = "ops/quant/today_signals.csv"
+SIGNAL_LOG_REL = "ops/quant/condition_signal_log.csv"
+KILL_PROPOSALS_GLOB = "kill_rules.*제안*.json"
 
 MET, NOT, UNK, NA = "충족", "미충족", "확인 불가", "해당 없음"
 STATUSES = (MET, NOT, UNK, NA)
@@ -99,7 +113,10 @@ CONDITIONS = {
     "C3": (CHECK, "킬 기준 확인 예정일 임박"),
     "C4": (CHECK, "프리모템 check_by 도래"),
     "C5": (CHECK, "심층분석 경과일"),
+    "C6": (CHECK, "정성 킬 기준 확인 예정일"),
 }
+# 매일 회차(--prices-only)에서 직전 카드 값을 그대로 옮기는 재무 계열 — 목요일 파이프라인만 바꾼다
+FIN_IDS = ("A1", "A4", "A5", "B2", "C1", "C2")
 GRADE_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3, "E": 4, "F": 5}
 KILL_UNJUDGED = ("미구조화", "정성", "판정불가")
 
@@ -160,10 +177,20 @@ def iso(v) -> date | None:
 
 
 def read_csv(path: Path) -> list[dict]:
+    """UTF-8(BOM 포함)이 아니면 CP949로 읽는다 — 사람 소유 파일(관심종목 대장 · 심층분석 색인)을 한국어 윈도 도구가
+    CP949로 저장한 전례가 있다(build_web_dash._read와 같은 규칙). 둘 다 아니면 InputError."""
     if not path.is_file():
         return []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in csv.DictReader(f)]
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise InputError(f"{path.name}: UTF-8도 CP949도 아니다")
+    return [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO(text, newline=""))]
 
 
 def load_prices(path: Path) -> dict[str, list[tuple[str, float | None, float | None]]]:
@@ -219,15 +246,21 @@ def load_overrides(path: Path, defaults: dict) -> dict[str, dict]:
     return out
 
 
-def kill_due_dates(path: Path) -> dict[str, list[tuple[str, date]]]:
-    """kill_rules.json 규칙의 확인 예정일(열 「확인_예정」 또는 check_by). 열이 없으면 빈 dict — 지어내지 않는다."""
-    if not path.is_file():
-        return {}
-    out: dict[str, list] = defaultdict(list)
-    for r in json.loads(path.read_text(encoding="utf-8")).get("rules", []):
-        d = iso(r.get("확인_예정") or r.get("check_by"))
-        if d:
-            out[r.get("ticker", "")].append((r.get("id", ""), d))
+def kill_due_dates(path: Path, proposals: list[Path] | None = None) -> dict[str, dict[str, tuple[date, str]]]:
+    """{ticker: {규칙ID: (확인 예정일, 출처)}} — 정본 kill_rules.json의 「확인_예정」 · check_by가 먼저, 없으면 제안본
+    (kill_rules.*제안*.json, 이름 순으로 나중 파일이 이긴다)의 「확인_예정」. 출처는 「정본」 · 「제안본」. 날짜가 어디에도
+    없으면 그 규칙은 빠진다 — 지어내지 않는다."""
+    out: dict[str, dict[str, tuple[date, str]]] = defaultdict(dict)
+    for p in sorted(proposals or []):
+        for r in json.loads(p.read_text(encoding="utf-8")).get("rules", []):
+            d = iso(r.get("확인_예정") or r.get("check_by"))
+            if d:
+                out[r.get("ticker", "")][r.get("id", "")] = (d, "제안본")
+    if path.is_file():
+        for r in json.loads(path.read_text(encoding="utf-8")).get("rules", []):
+            d = iso(r.get("확인_예정") or r.get("check_by"))
+            if d:
+                out[r.get("ticker", "")][r.get("id", "")] = (d, "정본")
     return out
 
 
@@ -266,7 +299,7 @@ def load_context(root: Path) -> dict:
         "defaults": defaults, "defaults_src": dsrc, "defaults_path": dpath.relative_to(root).as_posix(),
         "overrides": load_overrides(root / OVERRIDES_REL, defaults),
         "prices": load_prices(root / PRICES_REL),
-        "kill": kill_rows, "kill_due": kill_due_dates(root / KILL_RULES_REL),
+        "kill": kill_rows, "kill_due": kill_due_dates(root / KILL_RULES_REL, list(ledgers.glob(KILL_PROPOSALS_GLOB))),
         "consensus": {r["ticker"]: r for r in read_csv(root / CONSENSUS_REL)},
         "watch": {r["ticker"]: r for r in read_csv(root / WATCH_REL)},
         "deep": deep, "premortem": premortem_by_ticker(ledgers), "pipe_asof": pipe_asof,
@@ -399,34 +432,40 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
         add("A4", NA, "재무 팩트 없음(가격전용)", "v2 등급 " + "·".join(grades), ["health_grades"], "")
         add("C2", NA, "재무 팩트 없음(가격전용)", "등급이 직전 회차보다 낮아짐", [], "")
 
-    # A5 · C1 · C3 — 킬 기준
+    # A5 · C1 · C3 · C6 — 킬 기준. 진입 조건 · 발동 감시는 정량 규칙만, 정성 · 미구조화는 C6에 확인 예정일과 함께
     ks = ctx["kill"].get(t, [])
-    sts = [k["status"] for k in ks]
-    line = " · ".join(f"{k['id']} {k['status']}" for k in ks)
-    if not ks:
-        a5 = c1 = NA if kind == PRICE_ONLY else UNK
-        ev = "킬 기준 없음" + ("(가격전용)" if kind == PRICE_ONLY else "")
+    quant = [k for k in ks if k.get("kind") == "quant"]
+    other = [k for k in ks if k.get("kind") != "quant"]
+    dues = ctx["kill_due"].get(t, {})
+    tail = (" · 정성 · 미구조화 " + str(len(other)) + "건은 C6") if other else ""
+    if not quant:
+        a5 = c1 = NA
+        ev = ("킬 기준 없음" if not ks else f"정량 규칙 없음(정성 규칙만 — {' · '.join(k['id'] + ' ' + k['status'] for k in other)})")
     else:
-        fired = "발동" in sts
-        unj = any(s in KILL_UNJUDGED for s in sts)
+        qs = [k["status"] for k in quant]
+        fired, unj = "발동" in qs, any(x in KILL_UNJUDGED for x in qs)
         a5 = NOT if fired else UNK if unj else MET
-        c1 = MET if (fired or "근접" in sts) else UNK if unj else NOT
-        ev = line
-    add("A5", a5, ev, "킬 기준 하나도 발동 안 함(전부 판정됨)", [], ctx["pipe_asof"])
-    add("C1", c1, ev, "킬 기준 발동 또는 근접", [], ctx["pipe_asof"])
+        c1 = MET if (fired or "근접" in qs) else UNK if unj else NOT
+        ev = " · ".join(f"{k['id']} {k['status']}" for k in quant) + tail
+    add("A5", a5, ev, "정량 킬 기준 하나도 발동 안 함(정량 규칙 전부 판정됨)", [], ctx["pipe_asof"])
+    add("C1", c1, ev, "정량 킬 기준 발동 또는 근접", [], ctx["pipe_asof"])
 
     days = P["kill_due_days"]
-    dues = ctx["kill_due"].get(t, [])
-    if not ks and not dues:
-        c3, ev = (NA if kind == PRICE_ONLY else UNK), "킬 기준 없음"
-    elif not dues:
-        c3, ev = UNK, "kill_rules.json에 확인 예정일 없음"
-    else:
-        near = [(i, d) for i, d in dues if d <= asof + timedelta(days=days)]
-        c3 = MET if near else NOT
-        nxt = min(dues, key=lambda x: x[1])
-        ev = " · ".join(f"{i} {d}" for i, d in sorted(near or [nxt], key=lambda x: x[1]))
-    add("C3", c3, ev, f"확인 예정일까지 {days:g}일 이내(지난 것 포함)", ["kill_due_days"], asof)
+
+    def due_status(rules: list[dict]) -> tuple[str, str]:
+        dated = [(k["id"], *dues[k["id"]]) for k in rules if k["id"] in dues]
+        if not dated:
+            return UNK, "확인 예정일 없음(정본 · 제안본 모두) — " + " · ".join(k["id"] for k in rules)
+        near = [x for x in dated if x[1] <= asof + timedelta(days=days)]
+        show = sorted(near or [min(dated, key=lambda x: x[1])], key=lambda x: x[1])
+        undated = len(rules) - len(dated)
+        return (MET if near else (UNK if undated else NOT),
+                " · ".join(f"{i} 확인 예정 {d}({src})" for i, d, src in show) + (f" · 날짜 없음 {undated}건" if undated else ""))
+
+    c3, ev3 = (NA, "정량 규칙 없음") if not quant else due_status(quant)
+    add("C3", c3, ev3, f"정량 규칙 확인 예정일까지 {days:g}일 이내(지난 것 포함)", ["kill_due_days"], asof)
+    c6, ev6 = (NA, "정성 · 미구조화 규칙 없음") if not other else due_status(other)
+    add("C6", c6, ev6, f"정성 규칙 확인 예정일까지 {days:g}일 이내 — 사람이 원문을 본다", ["kill_due_days"], asof)
 
     # B1 · B2 · B3 — 이익실현 구간
     if last is None or cs_why:
@@ -577,8 +616,28 @@ def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
         w.writerows(rows)
 
 
-def run(root: Path) -> dict:
-    """한 회차: 카드를 만들고 직전 카드 대비 신호를 쓴다. → 집계 dict."""
+def carry_fin(cards: list[dict], prev_rows: list[dict], asof: date) -> list[dict]:
+    """매일 회차 — 재무 계열(FIN_IDS) 행을 직전 카드 값으로 바꾼다(asof만 오늘 회차로). 직전에 없던 종목 · 조건은 새로 잰 값."""
+    prev = {(r["티커"], r["조건ID"]): r for r in prev_rows}
+    out = []
+    for r in cards:
+        p = prev.get((r["티커"], r["조건ID"]))
+        out.append(dict(p, asof=asof.isoformat()) if (r["조건ID"] in FIN_IDS and p) else r)
+    return out
+
+
+def append_log(path: Path, signals: list[dict], asof: date) -> list[dict]:
+    """신호 로그 — 열쇠(asof · 티커 · 조건ID · 변화)로 중복 없이 덧붙이고 RETAIN_DAYS보다 오래된 행은 버린다."""
+    cutoff = (asof - timedelta(days=_ns.RETAIN_DAYS)).isoformat()
+    rows = [r for r in read_csv(path) if r.get("asof", "") >= cutoff]
+    have = {(r["asof"], r["티커"], r["조건ID"], r["변화"]) for r in rows}
+    rows += [s for s in signals if (s["asof"], s["티커"], s["조건ID"], s["변화"]) not in have]
+    write_csv(path, SIGNAL_COLS, rows)
+    return rows
+
+
+def run(root: Path, prices_only: bool = False) -> dict:
+    """한 회차: 카드를 만들고 직전 카드 대비 신호를 쓴다. → 집계 dict. prices_only면 재무 계열은 직전 카드 값."""
     candidates = read_csv(root / CANDIDATES_REL)
     if not candidates:
         raise InputError(f"{CANDIDATES_REL}가 없거나 비었다")
@@ -586,13 +645,16 @@ def run(root: Path) -> dict:
     asof = run_asof(ctx["prices"])
     prev_rows = read_csv(root / CARDS_REL)
     cards = build_cards(candidates, ctx, asof, prev_rows)
+    if prices_only and prev_rows:
+        cards = carry_fin(cards, prev_rows, asof)
     baseline = not prev_rows
     signals = [] if baseline else diff_signals(prev_rows, cards, asof)
     if prev_rows and prev_rows[0]["asof"] == asof.isoformat():
         signals = merge_same_asof(read_csv(root / SIGNALS_REL), signals, asof)
     write_csv(root / CARDS_REL, CARD_COLS, cards)
     write_csv(root / SIGNALS_REL, SIGNAL_COLS, signals)
-    return {"asof": asof, "cards": cards, "signals": signals, "baseline": baseline, "ctx": ctx}
+    append_log(root / SIGNAL_LOG_REL, signals, asof)
+    return {"asof": asof, "cards": cards, "signals": signals, "baseline": baseline, "ctx": ctx, "prices_only": prices_only}
 
 
 def report(res: dict) -> str:
@@ -655,11 +717,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--root", type=Path, default=REPO)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--prices-only", action="store_true", help="매일 회차 — 재무 계열(FIN_IDS)은 직전 카드 값을 옮긴다")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
     try:
-        res = run(a.root.resolve())
+        res = run(a.root.resolve(), a.prices_only)
     except InputError as e:
         print(f"::error::{e}", file=sys.stderr)
         return 1

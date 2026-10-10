@@ -1,0 +1,60 @@
+# 조건 카드 매일 회차 — Refresh daily prices가 **성공**으로 끝나면 tools/condition_cards.py --prices-only로
+# 가격 계열(A2 컨센서스 대비 현재가 · A3 52주 낙폭 · 200일선 · B1 · B3)과 날짜 계열(C3~C6)만 다시 재고,
+# 조건 카드 · 오늘 신호 · 신호 로그를 봇이 커밋한다 (2026-10-10).
+#
+# ★ 재무 계열(A1 밸류 백분위 · A4 건전성 · A5 킬 · B2 · C1 · C2)은 목요일 Run pipeline 값 그대로(직전 카드에서 옮긴다).
+# ★ 알림은 여기서 보내지 않는다 — 이 워크플로가 끝나면 notify-signals.yml(workflow_run)이 보낸다.
+#   같은 날 두 번 알리지 않는다: 열쇠 cond|asof|티커|조건ID|변화가 notify_state.json에 남는다.
+# ★ 목요일 파이프라인과 엇갈리면: 이 봇은 push 거절 시 main 최신에서 다시 잰다(tools/condition_cards_bot.sh),
+#   파이프라인은 조건 카드 세 파일만 충돌하면 자기 전체 재계산 쪽을 택한다(run-pipeline.yml 「레포에 커밋」).
+#
+# ★ 루프 가드 (self-diagnosis.yml · notify-signals.yml과 같은 규칙)
+#   ① push로 뜨지 않는다 — workflow_run(Refresh daily prices) · 수동만.
+#   ② GITHUB_TOKEN으로 한 push는 push · workflow_run 이벤트를 새로 만들지 않는다.
+#   ③ 커밋 메시지 표식 [condition-cards-daily] + [skip ci].
+#   ④ rescan-ledger의 workflow_run 목록에 이 이름이 있다(main에 커밋하는 봇 전부 — tests/test_rescan_ledger_workflow.py가 센다).
+name: Condition cards daily
+
+on:
+  workflow_run:
+    workflows:
+      - Refresh daily prices
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: condition-cards-daily
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'
+       && github.event.workflow_run.conclusion == 'success')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # main 최신을 받는다 — 시세 봇이 그사이 커밋했다.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # condition_cards · notify_signals는 표준 라이브러리만 쓴다 — 설치할 것이 없다.
+      - name: 자체검사
+        run: python3 tools/condition_cards.py --self-test
+
+      - name: 가격 계열 재계산 → 조건 카드 세 파일만 커밋
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/condition_cards_bot.sh

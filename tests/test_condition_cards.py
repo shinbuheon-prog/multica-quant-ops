@@ -127,7 +127,8 @@ def test_three_states_hand_computed(tmp_path):
     for cid in ("A1", "A2", "A3", "A4"):
         assert C[("UP", cid)]["상태"] == cc.NOT, cid
     # UP: K2 미구조화 → 논지 확인 불가(판정한 척하지 않음)
-    assert C[("UP", "A5")]["상태"] == cc.UNK
+    # UP: 정량 K1 미발동 + 미구조화 K2 → 진입 「논지」는 정량만 본다 → 충족, K2는 C6로
+    assert C[("UP", "A5")]["상태"] == cc.MET and "C6" in C[("UP", "A5")]["근거값"]
     # JP1: 봉 30개 → 가격 위치 확인 불가
     assert C[("JP1", "A3")]["상태"] == cc.UNK
     assert "봉 30개 < 252" in C[("JP1", "A3")]["근거값"]
@@ -137,10 +138,10 @@ def test_unknown_never_counts_as_met(tmp_path):
     root = make_root(tmp_path)
     S = cc.summarize(cc.run(root)["cards"])
     assert (S["DIP"]["met"], S["DIP"]["m"], S["DIP"]["unk"]) == (5, 5, 0)
-    assert (S["UP"]["met"], S["UP"]["m"], S["UP"]["unk"]) == (0, 5, 1)
+    assert (S["UP"]["met"], S["UP"]["m"], S["UP"]["unk"]) == (1, 5, 0)
     # JP1: A1·A4 해당 없음 · A2(컨센서스 없음)·A3(봉 부족) 확인 불가 · A5 킬 기준 없음(가격전용) → 해당 없음
     assert (S["JP1"]["met"], S["JP1"]["m"], S["JP1"]["unk"]) == (0, 2, 2)
-    assert cc.entry_text(S["UP"]) == "진입 조건 충족 0/5 · 확인 불가 1"
+    assert cc.entry_text(S["UP"]) == "진입 조건 충족 1/5"
 
 
 def test_kleene_or_partial_unknown(tmp_path):
@@ -400,3 +401,89 @@ def test_pipeline_runs_condition_cards_after_candidates():
     i_cc = body.index("python3 tools/condition_cards.py ||")
     assert i_cand < i_cc < body.index("git add ops/quant")
     assert "tools/condition_cards.py --self-test" in body
+
+
+# ── 킬 분류(2026-10-10): 정성만 · 정량 판정 · 정량 판정불가 ───────────────────
+def _kill(t, kid, kind, status):
+    return {"ticker": t, "id": kid, "kind": kind, "status": status, "metric": "", "detail": "", "source_text": ""}
+
+
+def test_kill_qual_only_is_not_applicable(tmp_path):
+    """정량 규칙이 하나도 없으면 진입 「논지」 · 발동 감시는 해당 없음(분모에서 빠짐), 정성은 C6에 확인 예정일과 함께."""
+    root = make_root(tmp_path, kill=[_kill("DIP", "K1", "qual", "정성"), _kill("DIP", "K2", "unstructured", "미구조화")],
+                     kill_rules=[{"ticker": "DIP", "id": "K1"}])
+    (root / "ops/ledgers/kill_rules.B3제안_20261009.json").write_text(json.dumps(
+        {"rules": [{"ticker": "DIP", "id": "K1", "확인_예정": "2026-10-12"}]}, ensure_ascii=False), encoding="utf-8")
+    S = cc.summarize(cc.run(root)["cards"])
+    C = cards_of(root)
+    assert (C[("DIP", "A5")]["상태"], C[("DIP", "C1")]["상태"], C[("DIP", "C3")]["상태"]) == (cc.NA, cc.NA, cc.NA)
+    assert "정성 규칙만" in C[("DIP", "A5")]["근거값"]
+    assert S["DIP"]["m"] == 4                                               # A5가 분모에서 빠짐
+    # C6: K1은 제안본 확인 예정 10-12(3일 뒤 ≤ 7일) → 충족 · K2는 날짜 없음을 같이 적는다
+    assert C[("DIP", "C6")]["상태"] == cc.MET
+    assert "K1 확인 예정 2026-10-12(제안본)" in C[("DIP", "C6")]["근거값"]
+    assert "날짜 없음 1건" in C[("DIP", "C6")]["근거값"]
+
+
+def test_kill_quant_judged(tmp_path):
+    root = make_root(tmp_path, kill=[_kill("DIP", "K1", "quant", "미발동"), _kill("DIP", "K2", "quant", "근접"),
+                                     _kill("DIP", "K3", "qual", "정성")],
+                     kill_rules=[{"ticker": "DIP", "id": "K1", "확인_예정": "2026-12-01"},
+                                 {"ticker": "DIP", "id": "K2", "확인_예정": "2026-12-01"}])
+    cc.run(root)
+    C = cards_of(root)
+    assert C[("DIP", "A5")]["상태"] == cc.MET                                 # 정량 전부 판정 · 발동 없음
+    assert C[("DIP", "C1")]["상태"] == cc.MET                                 # 근접
+    assert C[("DIP", "C3")]["상태"] == cc.NOT and "(정본)" in C[("DIP", "C3")]["근거값"]
+    assert C[("DIP", "C6")]["상태"] == cc.UNK                                 # K3 날짜 없음 → 지어내지 않음
+
+
+def test_kill_quant_unjudged_is_unknown(tmp_path):
+    root = make_root(tmp_path, kill=[_kill("DIP", "K1", "quant", "판정불가"), _kill("DIP", "K2", "quant", "미발동")])
+    S = cc.summarize(cc.run(root)["cards"])
+    C = cards_of(root)
+    assert (C[("DIP", "A5")]["상태"], C[("DIP", "C1")]["상태"]) == (cc.UNK, cc.UNK)
+    assert C[("DIP", "C6")]["상태"] == cc.NA                                  # 정성 규칙 없음
+    assert S["DIP"]["unk"] == 1 and S["DIP"]["m"] == 5
+
+
+# ── 사람 파일 CP949 (리뷰 #131 P1) ─────────────────────────────────────────────
+def test_cp949_human_files_are_read(tmp_path):
+    root = make_root(tmp_path)
+    (root / cc.WATCH_REL).write_bytes("ticker,name_ko,target_price,target_price_date\r\nJP1,일본종목,900,2026-09-20\r\n"
+                                      .encode("cp949"))
+    (root / cc.DEEP_REL).write_bytes("ticker,analyzed_on,note\r\nDIP,2026-06-01,한글 메모\r\n".encode("cp949"))
+    cc.run(root)
+    C = cards_of(root)
+    assert C[("JP1", "B3")]["상태"] == cc.MET and C[("DIP", "C5")]["상태"] == cc.MET
+
+
+# ── 매일 회차 · 신호 로그 ──────────────────────────────────────────────────────
+def test_prices_only_carries_financial_rows(tmp_path):
+    root = make_root(tmp_path)
+    cc.run(root)                                                             # 목요일 전체 회차
+    # 8일 뒤: 투자대기의 백분위가 낡음(가격일 10-08 → 9일 > 7) — 전체 회차라면 A1이 확인 불가로 바뀐다
+    nxt = ASOF + timedelta(days=8)
+    _shift_prices(root, {"DIP": [100.0] * 52 + [70.0] * 199 + [95.0], "UP": [50 + i * 0.5 for i in range(260)],
+                         "JP1": [1000.0] * 31}, nxt)
+    res = cc.run(root, prices_only=True)
+    C = cards_of(root)
+    assert C[("DIP", "A1")]["상태"] == cc.MET and C[("DIP", "A1")]["asof"] == nxt.isoformat()   # 재무 = 직전 값
+    assert C[("DIP", "A3")]["상태"] == cc.NOT                                  # 가격 = 새로 잼(95 → 낙폭 −5)
+    got = {(s["티커"], s["조건ID"], s["변화"]) for s in res["signals"]}
+    assert ("DIP", "A3", "해제") in got
+    assert not any(c in cc.FIN_IDS for _, c, _ in got)
+
+
+def test_signal_log_keeps_signals_across_runs(tmp_path):
+    root = make_root(tmp_path)
+    cc.run(root)
+    _shift_prices(root, {"UP": [50 + i * 0.5 for i in range(259)] + [120.0]}, ASOF + timedelta(days=1))
+    cc.run(root)
+    first = cc.read_csv(root / cc.SIGNAL_LOG_REL)
+    assert first
+    _shift_prices(root, {"UP": [50 + i * 0.5 for i in range(258)] + [120.0, 120.0]}, ASOF + timedelta(days=2))
+    cc.run(root)                                                             # 바뀐 것 없음 → today_signals 0행
+    assert cc.read_csv(root / cc.SIGNALS_REL) == []
+    log = cc.read_csv(root / cc.SIGNAL_LOG_REL)
+    assert {(r["asof"], r["티커"], r["조건ID"]) for r in first} <= {(r["asof"], r["티커"], r["조건ID"]) for r in log}

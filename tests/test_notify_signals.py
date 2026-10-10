@@ -316,7 +316,7 @@ def wf() -> dict:
 
 def test_워크플로는_Run_pipeline_뒤_workflow_run과_수동만(wf):
     on = wf.get("on", wf.get(True))
-    assert on["workflow_run"]["workflows"] == ["Run pipeline"]
+    assert on["workflow_run"]["workflows"] == ["Run pipeline", "Condition cards daily"]   # 매일 회차는 2026-10-10
     assert on["workflow_run"]["types"] == ["completed"]
     assert on["workflow_run"]["branches"] == ["main"]
     assert "workflow_dispatch" in on
@@ -384,3 +384,19 @@ def test_상태_구절_밖의_진입은_여전히_막는다():
         ns.check_forbidden("지금 진입", ns.STATE_PHRASES)
     with pytest.raises(ns.ForbiddenWordError):
         ns.check_forbidden("진입 조건 충족")             # allowed 없이는 기존처럼 걸린다
+
+
+def test_발송_실패한_조건_변화는_로그에서_다시_고른다(root, monkeypatch):
+    write_inputs(root, [], [])
+    write_cond(root, [])
+    ns.run(root, TODAY, {})                             # 기준선
+    write_cond(root, [C1])
+    (root / ns.COND_LOG_REL).write_text(COND_HEAD + C1 + "\n", encoding="utf-8")
+    monkeypatch.setattr(ns, "deliver", Sender(sent=(), failed=("discord",)))
+    assert ns.run(root, NEXT, {}) == 1                  # 실패 — 상태 미저장
+    write_cond(root, [])                                # 다음 회차가 today_signals를 0행으로 새로 씀
+    ok = Sender()
+    monkeypatch.setattr(ns, "deliver", ok)
+    assert ns.run(root, date(2026, 10, 11), {}) == 0
+    (msg,) = ok.messages
+    assert "GOOGL" in msg and "새로 충족 — A2" in msg   # 로그에 남아 있던 변화를 다시 보낸다
