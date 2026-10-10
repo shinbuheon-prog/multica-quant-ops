@@ -28,13 +28,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import derive_metrics as dm  # noqa: E402, I001  순부채/EBITDA — TTM(FY+YTD)·태그 이중합산 방지를 건전성과 같은 코드로 쓴다
 
 Q_MIN, Q_MAX = 80, 100
-# ★ 2026-10-09 이상값 가드 — 같은 종목·개념의 이웃 분기 중앙값(절댓값)의 이 배수 이상이면 판정에 쓰지 않는다.
-#   첫 사례: GLW CAPEX 2011-03-31 val=100,000,000,000(1,000억 달러) — 이웃은 수억~수십억 달러. 원천 공시 오류로 본다.
-#   원본 facts.csv는 고치지 않는다(여기서 걸러 쓸 뿐). 시험 tests/test_kill_metrics.py가 이 상수를 고정한다.
+# ★ 2026-10-09 이상값 가드 — 아래 두 조건을 **모두** 만족하는 분기값만 판정에서 뺀다.
+#   ① 같은 종목·개념의 이웃 분기 중앙값(절댓값)의 OUTLIER_RATIO배 이상
+#   ② 그 종목이 보고한 총자산(ASSETS) 최대값의 OUTLIER_ASSET_MULT배를 넘는다 — 한 분기 흐름값이 역대 최대 총자산보다 큰 것은 공시 오류로 본다
+#   첫 사례: GLW CAPEX 2011-03-31 val=100,000,000,000(1,000억 달러) — 이웃은 수억 달러, 총자산 최대 약 330억 달러(3.03배).
+#   ①만 쓰면 실제 값을 뺀다(2026-10-09 전수 측정: 13건 중 12건이 정상 — BKR 2020-Q1 영업권 손상 −160억 · CRSP 협업 매출 · OKLO CAPEX 100배 증가).
+#   ②를 더하면 전 종목·7개 흐름 개념에서 걸리는 것은 GLW 한 건뿐이다(다음으로 큰 값은 총자산의 0.31배). 총자산이 없는 종목은 판단하지 않는다.
+#   원본 facts.csv는 고치지 않는다(여기서 걸러 쓸 뿐). 결측 조사(tools/quarterly_gaps.py)는 「값이 있는가」를 세므로 guard=False로 이 가드를 끈다.
 OUTLIER_RATIO = 50
 OUTLIER_NEIGHBORS = 4        # 시간상 가장 가까운 이웃 분기 수
 OUTLIER_MIN_NEIGHBORS = 2    # 이웃이 이보다 적으면 판단하지 않는다(지어내지 않는다)
 OUTLIER_FLOOR_RATIO = 0.2    # 이웃 중앙값의 하한 = 그 종목·개념 분기값 전체 절댓값 중앙값 × 이 비율 — 이웃이 우연히 0 근처여도 정상 값을 빼지 않는다
+OUTLIER_ASSET_MULT = 1.0     # ② 한 분기 값이 그 종목 최대 총자산의 이 배수를 넘으면 불가능한 규모
 EXCLUDED = []                # 마지막 q_series 호출들이 걸러 낸 값 [(concept, end, val, median)] — evaluate가 사유로 옮겨 적는다
 Y_MIN, Y_MAX = 350, 380
 OK = NG = 0
@@ -82,9 +87,13 @@ def load_facts(rows):
     return D
 
 
-def drop_outliers(vals, concept):
-    """{end: val} → 이웃 분기 중앙값의 OUTLIER_RATIO배 이상인 값을 뺀 새 dict. 뺀 값은 EXCLUDED에 남긴다."""
+def drop_outliers(vals, concept, max_assets=None):
+    """{end: val} → 이웃 분기 중앙값의 OUTLIER_RATIO배 이상이고 max_assets의 OUTLIER_ASSET_MULT배를 넘는 값을 뺀 새 dict.
+
+    max_assets가 없으면(총자산 미수집) 아무것도 빼지 않는다. 뺀 값은 EXCLUDED에 남긴다."""
     keep = dict(vals)
+    if not max_assets:
+        return keep
     allm = sorted(abs(x) for x in vals.values())
     floor = OUTLIER_FLOOR_RATIO * (allm[len(allm) // 2] if len(allm) % 2 else (allm[len(allm) // 2 - 1] + allm[len(allm) // 2]) / 2) if allm else 0
     for en, v in vals.items():
@@ -95,20 +104,27 @@ def drop_outliers(vals, concept):
         mid = len(mags) // 2
         med = mags[mid] if len(mags) % 2 else (mags[mid - 1] + mags[mid]) / 2
         med = max(med, floor)
-        if med > 0 and abs(v) >= OUTLIER_RATIO * med:
+        if med > 0 and abs(v) >= OUTLIER_RATIO * med and abs(v) > OUTLIER_ASSET_MULT * max_assets:
             del keep[en]
             EXCLUDED.append((concept, en, v, med))
     return keep
 
 
-def q_series(d, concept, ytd=True):
+def max_assets(d):
+    """그 종목이 보고한 총자산(ASSETS) 절댓값의 최대. 없으면 None."""
+    return max((abs(v) for (c, _en), v in d['inst'].items() if c == 'ASSETS'), default=None)
+
+
+def q_series(d, concept, ytd=True, guard=True):
     """→ [(end, val, derived)] 최신순. 10-K의 Q4는 연간−3분기로 만든다.
 
     ★ 2026-10-09: 현금흐름표(OCF·CAPEX)는 10-Q에 3개월 단독 값이 없고 누계(YTD: 89·180·272일)만 있다. 연간−3분기로는 Q4가 안 만들어져
       1분기(=YTD 89일)만 남았다(GOOGL이 3월 분기만 보인 까닭). 그래서 3개월 값이 없는 분기는 「누계 − 같은 시작일의 직전 분기말 누계」로 채운다.
       원문에 있는 3개월 값·연간−3분기 값이 있으면 그것이 먼저다(이 규칙은 빈 분기만 채운다). 만든 값은 derived=True.
-      ytd=False면 이 차감을 끈다(결측 조사 tools/quarterly_gaps.py가 「고치기 전」을 재는 데 쓴다)."""
-    qs = drop_outliers({en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}, concept)
+      ytd=False면 이 차감을 끈다(결측 조사 tools/quarterly_gaps.py가 「고치기 전」을 재는 데 쓴다).
+      guard=False면 이상값 가드를 끈다(결측 조사는 값이 있는지를 세므로 걸러 내면 안 된다)."""
+    ma = max_assets(d) if guard else None
+    qs = drop_outliers({en: v for (c, st, en), v in d['dur'].items() if c == concept and Q_MIN <= days(st, en) <= Q_MAX}, concept, ma)
     ys = [(st, en, v) for (c, st, en), v in d['dur'].items() if c == concept and Y_MIN <= days(st, en) <= Y_MAX]
     out = {en: (v, False) for en, v in qs.items()}
     for st, en, v in ys:
@@ -125,7 +141,7 @@ def q_series(d, concept, ytd=True):
                 if c == concept and abs(days(p_st, st)) <= 5 and Q_MIN <= days(p_en, en) <= Q_MAX and p_en > p_st]
         if prev:
             out[en] = (v - min(prev, key=lambda x: abs(days(x[0], en) - 91))[1], True)
-    keep = drop_outliers({en: v for en, (v, _) in out.items()}, concept)     # 파생값(연간−3분기·누계 차감)에 번진 것도 거른다
+    keep = drop_outliers({en: v for en, (v, _) in out.items()}, concept, ma)     # 파생값(연간−3분기·누계 차감)에 번진 것도 거른다
     return sorted(((en, v, dv) for en, (v, dv) in out.items() if en in keep), reverse=True)
 
 

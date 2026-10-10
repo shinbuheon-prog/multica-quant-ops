@@ -112,8 +112,8 @@ def analyse(rows, tickers):
         latest = max((en for (c, en) in d['inst'] if c == 'ASSETS'), default='')
         for con in CONCEPTS:
             if con in FLOW:
-                before = {en: dv for en, _v, dv in kc.q_series(d, con, ytd=False)}      # 고치기 전 규칙(3개월 값 · 연간−3분기)
-                after = {en for en, _v, _dv in kc.q_series(d, con)}                     # + YTD 차감
+                before = {en: dv for en, _v, dv in kc.q_series(d, con, ytd=False, guard=False)}      # 고치기 전 규칙(3개월 값 · 연간−3분기)
+                after = {en for en, _v, _dv in kc.q_series(d, con, guard=False)}                     # + YTD 차감
             else:
                 before = after = {en: False for en, _v, _dv in kc.inst_series(d, con)}
                 after = set(after)
