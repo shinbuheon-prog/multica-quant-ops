@@ -320,9 +320,12 @@ def note_provider(note: str) -> str:
     return head[:24] or "출처 미상"
 
 
-def overlay_daily(prices: dict, rows: list[dict]) -> int:
+def overlay_daily(prices: dict, rows: list[dict], band: tuple[float, float] | None = None,
+                  suspect: dict[str, str] | None = None) -> int:
     """매일 회차 — daily_prices.csv(종목당 최신 하루)의 봉이 장기 이력 마지막 날보다 새로우면 끝에 얹는다(리뷰 #133 P1).
-    수정주가가 없는 행이라 마지막 이력 봉의 adj/close 비율로 맞춘다. stale=true인 행은 쓰지 않는다. 얹은 수를 돌려준다."""
+    수정주가가 없는 행이라 마지막 이력 봉의 adj/close 비율로 맞춘다. stale=true인 행은 쓰지 않는다. 얹은 수를 돌려준다.
+    새 종가 ÷ 마지막 이력 종가가 band(daily_jump_band) 밖이면 분할 · 병합 의심 — 얹지 않고 suspect[티커]에 사유를 적는다
+    (그 비율로 맞추면 가짜 급락이 된다 · 리뷰 #134). cards_for가 그 종목의 A3를 확인 불가로 둔다."""
     n = 0
     for r in rows:
         t, d, c = r.get("ticker", ""), r.get("date", ""), num(r.get("close"))
@@ -330,6 +333,10 @@ def overlay_daily(prices: dict, rows: list[dict]) -> int:
             continue
         s = prices.setdefault(t, [])
         if s and d <= s[-1][0]:
+            continue
+        if band and s and s[-1][1] and not band[0] <= c / s[-1][1] <= band[1]:
+            if suspect is not None:
+                suspect[t] = f"{s[-1][0]} {f1(s[-1][1])} → {d} {f1(c)}(×{c / s[-1][1]:.2f}) — 분할 · 병합 의심, 목요일 백필 뒤 다시"
             continue
         k = (s[-1][2] / s[-1][1]) if (s and s[-1][1] and s[-1][2]) else 1.0
         s.append((d, c, c * k))
@@ -452,7 +459,10 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
 
     # A3 — 가격 위치
     dmax, mmin = P["dd52_max"], P["ma200_min"]
-    if pv["why"]:
+    jump = ctx.get("daily_suspect", {}).get(t)
+    if jump:
+        a3, ev = UNK, jump
+    elif pv["why"]:
         a3, ev = UNK, pv["why"]
     else:
         a3 = k_and(cmp(pv["dd52"], "<=", dmax), cmp(pv["ma200"], ">=", mmin))
@@ -692,7 +702,9 @@ def run(root: Path, prices_only: bool = False) -> dict:
         raise InputError(f"{CANDIDATES_REL}가 없거나 비었다")
     ctx = load_context(root)
     if prices_only:          # 매일 회차는 장기 이력(목요일에만 늚)에 그날 시세를 얹어 잰다
-        ctx["daily_overlaid"] = overlay_daily(ctx["prices"], read_csv(root / DAILY_REL))
+        ctx["daily_suspect"] = {}
+        ctx["daily_overlaid"] = overlay_daily(ctx["prices"], read_csv(root / DAILY_REL),
+                                              tuple(ctx["defaults"]["daily_jump_band"]), ctx["daily_suspect"])
     asof = run_asof(ctx["prices"])
     prev_rows = read_csv(root / CARDS_REL)
     cards = build_cards(candidates, ctx, asof, prev_rows)

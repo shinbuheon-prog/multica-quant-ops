@@ -494,6 +494,23 @@ def test_prices_only_overlays_daily_prices(tmp_path):
     assert cc.run(root)["asof"] == ASOF
 
 
+def test_prices_only_does_not_overlay_split_like_jump(tmp_path):
+    """목요일 갱신 뒤 분할이 있으면 수정주가 없는 매일 시세는 가짜 급락이 된다 — 얹지 않고 A3 확인 불가(리뷰 #134)."""
+    root = make_root(tmp_path)
+    cc.run(root)
+    nxt = (ASOF + timedelta(days=1)).isoformat()
+    write_csv(root / cc.DAILY_REL, [
+        {"ticker": "DIP", "date": nxt, "close": "35", "stale": "false"},       # 70 → 35 (×0.5, 2:1 분할 모양)
+        {"ticker": "UP", "date": nxt, "close": "170", "stale": "false"},       # 179.5 → 170 (×0.95, 정상)
+    ], ["ticker", "date", "close", "stale"])
+    res = cc.run(root, prices_only=True)
+    C = cards_of(root)
+    assert res["ctx"]["daily_overlaid"] == 1 and set(res["ctx"]["daily_suspect"]) == {"DIP"}
+    assert C[("DIP", "A3")]["상태"] == cc.UNK and "분할 · 병합 의심" in C[("DIP", "A3")]["근거값"]
+    assert "현재가 70" in C[("DIP", "A2")]["근거값"]                           # 의심 봉은 현재가로도 쓰지 않는다
+    assert "현재가 170" in C[("UP", "A2")]["근거값"]
+
+
 # ── 컨센서스 원천(2026-10-10): 없음 · 대장 메모 · CSV 우선 ──────────────────────
 def test_no_consensus_source_is_not_applicable(tmp_path):
     root = make_root(tmp_path, consensus=[], watch=[])
