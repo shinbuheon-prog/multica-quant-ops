@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""웹 대시보드 렌더러 — 레포 산출물(Actions가 커밋한 CSV·JSON)을 정적 HTML 4탭으로 굽는다.
+"""웹 대시보드 렌더러 — 레포 산출물(Actions가 커밋한 CSV·JSON)을 정적 HTML 5탭(오늘 · 개요 · 큐 · 종목 표 · 운영)으로 굽는다.
 
 ## 왜 필요한가 (2026-09-30, W1-1)
 
@@ -36,7 +36,7 @@
 
 ## 산출물 (`web/dist/`, 커밋하지 않음)
 
-    index.html        4탭(개요 · 우선순위 큐 · 종목 표 · 운영 캘린더). 표는 여기서 미리 그린다 —
+    index.html        5탭(오늘 · 개요 · 우선순위 큐 · 종목 표 · 운영 캘린더 — 「오늘」은 2026-10-10 조건 카드). 표는 여기서 미리 그린다 —
                       JS는 탭 전환 · 정렬 · 필터만 하고 외부 CDN이 없어 파일로 열어도 보인다
     data/*.json       탭별 입력 스냅샷(키 정렬)
     build.json        input_sha(입력 **내용만**으로 계산 — 같은 입력이면 같은 값) · 입력별 sha256 ·
@@ -76,7 +76,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 TEMPLATES = REPO / "web" / "templates"
 STALE_DAYS = 10
-TABS = [("overview", "개요"), ("queue", "우선순위 큐"), ("stocks", "종목 표"), ("ops", "운영 캘린더")]
+# 「오늘」(2026-10-10 사용자 지시) — 첫 탭. 조건 카드 상태만 보인다(로드맵 「탭 추가 금지」의 예외는 사람이 정했다)
+TABS = [("today", "오늘"), ("overview", "개요"), ("queue", "우선순위 큐"), ("stocks", "종목 표"), ("ops", "운영 캘린더")]
 
 KILL_DATE_NOTE = "(run_summary 기준 · 돌았는지의 날짜이며 기준선 통과 아님)"
 
@@ -485,6 +486,10 @@ def _asof_iso(inp: Input | None) -> str | None:
     return inp.asof.isoformat() if inp is not None and inp.asof else None
 
 
+def _asof_iso_d(d: date | None) -> str | None:
+    return d.isoformat() if d else None
+
+
 def _float(v) -> float | None:
     try:
         x = float(str(v).strip())
@@ -826,9 +831,17 @@ def kind_chip(kind: str) -> str:
     return f'<span class="chip k-{cls}">{esc(kind)}</span>'
 
 
-def freshness_band(got: dict[str, Input], warnings: list[str], today: date) -> str:
+def freshness_band(got: dict[str, Input], warnings: list[str], today: date, keys=None, extra=()) -> str:
+    """입력별 기준일 · 낡음 배지. keys로 INPUTS 일부만, extra=[(key, 이름, 경로, 기준일)]로 계약 밖 입력을 더한다(「오늘」 탭)."""
     items = []
-    for key in INPUTS:
+    for key, label, path, asof in extra:
+        stale = asof is None or is_stale(asof, today)
+        items.append(
+            f'<li class="fresh{" is-stale" if stale else ""}" data-input="{esc(key)}">'
+            f'<b>{esc(label)}</b> <code>{esc(path)}</code> '
+            f'<span>{esc(asof or "불명")}</span> · <span class="muted">{age_text(asof, today)}</span>'
+            + ('<span class="badge stale">낡음</span>' if stale else "") + "</li>")
+    for key in (keys if keys is not None else INPUTS):
         inp = got[key]
         stale = is_stale(inp.asof, today)
         badge = '<span class="badge stale">낡음</span>' if stale else ""
@@ -1363,6 +1376,185 @@ def render_ops(got, m, today, inbox: list[dict] | None = None) -> str:
     )
 
 
+# ── 「오늘」 탭 (2026-10-10) — 종목별 조건 카드의 상태만 보인다 ──────────────────
+# 입력은 tools/condition_cards.py 산출 두 개와 컨센서스 스냅샷(신선도 띠 · 낡음 판정). 전부 선택 입력이다 —
+# 없으면 그 블록이 「입력 없음」이고 빌드는 성공한다. 집계(충족 n/m · 확인 불가 · 구간 · 점검)는 condition_cards의
+# summarize · entry_text를 그대로 부른다 — 화면과 알림이 같은 숫자를 보게(두 벌 금지).
+# 문구는 상태 어휘만 쓴다. 패널 글자 전체를 notify_signals 금칙어(상태 구절만 지움)로 검사해 걸리면 빌드 실패.
+TODAY_FILES = {"cards": "ops/quant/condition_cards.csv", "signals": "ops/quant/today_signals.csv",
+               "consensus": "ops/quant/analyst_consensus.csv"}
+TODAY_NOTE = "조건은 세션 제안 기본값 — condition_overrides로 바꿀 수 있음"
+TODAY_ENTRY = [("A1", "A1 밸류(이력)"), ("A2", "A2 밸류(컨센서스)"), ("A3", "A3 가격 위치"), ("A4", "A4 건전성"), ("A5", "A5 논지(킬)")]
+TODAY_MARK = {"충족": ("●", "met"), "미충족": ("○", "not"), "확인 불가": ("?", "unk"), "해당 없음": ("–", "na")}
+TODAY_CHANGE_CLS = {"새로 충족": "met", "해제": "off", "이익실현 구간 도달": "zone", "이익실현 구간 이탈": "off",
+                    "점검 사유 발생": "check"}
+# 블록마다 기대는 입력 — 하나라도 STALE_DAYS 넘게 낡으면 그 블록 제목에 「입력 낡음」
+TODAY_DEPENDS = {"signals": ("cards",), "entry": ("cards", "candidates", "consensus", "kill_status"),
+                 "profit": ("cards", "candidates", "consensus"), "check": ("cards", "kill_status")}
+
+
+def _cc():
+    spec = importlib.util.spec_from_file_location("condition_cards", REPO / "tools" / "condition_cards.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("condition_cards", mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_today(root: Path) -> dict:
+    """→ {cards: [행] | None, signals: [행] | None, consensus_asof: date | None, cards_asof: date | None}.
+    today_signals는 머리글만 있어도 정상(바뀐 것 0행)이다."""
+    cards = _soft_csv(root / TODAY_FILES["cards"])
+    signals = _soft_csv(root / TODAY_FILES["signals"])
+    cons = _soft_csv(root / TODAY_FILES["consensus"])
+    cdates = [d for d in (parse_date(r.get("collected_on")) for r in cons or []) if d]
+    adates = [d for d in (parse_date(r.get("asof")) for r in cards or []) if d]
+    return {"cards": cards or None, "signals": signals, "consensus_asof": max(cdates) if cdates else None,
+            "cards_asof": max(adates) if adates else None}
+
+
+def today_asofs(got: dict[str, Input], td: dict) -> dict[str, date | None]:
+    return {"cards": td["cards_asof"], "candidates": got["candidates"].asof, "consensus": td["consensus_asof"],
+            "kill_status": got["kill_status"].asof}
+
+
+def today_measures(td: dict, inbox_m: dict[str, int]) -> dict[str, int]:
+    if td["cards"] is None:
+        return {}
+    S = _cc().summarize(td["cards"])
+    m = {"today.signals": len(td["signals"] or []),
+         "today.sec.n": sum(1 for s in S.values() if s["kind"] == "SEC"),
+         "today.po.n": sum(1 for s in S.values() if s["kind"] != "SEC"),
+         "today.zone": sum(1 for s in S.values() if s["zone"]),
+         "today.check": sum(1 for s in S.values() if s["checks"]),
+         "today.unk.sec": sum(1 for s in S.values() if s["kind"] == "SEC" and s["unk"]),
+         "today.unk.po": sum(1 for s in S.values() if s["kind"] != "SEC" and s["unk"])}
+    if "inbox.pending" in inbox_m:
+        m["today.inbox.pending"] = inbox_m["inbox.pending"]
+    return m
+
+
+def _stale_badge(block: str, asofs: dict[str, date | None], today: date) -> str:
+    old = [k for k in TODAY_DEPENDS[block] if asofs.get(k) is None or is_stale(asofs[k], today)]
+    if not old:
+        return ""
+    return f' <span class="badge stale" title="{esc(" · ".join(old))}">입력 낡음</span>'
+
+
+def _tsrc(path: str, asof: date | None, today: date, tail: str = "") -> str:
+    when = f" · 기준일 {esc(asof)} · {age_text(asof, today)}" if asof else " · 기준일 불명"
+    return f'<div class="t-src"><code>{esc(path)}</code>{when}{tail}</div>'
+
+
+def entry_table(cards: list[dict], kind: str) -> str:
+    cc = _cc()
+    S = cc.summarize(cards)
+    by = {(r["티커"], r["조건ID"]): r for r in cards}
+    ts = sorted((t for t, s in S.items() if (s["kind"] == "SEC") == (kind == "SEC")),
+                key=lambda t: (-S[t]["met"], S[t]["unk"], t))
+    head = "".join(f"<th>{esc(h)}</th>" for h in ["티커", "종목명", "충족", "확인 불가"] + [lbl for _, lbl in TODAY_ENTRY])
+    body = []
+    for t in ts:
+        s = S[t]
+        cells = []
+        for cid, _ in TODAY_ENTRY:
+            r = by.get((t, cid)) or {}
+            mark, cls = TODAY_MARK.get(r.get("상태", ""), ("—", "na"))
+            cells.append(f'<td class="st st-{cls}" data-v="{esc(r.get("상태", ""))}" '
+                         f'title="{esc(r.get("상태", ""))} · {esc(r.get("근거값", ""))} · 기준 {esc(r.get("기준", ""))}">{mark}</td>')
+        body.append(f'<tr data-t="{esc(t)}"><td>{esc(t)}</td><td>{esc(s["name"])}</td>'
+                    f'<td data-v="{s["met"]}"><b>{s["met"]}/{s["m"]}</b></td><td>{s["unk"]}</td>{"".join(cells)}</tr>')
+    return (f'<div class="scroll"><table class="sortable"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>')
+
+
+def render_today(got: dict[str, Input], td: dict, m: dict[str, int], today: date) -> str:
+    asofs = today_asofs(got, td)
+    cpath = TODAY_FILES["cards"]
+    band_extra = [("cards", "조건 카드", cpath, td["cards_asof"]),
+                  ("consensus", "컨센서스", TODAY_FILES["consensus"], td["consensus_asof"])]
+    band = freshness_band(got, [], today, keys=("candidates", "kill_status"), extra=band_extra)
+    title = (f'<h2>오늘 — 조건 상태 <span class="muted" style="font-weight:400">기준일 {esc(td["cards_asof"] or "불명")}</span></h2>')
+    if td["cards"] is None:
+        return (title + band + f'<div class="blk"><h3>조건 카드 — <span class="f-miss">입력 없음</span></h3>'
+                f'<div class="t-src"><code>{esc(cpath)}</code> 없음 — tools/condition_cards.py가 아직 안 돌았다'
+                ' (run-pipeline 「레포에 커밋」 단계)</div></div>')
+    cc = _cc()
+    cards = td["cards"]
+    S = cc.summarize(cards)
+    srcs = {r.get("기준출처", "") for r in cards} - {""}
+    note = TODAY_NOTE
+    if "사람 확정" in srcs:
+        note = "기본값은 사람 확정(condition_defaults.json) — 종목별로는 condition_overrides로 바꿀 수 있음"
+    n_over = len({r["티커"] for r in cards if r.get("기준출처") == "사람 덮어쓰기"})
+    note += (f" · 사람 덮어쓰기 {n_over}종목" if n_over else "") + " · 상태만 보인다(지시 아님) · 확인 불가는 충족으로 세지 않는다"
+
+    # ② 오늘 바뀐 신호 — 상단 고정
+    sig = td["signals"] or []
+    prev = next((r.get("직전asof") for r in sig if r.get("직전asof")), "")
+    if sig:
+        rows = "".join(
+            f'<tr><td>{esc(r["티커"])}</td><td>{esc(r.get("종목명", ""))}</td>'
+            f'<td><span class="sg sg-{TODAY_CHANGE_CLS.get(r.get("변화", ""), "off")}">{esc(r.get("변화", ""))}</span></td>'
+            f'<td>{esc(r.get("조건ID", ""))} {esc(r.get("조건", ""))}</td>'
+            f'<td>{esc(r.get("직전상태") or "없음")} → {esc(r.get("상태", ""))}</td>'
+            f'<td title="{esc(r.get("근거값", ""))}">{esc(r.get("요약", ""))}</td></tr>' for r in sig)
+        sig_body = ('<div class="scroll"><table><thead><tr><th>티커</th><th>종목명</th><th>변화</th><th>조건</th>'
+                    f'<th>직전 → 지금</th><th>요약</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    else:
+        sig_body = '<p class="d-none muted">직전 회차 대비 바뀐 것 없음 — 직전 카드가 없던 첫 회차(기준선)도 0행이다</p>'
+    blk_sig = (f'<div class="blk pinned" id="today-signals"><h3>오늘 바뀐 신호 '
+               f'<b data-measure="today.signals">{m["today.signals"]}</b>{_stale_badge("signals", asofs, today)}</h3>'
+               + _tsrc(TODAY_FILES["signals"], td["cards_asof"], today, f" · 직전 {esc(prev)}" if prev else "") + sig_body + "</div>")
+
+    # ③ 진입 조건표 — SEC · 가격전용 두 표
+    legend = " · 정렬: 충족 수 → 확인 불가 적은 순 · ● 충족 ○ 미충족 ? 확인 불가 – 해당 없음"
+    st_e = _stale_badge("entry", asofs, today)
+    blk_sec = (f'<div class="blk"><h3>진입 조건 — SEC <b data-measure="today.sec.n">{m["today.sec.n"]}</b>종목{st_e}</h3>'
+               + _tsrc(cpath, td["cards_asof"], today, legend + f' · 확인 불가가 있는 종목 <b data-measure="today.unk.sec">{m["today.unk.sec"]}</b>')
+               + entry_table(cards, "SEC") + "</div>")
+    blk_po = (f'<div class="blk"><h3>진입 조건 — 가격전용 <b data-measure="today.po.n">{m["today.po.n"]}</b>종목{st_e}</h3>'
+              + _tsrc(cpath, td["cards_asof"], today, " · 재무 조건(A1 · A4)은 해당 없음 · 분모에서 뺀다"
+                      + f' · 확인 불가가 있는 종목 <b data-measure="today.unk.po">{m["today.unk.po"]}</b>')
+              + entry_table(cards, "가격전용") + "</div>")
+
+    # ④ 이익실현 구간 · ⑤ 논지 점검
+    def lines(group: str, pick) -> str:
+        out = []
+        for t in sorted(t for t, s in S.items() if pick(s)):
+            hits = [r for r in cards if r["티커"] == t and r["묶음"] == group and r["상태"] == "충족"]
+            out.append(f'<li><b>{esc(t)}</b> {esc(S[t]["name"])} — '
+                       + " · ".join(f'{esc(r["조건ID"])} {esc(r["근거값"])}' for r in hits) + "</li>")
+        return f'<ul class="plain">{"".join(out)}</ul>' if out else '<p class="d-none muted">없음</p>'
+
+    blk_profit = (f'<div class="blk"><h3>이익실현 구간 도달 <b data-measure="today.zone">{m["today.zone"]}</b>'
+                  f'{_stale_badge("profit", asofs, today)}</h3>'
+                  + _tsrc(cpath, td["cards_asof"], today, " · B1~B3 중 하나라도 충족 · 구간 표시만")
+                  + lines("이익실현 구간", lambda s: s["zone"]) + "</div>")
+    pend = (f'<b data-measure="today.inbox.pending">{m["today.inbox.pending"]}</b>' if "today.inbox.pending" in m
+            else '<b class="f-na">—</b>')
+    blk_check = (f'<div class="blk"><h3>논지 점검 필요 <b data-measure="today.check">{m["today.check"]}</b> · 결정함 대기 {pend}'
+                 f'{_stale_badge("check", asofs, today)}</h3>'
+                 + _tsrc(cpath, td["cards_asof"], today, f" · C1~C5 · 결정함 <code>{esc(INBOX_PATH)}</code>({COPY_NOTE})")
+                 + lines("논지 점검", lambda s: s["checks"]) + "</div>")
+    return (title + f'<p class="t-note" data-note="today.defaults">{esc(note)}</p>' + band + blk_sig + blk_sec + blk_po
+            + f'<div class="two">{blk_profit}{blk_check}</div>')
+
+
+def today_forbidden(panel_html: str) -> list[str]:
+    """패널 글자와 title 속성(마우스를 올리면 보이는 근거값)에 금칙어가 있는가 — 상태 구절은 지우고 본다."""
+    titles = " ".join(re.findall(r'title="([^"]*)"', panel_html))
+    text = html.unescape(re.sub(r"<[^>]+>", " ", panel_html) + " " + titles)
+    try:
+        _cc().check_forbidden(text)
+    except Exception as e:  # ForbiddenWordError — 모듈마다 다른 클래스라 이름으로 본다
+        if type(e).__name__ != "ForbiddenWordError":
+            raise
+        return [str(e).split("\n", 1)[0]]
+    return []
+
+
 # ── 빌드 ────────────────────────────────────────────────────────────────────
 def input_sha(root: Path, got: dict[str, Input]) -> str:
     """입력 **내용만**으로 만든 해시. 빌드 시각 · 커밋 SHA는 섞지 않는다 — 같은 입력이면 같은 값(§17 ⑦)."""
@@ -1371,7 +1563,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
         p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
         for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
-    for rel in GATE_FILES + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
+    for rel in GATE_FILES + list(TODAY_FILES.values()) + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1427,6 +1619,8 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     det = load_details(root)
     inbox = load_inbox(root)
     m.update(inbox_measures(inbox))
+    td = load_today(root)
+    m.update(today_measures(td, m))
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1467,6 +1661,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
 
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
+        "today": render_today(got, td, m, today),
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
@@ -1504,10 +1699,14 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                      "decision_inbox": None if inbox is None else {
                          "path": INBOX_PATH, "counts": inbox_measures(inbox), "recent": inbox_recent(inbox)}},
         "detail.json": {"present": det["present"], "counts": detail_counts_by},
+        "today.json": None if td["cards"] is None else {
+            "asof": _asof_iso_d(td["cards_asof"]), "consensus_asof": _asof_iso_d(td["consensus_asof"]),
+            "summary": {t: {k: v for k, v in sm.items()} for t, sm in sorted(_cc().summarize(td["cards"]).items())},
+            "signals": td["signals"] or []},
     }
     outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}
     outputs.update({f"data/{k}": dumps(v) for k, v in snapshots.items()})
-    problems = forbidden_findings(outputs)
+    problems = forbidden_findings(outputs) + today_forbidden(panels["today"])
     if problems:
         raise BuildError("산출물에 올리면 안 되는 것이 있다: " + " · ".join(problems))
 
