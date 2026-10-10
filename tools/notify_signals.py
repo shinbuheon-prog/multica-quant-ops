@@ -71,6 +71,10 @@ FORBIDDEN = (
     "손절", "익절", "비중", "보유", "평단", "수량", "주문", "buy", "sell",
 )
 
+# 조건 카드(tools/condition_cards.py)의 상태 어휘 — 금칙어 「진입」 · 「도달」을 품지만 지시가 아니라 상태를 말하는 고정 구절.
+# 검사 전에 이 구절만 지운다. 구절 밖의 「진입」 · 「도달」은 그대로 걸린다(tests/test_condition_cards.py가 검사).
+STATE_PHRASES = ("진입 조건", "이익실현 구간 도달", "이익실현 구간 이탈")
+
 _CROSS = re.compile(r"(50|200)일선 (상향|하향)돌파")
 _JUMP = re.compile(r"급변 ([+-]\d+(?:\.\d+)?)%")
 
@@ -169,8 +173,11 @@ def save_state(root: Path, keys: list[str], today: date) -> None:
 
 
 # ── 문구 ─────────────────────────────────────────────────────────────────────
-def check_forbidden(text: str) -> None:
+def check_forbidden(text: str, allowed: tuple[str, ...] = ()) -> None:
+    """금칙어가 있으면 ForbiddenWordError. allowed(보통 STATE_PHRASES)에 든 고정 구절은 지운 뒤에 본다."""
     low = text.lower()
+    for phrase in allowed:
+        low = low.replace(phrase.lower(), " ")
     hits = [w for w in FORBIDDEN if w in low]
     if hits:
         raise ForbiddenWordError(f"금칙어 {hits}가 문구에 있다 — 보내지 않는다. 전문:\n{text}")
