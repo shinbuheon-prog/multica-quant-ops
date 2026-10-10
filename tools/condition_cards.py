@@ -43,7 +43,8 @@
 
 ## 매일 가벼운 회차 (--prices-only · 2026-10-10)
 
-  refresh-daily-prices가 성공하면 condition-cards-daily.yml이 이 모드로 돈다. 가격 계열(A2 · A3 · B1 · B3)과 날짜 계열
+  refresh-daily-prices가 성공하면 condition-cards-daily.yml이 이 모드로 돈다. 장기 이력(목요일에만 늚)에 ops/prices/daily_prices.csv의
+  더 새로운 봉을 얹어(overlay_daily) 가격 계열(A2 · A3 · B1 · B3)과 날짜 계열
   (C3 · C4 · C5 · C6)만 새로 재고, 재무 계열(FIN_IDS — A1 밸류 백분위 · A4 건전성 · A5 킬 · B2 · C1 · C2)은 직전 카드
   값을 그대로 옮긴다(목요일 파이프라인 값). 직전 카드가 없으면 전체를 잰다.
   신호는 ops/quant/condition_signal_log.csv에도 쌓는다(열쇠 asof · 티커 · 조건ID · 변화로 중복 없이, notify_signals.RETAIN_DAYS만큼).
@@ -87,6 +88,7 @@ DEFAULTS_PROPOSED_RE = re.compile(r"^condition_defaults\.제안_(\d{8})\.json$")
 CARDS_REL = "ops/quant/condition_cards.csv"
 SIGNALS_REL = "ops/quant/today_signals.csv"
 SIGNAL_LOG_REL = "ops/quant/condition_signal_log.csv"
+DAILY_REL = "ops/prices/daily_prices.csv"
 KILL_PROPOSALS_GLOB = "kill_rules.*제안*.json"
 
 MET, NOT, UNK, NA = "충족", "미충족", "확인 불가", "해당 없음"
@@ -117,6 +119,9 @@ CONDITIONS = {
 }
 # 매일 회차(--prices-only)에서 직전 카드 값을 그대로 옮기는 재무 계열 — 목요일 파이프라인만 바꾼다
 FIN_IDS = ("A1", "A4", "A5", "B2", "C1", "C2")
+# 관심종목 대장 target_price_note가 「컨센서스 평균」을 말하는가 — 「평균」과 목표가 · 컨센서스류 낱말이 함께 있어야 한다.
+# 「컨센서스라기보다 단일 기관」처럼 평균이 아닌 메모(022100)는 걸리지 않는다.
+CONSENSUS_NOTE_RE = re.compile(r"평균\s*목표(?:주가|가)|(?:컨센서스|애널리스트|증권사|Target Est)[^.]*평균|평균[^.]*(?:컨센서스|애널리스트|증권사)")
 GRADE_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3, "E": 4, "F": 5}
 KILL_UNJUDGED = ("미구조화", "정성", "판정불가")
 
@@ -190,7 +195,9 @@ def read_csv(path: Path) -> list[dict]:
             continue
     else:
         raise InputError(f"{path.name}: UTF-8도 CP949도 아니다")
-    return [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO(text, newline=""))]
+    # 머리글보다 칸이 많은 행(따옴표 없는 쉼표)의 넘친 칸은 DictReader가 None 열쇠에 목록으로 담는다 — 버린다
+    return [{k.strip(): (v or "").strip() for k, v in r.items() if isinstance(k, str) and not isinstance(v, list)}
+            for r in csv.DictReader(io.StringIO(text, newline=""))]
 
 
 def load_prices(path: Path) -> dict[str, list[tuple[str, float | None, float | None]]]:
@@ -307,6 +314,29 @@ def load_context(root: Path) -> dict:
 
 
 # ── 값 ────────────────────────────────────────────────────────────────────────
+def note_provider(note: str) -> str:
+    """메모 맨 앞의 출처 이름만(한경 · investing.com · TradingView …). 메모 원문은 금칙어(투자의견 · 목표주가)를 품어 싣지 않는다."""
+    head = re.split(r"[\s,(（]", note.strip(), maxsplit=1)[0] if note.strip() else ""
+    return head[:24] or "출처 미상"
+
+
+def overlay_daily(prices: dict, rows: list[dict]) -> int:
+    """매일 회차 — daily_prices.csv(종목당 최신 하루)의 봉이 장기 이력 마지막 날보다 새로우면 끝에 얹는다(리뷰 #133 P1).
+    수정주가가 없는 행이라 마지막 이력 봉의 adj/close 비율로 맞춘다. stale=true인 행은 쓰지 않는다. 얹은 수를 돌려준다."""
+    n = 0
+    for r in rows:
+        t, d, c = r.get("ticker", ""), r.get("date", ""), num(r.get("close"))
+        if not (t and iso(d) and c) or r.get("stale", "").lower() == "true":
+            continue
+        s = prices.setdefault(t, [])
+        if s and d <= s[-1][0]:
+            continue
+        k = (s[-1][2] / s[-1][1]) if (s and s[-1][1] and s[-1][2]) else 1.0
+        s.append((d, c, c * k))
+        n += 1
+    return n
+
+
 def price_view(series: list, P: dict, asof: date) -> dict:
     """현재가(close) · 52주 낙폭 · 200일선(adj_close). 봉이 모자라거나 낡으면 None + 사유."""
     if not series:
@@ -374,13 +404,22 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
     else:
         add("A1", NA, "재무 팩트 없음(가격전용)", f"P/E 또는 P/S 백분위 ≤ {vm:g}", ["val_pct_max"], "")
 
-    # A2 · B1 — 컨센서스
+    # A2 · B1 — 컨센서스. 원천 순서(2026-10-10): ① analyst_consensus.csv ② 관심종목 대장 target_price(메모가 컨센서스 평균일 때만)
+    #   ③ 둘 다 없으면 해당 없음(컨센서스 원천 없음 — 분모에서 뺀다). 대장 target_price가 있는데 메모가 컨센서스가 아니면 확인 불가.
     cs = ctx["consensus"].get(t)
+    w = ctx["watch"].get(t) or {}
     lo = hi = mean = None
-    cs_why, cs_date = "", None
-    if not cs:
-        cs_why = "컨센서스 없음"
-    else:
+    cs_why, cs_date, cs_src, no_source, mean_only = "", None, "컨센서스", False, False
+    if not cs and num(w.get("target_price")) is not None:
+        if CONSENSUS_NOTE_RE.search(w.get("target_price_note", "")):
+            cs = {"consensus_mean": w["target_price"], "collected_on": w.get("target_price_date", "")}
+            cs_src, mean_only = f"대장 target_price(메모: {note_provider(w.get('target_price_note', ''))} 평균)", True
+        else:
+            cs_why = "대장 target_price가 컨센서스 평균으로 적혀 있지 않음(메모 확인)"
+    if not cs and not cs_why:
+        no_source = True
+        cs_why = "컨센서스 원천 없음"
+    elif cs:
         cs_date = iso(cs.get("collected_on"))
         lo, mean, hi = num(cs.get("consensus_low")), num(cs.get("consensus_mean")), num(cs.get("consensus_high"))
         lo_s, hi_s = P["cons_ratio_sanity"]
@@ -392,13 +431,19 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
             lo = mean = hi = None
     last = pv["last"]
     r = P["cons_mean_ratio"]
-    if last is None or cs_why:
+    if no_source:
+        a2 = NA
+    elif last is None or cs_why:
         a2 = UNK
+    elif mean_only:          # 대장 target_price는 평균 하나뿐 — 최저 조건은 원천에 없는 것이지 빈칸이 아니다
+        a2 = cmp(last, "<=", mean * r)
     else:
         a2 = k_or(cmp(last, "<=", lo) if lo is not None else UNK,
                   cmp(last, "<=", mean * r) if mean is not None else UNK)
     if cs_why:
         ev = f"현재가 {f1(last)} — {cs_why}"
+    elif mean_only:
+        ev = f"현재가 {f1(last)} · {cs_src} {f1(mean)}×{r:g}={f1(mean * r)}"
     else:
         ev = f"현재가 {f1(last)} · 컨센서스 최저 {f1(lo)} · 평균 {f1(mean)}×{r:g}={f1(mean * r if mean else None)}"
     if last is None:
@@ -468,7 +513,11 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
     add("C6", c6, ev6, f"정성 규칙 확인 예정일까지 {days:g}일 이내 — 사람이 원문을 본다", ["kill_due_days"], asof)
 
     # B1 · B2 · B3 — 이익실현 구간
-    if last is None or cs_why:
+    if no_source:
+        b1, ev = NA, cs_why
+    elif mean_only and not cs_why:
+        b1, ev = NA, f"컨센서스 최고 없음 — {cs_src}는 평균 하나뿐"
+    elif last is None or cs_why:
         b1, ev = UNK, (cs_why or pv["why"] or "현재가 없음")
     elif hi is None:
         b1, ev = UNK, "컨센서스 최고 없음"
@@ -642,6 +691,8 @@ def run(root: Path, prices_only: bool = False) -> dict:
     if not candidates:
         raise InputError(f"{CANDIDATES_REL}가 없거나 비었다")
     ctx = load_context(root)
+    if prices_only:          # 매일 회차는 장기 이력(목요일에만 늚)에 그날 시세를 얹어 잰다
+        ctx["daily_overlaid"] = overlay_daily(ctx["prices"], read_csv(root / DAILY_REL))
     asof = run_asof(ctx["prices"])
     prev_rows = read_csv(root / CARDS_REL)
     cards = build_cards(candidates, ctx, asof, prev_rows)
