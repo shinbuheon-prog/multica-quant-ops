@@ -1,34 +1,23 @@
 단위,이름,가상비중,종목수,상태,종목
-UCITS,5% 초과 종목 합(5/10/40),0.00,0,정상,
-바구니,B1 테크·소프트웨어·반도체,45.45,10,집중 주의,AAPL ALAB AMZN AVGO FORM GOOGL MSFT ON PLTR RMBS
-바구니,B3 금융·인프라,31.82,7,정상,ANET GLW HOOD JPM MUFG SPCX VRT
-바구니,B4 전력·에너지,13.64,3,정상,BKR BWXT OII
-바구니,B5 헬스케어·바이오·정밀계측,9.09,2,정상,JNJ NTRA
-섹터,semi,22.73,5,정상,ALAB AVGO FORM ON RMBS
-섹터,soft,22.73,5,정상,AAPL AMZN GOOGL MSFT PLTR
-섹터,infra,18.18,4,정상,ANET GLW SPCX VRT
-섹터,fin,13.64,3,정상,HOOD JPM MUFG
-섹터,power,13.64,3,정상,BKR BWXT OII
-섹터,heal,9.09,2,정상,JNJ NTRA
-종목,AAPL,4.55,1,정상,AAPL
-종목,ALAB,4.55,1,정상,ALAB
-종목,AMZN,4.55,1,정상,AMZN
-종목,ANET,4.55,1,정상,ANET
-종목,AVGO,4.55,1,정상,AVGO
-종목,BKR,4.55,1,정상,BKR
-종목,BWXT,4.55,1,정상,BWXT
-종목,FORM,4.55,1,정상,FORM
-종목,GLW,4.55,1,정상,GLW
-종목,GOOGL,4.55,1,정상,GOOGL
-종목,HOOD,4.55,1,정상,HOOD
-종목,JNJ,4.55,1,정상,JNJ
-종목,JPM,4.55,1,정상,JPM
-종목,MSFT,4.55,1,정상,MSFT
-종목,MUFG,4.55,1,정상,MUFG
-종목,NTRA,4.55,1,정상,NTRA
-종목,OII,4.55,1,정상,OII
-종목,ON,4.55,1,정상,ON
-종목,PLTR,4.55,1,정상,PLTR
-종목,RMBS,4.55,1,정상,RMBS
-종목,SPCX,4.55,1,정상,SPCX
-종목,VRT,4.55,1,정상,VRT
+UCITS,5% 초과 종목 합(5/10/40),100.00,12,참고: 초과,AAPL AMZN ANET BKR HOOD JNJ JPM MSFT MUFG NTRA OII PLTR
+바구니,B1 테크·소프트웨어·반도체,33.33,4,정상,AAPL AMZN MSFT PLTR
+바구니,B3 금융·인프라,33.33,4,정상,ANET HOOD JPM MUFG
+바구니,B4 전력·에너지,16.67,2,정상,BKR OII
+바구니,B5 헬스케어·바이오·정밀계측,16.67,2,정상,JNJ NTRA
+섹터,soft,33.33,4,정상,AAPL AMZN MSFT PLTR
+섹터,fin,25.00,3,정상,HOOD JPM MUFG
+섹터,heal,16.67,2,정상,JNJ NTRA
+섹터,power,16.67,2,정상,BKR OII
+섹터,infra,8.33,1,정상,ANET
+종목,AAPL,8.33,1,5% 초과,AAPL
+종목,AMZN,8.33,1,5% 초과,AMZN
+종목,ANET,8.33,1,5% 초과,ANET
+종목,BKR,8.33,1,5% 초과,BKR
+종목,HOOD,8.33,1,5% 초과,HOOD
+종목,JNJ,8.33,1,5% 초과,JNJ
+종목,JPM,8.33,1,5% 초과,JPM
+종목,MSFT,8.33,1,5% 초과,MSFT
+종목,MUFG,8.33,1,5% 초과,MUFG
+종목,NTRA,8.33,1,5% 초과,NTRA
+종목,OII,8.33,1,5% 초과,OII
+종목,PLTR,8.33,1,5% 초과,PLTR

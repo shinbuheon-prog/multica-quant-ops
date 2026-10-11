@@ -3,12 +3,15 @@
 ★ 왜
   실제 보유 비중은 레포에 없고 올리지도 않는다. 그래서 「코어 종목을 똑같이 담았다면」이라는 **가상 비중**으로
   어디에 쏠려 있는지만 본다(대표 결정 2026-10-12: 가상 비중 = 코어 동일가중).
-  종목 단위 UCITS 5/10/40(Directive 2009/65/EC Art. 52)은 코어 22종목 동일가중이면 종목당 4.55%라 구조상 경고가
-  뜨지 않는다 — 표에는 두되, 경고는 **바구니 · 섹터 단위**로 낸다: 한 바구니 또는 섹터가 가상 비중 40% 초과면 「집중 주의」.
+  종목 단위 UCITS 5/10/40(Directive 2009/65/EC Art. 52)은 동일가중이면 종목 수만으로 답이 정해진다(20종목 미만이면
+  전 종목이 5% 초과라 늘 초과, 20종목 이상이면 늘 정상) — 정보가 없으므로 표에 「참고」로만 두고, 경고는
+  **바구니 · 섹터 단위**로 낸다: 한 바구니 또는 섹터가 가상 비중 40% 초과면 「집중 주의」.
   새 점수가 아니다 — 명단과 매핑을 세어 옮긴 값이다.
 
 ★ 입력 (읽기만 한다)
-  코어 명단   ops/ledgers/core_watch.csv의 ticker 전부(편입 · 대기 · 관찰 구분 없이 — 「코어 22종목」과 같은 범위). 사람 소유, 쓰지 않는다.
+  코어 명단   ops/ledgers/core_watch.csv에서 status가 「편입」·「보유」인 ticker만 — fundamentals_pipeline/s9ac_core_screen.py ·
+              tools/build_web_dash.py의 CORE_STATUS와 같은 정의(대기 · 관찰은 같은 파일에 적혀도 코어가 아니다).
+              사람 소유라 쓰지 않고, Excel 저장본을 위해 utf-8-sig → cp949 순으로 읽는다(human_csv.py와 같은 규칙).
   바구니      fundamentals_pipeline/baskets_seed.csv (ticker → basket · basket_name) — 파이프라인 basket_build가 잇는 씨앗
   섹터        ops/fundamentals/universe.csv (ticker → sector)
   매핑이 없는 종목은 지어내지 않는다 — 「(바구니 없음)」 · 「(섹터 없음)」 줄에 모으고 상태를 「매핑 없음」으로 둔다.
@@ -19,7 +22,7 @@
   가상비중 % (소수 둘째 자리) · 종목수 · 상태 · 종목(공백 구분)
   상태    바구니 · 섹터: 「집중 주의」(> 40%) / 「정상」 / 「매핑 없음」
           종목: 「10% 초과」 / 「5% 초과」 / 「정상」
-          UCITS: 5% 초과 종목의 합이 40% 초과이거나 10% 초과 종목이 있으면 「집중 주의」, 아니면 「정상」
+          UCITS: 5% 초과 종목의 합이 40% 초과이거나 10% 초과 종목이 있으면 「참고: 초과」, 아니면 「정상」 — 경고가 아니다
   보유 · 평단 · NAV · 평가금액은 입력에도 출력에도 없다.
 
 ★ 쓰는 법
@@ -30,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import os
 import sys
 
@@ -37,18 +41,29 @@ COLS = ["단위", "이름", "가상비중", "종목수", "상태", "종목"]
 GROUP_LIMIT = 40.0       # 바구니 · 섹터 · UCITS 묶음 합 한도(%)
 NAME_5, NAME_10 = 5.0, 10.0
 NO_BASKET, NO_SECTOR = "(바구니 없음)", "(섹터 없음)"
+CORE_STATUS = ("편입", "보유")   # s9ac_core_screen.py · build_web_dash.py와 같은 정의
+UCITS_OVER = "참고: 초과"
 
 
 def read_rows(path: str) -> list[dict]:
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+    """utf-8-sig로 읽고, 안 되면 cp949(사람이 Excel로 저장한 판 — 2026-09-08 실제로 터졌다)."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+        return list(csv.DictReader(io.StringIO(text, newline="")))
+    raise UnicodeDecodeError("concentration", raw, 0, 1, f"{path}: utf-8도 cp949도 아니다")
 
 
 def load_core(path: str) -> list[str]:
+    """status가 편입 · 보유인 고유 티커(파일 순서)."""
     seen, out = set(), []
     for r in read_rows(path):
         t = (r.get("ticker") or "").strip()
-        if t and t not in seen:
+        if t and t not in seen and (r.get("status") or "").strip() in CORE_STATUS:
             seen.add(t)
             out.append(t)
     return out
@@ -69,7 +84,7 @@ def build(core: list[str], baskets: dict[str, str], sectors: dict[str, str]) -> 
     over10 = [t for t in core if w > NAME_10]
     s5 = w * len(over5)
     rows.append({"단위": "UCITS", "이름": "5% 초과 종목 합(5/10/40)", "가상비중": _pct(s5), "종목수": len(over5),
-                 "상태": "집중 주의" if s5 > GROUP_LIMIT or over10 else "정상", "종목": " ".join(over5)})
+                 "상태": UCITS_OVER if s5 > GROUP_LIMIT or over10 else "정상", "종목": " ".join(sorted(over5))})
 
     for unit, mapping, missing in (("바구니", baskets, NO_BASKET), ("섹터", sectors, NO_SECTOR)):
         groups: dict[str, list[str]] = {}
@@ -119,7 +134,13 @@ def self_test() -> bool:
     chk("정확히 40%는 집중 주의가 아니다(초과만)",
         {r["이름"]: r["상태"] for r in build(list("ABCDE"), {"A": "X", "B": "X", "C": "Y", "D": "Y", "E": "Z"}, {}) if r["단위"] == "바구니"}["X"], "정상")
     small = {(r["단위"], r["이름"]): r for r in build(list("ABCD"), {}, {})}
-    chk("4종목이면 종목당 25% → 10% 초과 · UCITS 집중 주의", (small[("종목", "A")]["상태"], small[("UCITS", "5% 초과 종목 합(5/10/40)")]["상태"]), ("10% 초과", "집중 주의"))
+    chk("4종목이면 종목당 25% → 10% 초과 · UCITS는 「참고: 초과」(경고 아님)", (small[("종목", "A")]["상태"], small[("UCITS", "5% 초과 종목 합(5/10/40)")]["상태"]), ("10% 초과", UCITS_OVER))
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        cw = os.path.join(d, "cw.csv")
+        with open(cw, "wb") as f:
+            f.write("ticker,status,since,memo\nAAA,편입,,\nBBB,대기,,\nCCC,관찰,,\nDDD,보유,,\nAAA,편입,,\n".encode("cp949"))
+        chk("코어 = 편입 · 보유만 · cp949 저장본도 읽는다", load_core(cw), ["AAA", "DDD"])
     chk("가상비중 합(종목) = 100", round(sum(float(r["가상비중"]) for r in rows if r["단위"] == "종목")), 100)
     chk("금칙 열 없음(보유 · 평단 · NAV)", [c for c in COLS if any(b in c for b in ("보유", "평단", "NAV", "평가", "손익"))], [])
     try:
@@ -150,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     write_csv(rows, a.out)
     warn = [f"{r['단위']} {r['이름']} {r['가상비중']}%" for r in rows if r["상태"] == "집중 주의"]
     miss = [r["이름"] for r in rows if r["상태"] == "매핑 없음"]
-    print(f"{a.out}: 코어 {len(core)}종목 · 종목당 {100 / len(core):.2f}% · 집중 주의 {len(warn)}"
+    print(f"{a.out}: 코어(편입·보유) {len(core)}종목 · 종목당 {100 / len(core):.2f}% · 집중 주의 {len(warn)}"
           + (f" ({' / '.join(warn)})" if warn else "") + (f" · 매핑 없음 {' / '.join(miss)}" if miss else ""))
     return 0
 

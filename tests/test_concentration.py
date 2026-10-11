@@ -33,7 +33,20 @@ def test_main_writes_csv_from_repo_inputs_and_flags_only_groups(tmp_path: Path) 
             share = float(r["가상비중"])
             want = "매핑 없음" if r["이름"].startswith("(") else ("집중 주의" if share > 40 else "정상")
             assert r["상태"] == want, r
-    assert all(r["상태"] != "집중 주의" for r in names), "22종목 동일가중이면 종목 단위 경고는 없다"
+    assert all(r["상태"] != "집중 주의" for r in rows if r["단위"] in ("종목", "UCITS")), \
+        "종목 단위(UCITS)는 동일가중이면 종목 수만으로 정해져 경고로 쓰지 않는다"
+
+
+def test_core_is_only_편입_보유_same_as_pipeline_and_web() -> None:
+    import build_web_dash as bwd
+
+    assert set(cc.CORE_STATUS) == set(bwd.CORE_STATUS)
+    src = (REPO / "fundamentals_pipeline" / "s9ac_core_screen.py").read_text(encoding="utf-8")
+    assert "CORE_STATUS = {'편입', '보유'}" in src
+    path = REPO / "ops" / "ledgers" / "core_watch.csv"
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        want = [r["ticker"].strip() for r in csv.DictReader(f) if r["status"].strip() in ("편입", "보유")]
+    assert cc.load_core(str(path)) == list(dict.fromkeys(want))
 
 
 def test_committed_output_is_well_formed() -> None:
@@ -44,7 +57,7 @@ def test_committed_output_is_well_formed() -> None:
         assert rd.fieldnames == cc.COLS
         rows = list(rd)
     assert {r["단위"] for r in rows} == {"UCITS", "바구니", "섹터", "종목"}
-    assert {r["상태"] for r in rows} <= {"정상", "집중 주의", "매핑 없음", "5% 초과", "10% 초과"}
+    assert {r["상태"] for r in rows} <= {"정상", "집중 주의", "매핑 없음", "5% 초과", "10% 초과", cc.UCITS_OVER}
 
 
 def test_no_holdings_or_nav_in_output_or_inputs() -> None:
