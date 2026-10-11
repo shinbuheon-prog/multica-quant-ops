@@ -258,8 +258,11 @@ jobs:
           git pull --rebase --autostash
           git push
 
+      # 2026-10-11 — 저장소 할당량(Artifact storage quota)이 차면 업로드만 실패하는데 회차 전체가 빨강이 됐다.
+      #   기록은 보조라 실패해도 회차 판정을 바꾸지 않는다. 보관 기간도 줄여 할당량을 덜 쓴다.
       - name: 실행 기록 남기기
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: pipeline-out
@@ -267,7 +270,7 @@ jobs:
             out/
             ops/quant/run_summary.json
             /home/claude/pipeline/out/run.log
-          retention-days: 30
+          retention-days: 14
 
       # ★ 생성본이 살아남은 원본을 대신할 수 있는지 먼저 잰다.
       #   ops/fundamentals/sheet_export.csv 는 사고에서 살아남은 원본이고 4층 매력도

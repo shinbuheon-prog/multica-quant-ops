@@ -91,10 +91,13 @@ jobs:
 
       # 집계 파일을 산출물 폴더 안에 쓰므로 이 한 단계가 둘 다 올린다.
       # if: always() — **나빠진 회차일수록 이 기록이 필요하다.**
+      # 2026-10-11 — 저장소 할당량(Artifact storage quota)이 차면 업로드만 실패하는데 회차 전체가 빨강이 됐다.
+      #   기록은 보조라 실패해도 회차 판정을 바꾸지 않는다. 보관 기간도 줄여 할당량을 덜 쓴다.
       - name: 실행 기록 남기기
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: pipeline-out
           path: /home/claude/pipeline/out/
-          retention-days: 14
+          retention-days: 5
