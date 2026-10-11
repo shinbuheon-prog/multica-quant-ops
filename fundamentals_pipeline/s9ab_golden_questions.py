@@ -187,8 +187,12 @@ chk("모든 질문에 「누가 언제 물었나」가 적혀 있다 (상상한 
 chk("모든 질문의 자리가 실제로 존재한다",
     sorted(f"{q['id']}: {os.path.basename(p)}"
            for q in QUESTIONS for p in q['자리'] if not os.path.exists(p)), [])
+# ★ 2026-10-12 — 자리가 없는 질문은 바로 위 검사가 이미 NG로 센다. 여기서 또 세면 원인 하나가
+#   NG 둘이 됐다(was-i-right: score_history.csv 하나로 2건). 이 검사의 뜻은 괄호 안 그대로
+#   「자리는 있는데 답이 안 나오는」 빈틈이므로, 자리가 다 있는 질문만 본다.
+_has_place = {q['id'] for q in QUESTIONS if all(os.path.exists(p) for p in q['자리'])}
 chk("모든 질문이 답을 낸다 (자리는 있는데 답이 안 나오면 그게 빈틈이다)",
-    sorted(i for i, a in answers.items() if a == MISSING or not a.strip()), [])
+    sorted(i for i, a in answers.items() if i in _has_place and (a == MISSING or not a.strip())), [])
 
 # ★ 자체 시험 — 자리를 하나 없애면 그 질문의 답이 실제로 「자리 없음」이 되는가.
 #   이게 없으면 위 검사는 「자리가 있으면 통과」라는 뜻이라, 자리를 안 읽고 답을

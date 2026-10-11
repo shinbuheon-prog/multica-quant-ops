@@ -142,22 +142,39 @@ _bak = tempfile.mkdtemp(prefix='repro_')
 for p in _all:
     shutil.copy2(p, f"{_bak}/{p.replace('/', '_')}")
 
-failed_run = []
+# ★ 2026-10-12 — 「죽은 실행」과 「자기 검사 NG로 종료코드 1을 낸 실행」을 가른다(층 순회 지휘자의
+#   died 정의와 같다: 종료코드가 0이 아니고 집계선의 NG가 없거나 0). 앞엣것만 이 층의 NG다.
+#   뒤엣것은 끝까지 돌아 산출물을 썼고, 그 NG는 그 층이 이미 자기 NG로 센다 — 여기서 또 세면
+#   원인 하나가 NG 둘이 됐다(9x층 덤프 없음 → 9x층 NG 1 + 여기 NG 1). 그런 층도 두 번 돌려 대조한다.
+#   되돌리기는 예전처럼 종료코드가 0이 아니었던 모든 경우에 한다 — 디스크에 남는 것은 바뀌지 않는다.
+def _died(r):
+    m = re.search(r'OK\s+(\d+)\s*·\s*NG\s+(\d+)', (r.stdout or '') + (r.stderr or ''))
+    return r.returncode != 0 and (not m or int(m.group(2)) == 0)
+
+
+failed_run, nonzero = [], []
 first, second = {}, {}
 for s in STATELESS:
     r1 = subprocess.run(f'python3 {s}', shell=True, cwd=BASE,
                         capture_output=True, text=True)
     if r1.returncode:
+        nonzero.append(f'{s}(1회차)')
+    if _died(r1):
         failed_run.append(f'{s}(1회차)')
         continue
     first.update(digest(targets[s]))
     r2 = subprocess.run(f'python3 {s}', shell=True, cwd=BASE,
                         capture_output=True, text=True)
     if r2.returncode:
+        nonzero.append(f'{s}(2회차)')
+    if _died(r2):
         failed_run.append(f'{s}(2회차)')
         continue
     second.update(digest(targets[s]))
 
+if nonzero:
+    print(f"     · 자기 검사 NG로 끝난 실행(그 층이 이미 센다 · 대조는 했다): "
+          f"{' · '.join(x for x in nonzero if x not in failed_run) or '없음'}")
 chk("두 회차 모두 정상 종료했다 (죽은 실행은 대조 대상이 아니다)", sorted(failed_run), [])
 diff = sorted(p for p in first if first.get(p) != second.get(p))
 for p in diff:
@@ -172,10 +189,10 @@ chk("같은 입력으로 두 번 돌린 산출물이 바이트 단위로 같다"
 #   지금은 되돌리지 않는다. 백업은 **실행이 실패했을 때만** 쓴다 — 그때는 반쯤 쓰다 만
 #   파일이 남을 수 있기 때문이다. 성공하면 새 산출물을 그대로 둔다(대상 층은 전부 멱등이라
 #   다음 층이 읽어도 같은 값이다).
-if failed_run:
+if nonzero:
     for p in _all:
         shutil.copy2(f"{_bak}/{p.replace('/', '_')}", p)
-    print(f"     ↩ 실행이 실패해 원본으로 되돌렸다 ({len(_all)}개)")
+    print(f"     ↩ 종료코드가 0이 아닌 실행이 있어 원본으로 되돌렸다 ({len(_all)}개)")
 shutil.rmtree(_bak, ignore_errors=True)
 chk("디스크에 남은 산출물이 두 번째 실행 결과와 같다 (시험이 중간 상태를 남기지 않는다)",
     sorted(p for p in second if second[p] != digest([p])[p]), [])
