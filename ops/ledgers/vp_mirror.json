@@ -1,0 +1,9 @@
+[
+ {"src": "ops/quant/condition_cards.csv", "dst": "condition_cards_latest.csv"},
+ {"src": "ops/quant/today_signals.csv", "dst": "today_signals_latest.csv"},
+ {"src": "ops/quant/candidates.csv", "dst": "candidates_latest.csv"},
+ {"src": "ops/quant/kill_status.csv", "dst": "kill_status_latest.csv"},
+ {"src": "ops/quant/run_summary.json", "dst": "run_summary_latest.json"},
+ {"src": "ops/ledgers/loop_health.json", "dst": "loop_health_latest.json"},
+ {"src": "ops/news/headlines_latest.csv", "dst": "headlines_latest.csv"}
+]

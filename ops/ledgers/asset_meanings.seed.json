@@ -8062,6 +8062,39 @@
   "소유자": "세션",
   "적은날": "2026-10-11",
   "적은이": "세션"
+ },
+ {
+  "파일": "Code_v6.4_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v6.4_붙여넣기용.gs.txt",
+  "의미": "GAS v6.4 패치 — 부대표 Drive 사본 목록을 main의 ops/ledgers/vp_mirror.json에서 읽어 복사(mirrorVpInputs_ 재정의 · vpMirrorList_ 검사), 읽기 실패 시 v6.2 고정 목록으로 폴백",
+  "아닌것": "레포가 돌리는 코드가 아니다. 대표가 Apps Script 편집기 파일 맨 끝에 붙여 넣어야 돈다. runAll은 다시 정의하지 않는다",
+  "근거": "gas/Code_v6.4_붙여넣기용.gs.txt 머리글 + tests/test_gas_v6.py test_v64_*",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-11",
+  "적은이": "세션"
+ },
+ {
+  "파일": "vp_mirror.json",
+  "경로": "ops/ledgers/vp_mirror.json",
+  "의미": "AI 부대표가 읽도록 GAS가 Drive에 고정 이름(<이름>_latest.csv/.json)으로 복사할 레포 파일 목록 — [{src: 레포 경로, dst: Drive 이름}]",
+  "아닌것": "보유·원장·평단·NAV 파일을 넣는 곳이 아니다(시험과 GAS 거름망이 막는다). 복사 결과물 자체가 아니다",
+  "근거": "gas/Code_v6.4_붙여넣기용.gs.txt VP_MIRROR_CFG.PATH + tests/test_gas_v6.py test_vp_mirror_목록이_레포에_있고_보유_원장은_없다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-11",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp64_check.js",
+  "경로": "tests/gas_vp64_check.js",
+  "의미": "GAS v6.4 순수 함수 vpMirrorList_를 실제 vp_mirror.json과 폴백·거름 경우(깨진 JSON·빈 목록·positions·..경로 등)로 node에서 돌려 보는 시험 스크립트 — pytest가 부른다",
+  "아닌것": "시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v64_순수_함수를_node로_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-11",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"

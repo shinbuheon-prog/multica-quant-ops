@@ -1,0 +1,76 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v6.4 — 파일 **맨 끝에** 붙이는 판 (2026-10-11) · 부대표 Drive 사본 목록을 레포 설정으로
+   ★ 왜
+     v6.2 VP_MIRROR.FILES에 복사할 레포 파일 6개가 코드에 박혀 있어, 하나 늘릴 때마다 대표가
+     Apps Script에 다시 붙여 넣어야 했다. 이번에 화요일 헤드라인(headlines_latest)을 더하면서 목록을 레포로 뺀다.
+   ★ 무엇을
+     ① mirrorVpInputs_ — main의 ops/ledgers/vp_mirror.json([{"src": 레포 경로, "dst": "<이름>_latest.<확장자>"}])을
+        PAT로 읽어 그 목록대로 Drive에 복사한다. 이제 목록을 늘리는 일은 레포 PR 하나로 끝난다.
+     ② vpMirrorList_ — 목록 검사(순수 함수, node로 검증). 읽기 실패 · JSON 깨짐 · 빈 목록이면 v6.2의 고정 목록
+        (VP_MIRROR.FILES)으로 돌아간다. 항목 하나가 규칙을 어기면(dst가 _latest.csv/.json이 아님 · 경로에 ..
+        · 보유/원장/positions 계열) 그 항목만 빼고 감사로그에 적는다.
+   ★ 지키는 것 — 보유 · 원장 · 평단 · NAV는 Drive로 내보내지 않는다(레포 시험 + 여기 거름망 두 겹). 시트 값은 바꾸지 않는다.
+     runAll은 다시 정의하지 않는다.
+   ★ 붙이는 자리 — v6.3 아래(파일 맨 끝). 저장 → vpDaily ▶ 한 번(확인용). 트리거는 그대로 둔다.
+     같은 이름의 v6.2 함수(mirrorVpInputs_)는 파일 뒤쪽 정의가 이긴다 — v6.2는 지우지 않아도 된다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var VP_MIRROR_CFG = {
+  PATH: 'ops/ledgers/vp_mirror.json',
+  DST_OK: /^[A-Za-z0-9_.-]+_latest\.(csv|json)$/,
+  SRC_DENY: /positions|ledger_export|holdings|nav_|원장|보유|평단/i,
+  MAX: 40
+};
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** vp_mirror.json 본문(없으면 null) → { files:[[src,dst]…], from:'repo'|'fallback', reason, skipped:[…] }.
+ *  fallback은 [[src,dst]…](v6.2 VP_MIRROR.FILES). 읽기 실패 · 깨짐 · 유효 항목 0이면 fallback을 그대로 쓴다. */
+function vpMirrorList_(text, fallback) {
+  var fb = { files: (fallback || []).slice(), from: 'fallback', skipped: [] };
+  if (text === null || text === undefined || String(text).trim() === '') { fb.reason = '목록 못 읽음'; return fb; }
+  var arr;
+  try { arr = JSON.parse(String(text).replace(/^﻿/, '')); } catch (e) { fb.reason = 'JSON 깨짐: ' + e; return fb; }
+  if (!Array.isArray(arr)) { fb.reason = '배열이 아님'; return fb; }
+  var files = [], skipped = [], seen = {};
+  arr.slice(0, VP_MIRROR_CFG.MAX).forEach(function (o, i) {
+    var src = o && typeof o.src === 'string' ? o.src.trim() : '';
+    var dst = o && typeof o.dst === 'string' ? o.dst.trim() : '';
+    var why = !src || !dst ? 'src/dst 없음'
+            : src.indexOf('..') >= 0 || src.charAt(0) === '/' ? 'src 경로 이상'
+            : VP_MIRROR_CFG.SRC_DENY.test(src) || VP_MIRROR_CFG.SRC_DENY.test(dst) ? '보유·원장 계열'
+            : !VP_MIRROR_CFG.DST_OK.test(dst) ? 'dst가 _latest.csv/.json 아님'
+            : seen[dst] ? 'dst 중복' : '';
+    if (why) { skipped.push('#' + (i + 1) + ' ' + (src || '?') + ' (' + why + ')'); return; }
+    seen[dst] = true;
+    files.push([src, dst]);
+  });
+  if (arr.length > VP_MIRROR_CFG.MAX) skipped.push('항목 ' + arr.length + '개 중 앞 ' + VP_MIRROR_CFG.MAX + '개만');
+  if (!files.length) { fb.reason = '유효 항목 0'; fb.skipped = skipped; return fb; }
+  return { files: files, from: 'repo', reason: '', skipped: skipped };
+}
+
+/* ───────── 시트·네트워크 ───────── */
+
+function mirrorVpInputs_() {
+  var pat = githubPat_();
+  if (!pat) { audit_('mirrorVpInputs_', '주의', 'GITHUB_PAT 없음 — 부대표 사본 건너뜀'); return 0; }
+  var got = fetchGithubRaw_(VP_MIRROR_CFG.PATH, pat);
+  var list = vpMirrorList_(got.ok ? got.text : null, VP_MIRROR.FILES);
+  if (!got.ok) list.reason = '목록 못 읽음: ' + got.reason;
+  var done = [], bad = [];
+  list.files.forEach(function (f) {
+    var g = fetchGithubRaw_(f[0], pat);
+    if (!g.ok) { bad.push(f[0] + ' ' + g.reason); return; }
+    if (/\.json$/.test(f[1])) writeDriveText_(f[1], g.text, 'application/json');
+    else writeDriveCsv_(f[1], '', g.text);
+    done.push(f[1]);
+  });
+  var src = list.from === 'repo' ? '목록 ' + VP_MIRROR_CFG.PATH : '고정 목록(v6.2) — ' + list.reason;
+  writeMeta_({ '부대표 Drive 사본': stamp_(new Date()) + ' · ' + done.length + '/' + list.files.length + ' · ' + (list.from === 'repo' ? '레포 목록' : '고정 목록') });
+  var warn = bad.length || list.skipped.length || list.from !== 'repo';
+  audit_('mirrorVpInputs_', warn ? '주의' : 'OK', done.length + '/' + list.files.length + ' · ' + src +
+         (list.skipped.length ? ' · 뺀 항목: ' + list.skipped.join(' / ') : '') +
+         (bad.length ? ' · 못 옮김: ' + bad.join(' / ') : ''));
+  return done.length;
+}

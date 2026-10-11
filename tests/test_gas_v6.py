@@ -158,3 +158,58 @@ def test_v63은_runAll을_다시_정의하지_않고_meta를_거른다() -> None
     assert "runAll" not in fns
     assert "vpSafeMeta_(raw)" in fns["writeVpStatus_"]
     assert "st.meta = {}" not in fns["writeVpStatus_"]
+
+
+# ── v6.4 부대표 Drive 사본 목록을 레포 설정으로(2026-10-11) ──
+V64 = GAS / "Code_v6.4_붙여넣기용.gs.txt"
+VP_MIRROR_JSON = REPO / "ops" / "ledgers" / "vp_mirror.json"
+
+
+def test_v64_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / "gas_vp64_check.js"), str(V62), str(V64), str(VP_MIRROR_JSON)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_vp_mirror_목록이_레포에_있고_보유_원장은_없다() -> None:
+    import json
+    import sys
+
+    sys.path.insert(0, str(REPO / "tools"))
+    import collect_headlines as ch
+
+    items = json.loads(VP_MIRROR_JSON.read_text(encoding="utf-8"))
+    assert isinstance(items, list) and items
+    # 헤드라인 사본은 화요일 collect-headlines가 처음 돌 때 생긴다 — 그 파일만 「쓰는 코드가 있다」로 대신 확인한다
+    headlines = f"ops/news/{ch.LATEST_NAME}"
+    banned = ("positions", "ledger_export", "holdings", "nav", "원장", "보유", "평단")
+    dsts = []
+    for it in items:
+        assert set(it) == {"src", "dst"}, it
+        src, dst = it["src"], it["dst"]
+        assert ".." not in src and not src.startswith("/"), src
+        assert (REPO / src).exists() or src == headlines, f"레포에 없는 경로: {src}"
+        assert re.fullmatch(r"[A-Za-z0-9_.-]+_latest\.(csv|json)", dst), dst
+        assert not any(b in src.lower() or b in dst.lower() for b in banned), src
+        dsts.append(dst)
+    assert len(dsts) == len(set(dsts)), "dst 중복"
+    assert headlines in [it["src"] for it in items] and "headlines_latest.csv" in dsts
+
+
+def test_v64는_runAll을_다시_정의하지_않고_목록을_main에서_읽는다() -> None:
+    t = V64.read_text(encoding="utf-8")
+    fns = _fns(t)
+    assert "runAll" not in fns
+    assert "ops/ledgers/vp_mirror.json" in t
+    assert "vpMirrorList_(got.ok ? got.text : null, VP_MIRROR.FILES)" in fns["mirrorVpInputs_"]
+    v6 = (GAS / "Code_v6.0_전체교체용.gs.txt").read_text(encoding="utf-8")
+    assert "GITHUB_SYNC_CONFIG.BRANCH = 'main';" in v6, "fetchGithubRaw_는 main을 읽는다"

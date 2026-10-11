@@ -2,6 +2,8 @@
 
 ★ 저장하는 것 / 안 하는 것
   저장: ticker · date · source · title · url   → ops/news/headlines_<ISO주>.csv  (예: headlines_2026-W41.csv)
+        같은 내용을 ops/news/headlines_latest.csv에도 쓴다(2026-10-11) — 주마다 이름이 바뀌는 파일을
+        GAS(부대표 Drive 사본, ops/ledgers/vp_mirror.json)가 고정 경로로 집어 가게 하려고.
   안 함: 본문. 원문은 url을 따라가 읽는다. 요약·판단·점수도 여기서 하지 않는다(H-2의 일).
   title은 원천이 준 한 줄이다. SEC에는 헤드라인이 없어 제출 양식 + 8-K 항목명(양식이 정한 고정 이름)으로 만든다.
 
@@ -49,6 +51,7 @@ EDINET_INTERVAL = 61.0    # EDINET 1분 1회 이하
 DART_INTERVAL = 0.5
 SOURCE_COLS = ["ticker", "source_kind", "url", "terms_note"]
 OUT_COLS = ["ticker", "date", "source", "title", "url"]
+LATEST_NAME = "headlines_latest.csv"   # 방금 쓴 주 파일의 사본 — vp_mirror.json이 이 이름을 가리킨다
 KINDS = {"sec_8k": "8-K", "sec_6k": "6-K"}
 SECRET_ENVS = ("EDINET_API_KEY", "DART_API_KEY")
 
@@ -377,7 +380,8 @@ def main(argv: list[str] | None = None, get: Getter | None = None, throttle: Thr
                                 efts_fallback=a.efts_fallback)
     path = Path(a.out) / iso_week_name(until)
     total, added = merge_write(path, got)
-    print(f"{path}: 전체 {total}줄 (이번에 새로 {added}줄)")
+    (Path(a.out) / LATEST_NAME).write_bytes(path.read_bytes())
+    print(f"{path}: 전체 {total}줄 (이번에 새로 {added}줄) · 사본 {LATEST_NAME}")
     for s in skips:
         print("  -- " + s)
     if fails:

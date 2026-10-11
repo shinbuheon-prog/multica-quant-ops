@@ -204,7 +204,9 @@ def test_main_writes_week_file_and_exit_codes(tmp_path):
     get = make_get({SEC_URL: fx("sec_submissions_8k.json")}, [])
     assert ch.main(["--sources", str(src), "--out", str(tmp_path / "o"), "--as-of", "2026-10-06"], get=get,
                    throttle=FakeThrottle()) == 0
-    assert (tmp_path / "o" / "headlines_2026-W41.csv").exists()
+    week = tmp_path / "o" / "headlines_2026-W41.csv"
+    assert week.exists()
+    assert (tmp_path / "o" / ch.LATEST_NAME).read_bytes() == week.read_bytes(), "latest는 방금 쓴 주 파일과 같다"
     bad = make_get({SEC_URL: RuntimeError("HTTP 503")}, [])
     assert ch.main(["--sources", str(src), "--out", str(tmp_path / "o2"), "--as-of", "2026-10-06"], get=bad,
                    throttle=FakeThrottle()) == 1
