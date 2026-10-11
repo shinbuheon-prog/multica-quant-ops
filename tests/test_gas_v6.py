@@ -131,3 +131,30 @@ def test_v62_복사_대상이_레포에_있고_보유_파일은_없다() -> None
 
 def test_v62는_runAll을_다시_정의하지_않는다() -> None:
     assert "runAll" not in _fns(V62.read_text(encoding="utf-8"))
+
+
+# ── v6.3 첫 실행 뒤 고친 것(2026-10-11) ──
+V63 = GAS / "Code_v6.3_붙여넣기용.gs.txt"
+
+
+def test_v63_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / "gas_vp63_check.js"), str(V62), str(V63)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_v63은_runAll을_다시_정의하지_않고_meta를_거른다() -> None:
+    t = V63.read_text(encoding="utf-8")
+    fns = _fns(t)
+    assert "runAll" not in fns
+    assert "vpSafeMeta_(raw)" in fns["writeVpStatus_"]
+    assert "st.meta = {}" not in fns["writeVpStatus_"]

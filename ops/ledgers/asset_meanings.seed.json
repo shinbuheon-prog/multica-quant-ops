@@ -8040,6 +8040,28 @@
   "소유자": "세션",
   "적은날": "2026-10-10",
   "적은이": "세션"
+ },
+ {
+  "파일": "Code_v6.3_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v6.3_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 v6.2 맨 끝에 붙이는 v6.3 패치 — 평일 10시 runAll 트리거(vpRunAllDaily) 신설, vp_status의 _메타에서 NAV·현금·보유 줄을 거르고(vpSafeMeta_) 시트 갱신 나이(sheet_freshness)를 더하며, installVpTrigger가 10시·11시 트리거 두 개를 건다",
+  "아닌것": "runAll의 단계를 바꾸지 않고 보유·NAV를 Drive로 내보내지 않는다",
+  "근거": "2026-10-11 vpDaily 첫 실행의 vp_status_latest.json 대조(지표 불러온 시각 10-10 00:24 정지 · meta에 NAV) · tests/test_gas_v6.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-11",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp63_check.js",
+  "경로": "tests/gas_vp63_check.js",
+  "의미": "GAS v6.3 순수 함수(vpSafeMeta_·vpFreshness_)를 v6.2와 함께 node로 7가지 경우 돌려 보는 시험 스크립트 — pytest가 부른다",
+  "아닌것": "시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v63_순수_함수를_node로_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-11",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
