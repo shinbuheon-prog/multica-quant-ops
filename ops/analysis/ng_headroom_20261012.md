@@ -1,6 +1,6 @@
 # 파이프라인 NG 12건 여유 확보 검토 (2026-10-12)
 
-잰 날 2026-10-12 (Asia/Seoul) · 브랜치 `claude/code-20261012-ng-headroom` · 기준 커밋 main `2ce37e5`
+잰 날 2026-10-12 (Asia/Seoul) · 브랜치 `claude/code-20261012-ng-headroom` · 기준 커밋 main `2ce37e5`(첫 측정) → `2ba5c95`(#140 머지 뒤 rebase · 재측정)
 
 ## 결론
 
@@ -9,7 +9,8 @@
   `reproducibility_test`(NG 2→1) 두 개이고, 나머지 층의 OK·NG·터진 층 목록은 한 글자도 바뀌지 않았다.
   작업 공간 산출물도 `pipeline/out/reproducibility.json`(대조 파일 수 8→10)을 빼면 전후 sha256이 같다.
 - 기준선 `ops/verify_floor.json`(OK≥604 · NG≤12 · 터진 층≤14)은 **건드리지 않았다.** 머지 뒤 여유는 NG 2다.
-  기준선을 10으로 올릴지는 사람이 정한다(내력에 적는 일 포함).
+  대표 결정(2026-10-12): max_ng는 12 그대로 — 여유 2를 확보하는 것이 목적이다.
+- 같은 날 대표 결정으로 재현성 시험의 시트 열 유실 결함을 가장 작은 안(①)으로 고쳤다 — 아래 「고친 것」 3.
 
 ## 분류표 — 12건
 
@@ -40,13 +41,25 @@
    **되돌리기 조건은 그대로 두었다**(종료코드가 0이 아닌 실행이 하나라도 있으면 원본 복원) — 그래서 디스크에 남는 산출물이
    전과 같고, 뒤 층(rubric_edge_test · s9u_run_delta …)의 입력도 같다.
 
+3. `fundamentals_pipeline/reproducibility_test.py` — **9층 시트(`s9_sheet_export.py`)를 대상(STATELESS)에서 빼고 EXCLUDED에 사유를 적었다**
+   (대표 결정, 아래 「남긴 것」의 선택지 ①). 이유: 이 층은 혼자서는 멱등이지만 파이프라인 안에서는 아니다 — 뒤 층이
+   `sheet_export.csv`에 덧붙인 열(킬상태 · 관심신호 등)이 다시 돌리면 빠진다. 재발 방지로
+   `tests/test_reproducibility_sheet_cols.py`를 더했다: 임시 폴더에 재현성 시험을 복사해 대역 층으로 돌리고
+   「시험 뒤 sheet_export.csv의 열 목록이 시험 전과 같다」를 본다. 9층을 대상에 되돌리면 깨지는 것도 자체 시험으로 확인한다.
+   재측정(main `2ba5c95` 위): 전 614/12/13 → 후 **616/10/13**, 층별 NG는 처음 측정과 같다. 작업 공간 산출물 중 바뀐 것은
+   `reproducibility.json`뿐이고 `sheet_export.csv`는 전후 sha256이 같다.
+
 ## 남긴 것과 이유
 
 - **자료 부족 7건** — 레포에 없는 입력(기기 06의 덤프 · score_history.csv · 미복원 계산기 17벌 · NTSK·XOM 패널)이 필요하다.
   세션이 값을 지어 넣거나 검사 임계를 낮추면 안 된다(fundamentals_pipeline/CLAUDE.md 「안전장치 NG는 버그가 아니다」).
 - **s9s 2건** — 문서 3개의 유실 확정은 사람이 기기·Drive를 검색해야 한다(제안 파일에 절차가 있다). 두 번째 NG는 「미지 유실이
   있으면 기준선을 쓰지 않는다」는 의도된 연쇄라 손대지 않았다.
-- **reproducibility_test 「디스크 = 두 번째 실행 결과」 1건 — 진짜 결함, 결정 필요.**
+- **reproducibility_test 「디스크 = 두 번째 실행 결과」 1건 — 진짜 결함.** (10-12 갱신: 시트 열 유실은 위 3으로 고쳤다.
+  9층을 뺀 뒤 이 NG에 남은 파일은 `quant_layergraph.html` 하나다 — 9y층을 다시 돌리면 그 사이 생긴 산출물이 반영돼
+  「미생성」 수가 줄어드는데, 9x층의 종료코드 1이 원본 복원을 불러 **더 새 값을 낡은 값으로 되돌린다.**
+  `test-reverted-a-fresh-result`가 경고한 바로 그 모양이다. 복원을 「죽은 실행」일 때만 하면 풀리지만, 그러면 디스크에 남는
+  산출물이 바뀌므로 이번에는 하지 않았다 — 다음 결정거리다.) 아래는 처음 적은 그대로다.
   - 이 검사 문구는 `ops/ledgers/defect_ledger.json`의 `test-reverted-a-fresh-result`가 지목한 재발방지 검사다(9l층이 문구를 대조한다).
     그래서 문구와 판정은 그대로 두었다.
   - 이번에 실측으로 확인한 사실: 파이프라인 안에서 `s9_sheet_export.py`를 다시 돌리면 `sheet_export.csv`에서 **뒤 층이 붙인 열
@@ -70,5 +83,7 @@ CI 러너는 패키지를 설치하지 않으므로 **패키지 없는 venv**의
 |---|---|---|---|---|
 | 전 (main `2ce37e5`, 별도 worktree) | 614 | 12 | 13 | s2 1 · s9x 1 · s9s 2 · s9ab 2 · s9g 4 · repro 2 |
 | 후 (이 브랜치) | 616 | 10 | 13 | s2 1 · s9x 1 · s9s 2 · s9ab 1 · s9g 4 · repro 1 |
+| 전 (main `2ba5c95`, #140 머지 뒤) | 614 | 12 | 13 | 위 「전」과 같음 |
+| 후 (rebase + 9층 제외) | 616 | 10 | 13 | 위 「후」와 같음 · repro 1건의 파일이 2개 → 1개(quant_layergraph.html) |
 
 층별 OK 차이는 s9ab 2→3 · reproducibility_test 6→7 뿐이다. 터진 층 목록은 같다.
