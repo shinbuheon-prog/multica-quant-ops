@@ -8117,6 +8117,39 @@
   "소유자": "세션",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "concentration.py",
+  "경로": "tools/concentration.py",
+  "의미": "R-2 집중도(가상) 계산기 — 코어 명단(core_watch.csv) 동일가중으로 종목 · 바구니 · 섹터 가상 비중을 세고, 바구니 · 섹터 40% 초과를 「집중 주의」로 ops/quant/concentration.csv에 쓴다(종목 단위 UCITS 5/10/40은 요약 한 줄)",
+  "아닌것": "실제 보유 비중이 아니다. 보유 · 평단 · NAV를 읽지도 쓰지도 않는다. 새 점수가 아니다",
+  "근거": "tools/concentration.py 머리글 + --self-test 11건 + .github/workflows/run-pipeline.yml 단계",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "concentration.csv",
+  "경로": "ops/quant/concentration.csv",
+  "의미": "R-2 집중도(가상) 산출물 — 단위(UCITS · 바구니 · 섹터 · 종목) · 이름 · 가상비중(%) · 종목수 · 상태(집중 주의/정상/매핑 없음 · 종목은 5%·10% 초과) · 종목. 부대표 Drive 사본 concentration_latest.csv의 원본",
+  "아닌것": "보유 비중이 아니다(코어 동일가중 가정). 매수·매도 지시가 아니다",
+  "근거": "tools/concentration.py COLS · 머리글 + ops/ledgers/vp_mirror.json",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_concentration.py",
+  "경로": "tests/test_concentration.py",
+  "의미": "tools/concentration.py 시험 — 자체 시험 · 레포 입력으로 돌린 결과(종목=코어 명단 · 동일가중 · 바구니/섹터 합 · 40% 초과 판정) · 커밋된 산출물 형식 · 보유/NAV 없음 · 워크플로와 vp_mirror 연결",
+  "아닌것": "커밋된 산출물을 바이트로 맞추지 않는다(코어 명단이 바뀌면 다음 회차가 다시 쓴다)",
+  "근거": "tests/test_concentration.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
