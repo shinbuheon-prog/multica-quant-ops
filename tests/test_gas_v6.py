@@ -242,3 +242,66 @@ def test_v65는_runAll을_다시_정의하지_않고_시트_밖으로_내보내�
     for banned in ("writeDriveText_", "writeDriveCsv_", "writeMeta_(", "UrlFetchApp.fetch"):
         assert banned not in body, banned
     assert "runAll()" in fns["vpRunAllDaily"] and "shannonRefresh()" in fns["vpRunAllDaily"]
+
+
+# ── v6.6 작업별 시도/성공/오류 · Actions 감시 명단(2026-10-12) ──
+V66 = GAS / "Code_v6.6_붙여넣기용.gs.txt"
+
+
+def _node_run(script: str, *args: Path) -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / script), *map(str, args)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_v66_순수_함수를_node로_돌린다() -> None:
+    _node_run("gas_vp66_check.js", V62, V63, V66)
+
+
+def test_v66_가짜_GAS로_트리거_흐름을_돌린다() -> None:
+    _node_run("gas_vp66_flow_check.js", V62, V63, V64, V65, V66)
+
+
+def test_v66은_감싸기만_하고_본체를_다시_정의하지_않는다() -> None:
+    fns = _fns(V66.read_text(encoding="utf-8"))
+    for name in ("runAll", "shannonRefresh", "mirrorSelfDiagnosis_", "mirrorVpInputs_"):
+        assert name not in fns, name
+    assert "vpJob_('runAll', runAll)" in fns["vpRunAllDaily"]
+    assert "vpJob_('shannonRefresh', shannonRefresh)" in fns["vpRunAllDaily"]
+    assert "vpJob_('mirrorSelfDiagnosis_', mirrorSelfDiagnosis_)" in fns["vpDaily"]
+    assert "vpJob_('writeVpStatus_', writeVpStatus_)" in fns["vpDaily"]
+    body = fns["writeVpStatus_"]
+    assert "vpSafeMeta_(raw)" in body and "st.meta = {}" not in body
+    assert "st.jobs = vpJobsList_(" in body and "vpActionsWatch_(pat)" in body
+    assert "throw e;" in fns["vpJobRun_"]
+
+
+def test_v66_감시_명단은_한_곳이고_실제_워크플로_이름이다() -> None:
+    t = V66.read_text(encoding="utf-8")
+    assert t.count("'Refresh daily prices'") == 1, "명단은 VP_WATCH.WORKFLOWS 한 곳에만"
+    block = re.search(r"WORKFLOWS: \[(.*?)\]", t, re.DOTALL).group(1)
+    watch = re.findall(r"'([^']+)'", block)
+    assert watch == ["Refresh daily prices", "Run pipeline", "Condition cards daily", "Deploy web",
+                     "Notify signals", "Verify tags", "Verify pipeline", "Rescan ledger"]
+    names = set()
+    for p in (REPO / ".github" / "workflows").glob("*.yml"):
+        m = re.search(r"^name:\s*(.+?)\s*$", p.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            names.add(m.group(1).strip("'\""))
+    assert set(watch) <= names, sorted(set(watch) - names)
+
+
+def test_v66_주말_정책_기본값은_v63과_같다() -> None:
+    t63 = V63.read_text(encoding="utf-8")
+    t66 = V66.read_text(encoding="utf-8")
+    assert re.search(r"STALE_HOURS: (\d+)", t63).group(1) == re.search(r"DEFAULT: (\d+)", t66).group(1)
+    assert re.search(r"STALE_HOURS_SUN: (\d+)", t63).group(1) == re.search(r"BY_WEEKDAY: \{ Sun: (\d+) \}", t66).group(1)
