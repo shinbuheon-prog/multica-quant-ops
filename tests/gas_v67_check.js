@@ -189,4 +189,20 @@ try{vpRunAllDaily();}catch(e){th=e;}
 chk('섀넌 계산 실패: 브리프는 시도조차 안 함(기록 그대로) · 다시 던진다', calls.join()==='runAll,shannonRefresh'&&th&&/shannonRefresh/.test(th.message)&&job('shannonReview_').last_attempt_at===rvAt&&vpJobState_(job('shannonReview_'))==='실패');
 calls.length=0; weekdayShort_=()=>'Sat'; vpRunAllDaily();
 chk('주말: 아무것도 안 돈다', calls.length===0);
+
+// ── 7) v6.6 없이 붙였을 때 — 파일이 불리고(맨 바깥 줄이 안 던진다) vpRunAllDaily가 기록 없이 돈다 ──
+{
+  const vm=require('vm'), seen=[];
+  const ctx=vm.createContext({console, weekdayShort_:()=>'Mon', ss_:()=>({getSpreadsheetTimeZone:()=>'Asia/Seoul'}), audit_:()=>{}});
+  let loadErr=null;
+  try { vm.runInContext(cut(V63)+'\n'+V67, ctx); } catch(e){ loadErr=e; }
+  chk('v6.6 없이: 파일 불러오기에서 오류 없음(트리거 전체가 멈추지 않는다)', loadErr===null);
+  if(!loadErr){
+    ctx.runAll=()=>seen.push('runAll'); ctx.shannonRefresh=()=>seen.push('ref'); ctx.shannonReview_=()=>seen.push('rev');
+    vm.runInContext('vpRunAllDaily()', ctx);
+    chk('v6.6 없이: runAll → shannonRefresh → shannonReview_가 그대로 돈다', seen.join()==='runAll,ref,rev');
+    chk('v6.6 없이: META_DENY는 넓어진다', vm.runInContext("VP_FIX.META_DENY.test('섀넌 수량')", ctx)===true);
+  }
+}
+chk('v6.6과 함께면 v6.6의 vpJob_가 그대로 쓰인다(대체 함수가 덮지 않음)', /put\('attempt'\)/.test(String(vpJobRun_))&&String(vpJob_).indexOf('vpJobRun_')>=0);
 console.log(`ok ${ok} ng ${ng}`); process.exit(ng?1:0);

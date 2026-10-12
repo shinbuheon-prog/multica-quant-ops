@@ -8253,7 +8253,7 @@
  {
   "파일": "gas_v67_check.js",
   "경로": "tests/gas_v67_check.js",
-  "의미": "가짜 스프레드시트 위에서 v6.0 rebuildPositions·runChecks, v6.5 shannonRefresh, v6.6 vpJob_, v6.7 shannonReview_를 이어 돌려 정기일·비정기일·긴급·킬 발동·로트·현금 한도·정합성 불일치·작업 기록을 57가지로 확인하는 node 시험 스크립트 — pytest가 부른다",
+  "의미": "가짜 스프레드시트 위에서 v6.0 rebuildPositions·runChecks, v6.5 shannonRefresh, v6.6 vpJob_, v6.7 shannonReview_를 이어 돌려 정기일·비정기일·긴급·킬 발동·로트·현금 한도·정합성 불일치·작업 기록·v6.6 없이 붙였을 때 파일이 멈추지 않는지를 61가지로 확인하는 node 시험 스크립트 — pytest가 부른다",
   "아닌것": "실제 시트·Drive·GitHub에 접속하지 않는다",
   "근거": "tests/test_gas_v6.py test_v67_가짜_GAS로_브리프와_정합성을_돌린다",
   "블록": "H",
