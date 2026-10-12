@@ -20,6 +20,8 @@
    그때는 패치의 이전이 `null`이고 이후가 빈 문자열이 아니어야 한다(2026-09-29 관문 「사유 미기재」 5건).
    `확인_방식`은 값도 정해져 있다(`ADDABLE_VALUES` — 지금은 「수동확인」 하나, 2026-10-12 기록없음 분류).
    한 파일에 여러 행을 담으려면 `{"행들": [{id, 이전, 이후}, ...]}`로 쓴다. 한 행이라도 거부되면 **아무것도 쓰지 않는다**.
+   대표가 고를 안이 여럿인 제안 파일은 `{"안_A": {"routines": {…}}, "안_B": {…}}`로 쓰고 `--안 안_A`로 하나를 고른다
+   (2026-10-12 external-jobs 제안). 고른 안 안의 `routines`가 위 모양(한 행 또는 행들)이다.
 5. 쓰기 전에 백업을 **대상 폴더 밖(임시 폴더)**에 둔다. 06 폴더에 `.bak`이 생기면 다음 백업이 그것을
    레포로 끌고 간다. 경로는 화면에 출력한다.
 6. 쓴 뒤 다시 읽어 **다른 행이 하나도 안 바뀌었는지** 확인한다.
@@ -117,6 +119,20 @@ def row_patches(patch: dict) -> list[dict]:
     return rows
 
 
+def select_plan(patch: dict, key: str | None) -> dict:
+    """`--안`으로 고른 안의 routines 패치. key가 없으면 파일 전체가 패치다."""
+    if key is None:
+        return patch
+    names = sorted(k for k, v in patch.items() if k.startswith("안_") and isinstance(v, dict))
+    chosen = patch.get(key)
+    if not key.startswith("안_") or not isinstance(chosen, dict):
+        raise Refusal(f"이 파일에 `{key}` 안이 없다 — 있는 안: {names or '없음'}")
+    rp = chosen.get("routines")
+    if not isinstance(rp, dict):
+        raise Refusal(f"`{key}`에 routines 패치가 없다")
+    return rp
+
+
 def _short(v: object, n: int = 90) -> str:
     s = json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
     return s if len(s) <= n else s[:n] + "…"
@@ -188,11 +204,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--patch", required=True, type=Path, help="패치 파일")
     ap.add_argument("--write", action="store_true", help="실제로 쓴다(기본은 미리보기)")
     ap.add_argument("--backup-dir", type=Path, help="백업을 둘 폴더(기본: 임시 폴더)")
+    ap.add_argument("--안", dest="plan", help="안이 여럿인 제안 파일에서 고를 안(예: 안_A)")
     args = ap.parse_args(argv)
     try:
         patch = json.loads(args.patch.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"거부 — 패치 파일을 읽지 못했다: {exc}")
+        return 1
+    try:
+        patch = select_plan(patch, args.plan)
+    except Refusal as why:
+        print(f"거부 — {why}")
         return 1
     return run(args.file, patch, args.write, args.backup_dir)
 
