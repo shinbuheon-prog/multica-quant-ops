@@ -6,7 +6,7 @@ let ok=0,ng=0;const chk=(n,c)=>{console.log((c?'OK ':'NG ')+n);c?ok++:ng++};
 const FB=VP_MIRROR.FILES;
 const real=vpMirrorList_(fs.readFileSync(process.argv[4],'utf8'),FB);
 chk('레포 목록을 쓴다', real.from==='repo'&&real.skipped.length===0);
-chk('레포 목록 7개 · 헤드라인 포함', real.files.length===7&&real.files.some(f=>f[1]==='headlines_latest.csv'));
+chk('레포 목록 전부 · 헤드라인 포함', real.files.length===JSON.parse(fs.readFileSync(process.argv[4],'utf8')).length&&real.files.some(f=>f[1]==='headlines_latest.csv'));
 chk('v6.2 고정 6개가 레포 목록에 다 있다', FB.every(f=>real.files.some(g=>g[0]===f[0]&&g[1]===f[1])));
 chk('BOM 붙어도 읽음', vpMirrorList_('﻿'+fs.readFileSync(process.argv[4],'utf8'),FB).from==='repo');
 for (const [n,t] of [['null',null],['빈 문자열',''],['깨진 JSON','[{"src":'],['객체','{"src":"a"}'],['빈 배열','[]']]) {
