@@ -141,13 +141,18 @@ def main():
         print(f"     {order:>2} {script:<28} {label[:44]}")
 
     if a.floor:
-        return _floor(a.floor, tot_ok, tot_ng, len(died))
+        return _floor(a.floor, tot_ok, tot_ng, len(died), no_runtime=len(no_runtime))
     print("\n  ※ 이 도구는 복원 중에만 씁니다. 전부 돌아오면 run_pipeline.sh로 돌아가십시오.")
     return 1 if (tot_ng or died) else 0
 
 
-def _floor(path, ok, ng, died):
-    """측정값이 바닥보다 나빠지면 실패. 좋아지면 바닥을 올리라고 말한다."""
+def _floor(path, ok, ng, died, no_runtime=0):
+    """측정값이 바닥보다 나빠지면 실패. 좋아지면 바닥을 올리라고 말한다.
+
+    ★ 2026-10-12 (PR #162 Codex 리뷰) — 실행기가 없어 안 돈 층이 있으면 「좋아졌다」고 말하지 않는다.
+      그 층은 터진 층으로도 OK로도 세지 않으므로, 그 값으로 바닥을 올리면 실행기가 있는 자리(CI)의
+      바닥이 틀어진다. 막지는 않는다 — 돌려 보지 못한 것을 고장으로 세지 않는다는 규칙은 그대로다.
+    """
     if not os.path.exists(path):
         print(f"\n  ⚠ 기준선 파일이 없습니다: {path}")
         return 2
@@ -167,6 +172,10 @@ def _floor(path, ok, ng, died):
         for b in bad:
             print(f"     · {b}")
         return 1
+    if no_runtime:
+        print(f"  ✓ 기준선 유지 — 단, 실행기가 없어 {no_runtime}개 층을 돌리지 못했습니다. "
+              "이 회차 값으로 기준선을 올리지 마십시오")
+        return 0
     better = (ok > F['min_ok'], ng < F['max_ng'], died < F['max_died'])
     print("  ✓ 기준선 유지" + (" — 좋아졌습니다. 기준선을 올리십시오 "
                               f"({path})" if any(better) else ""))

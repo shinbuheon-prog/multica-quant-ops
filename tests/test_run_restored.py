@@ -230,3 +230,19 @@ def test_node가_없으면_건너뜀이고_터진_층이_아니다(tmp_path: Pat
     assert s["ok"] == 3, "py 층은 그대로 돈다"
     assert "건너뜀(node 없음)" in r.stdout
     assert r.returncode == 0
+
+
+def test_node가_없으면_기준선을_올리라고_말하지_않는다(tmp_path: Path) -> None:
+    """PR #162 Codex 리뷰 — 안 돈 층을 뺀 값으로 「좋아졌다」고 하면 바닥이 틀어진다."""
+    base = _workspace(tmp_path, {"a.js": JS_OK, "ok_layer.py": LAYERS["ok_layer.py"]})
+    floor = base / "floor.json"
+    floor.write_text(json.dumps({"measured_on": "시험", "min_ok": 1, "max_ng": 5, "max_died": 3}),
+                     encoding="utf-8")
+    empty = tmp_path / "empty_bin"
+    empty.mkdir()
+    r = subprocess.run([sys.executable, str(TOOL), "--base", str(base), "--floor", str(floor)],
+                       capture_output=True, text=True, timeout=120, check=False,
+                       env={"PATH": str(empty)})
+    assert r.returncode == 0, "돌려 보지 못한 층으로 관문을 막지는 않는다"
+    assert "기준선을 올리십시오" not in r.stdout, r.stdout
+    assert "이 회차 값으로 기준선을 올리지 마십시오" in r.stdout
