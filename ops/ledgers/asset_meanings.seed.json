@@ -8341,9 +8341,9 @@
  {
   "파일": "test_loop_health_boundary.py",
   "경로": "tests/test_loop_health_boundary.py",
-  "의미": "loop_health 「밀림」 경계 시험 — 허용_경과일은 예정일 뒤 유예(오늘 > 마지막+주기+허용 → 밀림). 허용−1 · 허용 · 허용+1일, ark 실측 사례(10-09 임박 · 11-04 밀림), 허용 0 안, s9ae와 판정식 일치 · 예정일 3일 차이(s9ae 10-01 · loop_health 10-04)",
+  "의미": "loop_health 「밀림」 경계 시험 — 허용_경과일은 예정일 뒤 유예(오늘 > 마지막+주기+허용 → 밀림). 허용−1 · 허용 · 허용+1일, ark 실측 사례(10-09 임박 · 11-04 밀림), 허용 0 안, s9ae와 판정식 일치 · 예정일 3일 차이(s9ae 10-01 · loop_health 10-04), 그리고 ark 어긋남의 원인 재현 — 경과일은 달력일(영업일 아님) · 「오늘」은 서울 날짜 · 기준일 ±1일이어도 임박 · 경과일과 허용을 바로 비교하면 밀림(축이 다름)",
   "아닌것": "loop_health 판정식을 바꾸는 시험이 아니다 — 지금 계약을 박는다",
-  "근거": "tests/test_loop_health_boundary.py 머리 docstring · routines.json _주기_규칙 · pytest 9 통과",
+  "근거": "tests/test_loop_health_boundary.py 머리 docstring · routines.json _주기_규칙 · pytest 16 통과(2026-10-12 #161 판)",
   "블록": "H",
   "소유자": "세션",
   "적은날": "2026-10-12",
