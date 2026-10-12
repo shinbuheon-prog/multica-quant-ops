@@ -1,0 +1,21 @@
+{
+ "ticker": "012450",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "KRW",
+ "health_grade": "F",
+ "health_points_100": 25.0,
+ "n_items_scored": 2,
+ "fiscal_year": 2025,
+ "as_of": "2025-12-31",
+ "current_ratio": 1.024,
+ "debt_to_equity": 2.214,
+ "altman_z": null,
+ "interest_coverage": null,
+ "fcf_trillion_krw": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_krw": 347880.0,
+  "upside_pct": -65.8,
+  "note": "√22.5×EPS×BVPS -- Stage2 22종목·009540과 동일 공식"
+ }
+}

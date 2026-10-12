@@ -1,0 +1,21 @@
+{
+ "ticker": "6674",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "C",
+ "health_points_100": 68.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2026-03-31",
+ "current_ratio": 1.705,
+ "debt_to_equity": 0.669,
+ "altman_z": 2.673,
+ "interest_coverage": 8.98,
+ "fcf_trillion_jpy": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 6077.9,
+  "upside_pct": 20.7,
+  "note": "엔-엔 동일통화, 환산 불필요. 5801/6268과 달리 저평가(+) 방향으로 나온 유일한 종목"
+ }
+}

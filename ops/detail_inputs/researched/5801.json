@@ -1,0 +1,21 @@
+{
+ "ticker": "5801",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "C",
+ "health_points_100": 55.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2026-03-31",
+ "current_ratio": 1.389,
+ "debt_to_equity": 1.45,
+ "altman_z": 4.48,
+ "interest_coverage": 7.09,
+ "fcf_trillion_jpy": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 1172.2,
+  "upside_pct": -68.8,
+  "note": "엔-엔 동일통화, 환산 불필요"
+ }
+}

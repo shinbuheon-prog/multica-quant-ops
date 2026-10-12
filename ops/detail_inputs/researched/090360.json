@@ -1,0 +1,21 @@
+{
+ "ticker": "090360",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "KRW",
+ "health_grade": "A",
+ "health_points_100": 100.0,
+ "n_items_scored": 2,
+ "fiscal_year": 2025,
+ "as_of": "2025-12-31",
+ "current_ratio": 3.463,
+ "debt_to_equity": 0.257,
+ "altman_z": null,
+ "interest_coverage": null,
+ "fcf_trillion_krw": null,
+ "valuation_graham": {
+  "method": "graham_formula",
+  "fair_value_krw": null,
+  "upside_pct": null,
+  "note": "적자(EPS<=0)라 그레이엄 넘버 산출불가 -- Stage2 22종목 중 적자 9종목과 동일 원칙"
+ }
+}

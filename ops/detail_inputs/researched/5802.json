@@ -1,0 +1,21 @@
+{
+ "ticker": "5802",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "B",
+ "health_points_100": 83.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2026-03-31",
+ "current_ratio": 1.799,
+ "debt_to_equity": 0.702,
+ "altman_z": 4.184,
+ "interest_coverage": 17.86,
+ "fcf_trillion_jpy": 0.202964,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 1531.0,
+  "upside_pct": -28.7,
+  "note": "√22.5×EPS×BVPS(분할후 엔화 기준) -- Stage2·009540·4004 등과 동일 공식"
+ }
+}

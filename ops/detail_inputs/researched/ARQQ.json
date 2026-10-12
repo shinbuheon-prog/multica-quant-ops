@@ -1,0 +1,21 @@
+{
+ "ticker": "ARQQ",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "USD",
+ "health_grade": "C",
+ "health_points_100": 58.3,
+ "n_items_scored": 3,
+ "fiscal_year": 2025,
+ "as_of": "2025-09-30",
+ "current_ratio": 2.686,
+ "debt_to_equity": 0.573,
+ "altman_z": null,
+ "interest_coverage": null,
+ "fcf_trillion_usd": -2.958e-05,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_usd": null,
+  "upside_pct": null,
+  "note": "EPS 음수(적자기업) -- 그레이엄 넘버 산출불가"
+ }
+}
