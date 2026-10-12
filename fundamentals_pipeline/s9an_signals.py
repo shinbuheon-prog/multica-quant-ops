@@ -20,7 +20,15 @@ BASE = '/home/claude'
 OUT = f'{BASE}/pipeline/out'
 SHEET = f'{BASE}/sheet_export.csv'
 KILL = next((p for p in (f'{BASE}/kill_status.csv', f'{BASE}/ops/quant/kill_status.csv', 'ops/quant/kill_status.csv') if os.path.exists(p)), None)
-RULES = next((p for p in (f'{BASE}/signal_rules.json', 'ops/ledgers/signal_rules.json') if os.path.exists(p)), None)
+# ★ 2026-10-12 — 전에는 /home/claude 다음으로 상대 경로 'ops/ledgers/…'만 봐서, 레포 뿌리가 아닌 곳
+#   (예: cd fundamentals_pipeline)에서 돌리면 규칙 파일을 못 찾고 자체검사가 대체 규칙으로 돌아 NG를 냈다(PR #156 코멘트).
+#   실제 회차(Actions)는 bootstrap이 ops/ledgers를 /home/claude에 펴 놓아 첫 후보로 찾았다(10-09 attention.json n_flags 8).
+#   순서: 작업 공간 → MQO_REPO → GITHUB_WORKSPACE → 이 파일 위치(레포 안 fundamentals_pipeline/의 부모) → 지금 폴더.
+RULES = next((p for p in (f'{BASE}/signal_rules.json',
+                          *(os.path.join(r, 'ops', 'ledgers', 'signal_rules.json')
+                            for r in (os.environ.get('MQO_REPO'), os.environ.get('GITHUB_WORKSPACE'),
+                                      os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if r),
+                          'ops/ledgers/signal_rules.json') if os.path.exists(p)), None)
 COL_KILL, COL_SIG = '킬상태', '관심신호'
 OK = NG = 0
 

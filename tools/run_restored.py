@@ -20,7 +20,7 @@
     앞 층의 NG가 뒷 층의 입력을 망가뜨렸는지 보려면 끝까지 가 봐야 한다.
   · 사람 소유 파일을 만들지 않는다. 없으면 없는 대로 돌리고 그 층이 스스로 말하게 둔다.
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, time
+import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -33,6 +33,21 @@ def find(script, base):
         if os.path.exists(full):
             return p
     return None
+
+
+def command(path):
+    """층 파일을 무엇으로 돌릴지. (명령, 못 돌리는 이유) — 이유가 있으면 명령은 None.
+
+    ★ 2026-10-12 — 전에는 무엇이든 파이썬으로 돌렸다. gas_verify.js · gas_sim.js가 첫 줄에서
+      SyntaxError로 죽어 「터진 층」 13개 중 2개가 **이 도구의 결함**이었다(층의 결함이 아니다).
+      node로 돌리면 gas_verify는 OK 150 · NG 0을 낸다.
+      node가 없는 자리(기기 등)에서는 돌리지 않고 「건너뜀(node 없음)」으로 따로 센다 —
+      돌려 보지도 못한 층을 터진 층으로 세면 층의 고장과 실행기의 사정이 섞인다.
+    """
+    if path.endswith('.js'):
+        node = shutil.which('node')
+        return ([node, path], None) if node else (None, 'node 없음')
+    return [sys.executable, path], None
 
 
 def main():
@@ -54,7 +69,7 @@ def main():
     if a.stop_after:
         steps = [s for s in steps if s[0] <= a.stop_after]
 
-    ran, skipped, results = [], [], []
+    ran, skipped, results, no_runtime = [], [], [], []
     t0 = time.time()
     for order, script, label in steps:
         p = find(script, a.base)
@@ -62,7 +77,12 @@ def main():
             skipped.append((order, script, label))
             continue
         print(f"\n════ {order:>2} {label} ════")
-        r = subprocess.run([sys.executable, p], cwd=a.base,
+        cmd, why = command(p)
+        if cmd is None:
+            print(f"     건너뜀({why}) — 터진 층으로 세지 않는다")
+            no_runtime.append((order, script, why))
+            continue
+        r = subprocess.run(cmd, cwd=a.base,
                            capture_output=True, text=True, timeout=1800)
         out = (r.stdout or '') + (r.stderr or '')
         tail = [ln for ln in out.splitlines() if ln.strip()][-3:]
@@ -85,6 +105,10 @@ def main():
         print("  NG가 난 층:")
         for x in ngs:
             print(f"     {x['order']:>2} {x['script']:<24} NG {x['ng']}")
+    if no_runtime:
+        print("  돌릴 실행기가 없어 건너뛴 층 (터진 층으로 세지 않는다 — 그 층의 OK도 없다):")
+        for order, script, why in no_runtime:
+            print(f"     {order:>2} {script:<24} 건너뜀({why})")
     if died:
         print("  집계선 없이 끝난 층 (터졌을 수 있다 — 로그를 보십시오):")
         for x in died:
@@ -105,6 +129,8 @@ def main():
                    'died_layers': [x['script'] for x in died],
                    'ng_layers': {x['script']: x['ng'] for x in ngs},
                    'skipped_layers': [sc for _, sc, _ in skipped],
+                   # ★ 2026-10-12 — 실행기가 없어 못 돌린 층(예: node 없는 자리의 .js). 터진 층과 따로 센다
+                   'no_runtime_layers': {sc: why for _, sc, why in no_runtime},
                    '_뜻': '이 회차의 집계. 기준선(ops/verify_floor.json)을 올릴 때 이 값을 쓴다 — '
                           'Actions 로그를 사람이 펼쳐 읽지 않아도 되게 하려고 남긴다.'},
                   open(a.summary, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
