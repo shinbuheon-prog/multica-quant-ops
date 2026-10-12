@@ -19,8 +19,8 @@
         종목 · 수량 · 금액은 검증 탭 「상세」 칸에만. 감사로그 · _메타(「정합성 점검」)에는 건수만.
    ★ 지키는 것 — 매매는 대표가 직접 한다. runAll · shannonRefresh는 다시 정의하지 않는다.
      runChecks는 v6.0 본문 그대로에 ⑪ 한 덩어리만 끼웠다(tests/test_gas_v6.py가 글자 단위로 대조).
-     vpRunAllDaily는 v6.6(작업 기록)이 있으면 그 래퍼로, 없으면 그냥 돈다 — v6.6을 안 붙였어도 동작한다.
-   ★ 붙이는 자리 — v6.6 아래(파일 맨 끝, v6.6을 아직 안 붙였으면 v6.5 아래). 저장 →
+     vpRunAllDaily는 v6.6 본문 그대로에 vpJob_('shannonReview_', …) 한 줄만 더했다(섀넌 계산이 성공했을 때만).
+   ★ 붙이는 자리 — v6.6 아래(파일 맨 끝 · v6.6이 먼저 붙어 있어야 한다 — vpJob_ · VP_JOBS를 쓴다). 저장 →
      shannonReview ▶ 한 번(섀넌 계산 + 브리프) → 「섀넌검토」 1행 확인 → runChecks ▶ 한 번 → 「검증」 맨 아래 4줄 확인.
      트리거는 그대로(10시 vpRunAllDaily가 runAll → shannonRefresh → shannonReview_를 함께 돈다).
    ══════════════════════════════════════════════════════════════════════════ */
@@ -43,9 +43,9 @@ var SH_REVIEW = {
 };
 
 /* 금지 열 — _메타 → vp_status로 나가는 줄에서 섀넌 탭 이름 · 수량 · 금액이 든 키를 거른다(v6.3 거름망 넓힘). */
-if (typeof VP_FIX !== 'undefined') VP_FIX.META_DENY = /NAV|현금|보유|원장|평단|손익|평가|비중|섀넌|수량|금액/;
+VP_FIX.META_DENY = /NAV|현금|보유|원장|평단|손익|평가|비중|섀넌|수량|금액/;
 /* v6.6 작업 기록 명단에 브리프를 더한다(이름 · 상태만 나간다 — 숫자는 없다). */
-if (typeof VP_JOBS !== 'undefined' && VP_JOBS.NAMES.indexOf('shannonReview_') < 0) VP_JOBS.NAMES.push('shannonReview_');
+if (VP_JOBS.NAMES.indexOf('shannonReview_') < 0) VP_JOBS.NAMES.push('shannonReview_');
 
 /* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
 
@@ -357,27 +357,19 @@ function shannonReview() {
   shannonReview_();
 }
 
-/** v6.6(있으면) 작업 기록 래퍼 · 없으면 그냥 부른다. */
-function shJob_(name, fn) {
-  return typeof vpJob_ === 'function' ? vpJob_(name, fn) : fn();
-}
-
-/**
- * v6.6 vpRunAllDaily 대체 — 같은 흐름에 shannonReview_를 하나 더한다(섀넌 계산이 성공했을 때만).
- * v6.6을 안 붙였으면 기록 없이 같은 순서로 돈다.
- */
+/** v6.6 vpRunAllDaily 대체 — v6.6 본문 그대로에 shannonReview_ 한 줄(섀넌 계산이 성공했을 때만). */
 function vpRunAllDaily() {
-  return shJob_('vpRunAllDaily', function () {
+  return vpJob_('vpRunAllDaily', function () {
     var wd = weekdayShort_(new Date(), ss_().getSpreadsheetTimeZone());
     if (wd === 'Sat' || wd === 'Sun') { audit_('vpRunAllDaily', 'OK', '건너뜀 — 주말(' + wd + ')'); return; }
     var bad = [], shOk = false;
-    try { shJob_('runAll', runAll); audit_('vpRunAllDaily', 'OK', 'runAll 완료(' + wd + ')'); }
-    catch (e) { audit_('vpRunAllDaily', 'NG', String(e)); bad.push('runAll: ' + String(e).slice(0, 200)); }
-    try { shJob_('shannonRefresh', shannonRefresh); shOk = true; }
-    catch (e2) { audit_('shannonRefresh', 'NG', String(e2)); bad.push('shannonRefresh: ' + String(e2).slice(0, 200)); }
+    try { vpJob_('runAll', runAll); audit_('vpRunAllDaily', 'OK', 'runAll 완료(' + wd + ')'); }
+    catch (e) { audit_('vpRunAllDaily', 'NG', String(e)); bad.push('runAll: ' + vpErrText_(e)); }
+    try { vpJob_('shannonRefresh', shannonRefresh); shOk = true; }
+    catch (e2) { audit_('shannonRefresh', 'NG', String(e2)); bad.push('shannonRefresh: ' + vpErrText_(e2)); }
     if (shOk) {
-      try { shJob_('shannonReview_', shannonReview_); }
-      catch (e3) { audit_('shannonReview_', 'NG', String(e3)); bad.push('shannonReview_: ' + String(e3).slice(0, 200)); }
+      try { vpJob_('shannonReview_', shannonReview_); }
+      catch (e3) { audit_('shannonReview_', 'NG', String(e3)); bad.push('shannonReview_: ' + vpErrText_(e3)); }
     }
     if (bad.length) throw new Error(bad.join(' / '));
   });

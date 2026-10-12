@@ -320,7 +320,7 @@ def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
     node = shutil.which("node")
     if not node:
         pytest.skip("node 없음 — CI(ubuntu)에는 있다")
-    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V67)],
+    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66), str(V67)],
                        capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "ng 0" in r.stdout
@@ -346,8 +346,14 @@ def test_v67은_본체를_다시_정의하지_않고_시트_밖으로_내보내�
     # 섀넌설정(대표 소유)은 읽기만 — 그 탭을 여는 함수에 쓰기 호출이 없다
     assert "setValue" not in fns["shReadConfig_"] and "SHANNON.CFG_SHEET" not in fns["shannonReview_"]
     flow = fns["vpRunAllDaily"]
-    assert flow.index("shJob_('runAll', runAll)") < flow.index("shJob_('shannonRefresh', shannonRefresh)") \
-        < flow.index("shJob_('shannonReview_', shannonReview_)")
+    assert flow.index("vpJob_('runAll', runAll)") < flow.index("vpJob_('shannonRefresh', shannonRefresh)") \
+        < flow.index("vpJob_('shannonReview_', shannonReview_)")
+    # v6.6 본문에서 브리프 줄(과 성공 플래그)만 더했다 — 나머지는 글자까지 같다
+    old = _fns(V66.read_text(encoding="utf-8"))["vpRunAllDaily"]
+    added = [ln for ln in flow.splitlines() if ln not in old.splitlines()]
+    assert all("shannonReview_" in ln or "shOk" in ln or ln.strip() in ("}", "if (shOk) {") for ln in added), added
+    assert [ln for ln in old.splitlines() if ln not in flow.splitlines()] == [
+        "    var bad = [];", "    try { vpJob_('shannonRefresh', shannonRefresh); }"]
     assert "shannonRefresh();" in fns["shannonReview"] and "shannonReview_();" in fns["shannonReview"]
 
 

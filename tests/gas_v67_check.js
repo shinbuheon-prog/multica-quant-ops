@@ -1,9 +1,10 @@
 // GAS v6.7 섀넌 검토 브리프 · 보유 정합성 검사 — tests/test_gas_v6.py가 node로 부른다.
-// 인자: <v6.0> <v6.3> <v6.5> <v6.7>
-// 가짜 스프레드시트 위에서 **진짜** v6.0 rebuildPositions · runChecks, v6.5 shannonRefresh, v6.7 shannonReview_를 이어 돌린다.
+// 인자: <v6.0> <v6.3> <v6.5> <v6.6> <v6.7>
+// 가짜 스프레드시트 위에서 **진짜** v6.0 rebuildPositions · runChecks, v6.5 shannonRefresh, v6.7 shannonReview_를 이어 돌리고,
+// v6.6 vpJob_ 기록(스크립트 속성)까지 본다.
 const fs=require('fs');
 let ok=0,ng=0;const chk=(n,c)=>{console.log((c?'OK ':'NG ')+n);c?ok++:ng++};
-const [V60,V63,V65,V67]=process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'));
+const [V60,V63,V65,V66,V67]=process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'));
 
 // ── 가짜 Apps Script ──
 class Sheet{
@@ -36,12 +37,13 @@ const sheets={};
 const SS={getSheetByName:n=>sheets[n]||null,insertSheet:n=>(sheets[n]=new Sheet(n)),getSpreadsheetTimeZone:()=>'Asia/Seoul',toast:()=>{}};
 let TODAY='2026-10-13';
 const Utilities={formatDate:(d,tz,f)=>f==='yyyy-MM-dd'?TODAY:TODAY+' 10:00'};
-const docProps={};
-const PropertiesService={getDocumentProperties:()=>({getProperty:k=>k in docProps?docProps[k]:null,setProperty:(k,v)=>{docProps[k]=v;}})};
+const docProps={}, scriptProps={};
+const store=o=>({getProperty:k=>k in o?o[k]:null,setProperty:(k,v)=>{o[k]=v;},getProperties:()=>Object.assign({},o)});
+const PropertiesService={getDocumentProperties:()=>store(docProps),getScriptProperties:()=>store(scriptProps)};
 const auditLog=[];
 const SpreadsheetApp={getActiveSpreadsheet:()=>SS};
 
-// ── 코드 싣기: v6.0은 필요한 조각만(설정 · 순수부 · 쓰는 함수), v6.3은 순수부, v6.5 · v6.7은 통째로 ──
+// ── 코드 싣기: v6.0은 필요한 조각만(설정 · 순수부 · 쓰는 함수), v6.3은 순수부, v6.5 · v6.6 · v6.7은 통째로 ──
 const fnOf=(src,name)=>{const i=src.indexOf('\nfunction '+name+'(');if(i<0)throw new Error('없음 '+name);return src.slice(i,src.indexOf('\n}\n',i)+3);};
 const v60=[V60.slice(V60.indexOf('var CFG = {'),V60.indexOf('\n};\n',V60.indexOf('var CFG = {'))+4),
   V60.slice(V60.indexOf('var HEAD_POS'),V60.indexOf('var HEAD_FEEDBACK')),
@@ -50,7 +52,7 @@ const v60=[V60.slice(V60.indexOf('var CFG = {'),V60.indexOf('\n};\n',V60.indexOf
 const cut=s=>s.slice(0,s.indexOf('/* ───────── 시트'));
 function metricsMap_(){return {map:{}};}
 function githubPat_(){return null;}
-eval(v60+'\n'+cut(V63)+'\n'+V65+'\n'+V67);
+eval(v60+'\n'+cut(V63)+'\n'+V65+'\n'+V66+'\n'+V67);
 // 감사로그는 따로 모은다(가짜 시트 대신)
 audit_=(fn,res,d)=>auditLog.push([fn,res,String(d)]);
 
@@ -170,15 +172,21 @@ chk('_메타 「정합성 점검」 건수만 갱신', meta()['정합성 점검'
 chk('_메타 어디에도 종목 · 금액 상세 없음', !Object.entries(meta()).some(([k,v])=>/AAA|DDD|777|99/.test(String(k)+String(v))&&k!=='NAV'));
 chk('vp_status 거름망 뒤 _메타: 정합성 점검만 남고 NAV 빠짐', (m=>!('NAV' in m)&&m['정합성 점검']==='NG 2 · 주의 2 · OK 0')(vpSafeMeta_(meta())));
 
-// ── 6) vpRunAllDaily(v6.6 없이) — runAll → shannonRefresh → shannonReview_ 순서 · 주말 건너뜀 ──
-const calls=[];
-runAll=()=>calls.push('runAll'); const _r=shannonRefresh, _v=shannonReview_;
+// ── 6) vpRunAllDaily — runAll → shannonRefresh → shannonReview_ 순서 · v6.6 작업 기록 · 주말 건너뜀 ──
+const calls=[], job=n=>JSON.parse(scriptProps['VP_JOB:'+n]||'null');
+chk('v6.6 작업 명단에 shannonReview_가 한 번만 더해진다', VP_JOBS.NAMES.filter(n=>n==='shannonReview_').length===1&&VP_JOBS.NAMES.length===6);
+runAll=()=>calls.push('runAll');
 shannonRefresh=()=>{calls.push('shannonRefresh');}; shannonReview_=()=>{calls.push('shannonReview_');};
 weekdayShort_=()=>'Mon'; vpRunAllDaily();
 chk('평일: runAll → shannonRefresh → shannonReview_', calls.join()==='runAll,shannonRefresh,shannonReview_');
-calls.length=0; shannonRefresh=()=>{calls.push('shannonRefresh');throw new Error('x');}; let th=null;
+chk('평일: 네 작업 모두 「성공」 기록', ['vpRunAllDaily','runAll','shannonRefresh','shannonReview_'].every(n=>vpJobState_(job(n))==='성공'));
+calls.length=0; shannonReview_=()=>{calls.push('shannonReview_');throw new Error('섀넌리밸런싱 탭 없음');}; let th=null;
 try{vpRunAllDaily();}catch(e){th=e;}
-chk('섀넌 계산이 실패하면 브리프는 돌지 않고 다시 던진다', calls.join()==='runAll,shannonRefresh'&&th&&/shannonRefresh/.test(th.message));
+chk('브리프 실패: 기록 「실패」 · vpRunAllDaily가 다시 던짐 · 섀넌 계산은 성공', vpJobState_(job('shannonReview_'))==='실패'&&/섀넌리밸런싱 탭 없음/.test(job('shannonReview_').last_error)&&th&&/shannonReview_:/.test(th.message)&&vpJobState_(job('shannonRefresh'))==='성공');
+calls.length=0; shannonReview_=()=>{calls.push('shannonReview_');}; const rvAt=job('shannonReview_').last_attempt_at;
+shannonRefresh=()=>{calls.push('shannonRefresh');throw new Error('x');}; th=null;
+try{vpRunAllDaily();}catch(e){th=e;}
+chk('섀넌 계산 실패: 브리프는 시도조차 안 함(기록 그대로) · 다시 던진다', calls.join()==='runAll,shannonRefresh'&&th&&/shannonRefresh/.test(th.message)&&job('shannonReview_').last_attempt_at===rvAt&&vpJobState_(job('shannonReview_'))==='실패');
 calls.length=0; weekdayShort_=()=>'Sat'; vpRunAllDaily();
 chk('주말: 아무것도 안 돈다', calls.length===0);
 console.log(`ok ${ok} ng ${ng}`); process.exit(ng?1:0);
