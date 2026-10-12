@@ -8483,7 +8483,7 @@
  {
   "파일": "kill_rules.B3제안2_결정반영_20261012.json",
   "경로": "ops/ledgers/kill_rules.B3제안2_결정반영_20261012.json",
-  "의미": "B-3 2차 대표 결정(2026-10-12)을 반영한 킬 규칙 판 — 옮길 3건(GOOGL K1 confirm_by 2026-10-23 · BWXT K3 ≥2.5 + direction=rising · SPCX K5 그대로)을 kill_check --rules로 바로 돌릴 수 있는 rules로, 보류 2건(ALAB K3 · RMBS K1)을 보류에 두고, 각 규칙에 판정일(KST) 기준 지금_판정(확인 대기 · 근접 · 데이터 없음)을 적었다",
+  "의미": "B-3 2차 대표 결정(2026-10-12)을 반영한 킬 규칙 판 — 옮길 3건(GOOGL K1 confirm_by 2026-10-23 + confirm_basis_quarter 2026-06 · BWXT K3 ≥2.5 + direction=rising · SPCX K5 그대로)을 kill_check --rules로 바로 돌릴 수 있는 rules로, 보류 2건(ALAB K3 · RMBS K1)을 보류에 두고, 각 규칙에 판정일(KST) 기준 지금_판정(확인 대기 · 근접 · 데이터 없음)을 적었다",
   "아닌것": "정본 kill_rules.json(기기 원본 사본)이 아니고 그것을 고치지 않는다 — 대표가 rules를 기기 06_데이터·대장/kill_rules.json에 옮긴다. 1차 quant 3건(ON K1 · ON K3 · RMBS K3)은 Cowork 반영 중이라 담지 않았다",
   "근거": "파일 _설명 · 옮기는_법 · 2026-10-12 사용자 지시(B-3 2차 대표 결정) · tools/kill_check.py 머리 주석 「규칙 규격」",
   "블록": "H",

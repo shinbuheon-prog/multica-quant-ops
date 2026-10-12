@@ -28,6 +28,10 @@
                   「확인 대기」를 낸다 — 근거값과 confirm_by를 detail에 적는다. confirm_by 당일부터는 평소처럼 판정한다.
                   발동이 아닌 판정(근접 · 미발동 · 판정불가)은 바꾸지 않는다. 날짜 형식이 틀리면 무시하고 발동을 그대로 낸다
                   (알림을 숨기는 쪽으로 틀리지 않는다) — detail에 「confirm_by 형식 오류」를 적는다.
+  · confirm_basis_quarter  (선택 · confirm_by와 함께 · 2026-10-12 추가 결정) 결정 때 본 최신 분기 YYYY-MM(예 2026-06).
+                  confirm_by가 지나도 판정에 쓰는 최신 분기가 이 분기보다 새롭지 않으면 「확인 대기」를 유지하고
+                  detail에 「새 분기 없음」을 적는다 — 같은 숫자로 날짜만 지나 발동하지 않게. 새 분기가 들어온 뒤에야 평소 판정.
+                  confirm_by 없이 홀로 있으면 쓰지 않는다. 형식이 틀리면 confirm_by와 같이 무시하고(숨기지 않는다) 사유를 적는다.
                   「확인 대기」는 발동으로 세지 않는다: kill_status 소비처(notify_signals KILL_NOTIFY ·
                   condition_cards A5/C1 · 대시보드 kill.fired)는 「발동」 글자 그대로만 센다. detail에도 「발동」 낱말을 쓰지 않는다
                   — 시트(gas 섀넌 검토)가 /발동/ 정규식으로 킬을 찾는다
@@ -316,19 +320,30 @@ def evaluate(rule, d, today=None):
                   for c, en, v, med in dict.fromkeys(EXCLUDED))
     st, detail = _judge(rule, s, m)
     if st == '발동' and rule.get('confirm_by'):
-        st, detail = _confirm_gate(rule['confirm_by'], detail, today or today_kst())
+        st, detail = _confirm_gate(rule['confirm_by'], detail, today or today_kst(),
+                                   rule.get('confirm_basis_quarter'), s[0][0])
     return st, detail + cut
 
 
-def _confirm_gate(confirm_by, detail, today):
-    """발동 → 오늘(KST) < confirm_by 이면 확인 대기. 형식이 틀리면 발동 그대로(숨기지 않는다)."""
+def _confirm_gate(confirm_by, detail, today, basis=None, latest_end=''):
+    """발동 → 오늘(KST) < confirm_by 이면 확인 대기. 지나도 최신 분기가 basis(YYYY-MM)보다 새롭지 않으면 확인 대기(새 분기 없음).
+    형식이 틀리면 발동 그대로(숨기지 않는다)."""
     try:
         cb = dt.date.fromisoformat(str(confirm_by).strip())
     except ValueError:
         return '발동', f'{detail} · confirm_by 형식 오류({confirm_by!r}) — 무시'
+    bq = str(basis or '').strip()[:7]
+    if bq and not (len(bq) == 7 and bq[4] == '-' and bq[:4].isdigit() and bq[5:].isdigit()):
+        bad, bq = f' · confirm_basis_quarter 형식 오류({basis!r}) — 무시', ''
+    else:
+        bad = ''
+    until = f'confirm_by {cb.isoformat()}(KST)'
     if today < cb:
-        return PENDING, f'{detail} 문턱 충족 · confirm_by {cb.isoformat()}(KST) 전까지 확인 대기 — 당일부터 평소 판정'
-    return '발동', detail
+        tail = f' · 그 뒤에도 {bq}보다 새 분기가 들어와야 평소 판정' if bq else ' — 당일부터 평소 판정'
+        return PENDING, f'{detail} 문턱 충족 · {until} 전까지 확인 대기{tail}{bad}'
+    if bq and latest_end[:7] <= bq:
+        return PENDING, f'{detail} 문턱 충족 · 확인 대기(새 분기 없음 — 최신 {latest_end[:7]} ≤ 결정 기준 {bq}) · {until} 지남'
+    return '발동', detail + bad
 
 
 def _judge(rule, s, m):
@@ -468,6 +483,17 @@ def self_test():
     chk('한 분기뿐이면 데이터 부족', evaluate(dict(ru, ticker='C'), D3['C'])[0], '데이터 부족')
     chk('모르는 방향은 판정불가', evaluate(dict(ru, direction='up'), D3['B'])[0], '판정불가')
     chk('방향 발동도 confirm_by 전이면 확인 대기', evaluate(dict(ru, confirm_by='2026-10-23'), D3['B'], before)[0], '확인 대기')
+    # ── confirm_basis_quarter — A의 최신 분기는 2025-12(파생 Q4)
+    after = dt.date(2026, 10, 24)
+    st, de = evaluate(dict(cb, confirm_basis_quarter='2025-12'), D['A'], after)
+    chk('날짜 지남 + 새 분기 없음(최신 2025-12 ≤ 기준 2025-12) → 확인 대기', st, '확인 대기')
+    chk('그 detail은 「새 분기 없음」이고 「발동」 낱말이 없다', ('새 분기 없음' in de, '발동' in de), (True, False))
+    chk('날짜 지남 + 새 분기(2025-12 > 기준 2025-09) → 발동',
+        evaluate(dict(cb, confirm_basis_quarter='2025-09'), D['A'], after)[0], '발동')
+    chk('confirm_basis_quarter 형식이 틀리면 숨기지 않고 발동',
+        evaluate(dict(cb, confirm_basis_quarter='Q2'), D['A'], after)[0], '발동')
+    chk('confirm_by 없이 confirm_basis_quarter만 있으면 쓰지 않는다',
+        evaluate(dict(r1, confirm_basis_quarter='2025-12'), D['A'], after)[0], '발동')
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
 

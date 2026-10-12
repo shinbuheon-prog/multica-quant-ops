@@ -28,7 +28,7 @@ def _mod(name):
 kc = _mod("kill_check")
 ns = _mod("notify_signals")
 
-QS = [("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30")]
+QS = [("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30"), ("2025-10-01", "2025-12-31")]
 FACT_COLS = ["ticker", "concept", "start", "end", "val", "filed", "accn"]
 
 
@@ -98,6 +98,23 @@ def test_방향_발동도_confirm_by_전이면_확인_대기(facts):
     rows, _ = _kill_check(facts, [_rule("RISE", op=">", threshold=0.44, direction="rising", confirm_by="2026-10-23")],
                           "2026-10-22")
     assert rows[0]["status"] == "확인 대기"
+
+
+def test_날짜가_지나도_새_분기가_없으면_확인_대기를_유지한다(facts):
+    """confirm_basis_quarter = 결정 때 본 최신 분기. FALL의 최신은 2025-09 — 같은 숫자로 날짜만 지나 발동하지 않는다."""
+    rules = [_rule("FALL", confirm_by="2026-10-23", confirm_basis_quarter="2025-09")]
+    rows, root = _kill_check(facts, rules, "2026-11-30")
+    assert rows[0]["status"] == "확인 대기"
+    assert "새 분기 없음" in rows[0]["detail"] and "발동" not in rows[0]["detail"]
+    assert ns.kill_items(root) == []
+
+
+def test_날짜가_지나고_새_분기가_들어오면_평소대로_발동한다(tmp_path):
+    _facts(tmp_path / "facts.csv", {"FALL": [48, 47, 44, 43]})                 # 2025-12 분기가 새로 들어옴
+    rules = [_rule("FALL", confirm_by="2026-10-23", confirm_basis_quarter="2025-09")]
+    rows, root = _kill_check(tmp_path, rules, "2026-11-30")
+    assert rows[0]["status"] == "발동" and rows[0]["detail"].startswith("2025-12 43.0%")
+    assert [i.key for i in ns.kill_items(root)] == ["kill|FALL|K1|발동"]
 
 
 def test_today_기본값은_KST():
