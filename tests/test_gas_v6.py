@@ -309,6 +309,8 @@ def test_v66_주말_정책_기본값은_v63과_같다() -> None:
 
 # ── v6.7 섀넌 검토 브리프 · 보유 정합성 점검(2026-10-12) ──
 V67 = GAS / "Code_v6.7_붙여넣기용.gs.txt"
+# 시트에 붙어 있는 섀넌 v6.6(옮기기 · 관찰 · 이력) — 기기 파일 그대로, 레포 v6.6(작업 기록)과 이름만 구분했다
+V66B = GAS / "Code_v6.6b_붙여넣기용.gs.txt"
 
 
 def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
@@ -320,7 +322,7 @@ def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
     node = shutil.which("node")
     if not node:
         pytest.skip("node 없음 — CI(ubuntu)에는 있다")
-    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66), str(V67)],
+    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66B), str(V66), str(V67)],
                        capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "ng 0" in r.stdout
@@ -377,3 +379,12 @@ def test_v67_검토_문구는_상태_어휘만() -> None:
     words = re.search(r"var SH_REVIEW = \{(.*?)\n\};", t, re.DOTALL).group(1)
     assert "밴드 이탈 · 정기 조정 대상" in words and "킬 발동 — 매수 쪽 보류" in words and "결정은 대표" in words
     assert not re.search(r"(사|팔|매수하|매도하)(세요|십시오)|추천|권유", words)
+
+
+def test_v66b는_기기_파일_그대로이고_v67과_함수_이름이_겹치지_않는다() -> None:
+    t = V66B.read_text(encoding="utf-8")
+    assert "var SHANNON2 = {" in t and "function shStatus_(" in t
+    b, r67, r66 = _fns(t), _fns(V67.read_text(encoding="utf-8")), _fns(V66.read_text(encoding="utf-8"))
+    assert "runAll" not in b and "vpRunAllDaily" not in b, "v6.6b는 runAll · 트리거 흐름을 다시 정의하지 않는다"
+    assert not set(b) & set(r67), sorted(set(b) & set(r67))
+    assert not set(b) & set(r66), sorted(set(b) & set(r66))
