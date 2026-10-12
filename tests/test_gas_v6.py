@@ -191,7 +191,7 @@ def test_vp_mirror_목록이_레포에_있고_보유_원장은_없다() -> None:
     assert isinstance(items, list) and items
     # 헤드라인 사본은 화요일 collect-headlines가 처음 돌 때 생긴다 — 그 파일만 「쓰는 코드가 있다」로 대신 확인한다
     headlines = f"ops/news/{ch.LATEST_NAME}"
-    banned = ("positions", "ledger_export", "holdings", "nav", "원장", "보유", "평단")
+    banned = ("positions", "ledger_export", "holdings", "nav", "원장", "보유", "평단", "섀넌")
     dsts = []
     for it in items:
         assert set(it) == {"src", "dst"}, it
@@ -305,3 +305,75 @@ def test_v66_주말_정책_기본값은_v63과_같다() -> None:
     t66 = V66.read_text(encoding="utf-8")
     assert re.search(r"STALE_HOURS: (\d+)", t63).group(1) == re.search(r"DEFAULT: (\d+)", t66).group(1)
     assert re.search(r"STALE_HOURS_SUN: (\d+)", t63).group(1) == re.search(r"BY_WEEKDAY: \{ Sun: (\d+) \}", t66).group(1)
+
+
+# ── v6.7 섀넌 검토 브리프 · 보유 정합성 점검(2026-10-12) ──
+V67 = GAS / "Code_v6.7_붙여넣기용.gs.txt"
+
+
+def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66), str(V67)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_v67_runChecks는_v60_본문에_정합성_한_덩어리만_더한다() -> None:
+    old = _fns(V6.read_text(encoding="utf-8"))["runChecks"]
+    new = _fns(V67.read_text(encoding="utf-8"))["runChecks"]
+    i = new.index("  // ⑪ v6.7")
+    j = new.index("  var cs = sheet_(CFG.SHEET_CHECK);")
+    block = new[i:j]
+    assert new[:i] + new[j:] == old
+    assert "holdingConsistencyRows_()" in block and "writeMeta_({ '정합성 점검': hcCount_(hc) })" in block
+
+
+def test_v67은_본체를_다시_정의하지_않고_시트_밖으로_내보내지_않는다() -> None:
+    fns = _fns(V67.read_text(encoding="utf-8"))
+    for name in ("runAll", "shannonRefresh", "rebuildPositions", "writeVpStatus_"):
+        assert name not in fns, name
+    for name in ("shannonReview_", "shReadConfig_", "shReadOutTab_", "holdingConsistencyRows_", "hcRows_"):
+        for banned in ("writeDriveText_", "writeDriveCsv_", "writeMeta_(", "UrlFetchApp.fetch", "fetchGithubRaw_"):
+            assert banned not in fns[name], (name, banned)
+    # 섀넌설정(대표 소유)은 읽기만 — 그 탭을 여는 함수에 쓰기 호출이 없다
+    assert "setValue" not in fns["shReadConfig_"] and "SHANNON.CFG_SHEET" not in fns["shannonReview_"]
+    flow = fns["vpRunAllDaily"]
+    assert flow.index("vpJob_('runAll', runAll)") < flow.index("vpJob_('shannonRefresh', shannonRefresh)") \
+        < flow.index("vpJob_('shannonReview_', shannonReview_)")
+    # v6.6 본문에서 브리프 줄(과 성공 플래그)만 더했다 — 나머지는 글자까지 같다
+    old = _fns(V66.read_text(encoding="utf-8"))["vpRunAllDaily"]
+    added = [ln for ln in flow.splitlines() if ln not in old.splitlines()]
+    assert all("shannonReview_" in ln or "shOk" in ln or ln.strip() in ("}", "if (shOk) {") for ln in added), added
+    assert [ln for ln in old.splitlines() if ln not in flow.splitlines()] == [
+        "    var bad = [];", "    try { vpJob_('shannonRefresh', shannonRefresh); }"]
+    assert "shannonRefresh();" in fns["shannonReview"] and "shannonReview_();" in fns["shannonReview"]
+
+
+def test_v67_금지_목록에_섀넌_탭이_들어_있다() -> None:
+    t = V67.read_text(encoding="utf-8")
+    deny = re.search(r"VP_FIX\.META_DENY = /(.*?)/;", t).group(1)
+    old = re.search(r"META_DENY: /(.*?)/,", V63.read_text(encoding="utf-8")).group(1)
+    assert set(old.split("|")) <= set(deny.split("|")), "v6.3 거름망을 좁히지 않는다"
+    assert {"섀넌", "수량", "금액"} <= set(deny.split("|"))
+    import sys
+
+    sys.path.insert(0, str(REPO / "tools"))
+    import build_web_dash as bw
+
+    for tab in ("섀넌검토", "섀넌리밸런싱", "섀넌설정"):
+        assert bw.forbidden_findings({"index.html": f"<p>{tab}</p>"}), tab
+
+
+def test_v67_검토_문구는_상태_어휘만() -> None:
+    t = V67.read_text(encoding="utf-8")
+    words = re.search(r"var SH_REVIEW = \{(.*?)\n\};", t, re.DOTALL).group(1)
+    assert "밴드 이탈 · 정기 조정 대상" in words and "킬 발동 — 매수 쪽 보류" in words and "결정은 대표" in words
+    assert not re.search(r"(사|팔|매수하|매도하)(세요|십시오)|추천|권유", words)
