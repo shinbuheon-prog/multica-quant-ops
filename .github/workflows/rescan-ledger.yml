@@ -46,6 +46,7 @@ on:
       - Refresh daily prices
       - Run pipeline
       - Self diagnosis
+      - Street snapshot
     types: [completed]
     branches: [main]
   workflow_dispatch: {}

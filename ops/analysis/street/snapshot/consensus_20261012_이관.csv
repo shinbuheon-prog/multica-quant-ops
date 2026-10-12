@@ -1,0 +1,37 @@
+ticker,target_mean,n_opinions,target_low,target_high,currency,source,asof,collected_on
+ALAB,389.95,26,190,500,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+PLTR,195.57,31,80,255,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+MSFT,576.4,55,440,870,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+VRT,338.22,29,236,427,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+FORM,138.63,10,64,175,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+GLW,192.44,17,129,238,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+QCOM,194.13,37,100,400,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+MRVL,289.11,43,210,400,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+SPCX,222.42,35,140,450,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+AVGO,531.85,50,215.88,715,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+JPM,375.14,24,305,436,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+GOOGL,429.46,61,340,515,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+MUFG,25.08,2,,,,이관: analyst_consensus.csv(세션 웹검색 · etoro.com/markets/mufg) · 원 기록에 통화 의심 메모 — 통화 비움,2026-09-28,2026-10-12
+ANET,241.93,31,190,289,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+AMZN,329.54,59,230,405,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+JNJ,277.91,23,190,320,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+ON,103.84,29,75,150,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+RMBS,147.86,8,100,180,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+XOM,171.91,25,142,200,,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks),2026-09-28,2026-10-12
+BWXT,222.07,18,165,290,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+NTRA,352.8,24,280,460,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+PANW,395.7,55,190,475,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+OII,46,4,38,52,USD,이관: analyst_consensus.csv(세션 웹검색 · stockanalysis.com/stocks) · 통화=상장시장,2026-09-28,2026-10-12
+009540,581200,,,,KRW,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 한경),2026-08-31,2026-10-12
+010140,35000,22,,,KRW,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 Yahoo) · 의견 수=메모,2026-09-04,2026-10-12
+012450,1580833,,,,KRW,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 한경),2026-08-31,2026-10-12
+2802,6053.6,14,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 investing.com) · 의견 수=메모,2026-09-05,2026-10-12
+307950,519000,,,,KRW,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 한경),2026-08-25,2026-10-12
+4004,22313,12,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 TradingView) · 의견 수=메모,2026-09-02,2026-10-12
+4063,7775,17,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 stockanalysis.com) · 의견 수=메모,2026-09-26,2026-10-12
+5802,3662,13,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 TradingView) · 의견 수=메모,2026-09-02,2026-10-12
+6324,5746.4,11,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 investing.com) · 의견 수=메모,2026-09-05,2026-10-12
+6503,6892,13,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 MarketScreener) · 의견 수=메모,2026-09-02,2026-10-12
+6702,4801.5,13,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 investing.com) · 의견 수=메모,2026-09-26,2026-10-12
+6762,4217,,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 TradingView),2026-09-02,2026-10-12
+7203,3704.11,19,,,JPY,이관: 관심종목 대장 target_price(세션 웹검색 · 메모 출처 stockanalysis.com) · 의견 수=메모,2026-09-26,2026-10-12
