@@ -213,3 +213,32 @@ def test_v64는_runAll을_다시_정의하지_않고_목록을_main에서_읽는
     assert "vpMirrorList_(got.ok ? got.text : null, VP_MIRROR.FILES)" in fns["mirrorVpInputs_"]
     v6 = (GAS / "Code_v6.0_전체교체용.gs.txt").read_text(encoding="utf-8")
     assert "GITHUB_SYNC_CONFIG.BRANCH = 'main';" in v6, "fetchGithubRaw_는 main을 읽는다"
+
+
+# ── v6.5 섀넌의 도깨비 리밸런싱(2026-10-12) ──
+V65 = GAS / "Code_v6.5_붙여넣기용.gs.txt"
+
+
+def test_v65_순수_함수를_node로_돌린다() -> None:
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node 없음 — CI(ubuntu)에는 있다")
+    r = subprocess.run([node, str(REPO / "tests" / "gas_shannon_check.js"), str(V65)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ng 0" in r.stdout
+
+
+def test_v65는_runAll을_다시_정의하지_않고_시트_밖으로_내보내지_않는다() -> None:
+    t = V65.read_text(encoding="utf-8")
+    fns = _fns(t)
+    assert "runAll" not in fns
+    body = fns["shannonRefresh"]
+    for banned in ("writeDriveText_", "writeDriveCsv_", "writeMeta_(", "UrlFetchApp.fetch"):
+        assert banned not in body, banned
+    assert "runAll()" in fns["vpRunAllDaily"] and "shannonRefresh()" in fns["vpRunAllDaily"]
