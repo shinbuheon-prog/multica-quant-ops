@@ -16,8 +16,9 @@
 3. 패치의 **`이전` 값이 지금 값과 같을 때만** 바꾼다. 이미 `이후`와 같으면 「이미 반영됨」으로 끝낸다.
    둘 다 아니면(누가 그사이 다르게 고쳤다) 거부한다 — 남의 수정을 덮지 않는다.
 4. 패치가 건드리는 키는 **그 행에 이미 있는 키**여야 한다(오타로 새 키가 생기지 않게).
-   딱 하나 예외: `ADDABLE_KEYS`(기록_없는_이유)는 행에 없을 때 새로 더할 수 있다 —
+   예외: `ADDABLE_KEYS`(기록_없는_이유 · 확인_방식)는 행에 없을 때 새로 더할 수 있다 —
    그때는 패치의 이전이 `null`이고 이후가 빈 문자열이 아니어야 한다(2026-09-29 관문 「사유 미기재」 5건).
+   `확인_방식`은 값도 정해져 있다(`ADDABLE_VALUES` — 지금은 「수동확인」 하나, 2026-10-12 기록없음 분류).
    한 파일에 여러 행을 담으려면 `{"행들": [{id, 이전, 이후}, ...]}`로 쓴다. 한 행이라도 거부되면 **아무것도 쓰지 않는다**.
 5. 쓰기 전에 백업을 **대상 폴더 밖(임시 폴더)**에 둔다. 06 폴더에 `.bak`이 생기면 다음 백업이 그것을
    레포로 끌고 간다. 경로는 화면에 출력한다.
@@ -36,7 +37,9 @@ from pathlib import Path
 
 
 # 행에 없어도 새로 더할 수 있는 키 — 루틴 계약(routines.json)의 선택 칸. 오타 방지 규칙의 유일한 예외다.
-ADDABLE_KEYS = frozenset({"기록_없는_이유"})
+ADDABLE_KEYS = frozenset({"기록_없는_이유", "확인_방식"})
+# 값이 정해진 칸 — loop_health가 이 값만 상태로 읽는다. 오타(「수동 확인」)가 조용히 기록없음으로 남지 않게 막는다.
+ADDABLE_VALUES = {"확인_방식": frozenset({"수동확인"})}
 
 
 class Refusal(Exception):
@@ -80,6 +83,10 @@ def plan(data: dict, patch: dict) -> tuple[int, list[tuple[str, object, object]]
     empty = [k for k in after if k not in row and not (isinstance(after[k], str) and after[k].strip())]
     if empty:
         raise Refusal(f"`{rid}`에 새로 더하는 키의 이후 값이 비어 있다: {empty}")
+    bad = [k for k, allowed in ADDABLE_VALUES.items() if k in after and after[k] not in allowed]
+    if bad:
+        raise Refusal(f"`{rid}`의 {bad} 값이 정해진 값이 아니다 — 쓸 수 있는 값: "
+                      f"{ {k: sorted(ADDABLE_VALUES[k]) for k in bad} }")
 
     changes = []
     applied = [row.get(k) == after[k] for k in after]

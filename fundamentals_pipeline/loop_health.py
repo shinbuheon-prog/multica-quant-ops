@@ -5,12 +5,18 @@
   「전원이 켜져 있는가」가 아니라 「결과가 도착했는가」를 본다(external_runs.json이 시작한 질문).
   루틴·주기·허용 경과일·증거 파일은 **이미 routines.json에 있다** — 여기서 다시 만들지 않는다.
   이 층이 더하는 것은 둘뿐이다.
-    ① 증거를 실제로 읽어 상태(정상·임박·밀림·기록없음)를 매긴다.
+    ① 증거를 실제로 읽어 상태(정상·임박·밀림·기록없음·수동확인)를 매긴다.
     ② 「밀리면 화면 어디에 뜨나」를 붙여 카드로 보여 준다 — 그게 없으면 밀림이 조용히 지나간다.
 
 ★ 밀림은 실패가 아니다
   routines.json의 원칙 그대로, 밀린 루틴이 있어도 종료코드는 0이다. 알려야 할 사실이지 버그가 아니다.
   다만 「기록 없음」은 초록이 아니다 — 확인하지 못한 것과 정상인 것을 섞지 않는다.
+
+★ 「수동확인」은 기록없음에서 갈라낸 것이다 (2026-10-12)
+  기록없음 15건 중 다수가 「사람이 시트·Cowork·Drive에서 하는 일이라 레포·Actions가 볼 자리가 없는」 루틴이었다.
+  그것과 「증거를 볼 수 있어야 하는데 못 찾은 것」이 한 칸에 섞이면 기록없음 수가 아무 뜻도 못 갖는다.
+  계약(routines.json)에 `확인_방식: "수동확인"`이 적힌 행만, 그리고 출처가 비어 있을 때만 이 상태가 된다 —
+  출처가 있으면 증거가 이긴다. 수동확인도 초록이 아니다: 날짜를 지어내지 않고, 판정(밀림·임박)에 쓰지 않는다.
 
 산출: 06_데이터·대장/loop_health.json
 사용: python3 loop_health.py [--inject <화면.html>] [--asof YYYY-MM-DD]
@@ -29,6 +35,8 @@ ROOT = os.path.dirname(BASE)
 L = f'{ROOT}/06_데이터·대장'
 OUT = f'{L}/loop_health.json'
 PERIOD = {'daily': 1, 'weekly': 7, 'monthly': 30, 'quarterly': 92, 'yearly': 365}
+STATES = ('정상', '임박', '밀림', '기록없음', '수동확인')
+MANUAL = '수동확인'
 OK = NG = 0
 
 # 밀리면 화면 어디에 뜨나 — 이 층이 더하는 유일한 정책값(표시 위치). 계산 규칙은 routines.json이 갖는다.
@@ -167,11 +175,33 @@ def evidence(src):
                 return None, f"gas_run_log에 {'/'.join(want) or '그'} 실행 기록이 없다"
             return best, f"gas_run_log({'/'.join(want)} 마지막" + (f' · {note}' if note else '') + ')'
         if way == 'queue_open':
+            # ★ 2026-10-12 — 잔량이 0이면 그 목록을 만든 날(generated)이 「할 일이 없다고 확인한 날」이다.
+            #   9ae(s9ae_routine_calendar.last_done)와 같은 뜻이다. 잔량이 남아 있으면 날짜를 쓰지 않는다 —
+            #   목록을 다시 만든 날(Actions가 매일 다시 만든다)은 사람이 맞춘 날이 아니다(mtime과 같은 함정).
+            #   잔량이 남은 경우의 상태(임박)는 build()가 queue_left()로 가른다.
             d = json.load(open(p, encoding='utf-8'))
-            return None, f"대기열 {d.get(src.get('키'))}건 — 날짜가 아니라 잔량으로 보는 루틴"
+            n, g = d.get(src.get('키')), str(d.get('generated') or '')[:10]
+            if n == 0:
+                return (g or None), f"{os.path.basename(p)}(generated · 대기열 0건)"
+            return None, f"대기열 {n}건 — 날짜가 아니라 잔량으로 보는 루틴" + (f" (generated {g})" if g else '')
     except Exception as ex:
         return None, f'증거를 읽다 멈췄다 ({ex})'
     return None, f'모르는 방식 ({way})'
+
+
+def queue_left(src):
+    """queue_open 루틴의 남은 건수. 대기열 방식이 아니거나 파일을 못 읽으면 None."""
+    if not src or src.get('방식') != 'queue_open':
+        return None
+    p = find(src.get('파일'))
+    if not p:
+        return None
+    try:
+        with open(p, encoding='utf-8') as fh:
+            n = json.load(fh).get(src.get('키'))
+    except (OSError, ValueError, AttributeError):
+        return None
+    return n if isinstance(n, int) else None
 
 
 def undelivered(today):
@@ -202,7 +232,8 @@ def build(today):
     rt = json.load(open(f'{L}/routines.json', encoding='utf-8'))
     rows = []
     for r in rt['루틴']:
-        last, how = evidence(r.get('마지막_실행_출처'))
+        src = r.get('마지막_실행_출처')
+        last, how = evidence(src)
         allow = r.get('허용_경과일')
         per = PERIOD.get(r.get('주기'), 7)
         if last and re.fullmatch(r'\d{4}-\d\d-\d\d', last):
@@ -210,27 +241,38 @@ def build(today):
             due = (dt.date.fromisoformat(last) + dt.timedelta(days=per)).isoformat()
             over = age - per
             state = '밀림' if (allow is not None and over > allow) else ('임박' if over > -3 else '정상')
+        elif (queue_left(src) or 0) > 0:
+            # 대기열에 남은 건이 있다 — 날짜는 모르지만 「이번에 할 일이 있다」는 증거다(9ae의 「할 일 있음」)
+            age = due = over = None
+            state = '임박'
+        elif not src and r.get('확인_방식') == MANUAL:
+            age = due = over = None
+            state = MANUAL
+            how = f"{MANUAL} — {r.get('기록_없는_이유') or '사람이 하는 일이라 레포·Actions가 증거를 못 본다'}"
         else:
             age = due = over = None
             state = '기록없음'
         rows.append({'id': r['id'], '이름': r['이름'], '주기': r.get('주기'), '허용_경과일': allow,
-                     '마지막_실행': last if state != '기록없음' else None, '경과일': age,
+                     '마지막_실행': last if state not in ('기록없음', MANUAL) else None, '경과일': age,
                      '다음_예정': due, '상태': state, '증거': how, '밀리면': SURFACE.get(r['id'], '')})
     und, checked, unsure = undelivered(today)
-    cnt = {k: sum(1 for x in rows if x['상태'] == k) for k in ('정상', '임박', '밀림', '기록없음')}
+    cnt = {k: sum(1 for x in rows if x['상태'] == k) for k in STATES}
     gauge_age = (today - dt.date.fromisoformat(checked)).days if checked else None
     d = {'_설명': '루틴별로 「돌기로 한 것이 실제로 돌았는가」를 증거 파일에서 확인한 결과. 계약(주기·허용일·증거)은 routines.json에 있다.',
-         '_읽는_법': '밀림은 실패가 아니라 알려야 할 사실이다. 「기록없음」은 정상이 아니라 확인하지 못한 것이다.',
+         '_읽는_법': '밀림은 실패가 아니라 알려야 할 사실이다. 「기록없음」은 정상이 아니라 확인하지 못한 것이다. '
+                     '「수동확인」은 사람이 시트·Cowork·Drive에서 하는 일이라 레포·Actions가 증거를 볼 자리가 없는 루틴이다 — '
+                     '정상도 밀림도 아니고, 사람이 직접 확인한다.',
          'checked_on': today.isoformat(), '계기판_조회일': checked, '계기판_경과일': gauge_age,
          '요약': cnt, '성공인데_미도착': und, '확인불가': unsure, '루틴': rows}
     json.dump(d, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 
     chk('루틴 수가 routines.json과 같다', len(rows), len(rt['루틴']))
-    chk('상태가 네 갈래 안에 있다', all(x['상태'] in ('정상', '임박', '밀림', '기록없음') for x in rows))
-    chk('기록없음 항목은 날짜를 지어내지 않았다',
-        all(x['마지막_실행'] is None for x in rows if x['상태'] == '기록없음'))
+    chk('상태가 다섯 갈래 안에 있다', all(x['상태'] in STATES for x in rows))
+    chk('기록없음·수동확인 항목은 날짜를 지어내지 않았다',
+        all(x['마지막_실행'] is None for x in rows if x['상태'] in ('기록없음', MANUAL)))
     chk('계기판 조회일을 읽었다', bool(checked), True, f'{checked} ({gauge_age}일 전)' if checked else '못 읽음')
     print(f"\n→ {OUT}\n  정상 {cnt['정상']} · 임박 {cnt['임박']} · 밀림 {cnt['밀림']} · 기록없음 {cnt['기록없음']}"
+          f" · 수동확인 {cnt[MANUAL]}"
           f" · 성공인데 미도착 {len(und)}건 · 확인불가 {len(unsure)}건")
     for x in rows:
         print(f"    {x['상태']:<5} {x['이름'][:30]:<32} {str(x['마지막_실행'] or '—'):<12}"
@@ -242,7 +284,8 @@ CARD_ANCHOR = '<section class="pane" id="pane-audit" hidden>\n'
 
 
 def card(d):
-    tone = {'정상': 'var(--text-muted)', '임박': 'var(--warning)', '밀림': 'var(--crit)', '기록없음': 'var(--text-muted)'}
+    tone = {'정상': 'var(--text-muted)', '임박': 'var(--warning)', '밀림': 'var(--crit)', '기록없음': 'var(--text-muted)',
+            MANUAL: 'var(--text-muted)'}
     tr = []
     for x in d['루틴']:
         tr.append(
@@ -267,10 +310,11 @@ def card(d):
   <div style="font-size:12px;color:var(--text-muted);font-weight:640;letter-spacing:.02em;margin-bottom:7px">운영 루프 상태 · 표시만 · 판정 없음</div>
   <div style="font-size:22px;font-weight:800;margin:0 0 6px;color:var(--text-primary)">돌기로 한 것이 실제로 돌았나</div>
   <div style="font-size:12px;color:var(--text-muted);margin:0 0 14px">
-    확인일 <b>{d['checked_on']}</b> · 정상 <b>{c['정상']}</b> · 임박 <b>{c['임박']}</b> · 밀림 <b>{c['밀림']}</b> · 기록없음 <b>{c['기록없음']}</b>
+    확인일 <b>{d['checked_on']}</b> · 정상 <b>{c['정상']}</b> · 임박 <b>{c['임박']}</b> · 밀림 <b>{c['밀림']}</b> · 기록없음 <b>{c['기록없음']}</b> · 수동확인 <b>{c.get(MANUAL, 0)}</b>
     · 예약작업 계기판 조회일 <b>{d['계기판_조회일'] or '—'}</b>({d['계기판_경과일']}일 전).
     주기·허용 경과일·증거는 <code>routines.json</code>에 있고, 이 카드는 그 계약을 <b>실물 파일로 대조한 결과</b>입니다.
     밀림은 실패가 아니라 알려야 할 사실이고, <b>「기록없음」은 정상이 아니라 확인하지 못한 것</b>입니다.
+    「수동확인」은 사람이 하는 일이라 레포·Actions가 증거를 볼 자리가 없는 루틴 — 정상도 밀림도 아니고 사람이 직접 확인합니다.
   </div>
   <div class="scroll"><table style="width:100%">
     <thead><tr><th style="text-align:left;min-width:220px">루틴 · 증거</th><th>주기</th><th>마지막</th><th>경과</th><th>상태</th><th style="text-align:left">밀리면 화면에서</th></tr></thead>
@@ -297,14 +341,15 @@ def inject(path, d):
     st = json.loads(m.group(2))
     c2 = d['요약']
     st['loop'] = {'ok': c2['정상'], 'total': len(d['루틴']), 'late': c2['밀림'], 'unknown': c2['기록없음'],
-                  'checked_on': d['checked_on']}
+                  'manual': c2.get(MANUAL, 0), 'checked_on': d['checked_on']}
     s = s[:m.start()] + m.group(1) + json.dumps(st, ensure_ascii=False) + m.group(3) + s[m.end():]
     if 'S.loop' not in s:
         anchor = "      if (S.freshness.publish){ var fp = el('span');"
         add = ("      if (S.loop){ var lp = el('span'); lp.appendChild(document.createTextNode('루프 '));\n"
                "        lp.appendChild(el('b', null, S.loop.ok + '/' + S.loop.total"
                " + (S.loop.late ? ' · 밀림 ' + S.loop.late : '')"
-               " + (S.loop.unknown ? ' · 기록없음 ' + S.loop.unknown : '')));\n"
+               " + (S.loop.unknown ? ' · 기록없음 ' + S.loop.unknown : '')"
+               " + (S.loop.manual ? ' · 수동확인 ' + S.loop.manual : '')));\n"
                "        lp.title = '확인일 ' + S.loop.checked_on; r.appendChild(lp); }\n") + anchor
         if anchor in s:
             s = s.replace(anchor, add, 1)

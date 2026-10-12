@@ -6397,6 +6397,17 @@
    "적은이": "세션"
   },
   {
+   "경로": "ops/ledgers/routines.기록없음제안_20261012.json",
+   "의미": "routines.json 「기록없음」 15건을 ① 증거 지정(macro-refresh · workbook-rebuild 출처 교체, constraints-refresh는 loop_health 코드로) · ② 수동확인(11건, 확인_방식 칸 추가) · ③ 비활성 후보(golden-questions 목록만)로 나눈 패치. 행마다 분류 근거를 적었다",
+   "아닌것": "routines.json 자체가 아니다 — 적용은 기기 원본에 사람이 tools/patch_routine.py로 한다(기본은 미리보기). 수동확인은 정상 판정이 아니고, 비활성 후보는 루틴을 끄거나 지우지 않는다 — 그것은 사람이 정한다",
+   "근거": "파일 본문 · 2026-10-09 loop_health.json(기록없음 15) · macro_series.csv fetched_on · rebuild_queue_state.csv decided_on · s9ae_routine_calendar.py drive_sync 읽는 법 · git log 2026-08-13~10-12",
+   "파일": "routines.기록없음제안_20261012.json",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-12",
+   "적은이": "세션"
+  },
+  {
    "경로": "tools/patch_routine.py",
    "의미": "기기 routines.json의 한 행을 패치 파일대로 고치는 사람용 도구 — 기본은 미리보기, --write여야 쓴다. 바이트 왕복이 안 되는 파일 · 패치의 이전 값과 다른 현재 값 · 행에 없는 키를 거부하고(딱 하나 예외: 기록_없는_이유는 행에 없으면 새로 더한다), 백업은 대상 폴더 밖 임시 폴더에 둔다. 한 파일에 여러 행(행들)을 담을 수 있고 한 행이라도 거부되면 아무것도 쓰지 않는다. merge_routines.py가 못 하는 「기존 행 수정」을 맡는다",
    "아닌것": "레포 사본을 고치는 도구가 아니다 — 기기 원본용이다. 패치가 건드리지 않은 행은 한 글자도 바꾸지 않고, 백업 파일을 06 폴더에 남기지 않는다. 허용 목록 밖의 새 키는 만들지 않는다",
