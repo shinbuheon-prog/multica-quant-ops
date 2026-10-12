@@ -401,9 +401,10 @@ def test_v68은_v66b_v65_본문을_그대로_두고_덧붙이기만_한다() -> 
     new, old = f68["shEnsureConfigV66_"].splitlines(), f66b["shEnsureConfigV66_"].splitlines()
     assert new[:len(old) - 1] == old[:-1], "v6.6b 본문이 앞에 그대로 있어야 한다"
     assert any("SH_ROWSTART.COL" in ln for ln in new[len(old) - 1:])
-    # shSleeveCash_: v6.5 본문에서 집계 시작(from) 줄만 바뀌었다
+    # shSleeveCash_: v6.5 본문에서 「어느 거래부터 세나」 줄만 바뀌었다(현금 계산 줄은 그대로)
     a65 = [ln for ln in f65["shSleeveCash_"].splitlines()[1:] if "startDate" not in ln]
-    a68 = [ln for ln in f68["shSleeveCash_"].splitlines()[1:] if "rowStart" not in ln and " from" not in ln and "< from" not in ln]
+    a68 = [ln for ln in f68["shSleeveCash_"].splitlines()[1:]
+           if not any(w in ln for w in ("startDate", "skip", "useSkip", "!== ticker"))]
     assert a65 == a68, (a65, a68)
     for name in ("shEnsureConfigV66_", "shRowStartOf_", "shSleeveCash_"):
         for banned in ("writeDriveText_", "writeMeta_(", "UrlFetchApp.fetch"):
