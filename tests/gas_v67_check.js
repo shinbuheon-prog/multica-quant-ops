@@ -1,10 +1,10 @@
 // GAS v6.7 섀넌 검토 브리프 · 보유 정합성 검사 — tests/test_gas_v6.py가 node로 부른다.
-// 인자: <v6.0> <v6.3> <v6.5> <v6.6> <v6.7>
+// 인자: <v6.0> <v6.3> <v6.5> <v6.6b> <v6.6> <v6.7>   (시트에 붙는 순서 그대로)
 // 가짜 스프레드시트 위에서 **진짜** v6.0 rebuildPositions · runChecks, v6.5 shannonRefresh, v6.7 shannonReview_를 이어 돌리고,
 // v6.6 vpJob_ 기록(스크립트 속성)까지 본다.
 const fs=require('fs');
 let ok=0,ng=0;const chk=(n,c)=>{console.log((c?'OK ':'NG ')+n);c?ok++:ng++};
-const [V60,V63,V65,V66,V67]=process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'));
+const [V60,V63,V65,V66B,V66,V67]=process.argv.slice(2).map(p=>fs.readFileSync(p,'utf8'));
 
 // ── 가짜 Apps Script ──
 class Sheet{
@@ -23,7 +23,7 @@ class Sheet{
       setValues:a=>{if(a.length!==nr||a.some(x=>x.length!==nc))throw new Error('setValues 크기 '+a.length+'x'+(a[0]||[]).length+' ≠ '+nr+'x'+nc);
         a.forEach((row,i)=>row.forEach((x,j)=>{sh.cell(r+i,c+j)[c-1+j]=x;}));return rg;},
       setValue:x=>{sh.cell(r,c)[c-1]=x;return rg;},
-      setFontWeight:()=>rg,setFontSize:()=>rg,setFontColor:()=>rg,
+      setFontWeight:()=>rg,setFontSize:()=>rg,setFontColor:()=>rg,setDataValidation:()=>rg,
       setBackground:b=>{for(let i=0;i<nr;i++)sh.fmt[(r+i)+':'+c]=b;return rg;}
     };return rg;}
   clear(){this.v=[];}
@@ -41,7 +41,7 @@ const docProps={}, scriptProps={};
 const store=o=>({getProperty:k=>k in o?o[k]:null,setProperty:(k,v)=>{o[k]=v;},getProperties:()=>Object.assign({},o)});
 const PropertiesService={getDocumentProperties:()=>store(docProps),getScriptProperties:()=>store(scriptProps)};
 const auditLog=[];
-const SpreadsheetApp={getActiveSpreadsheet:()=>SS};
+const SpreadsheetApp={getActiveSpreadsheet:()=>SS,newDataValidation:()=>{const b={requireValueInList:()=>b,setAllowInvalid:()=>b,build:()=>({})};return b;}};
 
 // ── 코드 싣기: v6.0은 필요한 조각만(설정 · 순수부 · 쓰는 함수), v6.3은 순수부, v6.5 · v6.6 · v6.7은 통째로 ──
 const fnOf=(src,name)=>{const i=src.indexOf('\nfunction '+name+'(');if(i<0)throw new Error('없음 '+name);return src.slice(i,src.indexOf('\n}\n',i)+3);};
@@ -52,7 +52,7 @@ const v60=[V60.slice(V60.indexOf('var CFG = {'),V60.indexOf('\n};\n',V60.indexOf
 const cut=s=>s.slice(0,s.indexOf('/* ───────── 시트'));
 function metricsMap_(){return {map:{}};}
 function githubPat_(){return null;}
-eval(v60+'\n'+cut(V63)+'\n'+V65+'\n'+V66+'\n'+V67);
+eval(v60+'\n'+cut(V63)+'\n'+V65+'\n'+V66B+'\n'+V66+'\n'+V67);
 // 감사로그는 따로 모은다(가짜 시트 대신)
 audit_=(fn,res,d)=>auditLog.push([fn,res,String(d)]);
 
@@ -96,9 +96,10 @@ pos.v.slice(3).forEach(r=>{const [p,f]=PX[r[COL['티커']]];r[COL['현재가(현
 const cashCell=pos.v[0][3];
 chk('rebuildPositions: 5종목 · 현금 = 시작현금 − 매수', pos.v.length===8&&cashCell===100000000-(13000000+5000000+1300000+1300000+130000));
 // 섀넌설정(대표 소유) — 시작일 10-01 이후 거래가 없어 슬리브 현금 = 시작현금
-const CFGROWS=[[1,'AAA',50,1,13000000,''],[2,'CCC',40,10,1200000,'']];
-const ALLROWS=CFGROWS.concat([[3,'000001',50,1,15000000,''],[4,'DDD',50,1,2700000,''],[5,'EEE',100,1,260000,'']]);
-const setCfg=rows=>{delete sheets['섀넌설정'];put('섀넌설정',[['전략 원금(원)',50000000,'시작일','2026-10-01','밴드(%p)',5,'월중 긴급(%p)',15,'수수료율(%)',0.25],['※'],SHANNON.HEAD_CFG].concat(rows));};
+// v6.6b G열 「상태」 · H열 「배정금액」 — 여기서는 전부 「적용」으로 시작(빈칸이면 v6.6b가 「관찰」로 채운다)
+const CFGROWS=[[1,'AAA',50,1,13000000,'','적용',''],[2,'CCC',40,10,1200000,'','적용','']];
+const ALLROWS=CFGROWS.concat([[3,'000001',50,1,15000000,'','적용',''],[4,'DDD',50,1,2700000,'','적용',''],[5,'EEE',100,1,260000,'','적용','']]);
+const setCfg=rows=>{delete sheets['섀넌설정'];put('섀넌설정',[['전략 원금(원)',50000000,'시작일','2026-10-01','밴드(%p)',5,'월중 긴급(%p)',15,'수수료율(%)',0.25],['※'],SHANNON.HEAD_CFG.concat(['상태','배정금액(원)'])].concat(rows.map(r=>r.slice())));};
 const cfgSnap=()=>JSON.stringify(sheets['섀넌설정'].v);
 
 // ── 1) 비정기일 · 긴급 없음 → 상태 줄만 ──
@@ -107,6 +108,9 @@ shannonReview();
 const rv=()=>sheets['섀넌검토'];
 chk('비정기일 · 긴급 없음: 1행만 「다음 정기일 2026-11-02 · 지금 긴급 없음」', rv().v[0][0]==='다음 정기일 2026-11-02 · 지금 긴급 없음'&&rv().getLastRow()===1);
 chk('섀넌설정은 읽기만(한 글자도 안 바뀜)', cfgSnap()===snap);
+const out1=sheets['섀넌리밸런싱'].v;
+chk('v6.6b: 섀넌리밸런싱 아래에 「보유 중 · 섀넌 미적용」 표가 있다(000001 · DDD · EEE)', out1.some(r=>r[0]==='보유 중 · 섀넌 미적용')&&['000001','DDD','EEE'].every(t=>out1.some(r=>r[0]===t)));
+chk('아래쪽 표를 섀넌 종목으로 읽지 않는다(AAA · CCC 두 줄만)', shReadOutTab_().map(x=>x.t).join()==='AAA,CCC');
 
 // ── 2) 비정기일 · 긴급 → 블록 ──
 setCfg(ALLROWS); TODAY='2026-10-14'; snap=cfgSnap();
@@ -115,7 +119,7 @@ const V=()=>rv().v;
 chk('긴급: 1행 상태 줄에 긴급 3종목', /^다음 정기일 2026-11-02 · 지금 긴급 3종목\(000001, DDD, EEE\)$/.test(V()[0][0]));
 chk('긴급: 블록 머리 ① 기준시각(시세 · 원장)', V()[2][0]==='검토 블록'&&V()[2][1]==='2026-10-14'&&/^월중 긴급/.test(V()[2][2])&&V()[2][4]==='시세 2026-10-13 09:55 · 원장 2026-09-01');
 chk('긴급: 블록 머리 ② 결정은 대표', V()[3][0]==='※ 이 표는 규칙 계산 결과이며 결정은 대표가 합니다.');
-chk('긴급: 블록 머리 ③ 조정 없음 2종목(AAA 밴드 안 · CCC 긴급 아님)', /^규칙상 조정 없음 2종목 \/ 전체 5종목 \(킬 보류 1 · 확인 불가 0\)$/.test(V()[4][0]));
+chk('긴급: 블록 머리 ③ 조정 없음 2종목(AAA 밴드 안 · CCC 긴급 아님)', /^규칙상 조정 없음 2종목 \/ 전체 5종목 \(킬 보류 1 · 확인 불가 0 · 관찰 0\)$/.test(V()[4][0]));
 chk('긴급: 머리글 12열 · 검토 메모 끝', V()[5].join()===SH_REVIEW.HEAD.join()&&V()[5][11]==='검토 메모');
 const row=t=>V().find(r=>r[0]===t&&typeof r[1]==='number');
 chk('긴급: 000001 −25%p 긴급 · +100주 · 비용 12,500', row('000001')[3]===-25&&row('000001')[4]==='밴드 이탈 · 월중 긴급'&&row('000001')[8]===100&&row('000001')[9]===12500);
@@ -172,6 +176,21 @@ chk('_메타 「정합성 점검」 건수만 갱신', meta()['정합성 점검'
 chk('_메타 어디에도 종목 · 금액 상세 없음', !Object.entries(meta()).some(([k,v])=>/AAA|DDD|777|99/.test(String(k)+String(v))&&k!=='NAV'));
 chk('vp_status 거름망 뒤 _메타: 정합성 점검만 남고 NAV 빠짐', (m=>!('NAV' in m)&&m['정합성 점검']==='NG 2 · 주의 2 · OK 0')(vpSafeMeta_(meta())));
 
+// ── 5b) v6.6b 상태 — EEE 「관찰」 · 000001 「해제」 ──
+const cfgRow=t=>sheets['섀넌설정'].v.find(r=>r[1]===t);
+cfgRow('EEE')[6]='관찰'; cfgRow('000001')[6]='해제';
+TODAY='2026-11-03'; shannonReview();
+chk('관찰 · 해제: 긴급은 「적용」 종목만(DDD) — 관찰 EEE · 해제 000001은 블록을 부르지 않는다', V()[0][0]==='다음 정기일 2026-12-01 · 지금 긴급 1종목(DDD)');
+chk('관찰 · 해제: 새 긴급 블록이 맨 위', V()[2][1]==='2026-11-03'&&/^월중 긴급\(15%p 이상\) — DDD$/.test(V()[2][2]));
+const t5=V().slice(6,V().findIndex((r,i)=>i>6&&r.every(x=>x===''))), r5=t=>t5.find(r=>r[0]===t);
+chk('해제 000001은 블록에 없다 · 4종목', t5.length===4&&!t5.some(r=>/^000001/.test(r[0])));
+chk('관찰 EEE: 「EEE (관찰)」 · 밴드 판정은 보이고 수량 · 비용 비움', r5('EEE (관찰)')&&r5('EEE (관찰)')[4]==='밴드 이탈 · 월중 긴급'&&r5('EEE (관찰)')[8]===''&&r5('EEE (관찰)')[9]===''&&r5('EEE (관찰)')[10]==='관찰 — 수량 없음');
+chk('관찰은 조정 없음에 안 세고 따로 센다', /^규칙상 조정 없음 2종목 \/ 전체 4종목 \(킬 보류 1 · 확인 불가 0 · 관찰 1\)$/.test(V()[4][0]));
+runChecks();
+chk('정합성 ④: 「적용」만 — DDD 킬 1종목, EEE(관찰)는 안 셈 · 제외 건수는 상세에', line('섀넌 대상 종목')[0]==='주의'&&/걸림 1종목/.test(line('섀넌 대상 종목')[1])&&!/EEE/.test(line('섀넌 대상 종목')[2])&&/관찰 1 · 해제 1 제외/.test(line('섀넌 대상 종목')[2]));
+chk('정합성 ③: 관찰 EEE의 시작현금 9억은 안 센다 → OK', line('섀넌 슬리브 합')[0]==='OK'&&/「적용」 3종목만 셈/.test(line('섀넌 슬리브 합')[2]));
+chk('v6.6b 없이 읽던 v6.5 동작: shStatus_가 없으면 전부 「적용」', (()=>{const keep=shStatus_;shStatus_=undefined;const r=shReadConfig_().rows.every(x=>x.state==='적용');shStatus_=keep;return r;})());
+
 // ── 6) vpRunAllDaily — runAll → shannonRefresh → shannonReview_ 순서 · v6.6 작업 기록 · 주말 건너뜀 ──
 const calls=[], job=n=>JSON.parse(scriptProps['VP_JOB:'+n]||'null');
 chk('v6.6 작업 명단에 shannonReview_가 한 번만 더해진다', VP_JOBS.NAMES.filter(n=>n==='shannonReview_').length===1&&VP_JOBS.NAMES.length===6);
@@ -189,4 +208,20 @@ try{vpRunAllDaily();}catch(e){th=e;}
 chk('섀넌 계산 실패: 브리프는 시도조차 안 함(기록 그대로) · 다시 던진다', calls.join()==='runAll,shannonRefresh'&&th&&/shannonRefresh/.test(th.message)&&job('shannonReview_').last_attempt_at===rvAt&&vpJobState_(job('shannonReview_'))==='실패');
 calls.length=0; weekdayShort_=()=>'Sat'; vpRunAllDaily();
 chk('주말: 아무것도 안 돈다', calls.length===0);
+
+// ── 7) v6.6 없이 붙였을 때 — 파일이 불리고(맨 바깥 줄이 안 던진다) vpRunAllDaily가 기록 없이 돈다 ──
+{
+  const vm=require('vm'), seen=[];
+  const ctx=vm.createContext({console, weekdayShort_:()=>'Mon', ss_:()=>({getSpreadsheetTimeZone:()=>'Asia/Seoul'}), audit_:()=>{}});
+  let loadErr=null;
+  try { vm.runInContext(cut(V63)+'\n'+V67, ctx); } catch(e){ loadErr=e; }
+  chk('v6.6 없이: 파일 불러오기에서 오류 없음(트리거 전체가 멈추지 않는다)', loadErr===null);
+  if(!loadErr){
+    ctx.runAll=()=>seen.push('runAll'); ctx.shannonRefresh=()=>seen.push('ref'); ctx.shannonReview_=()=>seen.push('rev');
+    vm.runInContext('vpRunAllDaily()', ctx);
+    chk('v6.6 없이: runAll → shannonRefresh → shannonReview_가 그대로 돈다', seen.join()==='runAll,ref,rev');
+    chk('v6.6 없이: META_DENY는 넓어진다', vm.runInContext("VP_FIX.META_DENY.test('섀넌 수량')", ctx)===true);
+  }
+}
+chk('v6.6과 함께면 v6.6의 vpJob_가 그대로 쓰인다(대체 함수가 덮지 않음)', /put\('attempt'\)/.test(String(vpJobRun_))&&String(vpJob_).indexOf('vpJobRun_')>=0);
 console.log(`ok ${ok} ng ${ng}`); process.exit(ng?1:0);

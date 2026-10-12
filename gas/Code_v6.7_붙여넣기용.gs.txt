@@ -20,7 +20,9 @@
    ★ 지키는 것 — 매매는 대표가 직접 한다. runAll · shannonRefresh는 다시 정의하지 않는다.
      runChecks는 v6.0 본문 그대로에 ⑪ 한 덩어리만 끼웠다(tests/test_gas_v6.py가 글자 단위로 대조).
      vpRunAllDaily는 v6.6 본문 그대로에 vpJob_('shannonReview_', …) 한 줄만 더했다(섀넌 계산이 성공했을 때만).
-   ★ 붙이는 자리 — v6.6 아래(파일 맨 끝 · v6.6이 먼저 붙어 있어야 한다 — vpJob_ · VP_JOBS를 쓴다). 저장 →
+   ★ 붙이는 자리 — 파일 맨 끝. 순서는 v6.5 → v6.6b(섀넌 옮기기 · 관찰 · 이력) → v6.6(작업 기록) → v6.7.
+     v6.6이 빠져도 파일이 멈추지는 않지만 작업 기록(jobs)이 안 남는다. v6.6b가 있으면 「관찰」 종목은 수량 없이 보이고,
+     「해제」 종목은 빠지며, 정합성 ③④는 「적용」 종목만 센다(없으면 v6.5처럼 전부 적용). 저장 →
      shannonReview ▶ 한 번(섀넌 계산 + 브리프) → 「섀넌검토」 1행 확인 → runChecks ▶ 한 번 → 「검증」 맨 아래 4줄 확인.
      트리거는 그대로(10시 vpRunAllDaily가 runAll → shannonRefresh → shannonReview_를 함께 돈다).
    ══════════════════════════════════════════════════════════════════════════ */
@@ -43,9 +45,14 @@ var SH_REVIEW = {
 };
 
 /* 금지 열 — _메타 → vp_status로 나가는 줄에서 섀넌 탭 이름 · 수량 · 금액이 든 키를 거른다(v6.3 거름망 넓힘). */
-VP_FIX.META_DENY = /NAV|현금|보유|원장|평단|손익|평가|비중|섀넌|수량|금액/;
+/* ※ 파일 맨 바깥 줄은 앞 판이 빠져 있어도 절대 던지지 않게 쓴다 — 여기서 오류가 나면 파일 전체가 안 불려
+     runAll · 트리거까지 전부 멈춘다(2026-10-12 v6.6 없이 붙였을 때 「VP_JOBS is not defined」로 실제로 멈췄다). */
+if (typeof VP_FIX !== 'undefined') VP_FIX.META_DENY = /NAV|현금|보유|원장|평단|손익|평가|비중|섀넌|수량|금액/;
 /* v6.6 작업 기록 명단에 브리프를 더한다(이름 · 상태만 나간다 — 숫자는 없다). */
-if (VP_JOBS.NAMES.indexOf('shannonReview_') < 0) VP_JOBS.NAMES.push('shannonReview_');
+if (typeof VP_JOBS !== 'undefined' && VP_JOBS.NAMES.indexOf('shannonReview_') < 0) VP_JOBS.NAMES.push('shannonReview_');
+/* v6.6을 안 붙였으면 기록 없이 그대로 돌게 한다(vpRunAllDaily가 쓰는 두 함수). v6.6이 있으면 아무것도 안 한다. */
+if (typeof vpJob_ !== 'function') this.vpJob_ = function (name, fn) { return fn(); };
+if (typeof vpErrText_ !== 'function') this.vpErrText_ = function (e) { return String(e).replace(/\s+/g, ' ').trim().slice(0, 200); };
 
 /* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
 
@@ -73,35 +80,40 @@ function shBandState_(drift, band, urgent) {
 }
 
 /**
- * 브리프 한 행. o = { ticker, ratio, stockVal, cash, priceKrw, lot, band, urgent, feePct, thisPct, lastPct, kill, regular }
+ * 브리프 한 행. o = { ticker, ratio, stockVal, cash, priceKrw, lot, band, urgent, feePct, thisPct, lastPct, kill, regular,
+ *                      watch(v6.6b 「관찰」), na(원본 표에서 이미 「확인 불가」) }
  * 수량은 shDecide_(v6.5)의 「지금」 판정을 그대로 쓴다 — 두 탭의 수량이 어긋나지 않게.
- * → { row(HEAD 순서), state, qty(부호 있음), noAdjust, killHold, capped, na }
+ * 관찰 종목은 밴드 판정만 보이고 수량 · 비용 · 현금 한도는 비운다(v6.6b: 「적용」으로 바꿔야 수량이 나온다).
+ * → { row(HEAD 순서), state, qty(부호 있음), noAdjust, killHold, capped, na, watch }
  */
 function shReviewRow_(o) {
-  var d = shDecide_({ ratio: o.ratio, stockVal: o.stockVal, cash: o.cash, priceKrw: o.priceKrw, lot: o.lot,
+  var d = shDecide_({ ratio: o.ratio, stockVal: o.stockVal, cash: o.cash, priceKrw: o.na ? null : o.priceKrw, lot: o.lot,
                       band: o.band, urgent: o.urgent, feePct: o.feePct, regular: o.regular, killHold: false });
   var state = shBandState_(d.drift, o.band, o.urgent), na = state === SH_REVIEW.NA;
   var sleeve = (o.stockVal || 0) + (o.cash || 0), lot = o.lot > 0 ? o.lot : 1;
   var diff = na ? 0 : o.ratio / 100 * sleeve - o.stockVal, dir = diff > 0 ? 1 : diff < 0 ? -1 : 0;
-  var q = (d.now.action === '유지' || na) ? 0 : d.now.qty;
-  var trig = !na && Math.abs(d.drift) >= (o.regular ? o.band : o.urgent);
+  var watch = !!o.watch;
+  var q = (d.now.action === '유지' || na || watch) ? 0 : d.now.qty;
+  var trig = !na && !watch && Math.abs(d.drift) >= (o.regular ? o.band : o.urgent);
   var raw = trig ? Math.floor(Math.abs(diff) / (o.priceKrw * lot)) * lot : 0;
   var capped = trig && dir > 0 && raw > q;
   var isKill = /발동/.test(String(o.kill || ''));
   var killHold = isKill && dir > 0 && q > 0;
   var killTxt = killHold ? SH_REVIEW.KILL_HOLD : isKill ? SH_REVIEW.KILL : (String(o.kill || '').trim() || '—');
   var fee = q > 0 ? Math.round(q * o.priceKrw * (o.feePct || 0) / 100) : '';
-  var row = [o.ticker, o.ratio, d.weight === null ? '' : d.weight, d.drift === null ? '' : d.drift, state,
+  var row = [o.ticker + (watch ? ' (관찰)' : ''), o.ratio, d.weight === null ? '' : d.weight, d.drift === null ? '' : d.drift, state,
              o.thisPct === null || o.thisPct === undefined ? '' : o.thisPct,
              o.lastPct === null || o.lastPct === undefined ? '' : o.lastPct,
-             killTxt, q > 0 ? dir * q : 0, fee,
-             capped ? SH_REVIEW.CAP_HIT + ' (규칙 ' + raw + '주 → 슬리브 현금 안 ' + q + '주)' : '—', ''];
-  return { row: row, state: state, qty: dir * q, noAdjust: !na && q === 0, killHold: killHold, capped: capped, na: na };
+             killTxt, watch ? '' : (q > 0 ? dir * q : 0), fee,
+             watch ? '관찰 — 수량 없음' : capped ? SH_REVIEW.CAP_HIT + ' (규칙 ' + raw + '주 → 슬리브 현금 안 ' + q + '주)' : '—', ''];
+  return { row: row, state: state, qty: dir * q, noAdjust: !na && !watch && q === 0, killHold: killHold, capped: capped,
+           na: na, watch: watch, ticker: o.ticker };
 }
 
-/** 오늘 판정 → 'regular' | 'urgent' | 'none'. urgentList = 월중 긴급 종목(정기일에도 센다). */
+/** 오늘 판정 → 'regular' | 'urgent' | 'none'. urgentList = 월중 긴급 종목(정기일에도 센다 · 관찰 종목은 블록을 부르지 않는다). */
 function shReviewMode_(today, rows) {
-  var urgentList = rows.filter(function (r) { return r.state === SH_REVIEW.URGENT; }).map(function (r) { return r.row[0]; });
+  var urgentList = rows.filter(function (r) { return r.state === SH_REVIEW.URGENT && !r.watch; })
+    .map(function (r) { return r.ticker || r.row[0]; });
   var mode = shIsFirstWeekday_(today) ? 'regular' : urgentList.length ? 'urgent' : 'none';
   return { mode: mode, urgentList: urgentList, key: urgentList.slice().sort().join(',') };
 }
@@ -127,14 +139,15 @@ function shReviewBlock_(ctx, rows) {
   function line(a) { var r = a.slice(0, W); while (r.length < W) r.push(''); return r; }
   var noAdj = rows.filter(function (r) { return r.noAdjust; }).length,
       kh = rows.filter(function (r) { return r.killHold; }).length,
-      na = rows.filter(function (r) { return r.na; }).length;
+      na = rows.filter(function (r) { return r.na; }).length,
+      wt = rows.filter(function (r) { return r.watch; }).length;
   var kind = ctx.mode === 'regular' ? '정기일(매월 첫 평일) · 밴드 ' + ctx.band + '%p 기준'
                                     : '월중 긴급(' + ctx.urgent + '%p 이상) — ' + ctx.urgentList.join(', ');
   var out = [
     line(['검토 블록', ctx.today, kind, '근거 기준시각', '시세 ' + (ctx.priceAt || '없음') + ' · 원장 ' + (ctx.ledgerAt || '없음')]),
     line([SH_REVIEW.NOTE]),
     line(['규칙상 조정 없음 ' + noAdj + '종목 / 전체 ' + rows.length + '종목' +
-          (kh || na ? ' (킬 보류 ' + kh + ' · 확인 불가 ' + na + ')' : '')]),
+          (kh || na || wt ? ' (킬 보류 ' + kh + ' · 확인 불가 ' + na + ' · 관찰 ' + wt + ')' : '')]),
     SH_REVIEW.HEAD.slice()
   ];
   rows.forEach(function (r) { out.push(r.row.slice()); });
@@ -183,7 +196,8 @@ function hcQtyMismatch_(ledgerQty, posQty) {
 
 /**
  * 네 줄 [결과, 검사, 상세]. o = { ledgerErrs, ledgerQty, posQty, cashCalc, cashCell,
- *   shannon: null | { sleeveCash, targetVal, targets:[{t, core, kill}], coreStates } }
+ *   shannon: null | { sleeveCash, targetVal, targets:[{t, core, kill}], coreStates, note } }
+ *   (v6.6b가 있으면 targets · sleeveCash · targetVal은 「적용」 종목만 — note에 관찰 · 해제 제외 건수)
  * 검사 칸(=메시지)에는 건수 · 일치 여부만, 종목 · 수량 · 금액은 상세 칸에만.
  */
 function hcRows_(o) {
@@ -204,17 +218,17 @@ function hcRows_(o) {
     out.push(['OK', '섀넌 대상 종목이 코어이고 킬 발동이 아니다 (걸림 0종목)', '섀넌설정 탭 없음 — 점검 대상 아님']);
     return out;
   }
-  var sleeve = sh.targetVal + sh.sleeveCash, cap = (o.cashCell || 0) + sh.targetVal;
+  var sleeve = sh.targetVal + sh.sleeveCash, cap = (o.cashCell || 0) + sh.targetVal, nt = sh.note ? ' · ' + sh.note : '';
   out.push([sleeve <= cap + 0.5 ? 'OK' : '주의', '섀넌 슬리브 합 ≤ 원장 현금 + 대상 종목 평가',
             '슬리브 합 ' + Math.round(sleeve) + ' (평가 ' + Math.round(sh.targetVal) + ' + 슬리브 현금 ' + Math.round(sh.sleeveCash) +
-            ') · 한도 ' + Math.round(cap) + (sleeve > cap + 0.5 ? ' — 초과 ' + Math.round(sleeve - cap) + ' (섀넌설정 시작현금 확인)' : '')]);
+            ') · 한도 ' + Math.round(cap) + (sleeve > cap + 0.5 ? ' — 초과 ' + Math.round(sleeve - cap) + ' (섀넌설정 시작현금 확인)' : '') + nt]);
   var bad = (sh.targets || []).map(function (x) {
     var why = [];
     if ((sh.coreStates || []).indexOf(String(x.core || '').trim()) < 0) why.push('코어 아님(' + (String(x.core || '').trim() || '빈칸') + ')');
     if (/발동/.test(String(x.kill || ''))) why.push('킬 발동');
     return why.length ? x.t + ' ' + why.join(' · ') : '';
   }).filter(String);
-  out.push([bad.length ? '주의' : 'OK', '섀넌 대상 종목이 코어이고 킬 발동이 아니다 (걸림 ' + bad.length + '종목)', bad.join(' / ')]);
+  out.push([bad.length ? '주의' : 'OK', '섀넌 대상 종목이 코어이고 킬 발동이 아니다 (걸림 ' + bad.length + '종목)', bad.join(' / ') + (bad.length ? nt : sh.note || '')]);
   return out;
 }
 
@@ -251,14 +265,16 @@ function hcReadPos_(pos) {
   return hold;
 }
 
-/** 섀넌설정 탭 → null | { start, rows:[{t, ratio, lot, startCash}], band, urgent, fee } (읽기만). */
+/** 섀넌설정 탭 → null | { start, rows:[{t, ratio, lot, startCash, state}], band, urgent, fee } (읽기만).
+ *  state: v6.6b(G열 적용 · 관찰 · 해제)가 있으면 그 판정(shStatus_), 없으면 v6.5처럼 전부 「적용」. */
 function shReadConfig_() {
   var cs = ss_().getSheetByName(SHANNON.CFG_SHEET); if (!cs) return null;
   var cv = cs.getDataRange().getValues(); if (!cv.length) return null;
   var tz = ss_().getSpreadsheetTimeZone(), rows = [];
   for (var i = 3; i < cv.length; i++) {
     var t = String(cv[i][1] || '').trim().toUpperCase(); if (!t) continue;
-    rows.push({ t: t, ratio: num_(cv[i][2]), lot: num_(cv[i][3]) || 1, startCash: num_(cv[i][4]) || 0 });
+    rows.push({ t: t, ratio: num_(cv[i][2]), lot: num_(cv[i][3]) || 1, startCash: num_(cv[i][4]) || 0,
+                state: typeof shStatus_ === 'function' ? shStatus_(cv[i][6]) : '적용' });
   }
   var fee = num_(cv[0][9]);
   return { start: cv[0][3] instanceof Date ? Utilities.formatDate(cv[0][3], tz, 'yyyy-MM-dd') : String(cv[0][3] || '').trim(),
@@ -278,8 +294,9 @@ function holdingConsistencyRows_() {
   var cfg = shReadConfig_();
   if (cfg && cfg.rows.length) {
     var mt = {}; shReadMetrics_().forEach(function (m) { mt[m.ticker] = m; });
-    var sc = 0, tv = 0;
-    cfg.rows.forEach(function (x) {
+    var sc = 0, tv = 0, used = cfg.rows.filter(function (x) { return x.state === '적용'; });
+    var nW = cfg.rows.filter(function (x) { return x.state === '관찰'; }).length, nR = cfg.rows.length - used.length - nW;
+    used.forEach(function (x) {
       sc += shSleeveCash_(x.startCash, tx.txs.map(function (r) {
         return { date: r.date, kind: KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()],
                  ticker: r.ticker, qty: r.qty || 0, price: r.price || 0, fee: r.fee, fx: r.fx };
@@ -287,26 +304,36 @@ function holdingConsistencyRows_() {
       tv += hold[x.t] ? hold[x.t].val : 0;
     });
     o.shannon = { sleeveCash: sc, targetVal: tv, coreStates: SHANNON.CORE_STATES,
-                  targets: cfg.rows.map(function (x) { return { t: x.t, core: mt[x.t] ? mt[x.t].core : '', kill: mt[x.t] ? mt[x.t].kill : '' }; }) };
+                  note: nW || nR ? '「적용」 ' + used.length + '종목만 셈(관찰 ' + nW + ' · 해제 ' + nR + ' 제외)' : '',
+                  targets: used.map(function (x) { return { t: x.t, core: mt[x.t] ? mt[x.t].core : '', kill: mt[x.t] ? mt[x.t].kill : '' }; }) };
   }
   return hcRows_(o);
 }
 
-/** 섀넌리밸런싱 탭(v6.5가 방금 쓴 것)을 머리글 이름으로 읽는다. */
+/**
+ * 섀넌리밸런싱 탭(v6.5 · v6.6b가 방금 쓴 것)을 머리글 이름으로 읽는다.
+ * v6.6b는 같은 탭 아래에 빈 줄 하나 띄우고 「보유 중 · 섀넌 미적용」 표를 붙인다 — 그 표는 B열(=티커 열 자리)에
+ * 보유수량이 들어가므로, 4행부터 **첫 빈 티커에서 멈춘다**. 티커 뒤 「 (관찰)」은 떼고 watch로 표시한다.
+ * 「현재 주식%」가 빈 행은 원본이 이미 「확인 불가」(시작현금 미정 · 가격 없음)라 na로 넘긴다.
+ */
 function shReadOutTab_() {
   var s = ss_().getSheetByName(SHANNON.OUT_SHEET); if (!s) return [];
   var v = s.getDataRange().getValues(); if (v.length < 4) return [];
   var h = v[2].map(function (x) { return String(x).trim(); }), ix = {};
   h.forEach(function (k, i) { ix[k] = i; });
-  return v.slice(3).filter(function (r) { return String(r[ix['티커']] || '').trim(); }).map(function (r) {
-    return { t: String(r[ix['티커']]).trim().toUpperCase(), ratio: num_(r[ix['목표주식%']]),
+  var body = [];
+  for (var i = 3; i < v.length && String(v[i][ix['티커']] || '').trim(); i++) body.push(v[i]);
+  return body.map(function (r) {
+    var raw = String(r[ix['티커']]).trim(), watch = / \(관찰\)$/.test(raw);
+    return { t: raw.replace(/ \(관찰\)$/, '').toUpperCase(), watch: watch,
+             na: r[ix['현재 주식%']] === '' || r[ix['현재 주식%']] === null, ratio: num_(r[ix['목표주식%']]),
              thisPct: num_(r[ix['이번 달 변동%']]), lastPct: num_(r[ix['지난달 변동%']]),
              px: num_(r[ix['현재가(현지)']]), qty: num_(r[ix['보유수량']]) || 0,
              stockVal: num_(r[ix['주식평가(원)']]) || 0, cash: num_(r[ix['슬리브 현금(원)']]) || 0 };
   });
 }
 
-/** v6.5 shannonRefresh 다음에 도는 검토 브리프. 섀넌설정은 읽기만 한다. */
+/** shannonRefresh(v6.5 · v6.6b) 다음에 도는 검토 브리프. 섀넌설정은 읽기만 한다. */
 function shannonReview_() {
   var ss = ss_(), now = new Date(), today = Utilities.formatDate(now, SH_REVIEW.TZ, 'yyyy-MM-dd');
   var cfg = shReadConfig_(), src = shReadOutTab_();
@@ -328,7 +355,8 @@ function shannonReview_() {
     var pk = x.qty > 0 && x.stockVal > 0 ? x.stockVal / x.qty : (x.px && fx ? x.px * fx : null);
     return shReviewRow_({ ticker: x.t, ratio: x.ratio === null ? SHANNON.DEFAULT_RATIO : x.ratio, stockVal: x.stockVal, cash: x.cash,
                           priceKrw: pk, lot: lotOf[x.t] || 1, band: cfg.band, urgent: cfg.urgent, feePct: cfg.fee,
-                          thisPct: x.thisPct, lastPct: x.lastPct, kill: killOf[x.t] || '', regular: shIsFirstWeekday_(today) });
+                          thisPct: x.thisPct, lastPct: x.lastPct, kill: killOf[x.t] || '', regular: shIsFirstWeekday_(today),
+                          watch: x.watch, na: x.na });
   });
   var m = shReviewMode_(today, rows), dp = PropertiesService.getDocumentProperties(), last = null;
   try { last = JSON.parse(dp.getProperty(SH_REVIEW.PROP) || 'null'); } catch (e) { last = null; }
