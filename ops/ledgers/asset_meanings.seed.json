@@ -8547,6 +8547,28 @@
   "적은이": "세션"
  },
  {
+  "파일": "kill_rules.B3제안2_결정반영_20261012.json",
+  "경로": "ops/ledgers/kill_rules.B3제안2_결정반영_20261012.json",
+  "의미": "B-3 2차 대표 결정(2026-10-12)을 반영한 킬 규칙 판 — 옮길 3건(GOOGL K1 confirm_by 2026-10-23 + confirm_basis_quarter 2026-06 · BWXT K3 ≥2.5 + direction=rising · SPCX K5 그대로)을 kill_check --rules로 바로 돌릴 수 있는 rules로, 보류 2건(ALAB K3 · RMBS K1)을 보류에 두고, 각 규칙에 판정일(KST) 기준 지금_판정(확인 대기 · 근접 · 데이터 없음)을 적었다",
+  "아닌것": "정본 kill_rules.json(기기 원본 사본)이 아니고 그것을 고치지 않는다 — 대표가 rules를 기기 06_데이터·대장/kill_rules.json에 옮긴다. 1차 quant 3건(ON K1 · ON K3 · RMBS K3)은 Cowork 반영 중이라 담지 않았다",
+  "근거": "파일 _설명 · 옮기는_법 · 2026-10-12 사용자 지시(B-3 2차 대표 결정) · tools/kill_check.py 머리 주석 「규칙 규격」",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_kill_confirm_direction.py",
+  "경로": "tests/test_kill_confirm_direction.py",
+  "의미": "킬 규칙 선택 필드 confirm_by(확인 대기) · direction(방향 조건) 시험 — kill_check를 --today로 돌려 쓴 kill_status.csv를 notify_signals.kill_items가 읽어 「확인 대기」 · 「데이터 부족」을 알리지 않고, confirm_by 당일부터 발동으로 알리는지 잇는다",
+  "아닌것": "레포 ops/quant/kill_status.csv나 실제 facts.csv를 쓰지 않는다 — 임시 폴더의 합성 팩트만 쓴다. 실제 알림을 보내지 않는다",
+  "근거": "tests/test_kill_confirm_direction.py 머리 docstring",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
   "파일": "backtest_trials.csv",
   "경로": "ops/quant/backtest_trials.csv",
   "의미": "백테스트 시도 원장(append-only) — 실행 한 번에 한 줄: run_at(UTC) · script · params_hash/params_json · 표본 기간 · 종목 수 · 비용 가정 · variants(같이 평가한 설정 수) · variant_sharpes_json(설정별 기간당 샤프 — 시도를 세는 단위) · summary_basis · ann_return_pct · max_drawdown_pct · sharpe_per_period(연환산 안 함) · n_obs · periods_per_year · kind=hypothetical · note. Deflated Sharpe의 입력(시도 수 · 샤프 분산 — 시도는 줄이 아니라 설정 하나)",

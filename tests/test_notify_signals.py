@@ -124,6 +124,17 @@ def test_킬은_발동과_근접만_본다(root, sender):
     assert "K9" not in msg and "정성" not in msg
 
 
+def test_킬_확인_대기와_데이터_부족은_알리지_않는다(root, sender):
+    """2026-10-12 B-3 2차: confirm_by 전 「확인 대기」 · 방향 조건 「데이터 부족」은 발동으로 세지 않는다."""
+    write_inputs(root, [], [K_OK])
+    run(root)
+    write_inputs(root, [], [K_OK, 'GOOGL,K1,quant,확인 대기,fcf_yoy_q,2026-06 -210.5% 문턱 충족 · confirm_by 2026-10-23(KST) 전까지 확인 대기,"원문"',
+                            'BWXT,K3,quant,데이터 부족,net_debt_to_ebitda,x,"원문"'])
+    run(root, NEXT)
+    assert sender.messages == []
+    assert not any(k.startswith(("kill|GOOGL", "kill|BWXT")) for k in state_keys(root))
+
+
 # ── 재발송 억제 ───────────────────────────────────────────────────────────────
 def test_보낸_이벤트는_다음_회차에_다시_보내지_않는다(root, sender):
     write_inputs(root, [], [])
