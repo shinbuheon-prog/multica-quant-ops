@@ -184,7 +184,7 @@ def measure(root: Path, today: date | None = None) -> dict:
     routines = _read_json(ledgers / "routines.json")
     assets = _read_jsonl(ledgers / "assets.jsonl")
 
-    out: dict = {"기준일": None, "밀림_임박": None, "기록없음": None, "사유_미기재": None,
+    out: dict = {"기준일": None, "밀림_임박": None, "기록없음": None, "수동확인": None, "사유_미기재": None,
                  "자산": None, "의미_빈칸": None, "지금없음_의미_빈칸": None,
                  "손작업": manual_minutes(ledgers / MANUAL_LOG),
                  "결정함": inbox_week(ledgers / INBOX_LOG, today),
@@ -194,8 +194,10 @@ def measure(root: Path, today: date | None = None) -> dict:
         out["기준일"] = health.get("checked_on")
         items = health.get("루틴", [])
         out["밀림_임박"] = sum(1 for r in items if r.get("상태") in ("밀림", "임박"))
-        no_record = [r["id"] for r in items if r.get("상태") == "기록없음"]
-        out["기록없음"] = len(no_record)
+        out["기록없음"] = sum(1 for r in items if r.get("상태") == "기록없음")
+        out["수동확인"] = sum(1 for r in items if r.get("상태") == "수동확인")
+        # 수동확인(2026-10-12 기록없음에서 갈라냄)도 증거가 없는 것이다 — 왜 없는지는 똑같이 적혀 있어야 한다
+        no_record = [r["id"] for r in items if r.get("상태") in ("기록없음", "수동확인")]
         if routines is not None:
             reasons = {r["id"]: (r.get("기록_없는_이유") or "").strip()
                        for r in routines.get("루틴", [])}

@@ -1153,3 +1153,12 @@ def test_input_sha_covers_inbox(fixture_root):
     before = bw.build(fixture_root, None, DAY)["input_sha"]
     _inbox_file(fixture_root, [_IB + ["보류", "2026-10-08", ""]])
     assert bw.build(fixture_root, None, DAY)["input_sha"] != before
+
+
+def test_수동확인_루틴은_기록없음과_따로_흐리게_보인다(fixture_root, tmp_path):
+    """2026-10-12 — loop_health의 다섯째 상태. 행 색(st-수동확인)과 계산표 숫자가 따로 잡혀야 한다."""
+    meta = bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert 'class="st-수동확인"' in html and 'class="st-기록없음"' in html
+    assert meta["measures"]["routine.수동확인"] == 1 and meta["measures"]["routine.기록없음"] == 1
+    assert "tr.st-수동확인 td" in html

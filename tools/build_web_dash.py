@@ -292,6 +292,7 @@ FORBIDDEN_COLUMNS = ["position", "positions", "포지션", "보유수량", "보�
                      "평가손익", "market_value", "unrealized_pnl", "realized_pnl", "손익"]
 FORBIDDEN_TEXT = [
     (re.compile(r"positions_export"), "포지션 파일 이름"),
+    (re.compile(r"섀넌(검토|리밸런싱|설정)"), "섀넌 탭 이름(수량 · 금액은 시트 안에만)"),
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}"), "이메일 주소"),
     (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), "GitHub 토큰"),
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"), "GitHub PAT"),
@@ -1799,7 +1800,8 @@ def make_fixture(root: Path, asof: date) -> None:
            "died_layers": [], "ng_layers": {"s1.py": 1}})
     wjson(INPUTS["loop_health"]["path"],
           {"checked_on": d, "루틴": [{"id": "r1", "이름": "시세", "주기": "daily", "상태": "정상"},
-                                     {"id": "r2", "이름": "백업", "주기": "weekly", "상태": "기록없음"}],
+                                     {"id": "r2", "이름": "백업", "주기": "weekly", "상태": "기록없음"},
+                                     {"id": "r3", "이름": "정산", "주기": "weekly", "상태": "수동확인"}],
            "확인불가": []})
     # 선택 입력 — 가격전용 「0056」은 앞자리 0이 살아 있어야 하는 코드
     wcsv(OPTIONAL_INPUTS["core_watch"]["path"], ["ticker", "status", "since", "memo"],

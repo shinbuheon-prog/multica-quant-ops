@@ -6397,6 +6397,17 @@
    "적은이": "세션"
   },
   {
+   "경로": "ops/ledgers/routines.기록없음제안_20261012.json",
+   "의미": "routines.json 「기록없음」 15건을 ① 증거 지정(macro-refresh · workbook-rebuild 출처 교체, constraints-refresh는 loop_health 코드로) · ② 수동확인(11건, 확인_방식 칸 추가) · ③ 비활성 후보(golden-questions 목록만)로 나눈 패치. 행마다 분류 근거를 적었다",
+   "아닌것": "routines.json 자체가 아니다 — 적용은 기기 원본에 사람이 tools/patch_routine.py로 한다(기본은 미리보기). 수동확인은 정상 판정이 아니고, 비활성 후보는 루틴을 끄거나 지우지 않는다 — 그것은 사람이 정한다",
+   "근거": "파일 본문 · 2026-10-09 loop_health.json(기록없음 15) · macro_series.csv fetched_on · rebuild_queue_state.csv decided_on · s9ae_routine_calendar.py drive_sync 읽는 법 · git log 2026-08-13~10-12",
+   "파일": "routines.기록없음제안_20261012.json",
+   "블록": "H",
+   "소유자": "세션",
+   "적은날": "2026-10-12",
+   "적은이": "세션"
+  },
+  {
    "경로": "tools/patch_routine.py",
    "의미": "기기 routines.json의 한 행을 패치 파일대로 고치는 사람용 도구 — 기본은 미리보기, --write여야 쓴다. 바이트 왕복이 안 되는 파일 · 패치의 이전 값과 다른 현재 값 · 행에 없는 키를 거부하고(딱 하나 예외: 기록_없는_이유는 행에 없으면 새로 더한다), 백업은 대상 폴더 밖 임시 폴더에 둔다. 한 파일에 여러 행(행들)을 담을 수 있고 한 행이라도 거부되면 아무것도 쓰지 않는다. merge_routines.py가 못 하는 「기존 행 수정」을 맡는다",
    "아닌것": "레포 사본을 고치는 도구가 아니다 — 기기 원본용이다. 패치가 건드리지 않은 행은 한 글자도 바꾸지 않고, 백업 파일을 06 폴더에 남기지 않는다. 허용 목록 밖의 새 키는 만들지 않는다",
@@ -8206,71 +8217,203 @@
   "적은날": "2026-10-12",
   "적은이": "세션"
  },
-  {
-   "경로": "tools/street_snapshot.py",
-   "파일": "street_snapshot.py",
-   "블록": "H",
-   "의미": "컨센서스 분기 스냅샷 수집기 · 읽기 — --collect는 candidates.csv의 미국 상장 종목만 FMP 무료 키(FMP_API_KEY)로 price-target-consensus(평균 · 최저 · 최고) + price-target-summary(최근 분기 건수 = 의견 수)를 받아 ops/analysis/street/snapshot/consensus_<날짜>.csv에 쓴다. 402 · 빈 응답 · 0 · 최저>평균은 행을 쓰지 않고 로그(GITHUB_STEP_SUMMARY)만. 도쿄 · 홍콩 · 상해 · 한국은 원천 없음으로 로그. --seed-legacy는 analyst_consensus.csv와 관심종목 대장 target_price(메모가 컨센서스 평균) 기록을 값 · 기준일 그대로 이관본으로 옮긴다. load_snapshot은 종목마다 기준일이 가장 새 행을 고른다(condition_cards가 부른다)",
-   "아닌것": "유료 · 약관상 금지 원천(Yahoo · Alpha Vantage OVERVIEW · Finnhub price-target)을 부르지 않는다. 값을 지어내거나 고치지 않는다. 키를 출력하지 않는다. analyst_consensus.csv · 관심종목 대장을 고치지 않는다(읽기만)",
-   "소유자": "세션",
-   "근거": "tools/street_snapshot.py 머리 docstring · --self-test 8개 · tests/test_street_snapshot.py · 사용자 작업 지시 2026-10-12",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  },
-  {
-   "경로": "tests/test_street_snapshot.py",
-   "파일": "test_street_snapshot.py",
-   "블록": "H",
-   "의미": "street_snapshot.py 시험(망 없음) — 가짜 응답으로 402 · 0 값 종목은 행 없이 로그 · 원천 없는 시장은 묻지도 않음 · 키가 로그에 안 샘 · summary 402면 의견 수만 빈칸 · 키 없으면 종료코드 1 · 0행이면 파일 안 씀 · 가장 새 기준일(같으면 뒤 파일) · 레포 이관본이 analyst_consensus.csv · 관심종목 대장과 값 · 기준일 단위로 같음 · 022100 제외 · MUFG 통화 비움 · 6762 의견 수 빈칸 · 워크플로가 분기 1회 + 수동 · 자체검사 뒤 수집",
-   "아닌것": "실제 FMP 응답을 받지 않는다 — 무료 범위는 첫 Actions 실행 로그가 답한다. 컨센서스 값이 옳은지는 판정하지 않는다",
-   "소유자": "세션",
-   "근거": "tests/test_street_snapshot.py 머리 docstring",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  },
-  {
-   "경로": ".github/workflows/street-snapshot.yml",
-   "파일": "street-snapshot.yml",
-   "블록": "H",
-   "의미": "컨센서스 분기 스냅샷 워크플로 — 1 · 4 · 7 · 10월 20일 01:23 UTC와 수동 실행. 자체검사 뒤 tools/street_snapshot.py --collect(FMP_API_KEY 시크릿), 바뀐 것이 있으면 ops/analysis/street/snapshot만 커밋. rescan-ledger.yml이 이 이름(Street snapshot)을 듣는다",
-   "아닌것": "키 값을 출력하지 않는다. 실패 종목 값을 쓰지 않는다. collect-metrics와 같은 날 돌리면 하루 250회를 넘는다",
-   "소유자": "세션",
-   "근거": "워크플로 머리 주석",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  },
-  {
-   "경로": "docs/컨센서스_원천조사_20261012.md",
-   "파일": "컨센서스_원천조사_20261012.md",
-   "블록": "H",
-   "의미": "컨센서스 무료 · 약관상 허용 원천 시장별 조사표(2026-10-12) — 원천 · 항목 · 요청 한도 · 약관 메모 · 판정. 미국 FMP price-target-consensus만 사용(2026-09-18 무료 탐침 실측), Alpha Vantage OVERVIEW · Finnhub price-target은 유료, Yahoo는 약관상 자동 수집 금지, 도쿄 · 한국 · 홍콩 · 상해는 미확인 · 유료라 원천 없음. 이관본 행별 낡음이 되는 날 표",
-   "아닌것": "법률 판단이 아니다 — 원천 사이트에 직접 접속하지 못해 검색 요약과 레포 실측으로 적었다. 약관 · 무료 범위는 바뀐다(조사한 날의 기록)",
-   "소유자": "세션",
-   "근거": "문서 본문 · 출처 절",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  },
-  {
-   "경로": "ops/ledgers/condition_defaults.제안_20261012.json",
-   "파일": "condition_defaults.제안_20261012.json",
-   "블록": "H",
-   "의미": "조건 카드 기본 임계값 — 세션 제안 2026-10-12판. 10-10판과 같고 street_stale_days 90(컨센서스 스냅샷 기준일 낡음 — A2 · B1) 하나를 더했다. consensus_stale_days 120은 이제 B3(대장 target_price)에만. 가장 최근 제안본이라 condition_cards가 이것을 쓴다(condition_defaults.json 사람 확정본이 있으면 그것이 이긴다)",
-   "아닌것": "과거 수익률로 고른 값이 아니다. 10-10판을 지우거나 고치지 않았다(기록으로 남는다)",
-   "소유자": "세션",
-   "근거": "파일 _바뀐것 · params 근거 · 사용자 작업 지시 2026-10-12",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  },
-  {
-   "경로패턴": "ops/analysis/street/snapshot/*.csv",
-   "블록": "H",
-   "의미": "컨센서스 분기 스냅샷 — 열 ticker · target_mean(목표가 평균) · n_opinions(의견 수) · target_low · target_high · currency · source · asof(기준일) · collected_on. consensus_<날짜>.csv는 street-snapshot.yml(FMP)이, consensus_<날짜>_이관.csv는 세션이 지금까지의 세션 웹검색 기록을 값 · 기준일 그대로 옮긴 것. 조건 카드 A2 · B1이 종목마다 기준일이 가장 새 행을 읽는다. 원천이 주지 않은 칸은 빈칸",
-   "아닌것": "ops/analysis/street/<티커>_<날짜>.csv(시장 대조 표 · street_check.py)가 아니다. analyst_consensus.csv를 대신 고치지 않는다. 실패 종목 행은 없다(로그에만). 보유 · 평단을 담지 않는다",
-   "소유자": "세션",
-   "근거": "tools/street_snapshot.py 머리 docstring · tests/test_street_snapshot.py",
-   "적은날": "2026-10-12",
-   "적은이": "세션"
-  }
+ {
+  "파일": "Code_v6.6_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v6.6_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 v6.5 맨 끝에 붙이는 v6.6 패치 — 공통 래퍼 vpJob_이 트리거 경로의 runAll·vpRunAllDaily·shannonRefresh·자기진단 미러·vp_status 내보내기의 시도/성공/오류(앞 200자)를 스크립트 속성에 남기고, vp_status_latest.json에 jobs 배열과 감시 명단 8개 워크플로 이름별 마지막 1회차(못 찾으면 「조회 안 됨」)를 쓰며 sheet_freshness 요일별 한도 자리(기본값=v6.3 동작)를 만든다",
+  "아닌것": "runAll·shannonRefresh·mirrorSelfDiagnosis_ 본체를 다시 정의하지 않고 메뉴에서 손으로 돌린 실행은 기록하지 않으며 보유·NAV·현금을 내보내지 않는다",
+  "근거": "2026-10-12 사용자 요청(AI 부대표 매일 점검 runAll 미실행/실패 구분) · tests/test_gas_v6.py test_v66_*",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp66_check.js",
+  "경로": "tests/gas_vp66_check.js",
+  "의미": "GAS v6.6 순수 함수(래퍼 기록·재던짐, 작업 상태, jobs 목록, 감시 명단 actions, 요일별 낡음 한도)를 node로 27가지 경우 돌려 보는 시험 스크립트 — pytest가 부른다",
+  "아닌것": "시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v66_순수_함수를_node로_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp66_flow_check.js",
+  "경로": "tests/gas_vp66_flow_check.js",
+  "의미": "가짜 Apps Script(속성·시트·Drive·UrlFetch)로 v6.2~v6.6을 이어 붙여 vpRunAllDaily·vpDaily가 남기는 jobs·actions·meta 거름을 21가지 경우 확인하는 흐름 시험 스크립트 — pytest가 부른다",
+  "아닌것": "실제 시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v66_가짜_GAS로_트리거_흐름을_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "Code_v6.7_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v6.7_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 v6.6 맨 끝에 붙이는 v6.7 패치 — shannonRefresh 다음에 「섀넌검토」 탭에 정기일·월중 긴급 때만 검토 블록(머리 3줄 + 종목별 목표·지금 비율·이탈·밴드 판정·킬 상태·규칙 수량·예상 비용·현금 한도·검토 메모)을 맨 위에 쌓고, runChecks 끝에 보유 정합성 4줄(원장 수량·현금 대조, 섀넌 슬리브 한도, 섀넌 대상 코어·킬)을 더한다",
+  "아닌것": "매매를 권하거나 하지 않고 섀넌설정을 쓰지 않으며 수량·금액을 _메타·vp_status·Drive·레포로 내보내지 않는다. runAll·shannonRefresh를 다시 정의하지 않는다",
+  "근거": "2026-10-12 대표 요청 · docs/섀넌리밸런싱_설계_20261012.md §7 · tests/test_gas_v6.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_v67_check.js",
+  "경로": "tests/gas_v67_check.js",
+  "의미": "가짜 스프레드시트 위에서 v6.0 rebuildPositions·runChecks, v6.5 shannonRefresh, v6.6 vpJob_, v6.7 shannonReview_를 이어 돌려 정기일·비정기일·긴급·킬 발동·로트·현금 한도·정합성 불일치·작업 기록을 57가지로 확인하는 node 시험 스크립트 — pytest가 부른다",
+  "아닌것": "실제 시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v67_가짜_GAS로_브리프와_정합성을_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "섀넌검토_설계메모_20261012.md",
+  "경로": "docs/섀넌검토_설계메모_20261012.md",
+  "의미": "GAS v6.7 섀넌 검토 브리프 · 보유 정합성 점검의 설계 메모 — #144(v6.6) 미머지로 코드 작업을 멈췄다가 머지 뒤 재개한 기록(머지 확인 → rebase → 단순화할 곳), 열린 PR #144~#147과의 머지 순서 표, 탭 구성 · 판정 규칙 · 시험 범위 · 대표가 정할 것",
+  "아닌것": "코드가 아니고 대표 결정(로트 내림/반올림 · 긴급 블록 빈도)을 대신 정하지 않는다",
+  "근거": "2026-10-12 사용자 지시(#144 머지 여부 먼저 확인) · PR #144 상태 open/미머지 · PR #145~#147 변경 파일 목록",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "kill_rules.B3제안2_20261012.json",
+  "경로": "ops/ledgers/kill_rules.B3제안2_20261012.json",
+  "의미": "마스터플랜 B-3 2차 — 1차 제안의 quant_대기 5건(ALAB K3 · GOOGL K1 · RMBS K1 · SPCX K5 · BWXT K3)을 quant 규격(지표 · 문턱 · 연속 · 확인 예정일)으로 옮기고 지금 팩트로 kill_check를 돌린 판정(발동 2 · 정상 2 · 데이터 없음 1)을 붙인 제안. 문장에 숫자가 없는 ALAB K3는 문턱 미정, 수준과 방향 두 조건인 RMBS K1은 quant_대기(옮기지 않음). 1차 quant 3건이 정본에 아직 미반영임도 적는다",
+  "아닌것": "kill_rules.json 자체가 아니다 — 원본·사본을 고치지 않는다. 판정은 2026-10-12 팩트 기준의 참고값이지 확정 킬 판정이 아니다",
+  "근거": "kill_rules.B3제안_20261009.json quant_대기 행 · tools/kill_check.py METRICS · evaluate() 실행 결과 · ops/facts/facts.csv",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "routines.ark-refresh허용제안_20261012.json",
+  "경로": "ops/ledgers/routines.ark-refresh허용제안_20261012.json",
+  "의미": "routines.json의 ark-refresh 행 패치 제안 — 허용_경과일 30→0. 계약상 허용은 예정일(마지막+30) 뒤 유예라 시트 ⚠만료(데이터 나이 30일) 뒤 30일 동안 「임박」으로 남던 것을 ⚠만료와 같은 날 「밀림」으로 맞춘다. 기기 원본에 사람이 tools/patch_routine.py로 적용(미리보기 통과)",
+  "아닌것": "routines.json 자체가 아니다. loop_health 판정식을 바꾸는 것이 아니다 — 값만 바꾼다",
+  "근거": "routines.json _주기_규칙 · fundamentals_pipeline/loop_health.py build() · sla.json ark_holdings · s9_sheet_export ARK_STALE_DAYS · tests/test_loop_health_boundary.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "routines.external-jobs안A제안_20261012.json",
+  "경로": "ops/ledgers/routines.external-jobs안A제안_20261012.json",
+  "의미": "routines.json의 external-jobs 행 패치 안 A(매핑) — 증거를 옛 weekly-snapshot에서 새 예약 「부대표 주간 보고」(vp-weekly)로 옮긴다. external_runs.예약교체제안_20261012.json 안 A와 짝",
+  "아닌것": "routines.json 자체가 아니다. 안 B와 둘 중 하나만 적용한다 — 대표가 고른다",
+  "근거": "external_runs.json 항목 · docs/AI부대표_운영설계_20261010.md 27·60행 · tools/patch_routine.py 미리보기 · 임시 폴더 loop_health 시뮬레이션",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "routines.external-jobs안B제안_20261012.json",
+  "경로": "ops/ledgers/routines.external-jobs안B제안_20261012.json",
+  "의미": "routines.json의 external-jobs 행 패치 안 B(비활성) — 기다릴 예약이 없으니 증거 출처를 비우고 기록_없는_이유를 적는다. external_runs.예약교체제안_20261012.json 안 B와 짝",
+  "아닌것": "routines.json 자체가 아니다. 안 A와 둘 중 하나만 적용한다 — 대표가 고른다",
+  "근거": "external_runs.json 항목 · tools/patch_routine.py ADDABLE_KEYS · 미리보기 · 임시 폴더 loop_health 시뮬레이션",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "external_runs.예약교체제안_20261012.json",
+  "경로": "ops/ledgers/external_runs.예약교체제안_20261012.json",
+  "의미": "external_runs.json 제안 — 목록에서 빠진 예약 2개(weekly-snapshot · filing-detect)를 [중지됨]으로 바꿀 항목과, 안 A(새 항목 vp-weekly)와 안 B(새 항목 없음)를 나란히 둔다. 적용 뒤 loop_health 기대값을 임시 폴더 시뮬레이션으로 잰 값으로 적는다",
+  "아닌것": "external_runs.json 자체가 아니다 — 사본을 고치지 않는다. vp-weekly 마지막 보고는 비워 두었다(지어내지 않는다)",
+  "근거": "ops/ledgers/external_runs.json · docs/AI부대표_운영설계_20261010.md · fundamentals_pipeline/loop_health.py undelivered() · Codex 리뷰 #148",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_loop_health_boundary.py",
+  "경로": "tests/test_loop_health_boundary.py",
+  "의미": "loop_health 「밀림」 경계 시험 — 허용_경과일은 예정일 뒤 유예(오늘 > 마지막+주기+허용 → 밀림). 허용−1 · 허용 · 허용+1일, ark 실측 사례(10-09 임박 · 11-04 밀림), 허용 0 안, s9ae와 판정식 일치 · 예정일 3일 차이(s9ae 10-01 · loop_health 10-04)",
+  "아닌것": "loop_health 판정식을 바꾸는 시험이 아니다 — 지금 계약을 박는다",
+  "근거": "tests/test_loop_health_boundary.py 머리 docstring · routines.json _주기_규칙 · pytest 9 통과",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/street_snapshot.py",
+  "파일": "street_snapshot.py",
+  "블록": "H",
+  "의미": "컨센서스 분기 스냅샷 수집기 · 읽기 — --collect는 candidates.csv의 미국 상장 종목만 FMP 무료 키(FMP_API_KEY)로 price-target-consensus(평균 · 최저 · 최고) + price-target-summary(최근 분기 건수 = 의견 수)를 받아 ops/analysis/street/snapshot/consensus_<날짜>.csv에 쓴다. 402 · 빈 응답 · 0 · 최저>평균은 행을 쓰지 않고 로그(GITHUB_STEP_SUMMARY)만. 도쿄 · 홍콩 · 상해 · 한국은 원천 없음으로 로그. --seed-legacy는 analyst_consensus.csv와 관심종목 대장 target_price(메모가 컨센서스 평균) 기록을 값 · 기준일 그대로 이관본으로 옮긴다. load_snapshot은 종목마다 기준일이 가장 새 행을 고른다(condition_cards가 부른다)",
+  "아닌것": "유료 · 약관상 금지 원천(Yahoo · Alpha Vantage OVERVIEW · Finnhub price-target)을 부르지 않는다. 값을 지어내거나 고치지 않는다. 키를 출력하지 않는다. analyst_consensus.csv · 관심종목 대장을 고치지 않는다(읽기만)",
+  "소유자": "세션",
+  "근거": "tools/street_snapshot.py 머리 docstring · --self-test 8개 · tests/test_street_snapshot.py · 사용자 작업 지시 2026-10-12",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_street_snapshot.py",
+  "파일": "test_street_snapshot.py",
+  "블록": "H",
+  "의미": "street_snapshot.py 시험(망 없음) — 가짜 응답으로 402 · 0 값 종목은 행 없이 로그 · 원천 없는 시장은 묻지도 않음 · 키가 로그에 안 샘 · summary 402면 의견 수만 빈칸 · 키 없으면 종료코드 1 · 0행이면 파일 안 씀 · 가장 새 기준일(같으면 뒤 파일) · 레포 이관본이 analyst_consensus.csv · 관심종목 대장과 값 · 기준일 단위로 같음 · 022100 제외 · MUFG 통화 비움 · 6762 의견 수 빈칸 · 워크플로가 분기 1회 + 수동 · 자체검사 뒤 수집",
+  "아닌것": "실제 FMP 응답을 받지 않는다 — 무료 범위는 첫 Actions 실행 로그가 답한다. 컨센서스 값이 옳은지는 판정하지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_street_snapshot.py 머리 docstring",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로": ".github/workflows/street-snapshot.yml",
+  "파일": "street-snapshot.yml",
+  "블록": "H",
+  "의미": "컨센서스 분기 스냅샷 워크플로 — 1 · 4 · 7 · 10월 20일 01:23 UTC와 수동 실행. 자체검사 뒤 tools/street_snapshot.py --collect(FMP_API_KEY 시크릿), 바뀐 것이 있으면 ops/analysis/street/snapshot만 커밋. rescan-ledger.yml이 이 이름(Street snapshot)을 듣는다",
+  "아닌것": "키 값을 출력하지 않는다. 실패 종목 값을 쓰지 않는다. collect-metrics와 같은 날 돌리면 하루 250회를 넘는다",
+  "소유자": "세션",
+  "근거": "워크플로 머리 주석",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로": "docs/컨센서스_원천조사_20261012.md",
+  "파일": "컨센서스_원천조사_20261012.md",
+  "블록": "H",
+  "의미": "컨센서스 무료 · 약관상 허용 원천 시장별 조사표(2026-10-12) — 원천 · 항목 · 요청 한도 · 약관 메모 · 판정. 미국 FMP price-target-consensus만 사용(2026-09-18 무료 탐침 실측), Alpha Vantage OVERVIEW · Finnhub price-target은 유료, Yahoo는 약관상 자동 수집 금지, 도쿄 · 한국 · 홍콩 · 상해는 미확인 · 유료라 원천 없음. 이관본 행별 낡음이 되는 날 표",
+  "아닌것": "법률 판단이 아니다 — 원천 사이트에 직접 접속하지 못해 검색 요약과 레포 실측으로 적었다. 약관 · 무료 범위는 바뀐다(조사한 날의 기록)",
+  "소유자": "세션",
+  "근거": "문서 본문 · 출처 절",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/condition_defaults.제안_20261012.json",
+  "파일": "condition_defaults.제안_20261012.json",
+  "블록": "H",
+  "의미": "조건 카드 기본 임계값 — 세션 제안 2026-10-12판. 10-10판과 같고 street_stale_days 90(컨센서스 스냅샷 기준일 낡음 — A2 · B1) 하나를 더했다. consensus_stale_days 120은 이제 B3(대장 target_price)에만. 가장 최근 제안본이라 condition_cards가 이것을 쓴다(condition_defaults.json 사람 확정본이 있으면 그것이 이긴다)",
+  "아닌것": "과거 수익률로 고른 값이 아니다. 10-10판을 지우거나 고치지 않았다(기록으로 남는다)",
+  "소유자": "세션",
+  "근거": "파일 _바뀐것 · params 근거 · 사용자 작업 지시 2026-10-12",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "경로패턴": "ops/analysis/street/snapshot/*.csv",
+  "블록": "H",
+  "의미": "컨센서스 분기 스냅샷 — 열 ticker · target_mean(목표가 평균) · n_opinions(의견 수) · target_low · target_high · currency · source · asof(기준일) · collected_on. consensus_<날짜>.csv는 street-snapshot.yml(FMP)이, consensus_<날짜>_이관.csv는 세션이 지금까지의 세션 웹검색 기록을 값 · 기준일 그대로 옮긴 것. 조건 카드 A2 · B1이 종목마다 기준일이 가장 새 행을 읽는다. 원천이 주지 않은 칸은 빈칸",
+  "아닌것": "ops/analysis/street/<티커>_<날짜>.csv(시장 대조 표 · street_check.py)가 아니다. analyst_consensus.csv를 대신 고치지 않는다. 실패 종목 행은 없다(로그에만). 보유 · 평단을 담지 않는다",
+  "소유자": "세션",
+  "근거": "tools/street_snapshot.py 머리 docstring · tests/test_street_snapshot.py",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ }
  ],
  "_고친날": "2026-09-23"
 }
