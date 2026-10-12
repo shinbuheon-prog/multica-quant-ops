@@ -109,8 +109,22 @@ python tools\ledger_backup.py --check --from "$HOME\Desktop\AI투자시스템"
 powershell -File ops\backup-ledgers.ps1
 ```
 
-`MANIFEST.csv`에는 파일마다 분류·읽는 층 수·만들던 층·레포 내 경로·크기·sha256·수집일이
+`MANIFEST.csv`에는 파일마다 분류·읽는 층 수·만들던 층·레포 내 경로·크기·sha256·원본 수정시각(`src_mtime`, Asia/Seoul)·수집일이
 적힌다. **원본을 찾지 못한 행도 지우지 않고 남긴다** — 무엇을 잃었는지가 기록이다.
+
+### 중단 메시지를 받았을 때
+
+`backup-ledgers.ps1`이 「멈춥니다 — 레포 사본 N개가 마지막 백업 뒤 레포에서 고쳐졌습니다」를 내고
+종료코드 2로 끝났다면, 레포 사본의 sha256이 MANIFEST 기록과 다르다는 뜻이다(레포에서 직접 고친 흔적).
+아무것도 복사하지 않았고 MANIFEST도 그대로다. 사람이 할 일은 세 줄이다.
+
+1. 화면에 찍힌 `git diff --no-index "<원본>" "<사본>"`으로 **레포에만 있는 줄**을 확인한다.
+2. 그 줄을 **기기 원본에 먼저 옮겨 적는다** — 레포 사본은 건드리지 않는다.
+3. `backup-ledgers.ps1`을 **다시 실행**한다 — 원본과 사본이 같아지면 조용히 통과하고 지문을 다시 맞춘다.
+
+원본 쪽에도 새 변경이 있어(둘 다 바뀜) 옮긴 뒤에도 다시 멈추면, 비교 명령으로 레포 줄이 원본에
+다 들어갔는지 확인한 다음에만 `-Force`로 돌린다. `-Force`는 레포 쪽 수정을 버린다.
+판정은 `tools/ledger_guard.py` 한 곳, 시험은 `tests/test_ledger_guard.py`(네 경우).
 
 ## 지금 상태 (2026-09-18)
 
