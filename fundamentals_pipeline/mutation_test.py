@@ -181,8 +181,12 @@ MUTATIONS = [
       why='거래비용을 0으로 만든다. 회전율이 높은 전략이 실제보다 유리해 보인다.'),
 ]
 
+# ★ 2026-10-12 P-3 — 변이 실행은 백테스트 「시도」가 아니다. s7이 시도 원장(backtest_trials.csv)에 적지 않게 한다.
+#   변이가 살아남아 NG 0으로 끝나도 그 줄이 시도 수에 섞이면 Deflated Sharpe가 틀어진다.
+SANDBOX_ENV = {**os.environ, 'MQO_TRIALS': 'off'}
+
 def sh(cmd, cwd=None):
-    return subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
+    return subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, env=SANDBOX_ENV)
 
 # ★ 이 스크립트가 **자기 산출물(mutation.json)**을 해시에 넣으면 매 실행마다 값이 달라진다.
 #   실제로 그랬다 — 파이프라인을 두 번 돌리니 mutation.json만 md5가 어긋났다. 자기 참조다.
