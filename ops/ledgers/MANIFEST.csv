@@ -94,6 +94,7 @@ run_shrink_reasons.json,그래프밖,0,,,,1829,bd043d8a7e470b981ade4792016014cac
 s1_normalize.py,고아입력,1,,,fundamentals_pipeline/pipeline/s1_normalize.py,,,,2026-10-12,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 sa_probe.csv,그래프밖,0,,,,13,d4cd0b0efae5d8efa1f43698762b9b3169afbc38826c588ef373fca0054dedbc,2026-09-06T22:05:45+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
 samsungheavy_010140_detail.json,생산자유실,0,samsungheavy_010140_calc.py,,,,,,2026-10-12,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
+score_history.csv,재생성가능·반드시,1,s9w_score_history.py,s9w_score_history.py,,1188,789ec3258d5c8f73883e72605258fcb24cc4727a2fc593cae3a46a9b704cff25,2026-09-07T22:39:38+09:00,2026-10-12,"채점 이력(9w) — 층이 덧붙이지만 「비고」 행(2026-09-07 수기 3행)은 사람이 적었고, 새 작업 공간에서는 변화 0건이라 다시 안 생긴다"
 signal_rules.json,그래프밖,0,,,,1860,d4067c42d5b1a4298d7c1a889ca3159f6f6bbdaf4a0645d1579b9119ba9478b8,2026-09-27T08:01:41+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
 sla.json,고아입력,2,,,,10622,780e6abd7f57bc88a60a8c30289b639db892a0fdeb92ce0e8a3df6d440915d86,2026-09-08T21:34:21+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
 snapshot_history.csv,고아입력,1,,,,,,,2026-10-12,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -117,3 +118,19 @@ workbook_exclusions.json,그래프밖,0,,,,1952,6dc3cf4997ca54451fd2a4d48fc7f6bf
 ytd_open_items.json,그래프밖,0,,,,3434,c29b997cd5a862c221c48f3812912f10f96aa7df37322fd7fc8ffb1bae0a2bea,2026-10-09T00:33:25+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
 온톨로지.md,고아입력,1,,,,194152,527fa4dfe8cbee7ce0af9da1fa225f3050aaa63e5977f318e7d1a51441f1a186,2026-09-12T07:24:16+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
 폴더안내.md,고아입력,1,,,,14394,6b00109fabcc9f344f478e313dd8193106c1bc64150c91760df8d4e3004d45ce,2026-10-10T00:13:58+09:00,2026-10-12,사람·외부 소유. 지우면 되살릴 방법이 없다
+detail_inputs/researched/009540.json,그래프밖,0,,,,514,d80d8a42c7bb89766d97640f26346777fbc6d0da4317f6b3216fb0d992372a8f,2026-09-21T13:52:25+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/010140.json,그래프밖,0,,,,844,44a86352e94477350a56992055af6df72efa6068e7a7f152d084de1e5b8320b7,2026-09-21T13:52:25+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/012450.json,그래프밖,0,,,,520,7390a53fec7d9e0b95e4257f47a4c7975ace643fbd1ad146f022860109881fe7,2026-09-21T13:52:26+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/022100.json,그래프밖,0,,,,527,0f2509d06ae636777bded5be89cb0a4f3be8bb92c2ac7181efbab7ff072e875b,2026-09-21T13:52:26+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/090360.json,그래프밖,0,,,,560,998ec6202ccb19b480b7ca03d7dd80e494159a4cb60602a5078549b462e1a238,2026-09-21T13:52:27+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/2802.json,그래프밖,0,,,,520,5d2e409b6190288304c1f374ef20100184121336ad68b562f3677ac0e92eb223,2026-09-21T13:52:27+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/307950.json,그래프밖,0,,,,537,0fd0f2d57cd002031faca6a64d158537f65536d3ad122e80433936c005fec430,2026-09-21T13:52:28+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/4004.json,그래프밖,0,,,,556,47971afb5978c76865e63de5309f277395d610c807f1cd7193894ade4d070622,2026-09-21T13:52:28+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/5801.json,그래프밖,0,,,,491,34587e480921f3148f2c2d6acd700c18410e3912f963777ec48fa82963d2eac6,2026-09-21T13:52:29+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/5802.json,그래프밖,0,,,,548,905f5ad21a1977491c6e4f4b643cdc852004ff27c4f35f7529f49be3a5df9e6c,2026-09-21T13:52:29+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/6268.json,그래프밖,0,,,,492,9476fbca7a96b9d852d77f6cc862f93108d9a38827a5ea5b86d40ad11a0fa649,2026-09-21T13:52:30+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/6324.json,그래프밖,0,,,,664,8c8ec0d27cb0b242b4102e3beda6a6a22edcf1dd867acdc4225490706f64278c,2026-09-21T13:52:30+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/6503.json,그래프밖,0,,,,540,d68589650a2227f2f6a5a8e5990ab82c1b67a5ff244591596678f4d6aafd212c,2026-09-21T13:52:31+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/6674.json,그래프밖,0,,,,563,4eef0295c16af8d00cbdbe4a35cb51aeeb2e13c63851f93fb62ffa059d0d6305,2026-09-21T13:52:31+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/6762.json,그래프밖,0,,,,545,46b54e5de734f69ec84f6f816e544a8b6fc7c79cf2f6fcf2171c327dac436499,2026-09-21T13:52:32+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/
+detail_inputs/researched/ARQQ.json,그래프밖,0,,,,517,ab0a79965e7bf5695a70adeaf6d5ef47e9826c2a79116fa887edbee7cb1bf524,2026-09-21T13:52:32+09:00,2026-10-12,사람·외부 소유(폴더 단위). 레포 사본: ops/detail_inputs/researched/

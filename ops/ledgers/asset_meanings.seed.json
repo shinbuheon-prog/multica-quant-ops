@@ -8928,6 +8928,182 @@
   "소유자": "세션",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "009540.json",
+  "경로": "detail_inputs/researched/009540.json",
+  "의미": "종목 009540의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/009540.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/009540.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/009540.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "010140.json",
+  "경로": "detail_inputs/researched/010140.json",
+  "의미": "종목 010140의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/010140.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/010140.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/010140.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "012450.json",
+  "경로": "detail_inputs/researched/012450.json",
+  "의미": "종목 012450의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/012450.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/012450.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/012450.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "022100.json",
+  "경로": "detail_inputs/researched/022100.json",
+  "의미": "종목 022100의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/022100.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/022100.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/022100.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "090360.json",
+  "경로": "detail_inputs/researched/090360.json",
+  "의미": "종목 090360의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/090360.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/090360.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/090360.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "2802.json",
+  "경로": "detail_inputs/researched/2802.json",
+  "의미": "종목 2802의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/2802.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/2802.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/2802.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "307950.json",
+  "경로": "detail_inputs/researched/307950.json",
+  "의미": "종목 307950의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/307950.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/307950.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/307950.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "4004.json",
+  "경로": "detail_inputs/researched/4004.json",
+  "의미": "종목 4004의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/4004.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/4004.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/4004.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "5801.json",
+  "경로": "detail_inputs/researched/5801.json",
+  "의미": "종목 5801의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/5801.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/5801.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/5801.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "5802.json",
+  "경로": "detail_inputs/researched/5802.json",
+  "의미": "종목 5802의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/5802.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/5802.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/5802.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "6268.json",
+  "경로": "detail_inputs/researched/6268.json",
+  "의미": "종목 6268의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/6268.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/6268.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/6268.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "6324.json",
+  "경로": "detail_inputs/researched/6324.json",
+  "의미": "종목 6324의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/6324.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/6324.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/6324.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "6503.json",
+  "경로": "detail_inputs/researched/6503.json",
+  "의미": "종목 6503의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/6503.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/6503.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/6503.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "6674.json",
+  "경로": "detail_inputs/researched/6674.json",
+  "의미": "종목 6674의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/6674.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/6674.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/6674.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "6762.json",
+  "경로": "detail_inputs/researched/6762.json",
+  "의미": "종목 6762의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/6762.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/6762.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/6762.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "ARQQ.json",
+  "경로": "detail_inputs/researched/ARQQ.json",
+  "의미": "종목 ARQQ의 심층분석 입력 복원본 — 기기 06_데이터·대장/detail_inputs/researched/ARQQ.json 정본을 가리키는 MANIFEST 행(backup-ledgers가 ops/detail_inputs/researched/ARQQ.json로 담는다)",
+  "아닌것": "레포에 있는 사본 파일 자체가 아니다(그건 repo:ops/detail_inputs/researched/ 쪽 자산). 새로 조사한 값도 아니다",
+  "근거": "ops/ledgers/MANIFEST.csv 「detail_inputs/researched/ARQQ.json」 행 · tools/ledger_backup.py TREES · ops/detail_inputs/README.md",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"

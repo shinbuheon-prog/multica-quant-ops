@@ -57,6 +57,8 @@ ALWAYS: Mapping[str, str] = {
     "panel_merged.csv": "분기 재무 원본 패널 — 사람이 공시 원문을 읽고 넣은 값이 섞여 있어 수집으로 못 되돌린다",
     "watchlist_priceonly.csv": "관심종목 가격전용 원본. watch_collect.py가 통화 대조·역행 거부·빈 값 금지로 지키는 사람 자산",
     "deep_analysis_index.csv": "스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다",
+    # 2026-10-12: 사람이 비고를 적는 이력(9w) — ledger_backup.ALWAYS와 같은 문장이다.
+    "score_history.csv": "채점 이력(9w) — 층이 덧붙이지만 「비고」 행(2026-09-07 수기 3행)은 사람이 적었고, 새 작업 공간에서는 변화 0건이라 다시 안 생긴다",
 }
 
 # 층이 살아 있는지 판정할 때 훑는 곳 — ledger_backup.alive_scripts와 같다.

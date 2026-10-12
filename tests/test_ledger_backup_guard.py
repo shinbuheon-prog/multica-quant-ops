@@ -265,3 +265,49 @@ def test_레포에_없는_보호_파일은_조용히_지나간다() -> None:
     out = lb.irreplaceable({})
 
     assert out == {}, "표에 없는 파일을 ALWAYS가 만들어 내면 안 된다"
+
+
+# ── 폴더 단위 항목 TREES · score_history.csv (2026-10-12 NG 입력 회수) ─────────────────
+def _run_tree(tmp_path, desk_text, repo_text=None, recorded_sha=None):
+    """06/detail_inputs/researched/X.json 한 개짜리 작업장에서 run(--pull)을 돌린다 → (종료코드, repo 경로)."""
+    desk = tmp_path / "desk"
+    led = desk / "06"
+    (led / "detail_inputs" / "researched").mkdir(parents=True)
+    (desk / "layer_graph.json").write_text(json.dumps({"그래프": {}}), encoding="utf-8")
+    (led / "detail_inputs" / "researched" / "X.json").write_text(desk_text, encoding="utf-8")
+    repo = tmp_path / "repo"
+    (repo / "ops" / "ledgers").mkdir(parents=True)
+    if repo_text is not None:
+        d = repo / "ops" / "detail_inputs" / "researched"
+        d.mkdir(parents=True)
+        (d / "X.json").write_text(repo_text, encoding="utf-8")
+    if recorded_sha:
+        with (repo / "ops" / "ledgers" / "MANIFEST.csv").open("w", encoding="utf-8", newline="") as fo:
+            w = csv.DictWriter(fo, fieldnames=lb.COLS)
+            w.writeheader()
+            w.writerow({**dict.fromkeys(lb.COLS, ""), "file": "detail_inputs/researched/X.json", "sha256": recorded_sha})
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = lb.run(str(repo), [str(desk)], True, [str(led)])
+    return rc, repo
+
+
+def test_폴더_단위_항목은_레포_폴더로_담기고_명세에_상대_경로가_적힌다(tmp_path) -> None:
+    rc, repo = _run_tree(tmp_path, '{"a": 1}')
+    assert rc == 0
+    assert (repo / "ops/detail_inputs/researched/X.json").read_text(encoding="utf-8") == '{"a": 1}'
+    rows = list(csv.DictReader((repo / "ops/ledgers/MANIFEST.csv").open(encoding="utf-8", newline="")))
+    row = next(r for r in rows if r["file"] == "detail_inputs/researched/X.json")
+    assert row["sha256"] == hashlib.sha256(b'{"a": 1}').hexdigest()
+
+
+def test_폴더_단위_항목도_레포_쪽_수정은_덮지_않고_멈춘다(tmp_path) -> None:
+    recorded = hashlib.sha256(b"old").hexdigest()
+    # 마지막 백업이 담은 건 "old", 지금 레포 사본은 "repo edit", 06은 "old" 그대로 → 레포만 바뀜
+    rc, repo = _run_tree(tmp_path, "old", repo_text="repo edit", recorded_sha=recorded)
+    assert rc == 2
+    assert (repo / "ops/detail_inputs/researched/X.json").read_text(encoding="utf-8") == "repo edit"
+
+
+def test_score_history가_ALWAYS에_있다() -> None:
+    assert "score_history.csv" in lb.ALWAYS
