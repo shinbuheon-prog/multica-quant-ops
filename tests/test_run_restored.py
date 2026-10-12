@@ -200,3 +200,49 @@ def test_레포_바닥이_왜_움직였는지를_적어_두었다() -> None:
     assert str(floor["min_ok"]) in " ".join(내력), (
         "지금 min_ok가 내력의 어느 줄에도 안 나옵니다 — 이유 없이 움직인 값입니다"
     )
+
+
+# ── .js 층 — node로 돌린다 (2026-10-12) ─────────────────────────────────
+# 전에는 무엇이든 파이썬으로 돌려 gas_verify.js · gas_sim.js가 SyntaxError로 「터진 층」에 들어갔다.
+
+JS_OK = "console.log('  OK 4 · NG 0');\n"
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node 없음")
+def test_js_층은_node로_돌린다(tmp_path: Path) -> None:
+    s = _summary(tmp_path, {"a.js": JS_OK})
+    assert s["died"] == 0, "파이썬으로 돌리면 SyntaxError로 터진다"
+    assert s["layer_ok"] == {"a.js": 4}
+    assert s["no_runtime_layers"] == {}
+
+
+def test_node가_없으면_건너뜀이고_터진_층이_아니다(tmp_path: Path) -> None:
+    base = _workspace(tmp_path, {"a.js": JS_OK, "ok_layer.py": LAYERS["ok_layer.py"]})
+    out = base / "summary.json"
+    empty = tmp_path / "empty_bin"
+    empty.mkdir()
+    r = subprocess.run([sys.executable, str(TOOL), "--base", str(base), "--summary", str(out)],
+                       capture_output=True, text=True, timeout=120, check=False,
+                       env={"PATH": str(empty)})
+    s = json.loads(out.read_text(encoding="utf-8"))
+    assert s["died"] == 0 and s["died_layers"] == []
+    assert s["no_runtime_layers"] == {"a.js": "node 없음"}
+    assert s["ok"] == 3, "py 층은 그대로 돈다"
+    assert "건너뜀(node 없음)" in r.stdout
+    assert r.returncode == 0
+
+
+def test_node가_없으면_기준선을_올리라고_말하지_않는다(tmp_path: Path) -> None:
+    """PR #162 Codex 리뷰 — 안 돈 층을 뺀 값으로 「좋아졌다」고 하면 바닥이 틀어진다."""
+    base = _workspace(tmp_path, {"a.js": JS_OK, "ok_layer.py": LAYERS["ok_layer.py"]})
+    floor = base / "floor.json"
+    floor.write_text(json.dumps({"measured_on": "시험", "min_ok": 1, "max_ng": 5, "max_died": 3}),
+                     encoding="utf-8")
+    empty = tmp_path / "empty_bin"
+    empty.mkdir()
+    r = subprocess.run([sys.executable, str(TOOL), "--base", str(base), "--floor", str(floor)],
+                       capture_output=True, text=True, timeout=120, check=False,
+                       env={"PATH": str(empty)})
+    assert r.returncode == 0, "돌려 보지 못한 층으로 관문을 막지는 않는다"
+    assert "기준선을 올리십시오" not in r.stdout, r.stdout
+    assert "이 회차 값으로 기준선을 올리지 마십시오" in r.stdout
