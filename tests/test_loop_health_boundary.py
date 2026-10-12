@@ -126,3 +126,53 @@ def test_ark_예정일은_두_구현이_3일_다르다(lh: types.ModuleType) -> 
 
     assert (s9ae_state(dt.date(2026, 10, 31)), s9ae_state(dt.date(2026, 11, 1))) == ("지금", "밀림")
     assert _state(lh, ARK_LAST_SNAPSHOT, dt.date(2026, 11, 3), ARK_ALLOW)["상태"] == "임박"
+
+
+# ── 원인 후보 셋을 하나씩 지운다 (2026-10-12) ──────────────────────────────────────────────
+# 「경과 35 · 허용 30인데 임박」의 원인 후보는 ① 경계(> 대 ≥) ② 단위(일 대 영업일) ③ 기준일(KST 대 UTC)이었다.
+# ①은 위 시험들이 박는다(허용 당일까지 임박). 아래 둘은 ②·③이 원인이 **아니라는** 것을 재현으로 남긴다 —
+# 둘 다 어긋나 봐야 하루~열흘이라 「예정일 뒤 유예 5일 대 허용 30일」의 25일 차이를 메우지 못한다.
+# 원인은 ④ 축이다: 경과일(마지막부터 센 날)과 허용_경과일(예정일 뒤의 유예)은 다른 축이다.
+
+
+def test_경과일은_달력일이다_영업일이_아니다(lh: types.ModuleType) -> None:
+    """09-04(금) → 10-09(금)은 달력 35일 · 영업일 25일. loop_health는 달력일을 센다."""
+    row = _state(lh, ARK_LAST_SNAPSHOT, LOOP_HEALTH_CHECKED_ON, ARK_ALLOW)
+    assert row["경과일"] == (LOOP_HEALTH_CHECKED_ON - ARK_LAST_SNAPSHOT).days == 35
+    days = (ARK_LAST_SNAPSHOT + dt.timedelta(days=i) for i in range(row["경과일"]))
+    assert sum(d.weekday() < 5 for d in days) == 25
+    # 영업일로 셌다면 경과가 더 **짧아져** 밀림에서 더 멀어진다 — 단위는 「밀림이어야 할 것이 임박」의 원인일 수 없다
+    assert row["다음_예정"] == "2026-10-04"
+
+
+@pytest.mark.parametrize(
+    ("utc_now", "kst_day"),
+    [
+        (dt.datetime(2026, 10, 8, 14, 59, tzinfo=dt.UTC), dt.date(2026, 10, 8)),
+        (dt.datetime(2026, 10, 8, 15, 0, tzinfo=dt.UTC), dt.date(2026, 10, 9)),  # KST 자정
+    ],
+)
+def test_오늘은_서울_날짜다(lh: types.ModuleType, monkeypatch: pytest.MonkeyPatch,
+                     utc_now: dt.datetime, kst_day: dt.date) -> None:
+    class _Now(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return utc_now.astimezone(tz) if tz else utc_now.replace(tzinfo=None)
+
+    monkeypatch.setattr(lh, "dt", types.SimpleNamespace(datetime=_Now, date=dt.date, timedelta=dt.timedelta))
+    assert lh.today_kst() == kst_day
+
+
+@pytest.mark.parametrize("shift", [-1, 0, 1])
+def test_기준일이_하루_어긋나도_ark는_임박이다(lh: types.ModuleType, shift: int) -> None:
+    """UTC로 돌아 하루 밀리거나 당겨져도 10-09 ark-refresh는 임박 — 기준일은 원인이 아니다."""
+    today = LOOP_HEALTH_CHECKED_ON + dt.timedelta(days=shift)
+    assert _state(lh, ARK_LAST_SNAPSHOT, today, ARK_ALLOW)["상태"] == "임박"
+
+
+def test_경과일과_허용을_바로_비교하면_밀림이_된다_그것이_어긋남의_정체() -> None:
+    """원인 ④ — 같은 숫자(35 · 30)를 두 축 중 어느 쪽으로 읽느냐만 다르다. 판정식 자체를 바꾸는 것은 계약 변경이다."""
+    age, per, allow = (LOOP_HEALTH_CHECKED_ON - ARK_LAST_SNAPSHOT).days, MONTHLY_DAYS, ARK_ALLOW
+    contract_late = (age - per) > allow   # routines.json _주기_규칙 — 예정일 뒤 유예
+    data_age_late = age > allow           # sla.json ARK_STALE_DAYS — 데이터 나이
+    assert (contract_late, data_age_late) == (False, True)
