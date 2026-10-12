@@ -1,0 +1,24 @@
+{
+ "_설명": "안 A(매핑) — external-jobs 루틴의 증거를 새 예약 「부대표 주간 보고」(월 07:00 KST, docs/AI부대표_운영설계_20261010.md 27행)로 옮긴다. 옛 예약 「AI투자시스템 주간 통합 점검」(weekly-snapshot이 가리키던 trig_01WSF37F…)과 「관심종목 공시 자동 감지 (주 1회)」(trig_01X2CkX…)는 지금 예약 목록에 없다(대표가 Cowork에서 확인, 2026-10-12). external_runs.예약교체제안_20261012.json의 안 A와 짝이다 — 둘을 같이 적용한다. 적용 직후 vp-weekly의 마지막_보고가 비어 있으면 이 루틴은 「기록없음」이다(날짜를 지어내지 않는다). 세션이 예약 목록을 조회해 적으면 정상으로 돌아온다. 적용: tools/patch_routine.py --file <기기 06_데이터·대장/routines.json> --patch 이 파일 (기본 미리보기).",
+ "id": "external-jobs",
+ "이전": {
+  "이름": "예약 작업 결과 확인 (주간 스냅샷 · 공시 감지)",
+  "무엇": "인덱스 탭 예약 작업 표에서 마지막 보고가 SUCCEEDED인지, 다음 예정일이 미래인지 본다. 실패면 세션에 알린다. (결과 파일은 워크스페이스에 안 오므로 9q층이 같은 열을 직접 계산한다 — 표만 본다.)",
+  "마지막_실행_출처": {
+   "파일": "external_runs.json",
+   "방식": "external_runs",
+   "id": "weekly-snapshot"
+  },
+  "근거": "external_runs.json · verify ⑲"
+ },
+ "이후": {
+  "이름": "예약 작업 결과 확인 (부대표 주간 보고 · IR 수집)",
+  "무엇": "월요일 07:00 부대표 주간 보고가 Drive에 「부대표 주간보고_YYYY-MM-DD」로 왔는지, 화요일 collect-ir(Actions)가 ops/ir/ir_index.csv를 갱신했는지 본다. 실패면 세션에 알린다. (옛 주간 통합 점검 · 공시 자동 감지 예약은 목록에서 빠졌다 — 2026-10-12 대표 확인)",
+  "마지막_실행_출처": {
+   "파일": "external_runs.json",
+   "방식": "external_runs",
+   "id": "vp-weekly"
+  },
+  "근거": "external_runs.json · verify ⑲ · 예약 교체(2026-10-12 안 A: weekly-snapshot → vp-weekly)"
+ }
+}
