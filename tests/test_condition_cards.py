@@ -31,8 +31,9 @@ def _load(name: str):
 
 cc = _load("condition_cards")
 cand = _load("candidates")
+ss = _load("street_snapshot")
 
-DEFAULTS = json.loads((ROOT / "ops/ledgers/condition_defaults.제안_20261010.json").read_text(encoding="utf-8"))
+DEFAULTS = json.loads((ROOT / "ops/ledgers/condition_defaults.제안_20261012.json").read_text(encoding="utf-8"))
 CAND_COLS = ["구분", "티커", "종목명", "건전성v2등급", "P/E백분위", "P/S백분위", "가격일"]
 
 
@@ -43,6 +44,16 @@ def write_csv(path: Path, rows: list[dict], cols: list[str] | None = None) -> No
         w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+
+
+def snap(t: str, mean, low="", high="", asof: str = "2026-09-28", currency: str = "USD", n: str = "9") -> dict:
+    """컨센서스 스냅샷 한 행(ops/analysis/street/snapshot/ · tools/street_snapshot.py COLS)."""
+    return {"ticker": t, "target_mean": str(mean), "n_opinions": n, "target_low": str(low), "target_high": str(high),
+            "currency": currency, "source": "x", "asof": asof, "collected_on": asof}
+
+
+def write_snapshot(root: Path, rows: list[dict], name: str = "consensus_20260928.csv") -> None:
+    write_csv(root / ss.SNAPSHOT_DIR / name, rows, ss.COLS)
 
 
 def series(t: str, closes: list[float], end: date = ASOF) -> list[dict]:
@@ -58,7 +69,7 @@ def make_root(tmp_path: Path, *, prices: dict[str, list[float]] | None = None, c
     root = tmp_path
     led = root / "ops/ledgers"
     led.mkdir(parents=True, exist_ok=True)
-    (led / "condition_defaults.제안_20261010.json").write_text(json.dumps(DEFAULTS, ensure_ascii=False), encoding="utf-8")
+    (led / "condition_defaults.제안_20261012.json").write_text(json.dumps(DEFAULTS, ensure_ascii=False), encoding="utf-8")
     prices = prices if prices is not None else {
         # DIP: 고점 100이 52주 창 안 · 마지막 200봉 70 → 낙폭 −30 · 200일선 0 → A3 충족
         "DIP": [100.0] * 52 + [70.0] * 200,
@@ -82,14 +93,10 @@ def make_root(tmp_path: Path, *, prices: dict[str, list[float]] | None = None, c
         {"ticker": "UP", "id": "K2", "kind": "unstructured", "status": "미구조화", "metric": "", "detail": "", "source_text": ""},
     ], ["ticker", "id", "kind", "status", "metric", "detail", "source_text"])
     (led / "kill_rules.json").write_text(json.dumps({"rules": kill_rules or []}, ensure_ascii=False), encoding="utf-8")
-    write_csv(root / "ops/quant/analyst_consensus.csv", consensus if consensus is not None else [
-        # DIP 현재가 70: 최저 75 이상 → 충족 / 최고 150 미만
-        {"ticker": "DIP", "consensus_mean": "100", "consensus_low": "75", "consensus_high": "150", "n_analysts": "9",
-         "collected_on": "2026-09-28", "source": "x"},
-        # UP 현재가 179.5: 최저 100 · 평균 150×0.85=127.5 위 → 미충족 / 최고 170 이상 → B1 충족
-        {"ticker": "UP", "consensus_mean": "150", "consensus_low": "100", "consensus_high": "170", "n_analysts": "9",
-         "collected_on": "2026-09-28", "source": "x"},
-    ], ["ticker", "consensus_mean", "consensus_low", "consensus_high", "n_analysts", "collected_on", "source"])
+    write_snapshot(root, consensus if consensus is not None else [
+        snap("DIP", 100, 75, 150),       # DIP 현재가 70: 최저 75 이상 → 충족 / 최고 150 미만
+        snap("UP", 150, 100, 170),       # UP 현재가 179.5: 최저 100 · 평균 150×0.85=127.5 위 → 미충족 / 최고 170 이상 → B1 충족
+    ])
     write_csv(led / "watchlist_priceonly.csv", watch if watch is not None else [
         {"ticker": "JP1", "target_price": "900", "target_price_date": "2026-09-20"},
     ], ["ticker", "target_price", "target_price_date"])
@@ -139,8 +146,9 @@ def test_unknown_never_counts_as_met(tmp_path):
     S = cc.summarize(cc.run(root)["cards"])
     assert (S["DIP"]["met"], S["DIP"]["m"], S["DIP"]["unk"]) == (5, 5, 0)
     assert (S["UP"]["met"], S["UP"]["m"], S["UP"]["unk"]) == (1, 5, 0)
-    # JP1: A1·A4 해당 없음 · A2(컨센서스 없음)·A3(봉 부족) 확인 불가 · A5 킬 기준 없음(가격전용) → 해당 없음
-    assert (S["JP1"]["met"], S["JP1"]["m"], S["JP1"]["unk"]) == (0, 2, 2)
+    # JP1: A1·A4 해당 없음 · A2 스냅샷에 없음 → 해당 없음(대장 target_price는 A2가 읽지 않는다) · A3(봉 부족) 확인 불가
+    #   · A5 킬 기준 없음(가격전용) → 해당 없음
+    assert (S["JP1"]["met"], S["JP1"]["m"], S["JP1"]["unk"]) == (0, 1, 1)
     assert cc.entry_text(S["UP"]) == "진입 조건 충족 1/5"
 
 
@@ -158,10 +166,8 @@ def test_kleene_or_partial_unknown(tmp_path):
 def test_stale_inputs_are_unknown(tmp_path):
     """낡은 컨센서스 · 낡은 시세 · 단위 의심은 판정하지 않는다."""
     root = make_root(tmp_path, consensus=[
-        {"ticker": "DIP", "consensus_mean": "100", "consensus_low": "75", "consensus_high": "150", "n_analysts": "9",
-         "collected_on": "2026-01-02", "source": "x"},                         # 280일 전 > 120
-        {"ticker": "UP", "consensus_mean": "15", "consensus_low": "10", "consensus_high": "17", "n_analysts": "9",
-         "collected_on": "2026-09-28", "source": "x"},                         # 179.5÷15 ≈ 12 > 5 — 단위 의심
+        snap("DIP", 100, 75, 150, asof="2026-01-02"),                          # 280일 전 > 90
+        snap("UP", 15, 10, 17),                                                # 179.5÷15 ≈ 12 > 5 — 단위 의심
     ], prices={"DIP": [100.0] * 52 + [70.0] * 200, "UP": [50 + i * 0.5 for i in range(260)],
                "JP1": [1000.0] * 30})
     # JP1만 낡게: 끝날짜를 20일 앞당긴다
@@ -260,7 +266,7 @@ def test_unknown_override_param_stops(tmp_path):
 
 def test_missing_defaults_is_input_error(tmp_path):
     root = make_root(tmp_path)
-    (root / "ops/ledgers/condition_defaults.제안_20261010.json").unlink()
+    (root / "ops/ledgers/condition_defaults.제안_20261012.json").unlink()
     assert cc.main(["--root", str(root)]) == 1
 
 
@@ -511,7 +517,7 @@ def test_prices_only_does_not_overlay_split_like_jump(tmp_path):
     assert "현재가 170" in C[("UP", "A2")]["근거값"]
 
 
-# ── 컨센서스 원천(2026-10-10): 없음 · 대장 메모 · CSV 우선 ──────────────────────
+# ── 컨센서스 원천(2026-10-12 — 분기 스냅샷 하나): 원천 없음 · 낡음 경계 · 단위(통화) ───────────
 def test_no_consensus_source_is_not_applicable(tmp_path):
     root = make_root(tmp_path, consensus=[], watch=[])
     S = cc.summarize(cc.run(root)["cards"])
@@ -521,38 +527,90 @@ def test_no_consensus_source_is_not_applicable(tmp_path):
     assert S["DIP"]["m"] == 4 and S["JP1"]["m"] == 1                        # A2가 분모에서 빠짐(JP1은 A3만 남음)
 
 
-def test_watch_note_consensus_is_used_as_mean(tmp_path):
-    note = "investing.com 애널리스트 11인 평균 목표주가(매수 7·보유 2), 조회 2026-09-20"
+def test_snapshot_folder_missing_is_no_source(tmp_path):
     root = make_root(tmp_path)
-    (root / cc.WATCH_REL).write_text(  # 열 순서 그대로 다시 쓴다(make_root 기본 열엔 메모가 없다)
-        "ticker,target_price,target_price_date,target_price_note\n"
-        f"JP1,1250,2026-09-20,\"{note}\"\nJP2,500,2026-09-20,WiseReport 단일 기관 목표\n", encoding="utf-8")
-    cand = cc.read_csv(root / cc.CANDIDATES_REL) + [
-        {"구분": "TYO", "티커": "JP2", "종목명": "일본2", "건전성v2등급": "", "P/E백분위": "", "P/S백분위": "", "가격일": ""}]
-    write_csv(root / cc.CANDIDATES_REL, cand, CAND_COLS)
-    _shift_prices(root, {"JP2": [400.0] * 30}, ASOF)
+    for f in (root / ss.SNAPSHOT_DIR).glob("*.csv"):
+        f.unlink()
     cc.run(root)
-    C = cards_of(root)
-    # JP1 현재가 1000 ≤ 1250×0.85 = 1062.5 → 충족 · 최저는 원천에 없어 묻지 않는다 · 최고 없음 → B1 해당 없음
-    assert C[("JP1", "A2")]["상태"] == cc.MET
-    assert "대장 target_price(메모: investing.com 평균) 1,250×0.85=1,062.5" in C[("JP1", "A2")]["근거값"]
-    assert C[("JP1", "B1")]["상태"] == cc.NA
-    # JP2: target_price는 있으나 메모가 컨센서스 평균이 아님 → 확인 불가(해당 없음 아님)
-    assert C[("JP2", "A2")]["상태"] == cc.UNK and "메모 확인" in C[("JP2", "A2")]["근거값"]
+    assert cards_of(root)[("UP", "A2")]["상태"] == cc.NA
 
 
-def test_consensus_csv_beats_watch_note(tmp_path):
-    note = "한경 컨센서스 평균 목표주가, 기준일 2026-09-20"
-    root = make_root(tmp_path, consensus=[
-        {"ticker": "JP1", "consensus_mean": "1100", "consensus_low": "900", "consensus_high": "1300", "n_analysts": "5",
-         "collected_on": "2026-09-28", "source": "x"}])
+def test_watch_note_is_no_longer_read_by_a2(tmp_path):
+    """대장 target_price 메모가 「컨센서스 평균」이어도 A2는 스냅샷만 본다 — 스냅샷에 없으면 해당 없음(B3는 그대로)."""
+    root = make_root(tmp_path)
     (root / cc.WATCH_REL).write_text("ticker,target_price,target_price_date,target_price_note\n"
-                                     f"JP1,2000,2026-09-20,\"{note}\"\n", encoding="utf-8")
+                                     "JP1,1250,2026-09-20,investing.com 애널리스트 11인 평균\n", encoding="utf-8")
     cc.run(root)
     C = cards_of(root)
-    # CSV 쓰면: 1000 ≤ 최저 900? 아니오 · ≤ 1100×0.85=935? 아니오 → 미충족 (대장 2000을 썼다면 충족)
-    assert C[("JP1", "A2")]["상태"] == cc.NOT and "컨센서스 최저 900" in C[("JP1", "A2")]["근거값"]
-    assert C[("JP1", "B1")]["상태"] == cc.NOT                                  # 1000 < 최고 1300
+    assert C[("JP1", "A2")]["상태"] == cc.NA and "컨센서스 원천 없음" in C[("JP1", "A2")]["근거값"]
+    assert C[("JP1", "B3")]["상태"] == cc.NOT                                 # 1000 < 1250
+
+
+@pytest.mark.parametrize("asof_days, want", [(90, cc.MET), (91, cc.UNK)])
+def test_stale_boundary_90_days(tmp_path, asof_days, want):
+    """기준일이 정확히 90일 전이면 쓴다 · 91일 전이면 확인 불가(낡음). B1도 같이 확인 불가."""
+    d = (ASOF - timedelta(days=asof_days)).isoformat()
+    root = make_root(tmp_path, consensus=[snap("DIP", 100, 75, 150, asof=d)])
+    cc.run(root)
+    C = cards_of(root)
+    assert C[("DIP", "A2")]["상태"] == want
+    if want == cc.UNK:
+        assert "낡음" in C[("DIP", "A2")]["근거값"] and C[("DIP", "B1")]["상태"] == cc.UNK
+    assert C[("DIP", "A2")]["근거asof"] == d
+
+
+def test_stale_days_is_a_parameter_not_a_literal(tmp_path):
+    root = make_root(tmp_path, consensus=[snap("DIP", 100, 75, 150, asof=(ASOF - timedelta(days=91)).isoformat())])
+    write_csv(root / cc.OVERRIDES_REL, [{"ticker": "DIP", "param": "street_stale_days", "value": "120"}],
+              ["ticker", "param", "value"])
+    cc.run(root)
+    assert cards_of(root)[("DIP", "A2")]["상태"] == cc.MET
+    assert DEFAULTS["params"]["street_stale_days"]["value"] == 90
+
+
+@pytest.mark.parametrize("currency", ["JPY", "", "usd "])
+def test_currency_must_match_listing(tmp_path, currency):
+    """US 종목 스냅샷이 엔화이거나 통화가 비면 판정하지 않는다(확인 불가). 대소문자 · 공백은 같은 통화로 본다."""
+    root = make_root(tmp_path, consensus=[snap("DIP", 100, 75, 150, currency=currency)])
+    cc.run(root)
+    C = cards_of(root)
+    if currency.strip().upper() == "USD":
+        assert C[("DIP", "A2")]["상태"] == cc.MET
+    else:
+        assert C[("DIP", "A2")]["상태"] == cc.UNK and "통화 불일치" in C[("DIP", "A2")]["근거값"]
+        assert C[("DIP", "B1")]["상태"] == cc.UNK
+
+
+def test_priceonly_snapshot_in_listing_currency(tmp_path):
+    """도쿄 종목은 JPY 스냅샷이어야 한다 · 평균만 있으면 최저 조건은 묻지 않고 B1은 해당 없음."""
+    root = make_root(tmp_path, consensus=[snap("JP1", 1250, currency="JPY")])
+    cc.run(root)
+    C = cards_of(root)
+    # JP1 현재가 1000 ≤ 1250×0.85 = 1062.5 → 충족
+    assert C[("JP1", "A2")]["상태"] == cc.MET and "평균 1,250×0.85=1,062.5(최저 없음)" in C[("JP1", "A2")]["근거값"]
+    assert C[("JP1", "B1")]["상태"] == cc.NA
+    root2 = make_root(tmp_path / "usd", consensus=[snap("JP1", 1250, currency="USD")])
+    cc.run(root2)
+    assert cards_of(root2)[("JP1", "A2")]["상태"] == cc.UNK
+
+
+def test_unit_sanity_still_applies(tmp_path):
+    """통화가 맞아도 현재가÷평균이 0.2~5 밖이면 단위 의심(분할 미반영 · 1000배 등)."""
+    root = make_root(tmp_path, consensus=[snap("DIP", 100000, 75000, 150000)])
+    cc.run(root)
+    C = cards_of(root)
+    assert C[("DIP", "A2")]["상태"] == cc.UNK and "단위" in C[("DIP", "A2")]["근거값"]
+
+
+def test_newest_snapshot_row_wins(tmp_path):
+    root = make_root(tmp_path, consensus=[snap("DIP", 100, 75, 150)])
+    write_snapshot(root, [snap("DIP", 60, 50, 80, asof="2026-10-01")], "consensus_20261001.csv")
+    # 이름은 뒤지만 기준일이 더 오래된 이관본 — 밀려난다
+    write_snapshot(root, [snap("DIP", 300, 200, 400, asof="2026-08-01")], "consensus_20261012_이관.csv")
+    cc.run(root)
+    C = cards_of(root)
+    # 기준일 10-01 행: 70 > 최저 50 · 70 > 60×0.85=51 → 미충족
+    assert C[("DIP", "A2")]["상태"] == cc.NOT and "consensus_20261001.csv" in C[("DIP", "A2")]["근거값"]
 
 
 def test_signal_log_keeps_signals_across_runs(tmp_path):

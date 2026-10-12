@@ -1,0 +1,65 @@
+# 컨센서스 분기 스냅샷 — 세션 웹검색 대신 분기마다 한 번 받아 적는다 (2026-10-12 신설)
+#
+# ★ 무엇을 받나
+#   tools/street_snapshot.py --collect — candidates.csv의 미국 상장 종목만 FMP 무료 키로
+#   /stable/price-target-consensus(평균 · 최저 · 최고) + /stable/price-target-summary(최근 분기 건수 = 의견 수).
+#   도쿄 · 홍콩 · 상해 · 한국은 무료 · 약관상 허용 원천이 확인되지 않아 받지 않는다(docs/컨센서스_원천조사_20261012.md).
+#   결과: ops/analysis/street/snapshot/consensus_<YYYYMMDD>.csv — 조건 카드 A2 · B1이 읽는다.
+#
+# ★ 실패한 종목은 로그만
+#   402(무료 티어 밖 종목) · 빈 응답 · 0 값은 행을 쓰지 않고 이 실행의 요약(Summary)에만 사유를 남긴다. 값을 지어내지 않는다.
+#
+# ★ 호출 수
+#   미국 상장 24종목 × 2 = 48회 < 하루 250회. collect-metrics(207회)와 같은 날 돌리면 넘는다 — 같은 날 돌리지 않는다.
+#
+# ★ 키
+#   FMP_API_KEY — collect-metrics · collect-quarterly와 같은 시크릿. 값은 어디에도 적지 않는다.
+name: Street snapshot
+
+on:
+  schedule:
+    # 분기 1회 — 1 · 4 · 7 · 10월 20일 01:23 UTC(10:23 KST). 실적 시즌 첫 주가 지나 목표가 개정이 몰린 뒤
+    - cron: "23 1 20 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: street-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    # ubuntu-latest 이미지 변경에 대비해 24.04로 고정
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 망을 타지 않는 검증. 여기서 NG면 키를 쓰지 않는다.
+      - name: 자체검사
+        run: python3 tools/street_snapshot.py --self-test
+
+      - name: 수집
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python3 tools/street_snapshot.py --collect
+
+      - name: 레포에 커밋
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/analysis/street/snapshot
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없어 커밋하지 않습니다(받은 행 0 — 위 요약의 사유를 보십시오)."
+            exit 0
+          fi
+          git commit -m "street: 컨센서스 분기 스냅샷 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase --autostash
+          git push

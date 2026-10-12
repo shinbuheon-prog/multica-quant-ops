@@ -254,3 +254,16 @@ def test_결정함_어휘_밖이나_날짜_없는_처리는_세지_않고_개수
     m = rg.measure(root, _TODAY)
     assert m["결정함"]["이번주"] == 1 and m["결정함"]["건너뜀"] == 2
     assert "못 읽은 행 2" in _by_key(rg.judge(m))["inbox"].note
+
+
+def test_수동확인도_사유가_없으면_이름을_내고_기록없음과_따로_센다(tmp_path: Path) -> None:
+    """2026-10-12 — 수동확인은 기록없음에서 갈라낸 상태다. 사유 검사에서 빠져나가는 길이 되면 안 된다."""
+    root = _build(tmp_path,
+                  states={"m": "수동확인", "n": "기록없음", "q": "수동확인"},
+                  reasons={"m": "", "n": "설계상 비어 있다", "q": "시트에서 사람이 한다"},
+                  assets=[_asset("x", meaning="뜻")])
+    m = rg.measure(root)
+    assert m["기록없음"] == 1 and m["수동확인"] == 2
+    g = _by_key(rg.judge(m))
+    assert g["reason"].verdict == rg.FAIL
+    assert "m" in g["reason"].value and "q" not in g["reason"].value

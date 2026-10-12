@@ -170,3 +170,67 @@ def test_모든_루틴의_증거_방식을_이_층이_안다() -> None:
     rows = json.loads((REPO / "ops/ledgers/routines.json").read_text(encoding="utf-8"))["루틴"]
     used = {(r.get("마지막_실행_출처") or {}).get("방식") for r in rows} - {None}
     assert used <= known, f"이 층이 모르는 증거 방식: {sorted(used - known)}"
+
+
+# ── 수동확인 · 대기열 (2026-10-12 기록없음 15건 분류) ─────────────────────────────────
+
+def _계약들(lh: types.ModuleType, rows: list[dict]) -> None:
+    base = {"이름": "루틴", "주기": "weekly", "허용_경과일": 0}
+    (Path(lh.L) / "routines.json").write_text(
+        json.dumps({"루틴": [{**base, **r} for r in rows]}, ensure_ascii=False), encoding="utf-8")
+
+
+def test_수동확인은_출처가_없고_확인_방식이_적힌_행만이고_날짜를_지어내지_않는다(lh: types.ModuleType) -> None:
+    _계약들(lh, [
+        {"id": "m", "마지막_실행_출처": None, "확인_방식": "수동확인", "기록_없는_이유": "시트에서 사람이 한다"},
+        {"id": "n", "마지막_실행_출처": None, "기록_없는_이유": "아직 모른다"},
+        # 출처가 있으면 증거가 이긴다 — 파일을 못 찾았으면 수동확인으로 숨지 않고 기록없음이다
+        {"id": "s", "마지막_실행_출처": {"파일": "없는.json", "방식": "json", "키": "d"}, "확인_방식": "수동확인"},
+    ])
+    d = lh.build(dt.date(2026, 10, 12))
+    st = {r["id"]: r for r in d["루틴"]}
+    assert [st[k]["상태"] for k in "mns"] == ["수동확인", "기록없음", "기록없음"]
+    assert st["m"]["마지막_실행"] is None and st["m"]["경과일"] is None
+    assert "시트에서 사람이 한다" in st["m"]["증거"]
+    assert d["요약"] == {"정상": 0, "임박": 0, "밀림": 0, "기록없음": 2, "수동확인": 1}
+    assert "수동확인 <b>1</b>" in lh.card(d)
+
+
+def test_대기열은_잔량이_있으면_임박이고_비면_만든_날로_정상이다(lh: types.ModuleType) -> None:
+    """9ae의 「할 일 있음」과 같은 뜻. 잔량이 남았을 때 목록을 다시 만든 날을 마지막 실행으로 쓰지 않는다."""
+    (Path(lh.L) / "open.json").write_text(json.dumps({"generated": "2026-10-06", "낡은_항목수": 6}), encoding="utf-8")
+    (Path(lh.L) / "empty.json").write_text(json.dumps({"generated": "2026-10-10", "낡은_항목수": 0}), encoding="utf-8")
+    _계약들(lh, [
+        {"id": "open", "마지막_실행_출처": {"파일": "open.json", "방식": "queue_open", "키": "낡은_항목수"}},
+        {"id": "empty", "마지막_실행_출처": {"파일": "empty.json", "방식": "queue_open", "키": "낡은_항목수"}},
+        {"id": "gone", "마지막_실행_출처": {"파일": "없음.json", "방식": "queue_open", "키": "n_open"}},
+    ])
+    st = {r["id"]: r for r in lh.build(dt.date(2026, 10, 12))["루틴"]}
+    assert (st["open"]["상태"], st["open"]["마지막_실행"]) == ("임박", None)
+    assert "대기열 6건" in st["open"]["증거"]
+    assert (st["empty"]["상태"], st["empty"]["마지막_실행"]) == ("정상", "2026-10-10")
+    assert st["gone"]["상태"] == "기록없음", "파일이 없으면 모른다 — 할 일이 있다고 단언하지 않는다"
+
+
+def test_실제_분류_패치를_적용하면_15건이_세_갈래로_나뉜다(lh: types.ModuleType, tmp_path: Path) -> None:
+    """레포 사본(ops/ledgers)을 기기 폴더처럼 깔고, 실제 제안 파일을 사본 routines.json에 적용해 돌린다.
+
+    ①은 증거를 읽어 정상·임박·밀림 중 하나가 되고(값은 날마다 다르니 갈래만 본다), ②는 수동확인, ③만 기록없음이다.
+    """
+    spec = importlib.util.spec_from_file_location("patch_routine_for_lh", REPO / "tools" / "patch_routine.py")
+    assert spec and spec.loader
+    pr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pr)
+    for name in ("macro_series.csv", "rebuild_queue_state.csv", "constraints_staleness.json"):
+        (Path(lh.L) / name).write_bytes((REPO / "ops/ledgers" / name).read_bytes())
+    target = Path(lh.L) / "routines.json"
+    target.write_bytes((REPO / "ops/ledgers/routines.json").read_bytes())
+    patch = json.loads((REPO / "ops/ledgers/routines.기록없음제안_20261012.json").read_text(encoding="utf-8"))
+    assert pr.run(target, patch, True, backup_dir=tmp_path / "bak") == 0
+
+    st = {r["id"]: r["상태"] for r in lh.build(dt.date(2026, 10, 12))["루틴"]}
+    manual = {r["id"] for r in patch["행들"] if r["이후"].get("확인_방식") == "수동확인"}
+    assert {k for k, v in st.items() if v == "수동확인"} == manual
+    for rid in ("macro-refresh", "workbook-rebuild", "constraints-refresh"):
+        assert st[rid] in ("정상", "임박", "밀림"), (rid, st[rid])
+    assert st["golden-questions"] == "기록없음"

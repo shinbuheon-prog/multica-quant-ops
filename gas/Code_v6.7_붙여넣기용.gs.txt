@@ -1,0 +1,537 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v6.7 — 파일 **맨 끝에** 붙이는 판 (2026-10-12) · 섀넌 검토 브리프 · 보유 정합성 점검
+   ★ 왜
+     대표 요청(2026-10-12): 섀넌 정기일에 「섀넌리밸런싱」 17열을 다 읽지 않고 **한 장**으로 판단하고 싶다.
+     또 섀넌 슬리브 현금은 원장에서 계산하므로, 원장 · 보유현황 · 섀넌설정이 서로 맞는지 매일 확인해야 한다.
+   ★ 무엇을
+     A. 「섀넌검토」 탭(새 탭 · 블록이 위로 쌓인다 · 「섀넌설정」은 읽기만)
+        ① shannonRefresh 다음에 shannonReview_가 돈다. 정기일(매월 첫 평일 KST)이거나 월중 긴급(기본 15%p) 종목이
+           있을 때만 새 블록을 맨 위에 넣고, 아니면 1행 「다음 정기일 YYYY-MM-DD · 지금 긴급 없음」만 고친다.
+           같은 날 두 번째 실행 · 같은 달 같은 긴급 종목 묶음은 블록을 또 만들지 않는다(대표 메모를 밀어내지 않게).
+        ② 블록 = 종목별 한 행: 목표 · 지금 비율 · 이탈 %p · 밴드 판정 · 이번 달/지난달 변동% · 킬 상태 ·
+           규칙 수량(로트 단위로 내림 · +늘림/−줄임) · 예상 비용(수수료) · 현금 한도 · 「검토 메모」(대표가 쓴다).
+        ③ 블록 머리 3줄: 근거 기준시각(시세 · 원장) / 「이 표는 규칙 계산 결과이며 결정은 대표」 / 조정 없음 종목 수.
+        ④ 문구는 상태 어휘만(밴드 이탈 · 정기 조정 대상 · 킬 발동 — 매수 쪽 보류). 권유 문장은 만들지 않는다.
+           수량 · 금액은 이 탭에만 — _메타 · vp_status · Drive · 레포로 나가지 않는다(META_DENY에 「섀넌」 · 「수량」 · 「금액」).
+     B. 보유 정합성 점검(runChecks 끝에 4줄 · 검증 탭 1행씩)
+        ① 원장 매수−매도 합 = 보유현황 수량 ② 원장 현금 = 시작현금 ± 거래 합 (둘 다 틀리면 NG)
+        ③ 섀넌 슬리브 합 ≤ 원장 현금 + 대상 종목 평가 ④ 섀넌 대상이 코어(편입 · 보유)이고 킬 발동이 아니다 (넘으면 주의)
+        종목 · 수량 · 금액은 검증 탭 「상세」 칸에만. 감사로그 · _메타(「정합성 점검」)에는 건수만.
+   ★ 지키는 것 — 매매는 대표가 직접 한다. runAll · shannonRefresh는 다시 정의하지 않는다.
+     runChecks는 v6.0 본문 그대로에 ⑪ 한 덩어리만 끼웠다(tests/test_gas_v6.py가 글자 단위로 대조).
+     vpRunAllDaily는 v6.6 본문 그대로에 vpJob_('shannonReview_', …) 한 줄만 더했다(섀넌 계산이 성공했을 때만).
+   ★ 붙이는 자리 — v6.6 아래(파일 맨 끝 · v6.6이 먼저 붙어 있어야 한다 — vpJob_ · VP_JOBS를 쓴다). 저장 →
+     shannonReview ▶ 한 번(섀넌 계산 + 브리프) → 「섀넌검토」 1행 확인 → runChecks ▶ 한 번 → 「검증」 맨 아래 4줄 확인.
+     트리거는 그대로(10시 vpRunAllDaily가 runAll → shannonRefresh → shannonReview_를 함께 돈다).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+var SH_REVIEW = {
+  SHEET: '섀넌검토',
+  TZ: 'Asia/Seoul',
+  PROP: 'shannonReviewLast',
+  HEAD: ['티커', '목표 비율%', '지금 비율%', '이탈 %p', '밴드 판정', '이번 달 변동%', '지난달 변동%', '킬 상태',
+         '규칙 수량(주 · +늘림 −줄임)', '예상 비용(원 · 수수료)', '현금 한도', '검토 메모'],
+  NOTE: '※ 이 표는 규칙 계산 결과이며 결정은 대표가 합니다.',
+  IN: '밴드 안',
+  BAND: '밴드 이탈 · 정기 조정 대상',
+  URGENT: '밴드 이탈 · 월중 긴급',
+  NA: '확인 불가',
+  KILL: '킬 발동',
+  KILL_HOLD: '킬 발동 — 매수 쪽 보류',
+  CAP_HIT: '걸림',
+  MEMO_COL: 12
+};
+
+/* 금지 열 — _메타 → vp_status로 나가는 줄에서 섀넌 탭 이름 · 수량 · 금액이 든 키를 거른다(v6.3 거름망 넓힘). */
+VP_FIX.META_DENY = /NAV|현금|보유|원장|평단|손익|평가|비중|섀넌|수량|금액/;
+/* v6.6 작업 기록 명단에 브리프를 더한다(이름 · 상태만 나간다 — 숫자는 없다). */
+if (VP_JOBS.NAMES.indexOf('shannonReview_') < 0) VP_JOBS.NAMES.push('shannonReview_');
+
+/* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
+
+/** 'YYYY-MM-DD' 다음(그날 제외)의 정기일 = 다음으로 오는 매월 첫 평일. shIsFirstWeekday_(v6.5)와 같은 규칙. */
+function shNextRegular_(ymd) {
+  var p = String(ymd).split('-').map(Number);
+  for (var k = 0; k < 3; k++) {
+    var y = p[0] + Math.floor((p[1] - 1 + k) / 12), m = (p[1] - 1 + k) % 12 + 1;
+    for (var d = 1; d <= 7; d++) {
+      var wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      if (wd === 0 || wd === 6) continue;
+      var s = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+      if (s > ymd) return s;
+      break;
+    }
+  }
+  return '';
+}
+
+/** 이탈 %p → 밴드 판정(상태 어휘). */
+function shBandState_(drift, band, urgent) {
+  if (drift === null || drift === undefined || !isFinite(drift)) return SH_REVIEW.NA;
+  var a = Math.abs(drift);
+  return a >= urgent ? SH_REVIEW.URGENT : a >= band ? SH_REVIEW.BAND : SH_REVIEW.IN;
+}
+
+/**
+ * 브리프 한 행. o = { ticker, ratio, stockVal, cash, priceKrw, lot, band, urgent, feePct, thisPct, lastPct, kill, regular }
+ * 수량은 shDecide_(v6.5)의 「지금」 판정을 그대로 쓴다 — 두 탭의 수량이 어긋나지 않게.
+ * → { row(HEAD 순서), state, qty(부호 있음), noAdjust, killHold, capped, na }
+ */
+function shReviewRow_(o) {
+  var d = shDecide_({ ratio: o.ratio, stockVal: o.stockVal, cash: o.cash, priceKrw: o.priceKrw, lot: o.lot,
+                      band: o.band, urgent: o.urgent, feePct: o.feePct, regular: o.regular, killHold: false });
+  var state = shBandState_(d.drift, o.band, o.urgent), na = state === SH_REVIEW.NA;
+  var sleeve = (o.stockVal || 0) + (o.cash || 0), lot = o.lot > 0 ? o.lot : 1;
+  var diff = na ? 0 : o.ratio / 100 * sleeve - o.stockVal, dir = diff > 0 ? 1 : diff < 0 ? -1 : 0;
+  var q = (d.now.action === '유지' || na) ? 0 : d.now.qty;
+  var trig = !na && Math.abs(d.drift) >= (o.regular ? o.band : o.urgent);
+  var raw = trig ? Math.floor(Math.abs(diff) / (o.priceKrw * lot)) * lot : 0;
+  var capped = trig && dir > 0 && raw > q;
+  var isKill = /발동/.test(String(o.kill || ''));
+  var killHold = isKill && dir > 0 && q > 0;
+  var killTxt = killHold ? SH_REVIEW.KILL_HOLD : isKill ? SH_REVIEW.KILL : (String(o.kill || '').trim() || '—');
+  var fee = q > 0 ? Math.round(q * o.priceKrw * (o.feePct || 0) / 100) : '';
+  var row = [o.ticker, o.ratio, d.weight === null ? '' : d.weight, d.drift === null ? '' : d.drift, state,
+             o.thisPct === null || o.thisPct === undefined ? '' : o.thisPct,
+             o.lastPct === null || o.lastPct === undefined ? '' : o.lastPct,
+             killTxt, q > 0 ? dir * q : 0, fee,
+             capped ? SH_REVIEW.CAP_HIT + ' (규칙 ' + raw + '주 → 슬리브 현금 안 ' + q + '주)' : '—', ''];
+  return { row: row, state: state, qty: dir * q, noAdjust: !na && q === 0, killHold: killHold, capped: capped, na: na };
+}
+
+/** 오늘 판정 → 'regular' | 'urgent' | 'none'. urgentList = 월중 긴급 종목(정기일에도 센다). */
+function shReviewMode_(today, rows) {
+  var urgentList = rows.filter(function (r) { return r.state === SH_REVIEW.URGENT; }).map(function (r) { return r.row[0]; });
+  var mode = shIsFirstWeekday_(today) ? 'regular' : urgentList.length ? 'urgent' : 'none';
+  return { mode: mode, urgentList: urgentList, key: urgentList.slice().sort().join(',') };
+}
+
+/** 새 블록을 넣는가. last = { date, kind, ym, key } | null. 같은 날 · 같은 달 같은 긴급 묶음은 다시 넣지 않는다. */
+function shReviewShouldAdd_(m, today, last) {
+  if (m.mode === 'none') return false;
+  if (!last) return true;
+  if (last.date === today) return false;
+  if (m.mode === 'urgent' && last.kind === 'urgent' && last.ym === today.slice(0, 7) && last.key === m.key) return false;
+  return true;
+}
+
+/** 1행 상태 줄. */
+function shReviewStatus_(today, m) {
+  return '다음 정기일 ' + shNextRegular_(today) + ' · ' +
+         (m.urgentList.length ? '지금 긴급 ' + m.urgentList.length + '종목(' + m.urgentList.join(', ') + ')' : '지금 긴급 없음');
+}
+
+/** 블록(2차원 배열 · 폭 HEAD.length). ctx = { today, mode, urgentList, priceAt, ledgerAt, band, urgent }, rows = shReviewRow_ 결과들. */
+function shReviewBlock_(ctx, rows) {
+  var W = SH_REVIEW.HEAD.length;
+  function line(a) { var r = a.slice(0, W); while (r.length < W) r.push(''); return r; }
+  var noAdj = rows.filter(function (r) { return r.noAdjust; }).length,
+      kh = rows.filter(function (r) { return r.killHold; }).length,
+      na = rows.filter(function (r) { return r.na; }).length;
+  var kind = ctx.mode === 'regular' ? '정기일(매월 첫 평일) · 밴드 ' + ctx.band + '%p 기준'
+                                    : '월중 긴급(' + ctx.urgent + '%p 이상) — ' + ctx.urgentList.join(', ');
+  var out = [
+    line(['검토 블록', ctx.today, kind, '근거 기준시각', '시세 ' + (ctx.priceAt || '없음') + ' · 원장 ' + (ctx.ledgerAt || '없음')]),
+    line([SH_REVIEW.NOTE]),
+    line(['규칙상 조정 없음 ' + noAdj + '종목 / 전체 ' + rows.length + '종목' +
+          (kh || na ? ' (킬 보류 ' + kh + ' · 확인 불가 ' + na + ')' : '')]),
+    SH_REVIEW.HEAD.slice()
+  ];
+  rows.forEach(function (r) { out.push(r.row.slice()); });
+  out.push(line([]));
+  return out;
+}
+
+/* 보유 정합성 — txs = [{kind, ticker, qty, price, fee, fx}] (원장 칸 그대로, 숫자는 num_ 뒤). */
+
+/** 원장 매수 − 매도 합 → { 티커: 수량 }. foldLedger_와 따로 센다(같은 함수로 대조하면 대조가 아니다). */
+function hcLedgerQty_(txs) {
+  var q = {};
+  (txs || []).forEach(function (r) {
+    var k = KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()];
+    if (k !== 'BUY' && k !== 'SELL') return;
+    var t = String(r.ticker || '').trim().toUpperCase(); if (!t || !(r.qty > 0)) return;
+    q[t] = (q[t] || 0) + (k === 'BUY' ? r.qty : -r.qty);
+  });
+  return q;
+}
+
+/** 시작현금 ± 거래 합(원). 환율 공란은 1(foldLedger_와 같은 약속). */
+function hcLedgerCash_(txs, opening) {
+  var c = Number(opening) || 0;
+  (txs || []).forEach(function (r) {
+    var k = KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()];
+    if (!k) return;
+    var fx = r.fx > 0 ? r.fx : 1, fee = r.fee || 0;
+    if (CASH_KINDS[k]) { if (r.price > 0) c += CASH_KINDS[k] * r.price * fx; return; }
+    if (!(r.qty > 0) || !(r.price > 0)) return;
+    c += (k === 'BUY' ? -(r.qty * r.price + fee) : (r.qty * r.price - fee)) * fx;
+  });
+  return c;
+}
+
+/** 원장 수량 vs 보유현황 수량 → 어긋난 것 [{t, ledger, pos}] (둘 다 0인 티커는 보지 않는다). */
+function hcQtyMismatch_(ledgerQty, posQty) {
+  var keys = {}, out = [];
+  Object.keys(ledgerQty || {}).concat(Object.keys(posQty || {})).forEach(function (k) { keys[k] = 1; });
+  Object.keys(keys).sort().forEach(function (t) {
+    var a = (ledgerQty || {})[t] || 0, b = (posQty || {})[t] || 0;
+    if (Math.abs(a - b) > 1e-6) out.push({ t: t, ledger: a, pos: b });
+  });
+  return out;
+}
+
+/**
+ * 네 줄 [결과, 검사, 상세]. o = { ledgerErrs, ledgerQty, posQty, cashCalc, cashCell,
+ *   shannon: null | { sleeveCash, targetVal, targets:[{t, core, kill}], coreStates } }
+ * 검사 칸(=메시지)에는 건수 · 일치 여부만, 종목 · 수량 · 금액은 상세 칸에만.
+ */
+function hcRows_(o) {
+  var out = [], held = (o.ledgerErrs || 0) > 0;
+  var mm = hcQtyMismatch_(o.ledgerQty, o.posQty);
+  if (held) out.push(['주의', '보유 정합성: 원장 수량 합 = 보유현황 — 판정 보류', '원장 파싱 오류 ' + o.ledgerErrs + '건(위 ①) — 그것부터 고치세요']);
+  else out.push([mm.length ? 'NG' : 'OK', '보유 정합성: 원장 수량 합 = 보유현황 (불일치 ' + mm.length + '종목)',
+                 mm.map(function (x) { return x.t + ' 원장 ' + x.ledger + ' · 보유현황 ' + x.pos; }).join(' / ') +
+                 (mm.length ? ' — ③ 원장 → 보유현황을 다시 돌렸는지 확인' : '')]);
+  var cashOk = o.cashCell !== null && o.cashCell !== undefined && near_(o.cashCalc, o.cashCell);
+  if (held) out.push(['주의', '보유 정합성: 원장 현금 = 시작현금 ± 거래 합 — 판정 보류', '원장 파싱 오류 ' + o.ledgerErrs + '건(위 ①)']);
+  else out.push([cashOk ? 'OK' : 'NG', '보유 정합성: 원장 현금 = 시작현금 ± 거래 합 (' + (cashOk ? '일치' : '불일치') + ')',
+                 o.cashCell === null || o.cashCell === undefined ? '보유현황 「현금(원장계산)」 칸이 비었음'
+                   : '재계산 ' + Math.round(o.cashCalc) + ' · 보유현황 ' + Math.round(o.cashCell) + ' · 차이 ' + Math.round(o.cashCalc - o.cashCell)]);
+  var sh = o.shannon;
+  if (!sh) {
+    out.push(['OK', '섀넌 슬리브 합 ≤ 원장 현금 + 대상 종목 평가', '섀넌설정 탭 없음 — 점검 대상 아님']);
+    out.push(['OK', '섀넌 대상 종목이 코어이고 킬 발동이 아니다 (걸림 0종목)', '섀넌설정 탭 없음 — 점검 대상 아님']);
+    return out;
+  }
+  var sleeve = sh.targetVal + sh.sleeveCash, cap = (o.cashCell || 0) + sh.targetVal;
+  out.push([sleeve <= cap + 0.5 ? 'OK' : '주의', '섀넌 슬리브 합 ≤ 원장 현금 + 대상 종목 평가',
+            '슬리브 합 ' + Math.round(sleeve) + ' (평가 ' + Math.round(sh.targetVal) + ' + 슬리브 현금 ' + Math.round(sh.sleeveCash) +
+            ') · 한도 ' + Math.round(cap) + (sleeve > cap + 0.5 ? ' — 초과 ' + Math.round(sleeve - cap) + ' (섀넌설정 시작현금 확인)' : '')]);
+  var bad = (sh.targets || []).map(function (x) {
+    var why = [];
+    if ((sh.coreStates || []).indexOf(String(x.core || '').trim()) < 0) why.push('코어 아님(' + (String(x.core || '').trim() || '빈칸') + ')');
+    if (/발동/.test(String(x.kill || ''))) why.push('킬 발동');
+    return why.length ? x.t + ' ' + why.join(' · ') : '';
+  }).filter(String);
+  out.push([bad.length ? '주의' : 'OK', '섀넌 대상 종목이 코어이고 킬 발동이 아니다 (걸림 ' + bad.length + '종목)', bad.join(' / ')]);
+  return out;
+}
+
+/** _메타 · 감사로그용 — 건수만. */
+function hcCount_(rows) {
+  var c = { OK: 0, '주의': 0, NG: 0 };
+  (rows || []).forEach(function (r) { if (c[r[0]] !== undefined) c[r[0]]++; });
+  return 'NG ' + c.NG + ' · 주의 ' + c['주의'] + ' · OK ' + c.OK;
+}
+
+/* ───────── 시트 (Apps Script에서만) ───────── */
+
+/** 원장 탭 → txs (빈 행 건너뜀 — rebuildPositions와 같은 규칙). */
+function hcReadTx_() {
+  var s = ss_().getSheetByName(CFG.SHEET_TX); if (!s) return { txs: [], last: '' };
+  var v = s.getDataRange().getValues(), txs = [], last = '';
+  for (var i = 1; i < v.length; i++) {
+    if (!String(v[i][0] || '').trim() && !String(v[i][2] || '').trim() && !String(v[i][3] || '').trim()) continue;
+    var d = v[i][0] instanceof Date ? ymd_(v[i][0]) : String(v[i][0] || '').trim();
+    if (d > last) last = d;
+    txs.push({ date: d, kind: v[i][2], ticker: v[i][3], qty: num_(v[i][4]), price: num_(v[i][5]),
+               fee: num_(v[i][6]) || 0, fx: num_(v[i][7]) });
+  }
+  return { txs: txs, last: last };
+}
+
+/** 보유현황 탭 → { 티커: {qty, val} } */
+function hcReadPos_(pos) {
+  var hold = {};
+  pos.getDataRange().getValues().slice(3).forEach(function (r) {
+    var t = String(r[COL['티커']] || '').trim().toUpperCase(); if (!t) return;
+    hold[t] = { qty: num_(r[COL['보유수량']]) || 0, val: num_(r[COL['평가금액']]) || 0 };
+  });
+  return hold;
+}
+
+/** 섀넌설정 탭 → null | { start, rows:[{t, ratio, lot, startCash}], band, urgent, fee } (읽기만). */
+function shReadConfig_() {
+  var cs = ss_().getSheetByName(SHANNON.CFG_SHEET); if (!cs) return null;
+  var cv = cs.getDataRange().getValues(); if (!cv.length) return null;
+  var tz = ss_().getSpreadsheetTimeZone(), rows = [];
+  for (var i = 3; i < cv.length; i++) {
+    var t = String(cv[i][1] || '').trim().toUpperCase(); if (!t) continue;
+    rows.push({ t: t, ratio: num_(cv[i][2]), lot: num_(cv[i][3]) || 1, startCash: num_(cv[i][4]) || 0 });
+  }
+  var fee = num_(cv[0][9]);
+  return { start: cv[0][3] instanceof Date ? Utilities.formatDate(cv[0][3], tz, 'yyyy-MM-dd') : String(cv[0][3] || '').trim(),
+           rows: rows, band: num_(cv[0][5]) || SHANNON.DEFAULT_BAND, urgent: num_(cv[0][7]) || SHANNON.DEFAULT_URGENT,
+           fee: fee === null ? SHANNON.DEFAULT_FEE : fee };
+}
+
+/** runChecks ⑪ — 네 줄. */
+function holdingConsistencyRows_() {
+  var pos = need_(CFG.SHEET_POS, '③');
+  var L = JSON.parse(PropertiesService.getDocumentProperties().getProperty('ledger') || '{}');
+  var tx = hcReadTx_(), hold = hcReadPos_(pos), posQty = {};
+  Object.keys(hold).forEach(function (t) { posQty[t] = hold[t].qty; });
+  var cashCell = num_(labeled_(pos, '현금(원장계산)'));
+  var o = { ledgerErrs: (L.errs || []).length, ledgerQty: hcLedgerQty_(tx.txs), posQty: posQty,
+            cashCalc: hcLedgerCash_(tx.txs, num_(labeled_(pos, '시작현금')) || 0), cashCell: cashCell, shannon: null };
+  var cfg = shReadConfig_();
+  if (cfg && cfg.rows.length) {
+    var mt = {}; shReadMetrics_().forEach(function (m) { mt[m.ticker] = m; });
+    var sc = 0, tv = 0;
+    cfg.rows.forEach(function (x) {
+      sc += shSleeveCash_(x.startCash, tx.txs.map(function (r) {
+        return { date: r.date, kind: KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()],
+                 ticker: r.ticker, qty: r.qty || 0, price: r.price || 0, fee: r.fee, fx: r.fx };
+      }), x.t, cfg.start || '0000-00-00').cash;
+      tv += hold[x.t] ? hold[x.t].val : 0;
+    });
+    o.shannon = { sleeveCash: sc, targetVal: tv, coreStates: SHANNON.CORE_STATES,
+                  targets: cfg.rows.map(function (x) { return { t: x.t, core: mt[x.t] ? mt[x.t].core : '', kill: mt[x.t] ? mt[x.t].kill : '' }; }) };
+  }
+  return hcRows_(o);
+}
+
+/** 섀넌리밸런싱 탭(v6.5가 방금 쓴 것)을 머리글 이름으로 읽는다. */
+function shReadOutTab_() {
+  var s = ss_().getSheetByName(SHANNON.OUT_SHEET); if (!s) return [];
+  var v = s.getDataRange().getValues(); if (v.length < 4) return [];
+  var h = v[2].map(function (x) { return String(x).trim(); }), ix = {};
+  h.forEach(function (k, i) { ix[k] = i; });
+  return v.slice(3).filter(function (r) { return String(r[ix['티커']] || '').trim(); }).map(function (r) {
+    return { t: String(r[ix['티커']]).trim().toUpperCase(), ratio: num_(r[ix['목표주식%']]),
+             thisPct: num_(r[ix['이번 달 변동%']]), lastPct: num_(r[ix['지난달 변동%']]),
+             px: num_(r[ix['현재가(현지)']]), qty: num_(r[ix['보유수량']]) || 0,
+             stockVal: num_(r[ix['주식평가(원)']]) || 0, cash: num_(r[ix['슬리브 현금(원)']]) || 0 };
+  });
+}
+
+/** v6.5 shannonRefresh 다음에 도는 검토 브리프. 섀넌설정은 읽기만 한다. */
+function shannonReview_() {
+  var ss = ss_(), now = new Date(), today = Utilities.formatDate(now, SH_REVIEW.TZ, 'yyyy-MM-dd');
+  var cfg = shReadConfig_(), src = shReadOutTab_();
+  var s = ss.getSheetByName(SH_REVIEW.SHEET) || ss.insertSheet(SH_REVIEW.SHEET);
+  if (!cfg || !src.length) {
+    s.getRange(1, 1, 1, 2).setValues([['다음 정기일 ' + shNextRegular_(today) + ' · 섀넌리밸런싱 표 없음 — shannonRefresh 먼저', '갱신 ' + stamp_(now)]]);
+    audit_('shannonReview_', '주의', '섀넌설정 또는 섀넌리밸런싱 표가 비었음');
+    return;
+  }
+  var lotOf = {}; cfg.rows.forEach(function (x) { lotOf[x.t] = x.lot; });
+  var killOf = {}; shReadMetrics_().forEach(function (m) { killOf[m.ticker] = m.kill; });
+  var pos = ss.getSheetByName(CFG.SHEET_POS), fxOf = {};
+  if (pos) pos.getDataRange().getValues().slice(3).forEach(function (r) {
+    var t = String(r[COL['티커']] || '').trim().toUpperCase(); if (t) fxOf[t] = num_(r[COL['적용환율']]);
+  });
+  var Q = quoteMap_(), cur = foreignCurMap_() || {};
+  var rows = src.map(function (x) {
+    var fx = fxOf[x.t] > 0 ? fxOf[x.t] : (/^\d{6}$/.test(x.t) || cur[x.t] === 'KRW' ? 1 : ((cur[x.t] || 'USD') === 'USD' ? Q.fx : null));
+    var pk = x.qty > 0 && x.stockVal > 0 ? x.stockVal / x.qty : (x.px && fx ? x.px * fx : null);
+    return shReviewRow_({ ticker: x.t, ratio: x.ratio === null ? SHANNON.DEFAULT_RATIO : x.ratio, stockVal: x.stockVal, cash: x.cash,
+                          priceKrw: pk, lot: lotOf[x.t] || 1, band: cfg.band, urgent: cfg.urgent, feePct: cfg.fee,
+                          thisPct: x.thisPct, lastPct: x.lastPct, kill: killOf[x.t] || '', regular: shIsFirstWeekday_(today) });
+  });
+  var m = shReviewMode_(today, rows), dp = PropertiesService.getDocumentProperties(), last = null;
+  try { last = JSON.parse(dp.getProperty(SH_REVIEW.PROP) || 'null'); } catch (e) { last = null; }
+  if (s.getLastRow() < 3) last = null;                        // 탭을 지웠으면 기록도 없는 것으로
+  var add = shReviewShouldAdd_(m, today, last);
+  s.getRange(1, 1, 1, 2).setValues([[shReviewStatus_(today, m), '갱신 ' + stamp_(now)]]);
+  s.getRange(1, 1).setFontWeight('bold');
+  if (add) {
+    var block = shReviewBlock_({ today: today, mode: m.mode, urgentList: m.urgentList, band: cfg.band, urgent: cfg.urgent,
+                                 priceAt: Q.at instanceof Date ? stamp_(Q.at) : (Q.at ? String(Q.at) : ''),
+                                 ledgerAt: hcReadTx_().last }, rows);
+    if (s.getLastRow() >= 3) s.insertRowsBefore(3, block.length);
+    s.getRange(3, 1, block.length, SH_REVIEW.HEAD.length).setValues(block);
+    s.getRange(3, 1, 1, SH_REVIEW.HEAD.length).setFontWeight('bold');
+    s.getRange(6, 1, 1, SH_REVIEW.HEAD.length).setFontWeight('bold');
+    s.getRange(7, SH_REVIEW.MEMO_COL, rows.length, 1).setBackground('#fff8dc');   // 대표가 쓰는 칸
+    dp.setProperty(SH_REVIEW.PROP, JSON.stringify({ date: today, kind: m.mode, ym: today.slice(0, 7), key: m.key }));
+  }
+  audit_('shannonReview_', 'OK', (add ? '블록 추가(' + (m.mode === 'regular' ? '정기일' : '월중 긴급') + ')' : '상태 줄만 갱신') +
+         ' · ' + rows.length + '종목 · 긴급 ' + m.urgentList.length + ' · 조정 없음 ' + rows.filter(function (r) { return r.noAdjust; }).length);
+}
+
+/** ▶ 수동 실행용(밑줄 함수는 ▶ 목록에 안 보인다) — 섀넌 계산 다음 브리프. */
+function shannonReview() {
+  shannonRefresh();
+  shannonReview_();
+}
+
+/** v6.6 vpRunAllDaily 대체 — v6.6 본문 그대로에 shannonReview_ 한 줄(섀넌 계산이 성공했을 때만). */
+function vpRunAllDaily() {
+  return vpJob_('vpRunAllDaily', function () {
+    var wd = weekdayShort_(new Date(), ss_().getSpreadsheetTimeZone());
+    if (wd === 'Sat' || wd === 'Sun') { audit_('vpRunAllDaily', 'OK', '건너뜀 — 주말(' + wd + ')'); return; }
+    var bad = [], shOk = false;
+    try { vpJob_('runAll', runAll); audit_('vpRunAllDaily', 'OK', 'runAll 완료(' + wd + ')'); }
+    catch (e) { audit_('vpRunAllDaily', 'NG', String(e)); bad.push('runAll: ' + vpErrText_(e)); }
+    try { vpJob_('shannonRefresh', shannonRefresh); shOk = true; }
+    catch (e2) { audit_('shannonRefresh', 'NG', String(e2)); bad.push('shannonRefresh: ' + vpErrText_(e2)); }
+    if (shOk) {
+      try { vpJob_('shannonReview_', shannonReview_); }
+      catch (e3) { audit_('shannonReview_', 'NG', String(e3)); bad.push('shannonReview_: ' + vpErrText_(e3)); }
+    }
+    if (bad.length) throw new Error(bad.join(' / '));
+  });
+}
+
+/** v6.0 runChecks 대체 — 본문은 v6.0 그대로, ⑪(보유 정합성 4줄)만 검증 탭을 쓰기 직전에 끼웠다. */
+function runChecks() {
+  var out = [], M = metricsMap_().map, Q = quoteMap_();
+  var s = need_(CFG.SHEET_POS, '③');
+  var v = s.getDataRange().getValues();
+  var L = JSON.parse(PropertiesService.getDocumentProperties().getProperty('ledger') || '{}');
+  var cash = num_(labeled_(s, '현금(원장계산)'));
+  var nav = num_(labeled_(s, 'NAV'));
+  var fxNow = Q.fx;
+
+  function chk(name, ok, detail) { out.push([ok ? 'OK' : 'NG', name, detail || '']); }
+  function warn(name, ok, detail) { out.push([ok ? 'OK' : '주의', name, detail || '']); }
+
+  // ① 원장 파싱
+  chk('원장 파싱 오류 0건', (L.errs || []).length === 0, (L.errs || []).slice(0, 3).join(' / '));
+  warn('모든 거래에 거래ID가 있다', (L.warns || []).filter(function (w) {
+    return w.indexOf('거래ID 없음') >= 0; }).length === 0, '중복 입력 탐지가 불가능해집니다');
+
+  // ② 평가금액 = 수량 × 현재가 × 환율 -- **시트가 계산한 값을 다시 계산해 댄다**
+  var bad = [], sumMv = 0, priced = 0, live = 0, fallback = 0, none = 0;
+  for (var i = 3; i < v.length; i++) {
+    var t = String(v[i][COL['티커']] || '').trim(); if (!t) continue;
+    var qty = num_(v[i][COL['보유수량']]) || 0;
+    var px = num_(v[i][COL['현재가(현지)']]);
+    var fx = num_(v[i][COL['적용환율']]);
+    var val = num_(v[i][COL['평가금액']]);
+    var src = String(v[i][COL['가격출처']] || '');
+    if (src === '실시간') live++; else if (src.indexOf('CSV') === 0) fallback++; else none++;
+    if (px === null || val === null) continue;
+    priced++; sumMv += val;
+    if (!near_(qty * px * (fx || 1), val)) bad.push(t);
+  }
+  chk('평가금액 = 보유수량 × 현재가 × 환율', bad.length === 0, bad.slice(0, 5).join(', '));
+
+  // ③ NAV = 현금 + 평가금액 합
+  // * NAV가 없다는 것은 **④를 아직 안 돌렸다**는 뜻이지 숫자가 틀렸다는 뜻이 아닙니다.
+  //   여기서 NG를 찍으면 순서만 바꿔 눌러도 NG가 뜨고, 그러면 NG가 일상이 되어 신호가 죽습니다.
+  //   NG는 "숫자가 틀렸다"일 때만 씁니다.
+  var valued = (nav !== null);
+  if (!valued) {
+    warn('평가가 아직 실행되지 않았습니다', false, '④ 평가-비중-NAV 를 먼저 실행하세요 -- 숫자 오류가 아닙니다');
+  } else {
+    chk('NAV = 현금 + 평가금액 합', near_((cash || 0) + sumMv, nav),
+        '현금 ' + Math.round(cash || 0) + ' + 평가 ' + Math.round(sumMv) + ' vs NAV ' + Math.round(nav));
+  }
+
+  // ④ 비중 합 + 현금비중 = 100%  (평가불가 종목이 있으면 그만큼 못 채우는 게 정상)
+  // * NAV가 0 이하이면 비중이라는 개념 자체가 성립하지 않습니다 --
+  //   빈 포트폴리오(0)와 현금이 마이너스인 상태(신용-입력 누락)가 여기 해당합니다.
+  //   비중이 정의되지 않는 상태를 "합이 100이 아니다"로 찍는 것은 거짓 경보입니다.
+  var wsum = 0;
+  for (var i2 = 3; i2 < v.length; i2++) {
+    var w = num_(v[i2][COL['비중%']]); if (w !== null) wsum += w;
+  }
+  if (!valued) {
+    /* 위에서 이미 안내함 */
+  } else if (!(nav > 0)) {
+    warn('비중 검증은 NAV가 양수일 때만 성립합니다', false,
+         'NAV ' + Math.round(nav) + ' -- 포트폴리오가 비었거나 현금이 마이너스입니다. ' +
+         '시작현금과 입금 행을 확인하세요');
+  } else {
+    var cashW = (cash || 0) / nav * 100;
+    chk('비중 합 + 현금비중 = 100%', near_(wsum + cashW, 100, 0.01, 1e-9),
+        '종목 ' + wsum.toFixed(2) + '% + 현금 ' + cashW.toFixed(2) + '%');
+  }
+
+  // ⑤ 음수 보유수량
+  var neg = [];
+  for (var i3 = 3; i3 < v.length; i3++) {
+    var t3 = String(v[i3][COL['티커']] || '').trim(); if (!t3) continue;
+    if ((num_(v[i3][COL['보유수량']]) || 0) < 0) neg.push(t3);
+  }
+  chk('음수 보유수량 없음', neg.length === 0, neg.join(', '));
+
+  // ⑥ * 가격이 0원으로 떨어지지 않았는가 -- 가장 나쁜 실패 모드
+  var zero = [];
+  for (var i4 = 3; i4 < v.length; i4++) {
+    var t4 = String(v[i4][COL['티커']] || '').trim(); if (!t4) continue;
+    var p4 = v[i4][COL['현재가(현지)']];
+    if (p4 !== '' && num_(p4) !== null && num_(p4) <= 0) zero.push(t4);
+  }
+  chk('가격 없음이 0원으로 둔갑하지 않았다', zero.length === 0, zero.join(', '));
+
+  // ⑦ 시계 두 개를 **따로** 본다
+  // * 조회시각 셀은 시트가 날짜로 바꿔 버릴 수도 있고 문자열로 남을 수도 있습니다.
+  //   어느 쪽인지 가정하면, 파싱이 실패한 날 신선도 검사가 **영원히 주의**로 굳습니다.
+  //   그건 "가격이 오래됐다"가 아니라 "검사가 죽었다"인데 화면에서 구별되지 않습니다.
+  warn('실시간가가 ' + CFG.STALE_PRICE_MIN + '분 이내', (function () {
+    var at = null;
+    if (Q.at instanceof Date) at = Q.at;
+    else if (Q.at) {
+      at = new Date(String(Q.at).replace(' ', 'T'));
+      if (isNaN(at.getTime())) at = new Date(String(Q.at));
+    }
+    if (!at || isNaN(at.getTime())) return false;
+    return (new Date() - at) / 60000 <= CFG.STALE_PRICE_MIN;
+  })(), '가격 조회 시각 ' + (Q.at || '없음') + ' -- ② 시세 새로고침');
+
+  var maxAge = 0, oldest = '';
+  Object.keys(M).forEach(function (t) {
+    var d = M[t].csvDate; if (!d) return;
+    var age = Math.round((new Date() - new Date(d)) / 86400000);
+    if (age > maxAge) { maxAge = age; oldest = t; }
+  });
+  warn('지표 기준종가가 ' + CFG.STALE_METRIC_DAY + '일 이내', maxAge <= CFG.STALE_METRIC_DAY,
+       '최대 ' + maxAge + '일 (' + oldest + ') -- 파이프라인을 돌려 CSV를 덮어쓰세요');
+
+  warn('실시간 조회가 전부 성공', fallback === 0 && none === 0,
+       '실시간 ' + live + ' - CSV대체 ' + fallback + ' - 실패 ' + none);
+  warn('환율 조회 성공', fxNow > 0, fxNow > 0 ? String(fxNow) : '실패 -- 환산 없이 표시 중');
+
+  // ⑧ 보유 종목이 감시 유니버스 안에 있는가 (밖이어도 **행은 지우지 않는다**)
+  var outside = [];
+  for (var i5 = 3; i5 < v.length; i5++) {
+    var t5 = String(v[i5][COL['티커']] || '').trim(); if (!t5) continue;
+    if ((num_(v[i5][COL['보유수량']]) || 0) > 0 && !M[t5]) outside.push(t5);
+  }
+  warn('보유 종목이 전부 지표에 있다', outside.length === 0,
+       outside.join(', ') + ' -- 지표에 없어도 원장은 그대로 둡니다');
+
+  // ⑨ 신뢰도가 낮은 종목에 큰 비중 (경고 성격)
+  var risky = [];
+  for (var i6 = 3; i6 < v.length; i6++) {
+    var t6 = String(v[i6][COL['티커']] || '').trim(); if (!t6) continue;
+    var w6 = num_(v[i6][COL['비중%']]), c6 = num_(v[i6][COL['신뢰도']]);
+    if (w6 !== null && c6 !== null && w6 > 10 && c6 < 0.6)
+      risky.push(t6 + ' (비중 ' + w6.toFixed(1) + '% - 신뢰도 ' + c6 + ')');
+  }
+  warn('신뢰도 0.6 미만 종목의 비중이 10% 이하', risky.length === 0, risky.join(' / '));
+
+  // ⑩ 시작현금 이중계상 위험 -- 원장에 입금이 있는데 시작현금도 0이 아니다
+  var opening = num_(labeled_(s, '시작현금')) || 0;
+  warn('시작현금과 입금이 이중계상되지 않았는가', !(opening !== 0 && (L.cashEvents || 0) > 0),
+       '시작현금 ' + opening + ' + 현금이벤트 ' + (L.cashEvents || 0) +
+       '건 -- 둘 다 있으면 사람이 의도한 것인지 확인하세요');
+
+  // ⑪ v6.7 보유 정합성 · 섀넌 점검 — 종목 · 수량 · 금액은 이 탭 「상세」에만, _메타에는 건수만.
+  var hc;
+  try { hc = holdingConsistencyRows_(); } catch (eHc) { hc = [['주의', '보유 정합성 점검이 돌지 못함', String(eHc).slice(0, 200)]]; }
+  out = out.concat(hc);
+  try { writeMeta_({ '정합성 점검': hcCount_(hc) }); } catch (eMeta) { /* 건수 기록 실패는 검증을 멈추지 않는다 */ }
+
+  var cs = sheet_(CFG.SHEET_CHECK);
+  cs.clear();
+  cs.getRange(1, 1, 1, 3).setValues([['결과', '검사', '상세']]).setFontWeight('bold');
+  cs.getRange(2, 1, out.length, 3).setValues(out);
+  cs.setFrozenRows(1);
+  var ng = out.filter(function (r) { return r[0] === 'NG'; }).length;
+  var wn = out.filter(function (r) { return r[0] === '주의'; }).length;
+  cs.getRange(out.length + 3, 1).setValue(
+    ng === 0 ? '✅ 숫자 검사 전부 통과 (' + out.length + '건 중 주의 ' + wn + ')'
+             : '⚠ 실패 ' + ng + '건 -- 위 표 확인');
+  for (var i7 = 0; i7 < out.length; i7++) {
+    cs.getRange(i7 + 2, 1).setFontColor(
+      out[i7][0] === 'OK' ? '#199e70' : (out[i7][0] === 'NG' ? '#c0392b' : '#b7791f')
+    ).setFontWeight('bold');
+  }
+  audit_('runChecks', ng ? 'NG' : (wn ? '주의' : 'OK'), 'NG ' + ng + ' - 주의 ' + wn);
+  ss_().toast(ng === 0 ? '검증 통과 - 주의 ' + wn + '건' : '검증 실패 ' + ng + '건');
+}

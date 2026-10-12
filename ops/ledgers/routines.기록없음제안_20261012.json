@@ -1,0 +1,189 @@
+{
+ "_설명": "routines.json 「기록없음」 15건을 ① 증거 지정 · ② 수동확인 · ③ 비활성 후보로 나눈 패치(2026-10-12). routines.json은 기기 원본의 사본(MANIFEST 88행)이라 레포에서 고치지 않는다 — 적용은 사람이 기기 원본에 `python3 tools/patch_routine.py --file <기기>/06_데이터·대장/routines.json --patch ops/ledgers/routines.기록없음제안_20261012.json` (기본 미리보기, --write로 반영). 「행들」의 분류·분류_근거는 설명용이고 patch_routine은 id·이전·이후만 읽는다. 사람 판단은 대신하지 않는다: ②는 「레포가 볼 자리가 없다」는 표시일 뿐 정상 판정이 아니고, ③은 목록만 두며 루틴을 지우거나 끄지 않는다.",
+ "_분류_기준": {
+  "①": "레포 산출물(또는 Actions가 다시 만드는 파일)에서 사람·세션이 실제로 한 날을 값으로 읽을 수 있다 — 파일이 매번 자동으로 바뀌어 늘 「오늘」이 되는 것(mtime류)은 제외",
+  "②": "흔적이 남을 자리가 시트·Cowork·Drive라 레포·Actions가 볼 수 없다. 최근 60일(2026-08-13~) 안에 하고 있다는 흔적이 레포 어딘가에 있거나, 흔적 없음이 안 했다는 뜻이 아닌 것",
+  "③": "흔적이 남을 자리가 레포 안에 있는데 최근 60일 동안 비어 있다 — 안 쓰는 것으로 보인다. 목록만 두고 끄거나 지우는 것은 사람이 정한다(routines_floor.json 「지운_것」 규칙)"
+ },
+ "코드로_해결": [
+  {
+   "id": "constraints-refresh",
+   "분류": "① 증거 지정",
+   "분류_근거": "증거(ops/ledgers/constraints_staleness.json, remind-routines.yml이 매번 다시 만든다)는 이미 있었고 loop_health가 queue_open을 늘 기록없음으로 떨어뜨린 것이 문제였다. loop_health.py를 9ae와 같은 뜻으로 고쳤다 — 잔량 0이면 generated가 마지막 확인일, 잔량이 남으면 「임박」(날짜는 쓰지 않는다). routines.json은 안 바꾼다. 2026-10-12 기준 generated 2026-10-06 · 낡은 항목 6건 → 임박"
+  }
+ ],
+ "비활성_후보": [
+  {
+   "id": "golden-questions",
+   "분류": "③ 비활성 후보",
+   "분류_근거": "골든 질문 목록은 레포 코드 fundamentals_pipeline/s9ab_golden_questions.py의 QUESTIONS에 있다. 그 파일의 60일 안 커밋 3건(2026-09-18 보존 · 09-26 화면 주입 편입 · 10-12 NG 이중 집계 수정)은 모두 코드 손질이고 질문 추가·삭제는 0건이다. 분기 창(8월 중순)이 60일 안에 지나갔다. 분기 점검에서 「바꿀 것 없음」으로 끝났을 수도 있으니 끌지는 사람이 정한다"
+  }
+ ],
+ "행들": [
+  {
+   "id": "macro-refresh",
+   "분류": "① 증거 지정",
+   "분류_근거": "레포 사본 ops/ledgers/macro_series.csv(기기 06 폴더 원본, MANIFEST 51행)의 fetched_on — macro_collect.py가 세션이 AV 값을 받아 적재할 때 찍는 날짜다(자동으로 매일 바뀌지 않는다). 2026-10-12 기준 최대 2026-09-23(52행) · 2026-09-08(208행). 9ae 작업공간(bootstrap_workspace FLAT_DIRS)에도 같은 이름으로 깔린다",
+   "이전": {
+    "마지막_실행_출처": {
+     "파일": "pipeline/out/macro_latest.json",
+     "방식": "json",
+     "키": "기준일"
+    }
+   },
+   "이후": {
+    "마지막_실행_출처": {
+     "파일": "macro_series.csv",
+     "방식": "max_col",
+     "열": "fetched_on"
+    }
+   }
+  },
+  {
+   "id": "workbook-rebuild",
+   "분류": "① 증거 지정",
+   "분류_근거": "레포 사본 ops/ledgers/rebuild_queue_state.csv(사람 소유 처리 이력, s9i가 읽기만 한다)의 decided_on — 사람이 재빌드 대기 종목을 처리·보류한 날. 2026-10-12 기준 5행 전부 완료 · 최대 2026-09-21. 옛 출처 pipeline/out/rebuild_queue_latest.json은 컨테이너가 바뀌면 사라져 한 번도 읽히지 않았다",
+   "이전": {
+    "마지막_실행_출처": {
+     "파일": "pipeline/out/rebuild_queue_latest.json",
+     "방식": "queue_open",
+     "키": "n_open"
+    }
+   },
+   "이후": {
+    "마지막_실행_출처": {
+     "파일": "rebuild_queue_state.csv",
+     "방식": "max_col",
+     "열": "decided_on"
+    }
+   }
+  },
+  {
+   "id": "gas-daily-snapshot",
+   "분류": "② 수동확인",
+   "분류_근거": "GAS 시간 트리거가 돌리는 일이라 증거는 시트 감사로그뿐이다. 기기 06 폴더의 gas_run_log.csv(레포 사본 없음, MANIFEST 30행)에 snapshotNav 행이 남는다(Code.gs 2037행 audit_('snapshotNav'…), runAllIncludingBrief가 부른다) — 사람이 기기에서 그 값을 확인하면 출처 {파일 gas_run_log.csv · 방식 gas_log · 함수 snapshotNav}로 ①에 올릴 수 있다. 이 세션은 그 파일 값을 못 봐서 올리지 않았다. 9ae는 gas_log 방식을 모른다(merge_routines KNOWN_KINDS)",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "sheet-upload",
+   "분류": "② 수동확인",
+   "분류_근거": "사람이 Drive 「새 버전 업로드」로 하는 일이다. 옛 출처 pipeline/out/drive_sync_latest.json은 기기에도 레포에도 없다(기록_없는_이유). 레포의 ops/ledgers/drive_sync_state.json(confirmed_on 2026-09-08)은 쓰지 않는다 — ① 세션이 Drive를 확인한 날이지 올린 날이 아니고 ② 9ae의 drive_sync 방식은 files를 목록으로 읽는데 이 파일은 사전이라 9ae가 AttributeError로 멈춘다. 출처를 비워야 loop_health가 수동확인으로 가른다(출처가 있으면 증거가 이긴다)",
+   "이전": {
+    "마지막_실행_출처": {
+     "파일": "pipeline/out/drive_sync_latest.json",
+     "방식": "drive_sync",
+     "대상": "sheet_export.csv"
+    },
+    "확인_방식": null
+   },
+   "이후": {
+    "마지막_실행_출처": null,
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "weekly-review",
+   "분류": "② 수동확인",
+   "분류_근거": "시트의 탭을 사람이 읽는 일이다. 판단은 core_watch.csv memo·feedback 시트에 남는데 레포 사본 core_watch.csv는 2026-09-18 고정 이후 바뀐 적이 없고 feedback_log.csv는 레포에 없다 — 흔적이 남을 자리가 시트라 레포가 못 본다(③ 아님)",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "allocation-review",
+   "분류": "② 수동확인",
+   "분류_근거": "월말에 ㉒를 보고 「0이면 그대로」로 끝나는 날은 아무 파일도 안 바뀐다. strategy_allocation_applied.csv에 날짜 열이 없다(기록_없는_이유). 흔적 없음이 곧 안 했다는 뜻이 아니다",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "kill-review",
+   "분류": "② 수동확인",
+   "분류_근거": "판단은 feedback 시트·core_watch memo에 남는다. 60일 안 흔적: kill_rules.AAPL-K1제안_20261008.json · kill_rules.B3제안_20261009.json(킬 기준 손질) — 쓰이고 있다",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "prediction-accuracy",
+   "분류": "② 수동확인",
+   "분류_근거": "2027-01 전에는 구조적으로 비어 있다(제약 대장 outcome-axis-empty-until-2027). 첫 집계는 사람이 표를 읽고 방법론을 고치는 일이다",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "quick-log",
+   "분류": "② 수동확인",
+   "분류_근거": "캘린더 「CMKR 활동로그」·accounts.md가 Cowork 쪽에 있어 레포가 못 읽는다. 60일 안 흔적: 근거 칸 「日報가 그 산출물이라는 확인(2026-09-21)」",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "followup-radar",
+   "분류": "② 수동확인",
+   "분류_근거": "accounts.md·events.md가 Cowork 쪽에 있다. 60일 안 흔적: 근거 칸 「캘린더 실측(2026-09-01~21 3주에 행사·네트워킹 7건)」",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "monthly-activity",
+   "분류": "② 수동확인",
+   "분류_근거": "산출물이 Drive에 있고 레포는 Drive를 루틴 상태와 잇지 않는다. 60일 안 흔적: 근거 칸 「Drive 실측 CMKR_Activity_Report_202608_20 (3벌)」",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "billing",
+   "분류": "② 수동확인",
+   "분류_근거": "청구 문서는 민감도 검사 전에는 레포에 들어오지 않는다(기록_없는_이유). 60일 안 흔적: 2026-09-23 사람이 시간(120분)을 직접 정정",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  },
+  {
+   "id": "settlement-check",
+   "분류": "② 수동확인",
+   "분류_근거": "정산 시트는 민감도 검사 전에는 내보내지 않는다(기록_없는_이유). 60일 안 흔적: 2026-09-23 사람이 이 루틴을 billing에서 갈라 달라고 직접 정정",
+   "이전": {
+    "확인_방식": null
+   },
+   "이후": {
+    "확인_방식": "수동확인"
+   }
+  }
+ ]
+}
