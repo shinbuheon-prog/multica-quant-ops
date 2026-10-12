@@ -27,6 +27,9 @@ def _mod(name):
 
 kc = _mod("kill_check")
 ns = _mod("notify_signals")
+_spec = importlib.util.spec_from_file_location("s9an_signals", REPO / "fundamentals_pipeline" / "s9an_signals.py")
+s9an = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(s9an)
 
 QS = [("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30"), ("2025-10-01", "2025-12-31")]
 FACT_COLS = ["ticker", "concept", "start", "end", "val", "filed", "accn"]
@@ -115,6 +118,29 @@ def test_날짜가_지나고_새_분기가_들어오면_평소대로_발동한�
     rows, root = _kill_check(tmp_path, rules, "2026-11-30")
     assert rows[0]["status"] == "발동" and rows[0]["detail"].startswith("2025-12 43.0%")
     assert [i.key for i in ns.kill_items(root)] == ["kill|FALL|K1|발동"]
+
+
+@pytest.mark.parametrize("bad", ["Q2", "2025-99", "2025-13-01"])
+def test_결정_기준_분기가_달력에_없으면_confirm_by_전이라도_발동(facts, bad):
+    """Codex 리뷰 #156 P1 — 형식이 틀린 confirm_basis_quarter가 발동을 숨기지 않는다."""
+    rows, root = _kill_check(facts, [_rule("FALL", confirm_by="2026-10-23", confirm_basis_quarter=bad)], "2026-10-12")
+    assert rows[0]["status"] == "발동" and "형식 오류" in rows[0]["detail"]
+    assert [i.key for i in ns.kill_items(root)] == ["kill|FALL|K1|발동"]
+
+
+def test_확인_대기와_데이터_부족은_시트_킬_신호를_켜지_않는다(facts):
+    """Codex 리뷰 #156 P2 — kill_status.csv → s9an(시트 「킬상태」 · 「관심신호」). 판정이 끝나지 않은 규칙이 하나라도 있으면
+    킬 신호(kill_clear)는 꺼지고, 종목 판정이 「미발동」으로 보이지 않는다."""
+    rules = [_rule("FALL", confirm_by="2026-10-23"), _rule("FALL", "K2", threshold=0.30),          # 확인 대기 + 미발동
+             _rule("ONE", direction="rising"), _rule("ONE", "K2", threshold=0.30),               # 데이터 부족 + 미발동
+             _rule("RISE", threshold=0.30)]                                                      # 미발동만 — 대조군
+    rows, _ = _kill_check(facts, rules, "2026-10-12")
+    assert [r["status"] for r in rows] == ["확인 대기", "미발동", "데이터 부족", "미발동", "미발동"]
+    kills = s9an.kill_lines(rows)
+    assert (kills["FALL"]["head"], kills["ONE"]["head"], kills["RISE"]["head"]) == ("확인 대기", "미발동", "미발동")
+    flags = json.loads((REPO / "ops/ledgers/signal_rules.json").read_text(encoding="utf-8"))["flags"]
+    clear = next(f for f in flags if f["test"] == "kill_clear")
+    assert [s9an.flag_on(clear, {}, kills[t]) for t in ("FALL", "ONE", "RISE")] == [False, False, True]
 
 
 def test_today_기본값은_KST():
