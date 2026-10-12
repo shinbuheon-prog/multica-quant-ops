@@ -8677,6 +8677,61 @@
   "적은이": "세션"
  },
  {
+  "파일": "Code_v7.1_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v7.1_붙여넣기용.gs.txt",
+  "의미": "구글 시트 Apps Script v7.1 패치 — v7.0 맨 끝에 붙이는 판. 킬상태 칸 머리(첫 「 —」 앞)가 정확히 「발동」일 때만 킬로 세도록 killHead_ · killFired_를 더하고 paintSignals_ · shannonRefresh · shReviewRow_ · hcRows_를 v7.0 본문 그대로에 판정 한 줄만 바꿔 다시 정의한다",
+  "아닌것": "새 계산 · 새 매매 규칙이 아니다(계산만, 매매는 대표) · 비밀값 · 보유 수량 · 금액을 담지 않는다 · 시트에 붙이기 전에는 시트 동작이 바뀌지 않는다",
+  "근거": "파일 머리 주석 · tests/test_gas_v71.py(바뀐 함수 네 개가 판정 한 줄만 다른지 · v7.0 아래에 붙인 것과 전체 교체판 출력 대조) · tests/gas_kill_status_repro.js --strict",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "Code_v7.1_전체교체용.gs.txt",
+  "경로": "gas/Code_v7.1_전체교체용.gs.txt",
+  "의미": "구글 시트 Apps Script 전체 교체판 v7.1 — v7.0 전체 교체판 + v7.1 패치를 한 파일로 합치고, v7.1이 다시 정의한 v7.0 함수 4개를 「v7.0: 옛 정의 뺌」 한 줄로 바꾼 것",
+  "아닌것": "손으로 고치는 파일이 아니다(tools/build_gas_v71.py가 만든다) · 비밀값 · 보유 수량 · 금액을 담지 않는다",
+  "근거": "파일 머리 주석 · tests/test_gas_v71.py test_레포의_v71은_빌더가_지금_만든_것과_같다 · test_v71_전체교체판은_발동만_킬로_센다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "build_gas_v71.py",
+  "경로": "tools/build_gas_v71.py",
+  "의미": "gas/Code_v7.0_전체교체용 + gas/Code_v7.1_붙여넣기용을 이어 붙이며 같은 이름 함수의 마지막 정의만 남겨 gas/Code_v7.1_전체교체용.gs.txt를 만드는 도구(build_gas_v70.py의 spans · DROP을 그대로 쓴다). --check는 레포 파일이 지금 만든 것과 같은지만 본다",
+  "아닌것": "시트 · Drive · GitHub를 부르지 않는다 · 함수가 아닌 줄과 구획 순서는 바꾸지 않는다",
+  "근거": "파일 docstring · tests/test_gas_v71.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_gas_v71.py",
+  "경로": "tests/test_gas_v71.py",
+  "의미": "GAS v7.1 킬상태 정확 일치 수정을 보는 pytest — v7.0의 /발동/ 부분 일치가 미발동 · 근접(K2 미발동) · 「발동 아님」을 킬로 세는 것을 재현하고, v7.1(전체 교체판 · v7.0 + 패치)은 발동만 세는지 본다",
+  "아닌것": "시트 값 · 실제 수량 · 금액을 쓰지 않는다(가짜 픽스처만)",
+  "근거": "파일 docstring · pytest 실행",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_kill_status_repro.js",
+  "경로": "tests/gas_kill_status_repro.js",
+  "의미": "킬상태 판정 재현 node 시험 — 전체 교체판 하나를 통째로 실어 가짜 시트 위에서 shannonRefresh · shannonReview_ · runChecks · paintSignals_를 돌리고, 상태마다 한 종목(발동 · 미발동 · 확인 대기 · 확인 대기(새 분기 없음) · 근접 · 판정불가 · 데이터 부족 · 발동 아님)의 지금 조치 · 킬 상태 · 검증④ · 글자색을 표로 찍는다. --strict면 「머리 정확히 발동만 킬」을 검사",
+  "아닌것": "tests/gas_*_check.js 묶음이 아니다(인자가 달라 test_gas_v70의 대조 대상에서 빠지도록 이름을 달리했다) · 실제 시트 값이 아니다",
+  "근거": "파일 머리 주석 · tests/test_gas_v71.py가 부른다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
   "파일": "009540.json",
   "경로": "ops/detail_inputs/researched/009540.json",
   "의미": "종목 009540의 건전성·밸류에이션 상세 복원본의 레포 사본(정본은 기기 06_데이터·대장/detail_inputs/researched/009540.json) — 9g층이 매니페스트 detail_file로 열어 심층분석 완료 표시와 건전성 칸을 채운다 — 키: ticker·restored_from·currency·health_grade·health_points_100·n_items_scored·fiscal_year·as_of·current_ratio·debt_to_equity·altman_z·interest_coverage·fcf_trillion_krw·valuation_graham",
