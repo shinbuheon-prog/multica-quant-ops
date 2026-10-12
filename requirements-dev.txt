@@ -2,3 +2,5 @@ pytest
 ruff
 mypy
 pyyaml
+# tools/ark/ark_holdings_build.py — tests/test_ark_holdings_build.py가 불러온다 (2026-10-12)
+pdfplumber

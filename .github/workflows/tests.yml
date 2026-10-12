@@ -1,0 +1,38 @@
+# 전체 pytest 스위트를 돈다 (2026-10-12 신설).
+#
+# ★ 왜 필요한가
+#   그때까지 pytest를 돌리는 CI는 Verify tags뿐이었고, 그것도 경로 필터에 걸린 고정 파일 묶음만 돌았다.
+#   나머지 시험은 「써 놓았지만 어느 CI에서도 안 도는」 상태였다 — 써 놓고 안 돌리면 없는 것과 같다.
+#   경로 필터를 두지 않는다: 어떤 파일이 어떤 시험을 깨는지 목록으로 따라가면 반드시 한 곳이 빠진다.
+#
+# ★ 조건
+#   requirements-dev.txt만 설치한다 — 시험이 쓰는 패키지는 거기에 적어야 여기서 돈다.
+#   표 정렬·Apps Script 시험은 Node가 필요하다(ubuntu-24.04 이미지에 들어 있다. 없으면 그 시험만 건너뛴다).
+#   원격 main은 Actions가 GITHUB_TOKEN으로 커밋하므로 그 커밋에서는 이 워크플로가 뜨지 않는다.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 개발 도구 설치
+        run: pip install -r requirements-dev.txt
+
+      - name: 전체 시험
+        run: PYTHONPATH=src python -m pytest -q -rs

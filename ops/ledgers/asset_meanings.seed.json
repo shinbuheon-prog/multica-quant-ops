@@ -8567,6 +8567,17 @@
   "소유자": "세션",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "tests.yml",
+  "경로": ".github/workflows/tests.yml",
+  "의미": "전체 pytest 스위트를 CI에서 돈다 — main push · 모든 PR · 수동. 경로 필터 없이 requirements-dev.txt만 설치하고 PYTHONPATH=src pytest -q 전체",
+  "아닌것": "Verify tags(verify-tags.yml)를 대신하지 않는다 — 원장 검사 ①~⑦ · 재현성 · 도구 자체검사는 거기서만 돈다. 아무것도 쓰거나 커밋하지 않는다(contents: read)",
+  "근거": ".github/workflows/tests.yml 머리 주석 · 2026-10-12 사용자 지시(CI에 전체 pytest 잡 추가)",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
