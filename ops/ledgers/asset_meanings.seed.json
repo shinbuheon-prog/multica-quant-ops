@@ -8286,7 +8286,7 @@
  {
   "파일": "kill_rules.B3제안2_20261012.json",
   "경로": "ops/ledgers/kill_rules.B3제안2_20261012.json",
-  "의미": "마스터플랜 B-3 2차 — 1차 제안의 quant_대기 5건(ALAB K3 · GOOGL K1 · RMBS K1 · SPCX K5 · BWXT K3)을 quant 규격(지표 · 문턱 · 연속 · 확인 예정일)으로 옮기고 지금 팩트로 kill_check를 돌린 판정(발동 2 · 정상 2 · 데이터 없음 1)을 붙인 제안. 문장에 숫자가 없는 ALAB K3는 문턱 미정. 1차 quant 3건이 정본에 아직 미반영임도 적는다",
+  "의미": "마스터플랜 B-3 2차 — 1차 제안의 quant_대기 5건(ALAB K3 · GOOGL K1 · RMBS K1 · SPCX K5 · BWXT K3)을 quant 규격(지표 · 문턱 · 연속 · 확인 예정일)으로 옮기고 지금 팩트로 kill_check를 돌린 판정(발동 2 · 정상 2 · 데이터 없음 1)을 붙인 제안. 문장에 숫자가 없는 ALAB K3는 문턱 미정, 수준과 방향 두 조건인 RMBS K1은 quant_대기(옮기지 않음). 1차 quant 3건이 정본에 아직 미반영임도 적는다",
   "아닌것": "kill_rules.json 자체가 아니다 — 원본·사본을 고치지 않는다. 판정은 2026-10-12 팩트 기준의 참고값이지 확정 킬 판정이 아니다",
   "근거": "kill_rules.B3제안_20261009.json quant_대기 행 · tools/kill_check.py METRICS · evaluate() 실행 결과 · ops/facts/facts.csv",
   "블록": "H",
@@ -8330,9 +8330,9 @@
  {
   "파일": "external_runs.예약교체제안_20261012.json",
   "경로": "ops/ledgers/external_runs.예약교체제안_20261012.json",
-  "의미": "external_runs.json 제안 — 목록에서 빠진 예약 2개(weekly-snapshot · filing-detect)를 [중지됨]으로 바꿀 항목과, 안 A(새 항목 vp-weekly · ir-collect-actions)와 안 B(새 항목 없음)를 나란히 둔다. 적용 뒤 loop_health 기대값을 임시 폴더 시뮬레이션으로 잰 값으로 적는다",
+  "의미": "external_runs.json 제안 — 목록에서 빠진 예약 2개(weekly-snapshot · filing-detect)를 [중지됨]으로 바꿀 항목과, 안 A(새 항목 vp-weekly)와 안 B(새 항목 없음)를 나란히 둔다. 적용 뒤 loop_health 기대값을 임시 폴더 시뮬레이션으로 잰 값으로 적는다",
   "아닌것": "external_runs.json 자체가 아니다 — 사본을 고치지 않는다. vp-weekly 마지막 보고는 비워 두었다(지어내지 않는다)",
-  "근거": "ops/ledgers/external_runs.json · docs/AI부대표_운영설계_20261010.md · .github/workflows/collect-ir.yml · ops/ir/ir_index.csv fetched_on",
+  "근거": "ops/ledgers/external_runs.json · docs/AI부대표_운영설계_20261010.md · fundamentals_pipeline/loop_health.py undelivered() · Codex 리뷰 #148",
   "블록": "H",
   "소유자": "세션",
   "적은날": "2026-10-12",
@@ -8341,9 +8341,9 @@
  {
   "파일": "test_loop_health_boundary.py",
   "경로": "tests/test_loop_health_boundary.py",
-  "의미": "loop_health 「밀림」 경계 시험 — 허용_경과일은 예정일 뒤 유예(오늘 > 마지막+주기+허용 → 밀림). 허용−1 · 허용 · 허용+1일, ark 실측 사례(10-09 임박 · 11-04 밀림), 허용 0 안, s9ae와 경계 일치",
+  "의미": "loop_health 「밀림」 경계 시험 — 허용_경과일은 예정일 뒤 유예(오늘 > 마지막+주기+허용 → 밀림). 허용−1 · 허용 · 허용+1일, ark 실측 사례(10-09 임박 · 11-04 밀림), 허용 0 안, s9ae와 판정식 일치 · 예정일 3일 차이(s9ae 10-01 · loop_health 10-04)",
   "아닌것": "loop_health 판정식을 바꾸는 시험이 아니다 — 지금 계약을 박는다",
-  "근거": "tests/test_loop_health_boundary.py 머리 docstring · routines.json _주기_규칙 · pytest 8 통과",
+  "근거": "tests/test_loop_health_boundary.py 머리 docstring · routines.json _주기_규칙 · pytest 9 통과",
   "블록": "H",
   "소유자": "세션",
   "적은날": "2026-10-12",

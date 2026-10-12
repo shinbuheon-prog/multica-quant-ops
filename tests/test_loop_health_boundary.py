@@ -12,9 +12,13 @@
   (ops/ledgers/routines.proposed_20261012.json)로 두고, 여기서는 계약의 경계를 시험으로 박는다 —
   누가 판정식을 바꾸면(예: 경과일과 허용을 직접 비교) 이 시험이 깨져서 계약도 같이 고치게 한다.
 
-★ 같은 계약을 쓰는 두 구현
-  기기의 loop_health.py와 Actions의 s9ae_routine_calendar.py. 둘의 「밀림」 경계가 같은지도 본다.
-  (예정일을 지났지만 유예 안인 상태를 s9ae는 「지금」, loop_health는 「임박」이라 부른다 — 이름만 다르고 밀림 경계는 같다.)
+★ 같은 계약을 쓰는 두 구현 — 판정식은 같고 예정일이 다르다
+  기기의 loop_health.py와 Actions의 s9ae_routine_calendar.py. 「예정일 + 허용을 넘으면 밀림」이라는 판정식은 같다
+  (예정일을 지났지만 유예 안인 상태를 s9ae는 「지금」, loop_health는 「임박」이라 부른다).
+  그러나 **예정일 계산이 다르다** — loop_health는 마지막+주기일(09-04 → 10-04), s9ae next_due()는 monthly 행의
+  「일자」 창 첫날(일자 [1, 7] → 10-01)이다. 그래서 ark-refresh는 loop_health가 11-04, s9ae가 11-01부터 밀림이다
+  (Codex 리뷰 #148, 2026-10-12 실측). 어느 쪽에 맞출지는 이 PR 밖의 결정이라, 차이를 시험으로 박아 두고
+  한쪽을 고치면 이 시험이 깨져 둘을 같이 보게 한다.
 """
 
 import datetime as dt
@@ -99,10 +103,26 @@ def test_허용_0이면_데이터_나이_30일을_넘는_날_밀림(lh: types.Mo
 
 
 @pytest.mark.parametrize(("grace_used", "late"), [(ARK_ALLOW - 1, False), (ARK_ALLOW, False), (ARK_ALLOW + 1, True)])
-def test_s9ae와_밀림_경계가_같다(grace_used: int, late: bool) -> None:
+def test_s9ae도_예정일_더하기_허용으로_판정한다(grace_used: int, late: bool) -> None:
+    """판정식만 본다 — 예정일은 같은 값을 준다. 예정일 계산의 차이는 아래 시험이 따로 박는다."""
     s9ae = _load("s9ae_boundary", "fundamentals_pipeline/s9ae_routine_calendar.py")
     due = ARK_LAST_SNAPSHOT + dt.timedelta(days=MONTHLY_DAYS)
     st = s9ae.status_of(_ark_routine(ARK_ALLOW), ARK_LAST_SNAPSHOT, due, "ark_holdings 스냅샷 파일명",
                         due + dt.timedelta(days=grace_used))
     assert (st == "밀림") is late
     assert st in ("지금", "밀림")
+
+
+def test_ark_예정일은_두_구현이_3일_다르다(lh: types.ModuleType) -> None:
+    """실제 ark-refresh 행(일자 [1, 7])으로 s9ae next_due()를 거친다 — loop_health 10-04 · s9ae 10-01."""
+    s9ae = _load("s9ae_due", "fundamentals_pipeline/s9ae_routine_calendar.py")
+    row = {**_ark_routine(ARK_ALLOW), "일자": [1, 7]}
+    s9ae_due = s9ae.next_due(row, ARK_LAST_SNAPSHOT, LOOP_HEALTH_CHECKED_ON)
+    lh_due = dt.date.fromisoformat(_state(lh, ARK_LAST_SNAPSHOT, LOOP_HEALTH_CHECKED_ON, ARK_ALLOW)["다음_예정"])
+    assert (s9ae_due, lh_due) == (dt.date(2026, 10, 1), dt.date(2026, 10, 4))
+
+    def s9ae_state(today: dt.date) -> str:
+        return s9ae.status_of(row, ARK_LAST_SNAPSHOT, s9ae.next_due(row, ARK_LAST_SNAPSHOT, today), "x", today)
+
+    assert (s9ae_state(dt.date(2026, 10, 31)), s9ae_state(dt.date(2026, 11, 1))) == ("지금", "밀림")
+    assert _state(lh, ARK_LAST_SNAPSHOT, dt.date(2026, 11, 3), ARK_ALLOW)["상태"] == "임박"
