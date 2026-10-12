@@ -8205,6 +8205,39 @@
   "소유자": "세션",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "Code_v6.6_붙여넣기용.gs.txt",
+  "경로": "gas/Code_v6.6_붙여넣기용.gs.txt",
+  "의미": "시트 스크립트 v6.5 맨 끝에 붙이는 v6.6 패치 — 공통 래퍼 vpJob_이 트리거 경로의 runAll·vpRunAllDaily·shannonRefresh·자기진단 미러·vp_status 내보내기의 시도/성공/오류(앞 200자)를 스크립트 속성에 남기고, vp_status_latest.json에 jobs 배열과 감시 명단 8개 워크플로 이름별 마지막 1회차(못 찾으면 「조회 안 됨」)를 쓰며 sheet_freshness 요일별 한도 자리(기본값=v6.3 동작)를 만든다",
+  "아닌것": "runAll·shannonRefresh·mirrorSelfDiagnosis_ 본체를 다시 정의하지 않고 메뉴에서 손으로 돌린 실행은 기록하지 않으며 보유·NAV·현금을 내보내지 않는다",
+  "근거": "2026-10-12 사용자 요청(AI 부대표 매일 점검 runAll 미실행/실패 구분) · tests/test_gas_v6.py test_v66_*",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp66_check.js",
+  "경로": "tests/gas_vp66_check.js",
+  "의미": "GAS v6.6 순수 함수(래퍼 기록·재던짐, 작업 상태, jobs 목록, 감시 명단 actions, 요일별 낡음 한도)를 node로 27가지 경우 돌려 보는 시험 스크립트 — pytest가 부른다",
+  "아닌것": "시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v66_순수_함수를_node로_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "gas_vp66_flow_check.js",
+  "경로": "tests/gas_vp66_flow_check.js",
+  "의미": "가짜 Apps Script(속성·시트·Drive·UrlFetch)로 v6.2~v6.6을 이어 붙여 vpRunAllDaily·vpDaily가 남기는 jobs·actions·meta 거름을 21가지 경우 확인하는 흐름 시험 스크립트 — pytest가 부른다",
+  "아닌것": "실제 시트·Drive·GitHub에 접속하지 않는다",
+  "근거": "tests/test_gas_v6.py test_v66_가짜_GAS로_트리거_흐름을_돌린다",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
