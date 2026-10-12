@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> None:
         variants=3, summary_basis="50:50 · 종목별 값의 중앙값",
         ann_return_pct=statistics.median(d[2] for d in done),
         max_drawdown_pct=statistics.median(d[3] for d in done),
-        sharpe=statistics.median(srs) if srs else None,
+        sharpe_per_period=statistics.median(srs) if srs else None,
         n_obs=int(statistics.median(d[5] for d in done)), periods_per_year=12,
         note="종목마다 시작월이 다르다 — 표본 기간은 가장 이른 시작~가장 늦은 끝",
     ))

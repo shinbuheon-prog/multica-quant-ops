@@ -28,7 +28,9 @@
 ━━ 2026-10-12 P-3 — 시도 기록 · 공시일 as-of ━━
 · 통과(NG 0)한 실행마다 레포의 `ops/quant/backtest_trials.csv`(append-only)에 한 줄을 더한다.
   「몇 번 시도했나」가 Deflated Sharpe의 입력이다. NG가 있는 실행은 믿지 않는 결과라 적지 않는다.
-  레포 밖(/home/claude)에서 돌면 `MQO_REPO`로 레포 뿌리를 알려 준다 — 못 찾으면 NG다(조용히 안 세면 안 된다).
+  레포 뿌리는 `MQO_REPO` → `GITHUB_WORKSPACE`(Actions) → 이 파일 위치 순으로 찾는다. 셋 다 아니면 NG다
+  (/home/claude에 펴진 사본은 레포가 아니다 — 조용히 안 세면 안 된다).
+  `MQO_TRIALS=off`이면 적지 않는다 — mutation_test.py가 변이 실행에 붙인다(변이가 시도 수에 섞이면 DSR이 틀어진다).
 · 패널의 재무 값을 `panel_pit.csv`의 known_date로 **따로** 다시 계산해 맞댄다(src의 backtest/lookahead.py).
   일부러 미래 값을 넣은 행이 걸리는지도 같이 본다 — 안 걸리면 검사가 빈 검사다.
 """
@@ -36,8 +38,16 @@ import csv, json, math, os, statistics, sys
 from collections import defaultdict
 from pathlib import Path
 
-REPO = Path(os.environ.get('MQO_REPO') or Path(__file__).resolve().parents[2])
-sys.path.insert(0, str(REPO / 'src'))
+def _find_repo():
+    for c in (os.environ.get('MQO_REPO'), os.environ.get('GITHUB_WORKSPACE'), Path(__file__).resolve().parents[2]):
+        if c and (Path(c) / 'src' / 'multica_quant_ops').is_dir():
+            return Path(c)
+    return None
+
+REPO = _find_repo()
+TRIALS_OFF = os.environ.get('MQO_TRIALS', '').lower() == 'off'
+if REPO is not None:
+    sys.path.insert(0, str(REPO / 'src'))
 try:
     from multica_quant_ops.backtest import trials as TR
     from multica_quant_ops.backtest.lookahead import check_asof
@@ -450,7 +460,9 @@ json.dump(dict(
 ), open(f'{OUT}/backtest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # ═════════════════════════════ 8. 시도 기록 — 통과한 실행만 센다
-if NG == 0:
+if TRIALS_OFF:
+    print("\n⑥ 시도 기록 — MQO_TRIALS=off (변이 실행 등) — 시도로 세지 않는다")
+elif NG == 0:
     if TR is None:
         chk(f"시도 원장에 기록했다 (src를 못 불러옴: {_IMPORT_ERR} — MQO_REPO를 레포 뿌리로)", False, True)
     else:
@@ -464,7 +476,7 @@ if NG == 0:
             cost_assumption=f'종목별 {COST_COL} (모르면 중앙값 {_MEDC:.1f}bp) · 무거래 밴드 {BAND:.0%}',
             variants=len(RES), summary_basis='동일가중(EW) · 비용후',
             ann_return_pct=None, max_drawdown_pct=EW['mdd'],
-            sharpe=TR.period_sharpe([r['net'] for r in _ew_rows]),
+            sharpe_per_period=TR.period_sharpe([r['net'] for r in _ew_rows]),
             n_obs=len(_ew_rows), periods_per_year=round(252 / H, 1),
             note=f'연환산 안 함(이 층 원칙) — 누적 비용후 {EW["cum_net"]:+.2f}%',
         ))

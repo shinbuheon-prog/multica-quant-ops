@@ -42,6 +42,7 @@ $files = @(
   "ops/quant/candidates.csv",              # 투자대기 대기열(tools/candidates.py · 시트 「투자대기」 탭이 읽는다)
   "ops/quant/hist_multiples.csv",          # 자기 이력 대비 TTM P/S·P/E 백분위(tools/hist_multiples.py · 투자대기 「저평가(이력)」 원천)
   "ops/quant/analyst_consensus.csv",           # 애널리스트 컨센서스 목표주가 스냅샷(세션이 WebSearch로 수집 · candidates.py --consensus · GAS v5.20.4)
+  "ops/quant/backtest_trials.csv",         # 백테스트 시도 원장(append-only · 기기에서 돌린 shannon_backtest 줄 · union 병합 — .gitattributes)
   # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)

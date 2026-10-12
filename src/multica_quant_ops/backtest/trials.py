@@ -8,7 +8,7 @@ Deflated Sharpe(Bailey & López de Prado, JPM 2014)는 그 운을 걷어 내는�
 - `ops/quant/backtest_trials.csv`는 append-only다. 이 모듈은 줄을 **더하기만** 하고 고치거나 지우지 않는다.
   머리행이 기대와 다르면 덧붙이지 않고 멈춘다(열이 어긋난 채 쌓이면 원장 전체를 못 믿는다).
 - kind는 항상 `hypothetical`이다. 백테스트는 실적이 아니라 가정 수익이다(`DISCLAIMER`).
-- `sharpe`는 **연환산하지 않은 기간당 샤프**(평균/표준편차)다. DSR 식은 이 값과 관측 수 `n_obs`를 쓴다.
+- `sharpe_per_period`는 **연환산하지 않은 기간당 샤프**(평균/표준편차)다. DSR 식은 이 값과 관측 수 `n_obs`를 쓴다.
   연환산이 필요하면 `periods_per_year`로 사람이 곱한다 — 원장은 원값만 둔다.
 - `deflated_sharpe`는 계산 자리만 있다. 문턱·통과 판정은 하지 않는다(판정은 사람의 일).
 """
@@ -43,7 +43,7 @@ FIELDS = [
     "summary_basis",     # 아래 결과 요약이 어느 설정·어떤 집계인지
     "ann_return_pct",    # 연수익 % (연환산하지 않는 스크립트는 빈칸 — note에 이유)
     "max_drawdown_pct",  # 최대낙폭 % (음수)
-    "sharpe",            # 기간당 샤프 (연환산 안 함)
+    "sharpe_per_period", # 기간당 샤프 — 연환산 안 함 (열 이름에 못박는다: 연 샤프로 읽으면 DSR이 틀린다)
     "n_obs",             # 샤프를 잰 관측 수
     "periods_per_year",  # 관측 빈도 (월 12 · 5거래일 50.4 …)
     "kind",              # 항상 hypothetical
@@ -63,7 +63,7 @@ class Trial:
     summary_basis: str
     ann_return_pct: float | None
     max_drawdown_pct: float | None
-    sharpe: float | None
+    sharpe_per_period: float | None
     n_obs: int
     periods_per_year: float
     note: str = ""
@@ -104,7 +104,7 @@ def to_row(trial: Trial, run_at: datetime | None = None) -> dict[str, str]:
         "summary_basis": trial.summary_basis,
         "ann_return_pct": _num(trial.ann_return_pct, 3),
         "max_drawdown_pct": _num(trial.max_drawdown_pct, 3),
-        "sharpe": _num(trial.sharpe, 6),
+        "sharpe_per_period": _num(trial.sharpe_per_period, 6),
         "n_obs": str(trial.n_obs),
         "periods_per_year": f"{trial.periods_per_year:g}",
         "kind": KIND,
@@ -148,8 +148,8 @@ class TrialStats:
 
 def trial_stats(rows: list[dict[str, str]], script: str | None = None) -> TrialStats:
     """원장 → (시도 수, 시도들 샤프의 표본분산). script를 주면 그 스크립트만 센다."""
-    srs = [float(r["sharpe"]) for r in rows
-           if r.get("sharpe") and (script is None or r.get("script") == script)]
+    srs = [float(r["sharpe_per_period"]) for r in rows
+           if r.get("sharpe_per_period") and (script is None or r.get("script") == script)]
     return TrialStats(len(srs), statistics.variance(srs) if len(srs) > 1 else None)
 
 

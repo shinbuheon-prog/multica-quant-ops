@@ -19,7 +19,7 @@ def _trial(**kw: object) -> T.Trial:
         "script": "tools/x.py", "params": {"b": 2, "a": 1},
         "sample_start": "2020-01-31", "sample_end": "2026-09-30", "n_tickers": 5,
         "cost_assumption": "0.25%", "variants": 3, "summary_basis": "50:50 중앙값",
-        "ann_return_pct": 12.3456, "max_drawdown_pct": -20.0, "sharpe": 0.3,
+        "ann_return_pct": 12.3456, "max_drawdown_pct": -20.0, "sharpe_per_period": 0.3,
         "n_obs": 72, "periods_per_year": 12,
     }
     base.update(kw)
@@ -36,10 +36,10 @@ def test_원장은_덧붙이기만_한다(tmp_path: Path) -> None:
     at = datetime(2026, 10, 1, 9, 0, tzinfo=UTC)
     T.append_trial(p, _trial(), run_at=at)
     first = p.read_bytes()
-    T.append_trial(p, _trial(sharpe=0.1), run_at=at)
+    T.append_trial(p, _trial(sharpe_per_period=0.1), run_at=at)
     assert p.read_bytes().startswith(first)          # 앞줄은 한 바이트도 안 바뀐다
     rows = T.read_trials(p)
-    assert [r["sharpe"] for r in rows] == ["0.300000", "0.100000"]
+    assert [r["sharpe_per_period"] for r in rows] == ["0.300000", "0.100000"]
     assert {r["kind"] for r in rows} == {"hypothetical"}
     assert rows[0]["run_at"] == "2026-10-01T09:00:00+00:00"
     assert b"\r\n" in first                           # 레포 CSV 관례(CRLF) 그대로
@@ -70,8 +70,8 @@ def test_기간_샤프는_연환산하지_않는다() -> None:
 def test_시도_통계는_샤프_있는_줄만_센다(tmp_path: Path) -> None:
     p = tmp_path / "t.csv"
     for sr in (0.1, 0.3, None):
-        T.append_trial(p, _trial(sharpe=sr))
-    T.append_trial(p, _trial(script="tools/y.py", sharpe=0.9))
+        T.append_trial(p, _trial(sharpe_per_period=sr))
+    T.append_trial(p, _trial(script="tools/y.py", sharpe_per_period=0.9))
     s = T.trial_stats(T.read_trials(p), "tools/x.py")
     assert s.n_trials == 2 and s.sharpe_variance == pytest.approx(statistics.variance([0.1, 0.3]))
     assert T.trial_stats(T.read_trials(p)).n_trials == 3
@@ -120,4 +120,4 @@ def test_섀넌_실행마다_한_줄_쓰고_표기를_찍는다(tmp_path: Path, 
     rows = T.read_trials(led)
     assert len(rows) == 2 and rows[0]["params_hash"] != rows[1]["params_hash"]
     assert rows[0]["n_tickers"] == "1" and rows[0]["n_obs"] == "29" and rows[0]["variants"] == "3"
-    assert rows[0]["sample_start"] == "2023-01-28" and rows[0]["sharpe"]
+    assert rows[0]["sample_start"] == "2023-01-28" and rows[0]["sharpe_per_period"]
