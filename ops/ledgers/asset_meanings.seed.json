@@ -8413,6 +8413,28 @@
   "근거": "tools/street_snapshot.py 머리 docstring · tests/test_street_snapshot.py",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "ledger_guard.py",
+  "경로": "tools/ledger_guard.py",
+  "의미": "백업 덮어쓰기 판정 한 곳 — MANIFEST 지문·레포 사본·기기 원본 세 지문으로 같음/원본만/레포만/둘 다를 가르고, 레포 쪽 수정이 하나라도 있으면 전부 멈춤(종료코드 2)과 중단 화면(경로·git diff --no-index·사람이 할 일)을 낸다",
+  "아닌것": "파일을 복사하거나 MANIFEST를 쓰지 않는다 — 판정만 한다. 기기 원본에 쓰지 않는다",
+  "근거": "tools/ledger_guard.py 머리 주석 · tools/ledger_backup.py가 importlib로 부른다 · tests/test_ledger_guard.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_ledger_guard.py",
+  "경로": "tests/test_ledger_guard.py",
+  "의미": "백업 덮어쓰기 가드 시험 — 네 경우(같음·레포만·원본만·둘 다) 순수 함수와 실제 파일, 전부 멈춤·MANIFEST 보존, src_mtime 기록, ps1 -Force·종료코드 2 배선, 가이드 3줄",
+  "아닌것": "실제 기기 원본이나 레포 ops/ledgers를 건드리지 않는다 — 임시 폴더만 쓴다",
+  "근거": "tests/test_ledger_guard.py 머리 docstring",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
