@@ -123,6 +123,20 @@ def used() -> dict[str, list[str]]:
                 out.setdefault(key, [])
                 if name not in out[key]:
                     out[key].append(name)
+    # ★ 2026-10-12 — 행 패치 제안(`{"행들": [{id, 이전, 이후}]}`, tools/patch_routine.py 입력)의 `이후` 키도
+    #   쓰임으로 센다. 전에는 이 모양을 통째로 건너뛰어, 패치가 선언 없는 새 칸을 원장에 넣어도 몰랐다.
+    #   새 칸(확인_방식)을 선언만 하고 원본 반영을 기다리는 동안 「안 쓰는 선언」으로 막히지도 않는다.
+    for path in LEDGERS:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        patches = payload.get("행들") if isinstance(payload, dict) else None
+        if not isinstance(patches, list):
+            continue
+        name = path.relative_to(REPO).as_posix()
+        for patch in patches:
+            for key in (patch.get("이후") or {}) if isinstance(patch, dict) else {}:
+                out.setdefault(key, [])
+                if name not in out[key]:
+                    out[key].append(name)
     return out
 
 

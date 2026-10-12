@@ -282,3 +282,36 @@ def test_실제_사유_패치는_실제_routines에서_다섯_행에만_이유�
             after = {k: v for k, v in by_id[row["id"]].items() if k != "기록_없는_이유"}
             before = {k: v for k, v in row.items() if k != "기록_없는_이유"}
             assert after == before, row["id"]
+
+
+# ── 확인_방식 · 기록없음 분류 (2026-10-12) ────────────────────────────────────────────
+
+def test_확인_방식은_정해진_값으로만_더한다(tmp_path: Path) -> None:
+    path = _파일(tmp_path)
+    ok = {"id": "beta", "이전": {"확인_방식": None}, "이후": {"확인_방식": "수동확인"}}
+    typo = {"id": "alpha", "이전": {"확인_방식": None}, "이후": {"확인_방식": "수동 확인"}}
+    assert _run(path, typo, tmp_path, write=True) == 1
+    assert "확인_방식" not in json.loads(path.read_bytes())["루틴"][0]
+    assert _run(path, ok, tmp_path, write=True) == 0
+    assert json.loads(path.read_bytes())["루틴"][1]["확인_방식"] == "수동확인"
+
+
+def test_실제_기록없음_분류_패치는_13행만_바꾸고_나머지는_그대로다(tmp_path: Path) -> None:
+    """레포 사본 기준. 이미 반영된 뒤(백업이 사본을 갱신한 뒤)에도 같은 결론이어야 하므로 「이미 반영됨」도 통과다."""
+    patch = json.loads((REPO / "ops/ledgers/routines.기록없음제안_20261012.json").read_text(encoding="utf-8"))
+    ids = [r["id"] for r in patch["행들"]]
+    listed = ids + [r["id"] for r in patch["코드로_해결"] + patch["비활성_후보"]]
+    assert len(listed) == len(set(listed)) == 15, "분류는 기록없음 15건을 한 번씩만 덮어야 한다"
+
+    copy = tmp_path / "desk" / "routines.json"
+    copy.parent.mkdir()
+    copy.write_bytes((REPO / "ops/ledgers/routines.json").read_bytes())
+    original = json.loads(copy.read_bytes())["루틴"]
+    assert pr.run(copy, patch, True, backup_dir=tmp_path / "bak") == 0
+    patched = json.loads(copy.read_bytes())["루틴"]
+    assert [r for r in original if r["id"] not in ids] == [r for r in patched if r["id"] not in ids]
+    by_id = {r["id"]: r for r in patched}
+    manual = [r["id"] for r in patch["행들"] if r["이후"].get("확인_방식") == "수동확인"]
+    assert len(manual) == 11
+    for rid in manual:
+        assert by_id[rid]["마지막_실행_출처"] is None and by_id[rid]["기록_없는_이유"].strip(), rid

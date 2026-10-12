@@ -10,7 +10,9 @@
 ## 세 묶음 (조건마다 상태 넷: 충족 · 미충족 · 확인 불가 · 해당 없음)
 
   진입    A1 밸류(자기 이력) P/E백분위 ≤ val_pct_max 또는 P/S백분위 ≤ val_pct_max            — SEC만
-          A2 밸류(컨센서스) 현재가 ≤ 컨센서스 최저 또는 ≤ 평균 × cons_mean_ratio
+          A2 밸류(컨센서스) 현재가 ≤ 컨센서스 최저 또는 ≤ 평균 × cons_mean_ratio — 원천은 분기 스냅샷 하나
+             (ops/analysis/street/snapshot/ · tools/street_snapshot.py · 2026-10-12). 스냅샷에 없는 종목은 해당 없음(컨센서스
+             원천 없음 — 분모 제외) · 기준일이 street_stale_days 넘으면 확인 불가(낡음) · 통화가 상장 통화와 다르면 확인 불가
           A3 가격 위치 52주낙폭 ≤ dd52_max 이면서 200일선 ≥ ma200_min                         — 가격전용도
           A4 건전성 v2 등급 ∈ health_grades                                                   — SEC만
           A5 논지 정량 킬 기준 미발동 — 정량(quant) 규칙만 본다. 정량 규칙이 없으면 해당 없음(정성 규칙만) · 정량인데
@@ -29,7 +31,7 @@
 
   ops/quant/candidates.csv(구분 US = SEC, 그 밖 = 가격전용) · ops/prices/prices_long_history.csv(현재가는 close,
   낙폭 · 이동평균은 adj_close — candidates.py와 같은 식) · ops/quant/kill_status.csv · ops/ledgers/kill_rules.json(확인 예정일)
-  · ops/quant/analyst_consensus.csv · ops/ledgers/watchlist_priceonly.csv(target_price) · ops/ledgers/deep_analysis_index.csv
+  · ops/analysis/street/snapshot/consensus_*.csv(A2 · B1) · ops/ledgers/watchlist_priceonly.csv(target_price — B3 · 거래 통화) · ops/ledgers/deep_analysis_index.csv
   · ops/ledgers/decision_premortem_*.csv(+ 같은 열쇠의 decision_inbox_proposed_*.csv로 티커를 찾는다) · ops/quant/run_summary.json
   보유 · 포지션 파일은 읽지 않는다. 날짜는 입력에서만 — 전체 기준일(asof) = 가격 이력의 마지막 날짜.
 
@@ -78,7 +80,6 @@ CANDIDATES_REL = "ops/quant/candidates.csv"
 PRICES_REL = "ops/prices/prices_long_history.csv"
 KILL_REL = "ops/quant/kill_status.csv"
 KILL_RULES_REL = "ops/ledgers/kill_rules.json"
-CONSENSUS_REL = "ops/quant/analyst_consensus.csv"
 WATCH_REL = "ops/ledgers/watchlist_priceonly.csv"
 DEEP_REL = "ops/ledgers/deep_analysis_index.csv"
 RUN_SUMMARY_REL = "ops/quant/run_summary.json"
@@ -119,9 +120,6 @@ CONDITIONS = {
 }
 # 매일 회차(--prices-only)에서 직전 카드 값을 그대로 옮기는 재무 계열 — 목요일 파이프라인만 바꾼다
 FIN_IDS = ("A1", "A4", "A5", "B2", "C1", "C2")
-# 관심종목 대장 target_price_note가 「컨센서스 평균」을 말하는가 — 「평균」과 목표가 · 컨센서스류 낱말이 함께 있어야 한다.
-# 「컨센서스라기보다 단일 기관」처럼 평균이 아닌 메모(022100)는 걸리지 않는다.
-CONSENSUS_NOTE_RE = re.compile(r"평균\s*목표(?:주가|가)|(?:컨센서스|애널리스트|증권사|Target Est)[^.]*평균|평균[^.]*(?:컨센서스|애널리스트|증권사)")
 GRADE_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3, "E": 4, "F": 5}
 KILL_UNJUDGED = ("미구조화", "정성", "판정불가")
 
@@ -130,16 +128,21 @@ class InputError(RuntimeError):
     """입력이 모자라 카드를 만들 수 없다."""
 
 
-def _load_notify():
-    spec = importlib.util.spec_from_file_location("notify_signals", REPO / "tools" / "notify_signals.py")
+def _load_tool(name: str):
+    spec = importlib.util.spec_from_file_location(name, REPO / "tools" / f"{name}.py")
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault("notify_signals", mod)
+    sys.modules.setdefault(name, mod)
     spec.loader.exec_module(mod)
     return mod
 
 
+def _load_notify():
+    return _load_tool("notify_signals")
+
+
 _ns = _load_notify()
+_ss = _load_tool("street_snapshot")
 FORBIDDEN = _ns.FORBIDDEN
 STATE_PHRASES = _ns.STATE_PHRASES
 ForbiddenWordError = _ns.ForbiddenWordError
@@ -307,19 +310,13 @@ def load_context(root: Path) -> dict:
         "overrides": load_overrides(root / OVERRIDES_REL, defaults),
         "prices": load_prices(root / PRICES_REL),
         "kill": kill_rows, "kill_due": kill_due_dates(root / KILL_RULES_REL, list(ledgers.glob(KILL_PROPOSALS_GLOB))),
-        "consensus": {r["ticker"]: r for r in read_csv(root / CONSENSUS_REL)},
+        "street": _ss.load_snapshot(root),
         "watch": {r["ticker"]: r for r in read_csv(root / WATCH_REL)},
         "deep": deep, "premortem": premortem_by_ticker(ledgers), "pipe_asof": pipe_asof,
     }
 
 
 # ── 값 ────────────────────────────────────────────────────────────────────────
-def note_provider(note: str) -> str:
-    """메모 맨 앞의 출처 이름만(한경 · investing.com · TradingView …). 메모 원문은 금칙어(투자의견 · 목표주가)를 품어 싣지 않는다."""
-    head = re.split(r"[\s,(（]", note.strip(), maxsplit=1)[0] if note.strip() else ""
-    return head[:24] or "출처 미상"
-
-
 def overlay_daily(prices: dict, rows: list[dict], band: tuple[float, float] | None = None,
                   suspect: dict[str, str] | None = None) -> int:
     """매일 회차 — daily_prices.csv(종목당 최신 하루)의 봉이 장기 이력 마지막 날보다 새로우면 끝에 얹는다(리뷰 #133 P1).
@@ -411,30 +408,31 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
     else:
         add("A1", NA, "재무 팩트 없음(가격전용)", f"P/E 또는 P/S 백분위 ≤ {vm:g}", ["val_pct_max"], "")
 
-    # A2 · B1 — 컨센서스. 원천 순서(2026-10-10): ① analyst_consensus.csv ② 관심종목 대장 target_price(메모가 컨센서스 평균일 때만)
-    #   ③ 둘 다 없으면 해당 없음(컨센서스 원천 없음 — 분모에서 뺀다). 대장 target_price가 있는데 메모가 컨센서스가 아니면 확인 불가.
-    cs = ctx["consensus"].get(t)
+    # A2 · B1 — 컨센서스. 원천은 분기 스냅샷 하나(2026-10-12 — 세션 웹검색 · 대장 메모를 읽지 않는다). 종목마다 기준일이 가장 새 행.
+    #   행이 없으면 해당 없음(컨센서스 원천 없음 — 분모에서 뺀다 · 10-10 기본안). 기준일이 street_stale_days 넘으면 확인 불가(낡음).
+    #   통화가 상장 거래 통화와 다르거나 모르면 확인 불가. 최저가 없으면(원천이 평균만 줌) A2는 평균 조건만 · B1은 해당 없음.
+    cs = ctx["street"].get(t)
     w = ctx["watch"].get(t) or {}
     lo = hi = mean = None
     cs_why, cs_date, cs_src, no_source, mean_only = "", None, "컨센서스", False, False
-    if not cs and num(w.get("target_price")) is not None:
-        if CONSENSUS_NOTE_RE.search(w.get("target_price_note", "")):
-            cs = {"consensus_mean": w["target_price"], "collected_on": w.get("target_price_date", "")}
-            cs_src, mean_only = f"대장 target_price(메모: {note_provider(w.get('target_price_note', ''))} 평균)", True
-        else:
-            cs_why = "대장 target_price가 컨센서스 평균으로 적혀 있지 않음(메모 확인)"
-    if not cs and not cs_why:
-        no_source = True
-        cs_why = "컨센서스 원천 없음"
-    elif cs:
-        cs_date = iso(cs.get("collected_on"))
-        lo, mean, hi = num(cs.get("consensus_low")), num(cs.get("consensus_mean")), num(cs.get("consensus_high"))
+    if not cs:
+        no_source, cs_why = True, "컨센서스 원천 없음"
+    else:
+        cs_date = iso(cs.get("asof"))
+        lo, mean, hi = num(cs.get("target_low")), num(cs.get("target_mean")), num(cs.get("target_high"))
+        mean_only = lo is None
+        cs_src = f"스냅샷 {cs.get('_file', '')}".strip()
+        need, have = _ss.trade_currency(c.get("구분", ""), w), (cs.get("currency") or "").strip().upper()
         lo_s, hi_s = P["cons_ratio_sanity"]
-        if cs_date is None or (asof - cs_date).days > P["consensus_stale_days"]:
-            cs_why, lo = f"컨센서스 낡음(수집 {cs.get('collected_on') or '?'})", None
-            mean = hi = None
-        elif pv["last"] is not None and mean and not lo_s <= pv["last"] / mean <= hi_s:
+        if cs_date is None or (asof - cs_date).days > P["street_stale_days"]:
+            cs_why = f"컨센서스 낡음(기준일 {cs.get('asof') or '?'} · {P['street_stale_days']:g}일 초과 · {cs_src})"
+        elif mean is None:
+            cs_why = f"스냅샷에 평균 없음({cs_src})"
+        elif not need or have != need:
+            cs_why = f"통화 불일치(스냅샷 {have or '?'} · 상장 {need or '?'}) — 단위 · 통화 확인"
+        elif pv["last"] is not None and not lo_s <= pv["last"] / mean <= hi_s:
             cs_why = f"현재가÷평균 {pv['last'] / mean:.2f} — 단위 · 통화 의심"
+        if cs_why:
             lo = mean = hi = None
     last = pv["last"]
     r = P["cons_mean_ratio"]
@@ -442,7 +440,7 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
         a2 = NA
     elif last is None or cs_why:
         a2 = UNK
-    elif mean_only:          # 대장 target_price는 평균 하나뿐 — 최저 조건은 원천에 없는 것이지 빈칸이 아니다
+    elif mean_only:          # 원천이 평균만 준다 — 최저 조건은 원천에 없는 것이지 빈칸이 아니다
         a2 = cmp(last, "<=", mean * r)
     else:
         a2 = k_or(cmp(last, "<=", lo) if lo is not None else UNK,
@@ -450,9 +448,10 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
     if cs_why:
         ev = f"현재가 {f1(last)} — {cs_why}"
     elif mean_only:
-        ev = f"현재가 {f1(last)} · {cs_src} {f1(mean)}×{r:g}={f1(mean * r)}"
+        ev = f"현재가 {f1(last)} · 컨센서스 평균 {f1(mean)}×{r:g}={f1(mean * r)}(최저 없음) · {cs_src}"
     else:
-        ev = f"현재가 {f1(last)} · 컨센서스 최저 {f1(lo)} · 평균 {f1(mean)}×{r:g}={f1(mean * r if mean else None)}"
+        ev = (f"현재가 {f1(last)} · 컨센서스 최저 {f1(lo)} · 평균 {f1(mean)}×{r:g}={f1(mean * r if mean else None)}"
+              f" · {cs_src}")
     if last is None:
         ev += f" — {pv['why'] or '현재가 없음'}"
     add("A2", a2, ev, f"현재가 ≤ 컨센서스 최저 또는 ≤ 평균×{r:g}", ["cons_mean_ratio"], cs_date)
@@ -525,12 +524,10 @@ def cards_for(c: dict, ctx: dict, asof: date, prev: dict[tuple[str, str], dict])
     # B1 · B2 · B3 — 이익실현 구간
     if no_source:
         b1, ev = NA, cs_why
-    elif mean_only and not cs_why:
-        b1, ev = NA, f"컨센서스 최고 없음 — {cs_src}는 평균 하나뿐"
     elif last is None or cs_why:
         b1, ev = UNK, (cs_why or pv["why"] or "현재가 없음")
-    elif hi is None:
-        b1, ev = UNK, "컨센서스 최고 없음"
+    elif hi is None:         # 원천이 최고를 주지 않았다 — 빈칸이 아니라 원천에 없는 조건
+        b1, ev = NA, f"컨센서스 최고 없음 — {cs_src}에 평균만"
     else:
         b1, ev = cmp(last, ">=", hi), f"현재가 {f1(last)} = 컨센서스 최고 {f1(hi)}의 {last / hi * 100:.0f}%"
     add("B1", b1, ev, "현재가 ≥ 컨센서스 최고", [], cs_date)

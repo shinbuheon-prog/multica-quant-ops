@@ -40,6 +40,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -48,7 +49,8 @@ import sys
 DEST = 'ops/ledgers'
 MANIFEST = f'{DEST}/MANIFEST.csv'
 COLS = ['file', 'class', 'reads', 'producers', 'producers_alive',
-        'in_repo_as', 'bytes', 'sha256', 'captured_at', 'note']
+        'in_repo_as', 'bytes', 'sha256', 'src_mtime', 'captured_at', 'note']
+# src_mtime (2026-10-12) — 백업이 담은 원본의 수정시각(Asia/Seoul). sha256과 짝으로 「무엇을 언제 담았나」를 남긴다.
 
 # 그래프에 이름이 있지만 백업 대상이 아닌 것 — 돌 때마다 새로 생기는 기록물이다
 TRANSIENT = {'run.log'}
@@ -245,31 +247,23 @@ def alive_scripts(repo):
 #   지문을 모르면(과거 「레포보유」·「원본없음」 행) **판정하지 않는다.** 모르는 것을
 #   아는 척하면 평범한 백업까지 막힌다.
 
-KEEP_SAME = 'same'          # 바뀐 게 없다
-KEEP_COPY = 'copy'          # 기기만 바뀌었다 — 담는다
-KEEP_REPO_EDITED = 'repo'   # 레포 쪽 수정이 있다 — 덮으면 잃는다
-KEEP_CONFLICT = 'both'      # 둘 다 바뀌었다 — 사람이 병합한다
-KEEP_UNKNOWN = 'unknown'    # 지문을 몰라 판정하지 않는다
+#   판정 함수는 2026-10-12에 `tools/ledger_guard.py`로 옮겼다(멈춤 판정·중단 화면과 한 벌).
+#   아래 이름들은 sync_repo_copies.py·시험이 부르던 그대로 남겨 둔 별칭이다.
+def _load_guard():
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('ledger_guard', os.path.join(here, 'ledger_guard.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def overwrite_verdict(recorded_sha, dest_sha, src_sha):
-    """세 지문으로 「덮어도 되는가」를 가린다. 문자열만 받는 순수 함수라 시험하기 쉽다."""
-    if not recorded_sha or not dest_sha:
-        return KEEP_UNKNOWN            # 처음 담는 파일이거나 기록이 없다 — 막지 않는다
-    if src_sha == dest_sha:
-        # ★ 2026-09-29 — 기기와 레포 내용이 같으면 기록이 낡았어도 충돌이 아니다.
-        #   사람이 기기 원본을 레포 판에 맞춘 뒤에도 「둘 다 바뀜」으로 거부하면, 정상 사용자에게
-        #   영원히 경고를 낸다. 지문만 지금 것으로 다시 맞추면 된다(호출부가 src_sha를 적는다).
-        return KEEP_SAME
-    repo_edited = dest_sha != recorded_sha
-    desk_edited = src_sha != recorded_sha
-    if repo_edited and desk_edited:
-        return KEEP_CONFLICT
-    if repo_edited:
-        return KEEP_REPO_EDITED
-    if desk_edited:
-        return KEEP_COPY
-    return KEEP_SAME
+guard = _load_guard()
+KEEP_SAME = guard.SAME
+KEEP_COPY = guard.COPY
+KEEP_REPO_EDITED = guard.REPO_EDITED
+KEEP_CONFLICT = guard.CONFLICT
+KEEP_UNKNOWN = guard.UNKNOWN
+overwrite_verdict = guard.overwrite_verdict
 
 
 def load_recorded_shas(repo):
@@ -286,10 +280,20 @@ def load_recorded_shas(repo):
     return out
 
 
+def load_recorded_mtimes(repo):
+    """직전 MANIFEST의 file → src_mtime. 2026-10-12 전에 쓴 MANIFEST에는 열이 없어 빈 표다."""
+    path = os.path.join(repo, MANIFEST)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding='utf-8', newline='') as fi:
+        return {r['file']: (r.get('src_mtime') or '').strip() for r in csv.DictReader(fi)}
+
+
 # ═══════════════════════════════════════════════ 본 작업
 def run(repo, roots, pull, ledger_dirs=(), force=False):
     srcidx = source_index(roots)
     recorded = load_recorded_shas(repo)
+    recorded_mtime = load_recorded_mtimes(repo)
     gpath = srcidx.get('layer_graph.json') or repo_index(repo).get('layer_graph.json')
     if gpath and not os.path.isabs(gpath):
         gpath = os.path.join(repo, gpath)
@@ -313,9 +317,9 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
     dest = os.path.join(repo, DEST)
     if pull:
         os.makedirs(dest, exist_ok=True)
-    now = dt.date.today().isoformat()
+    now = dt.datetime.now(guard.SEOUL).date().isoformat()   # Asia/Seoul 날짜
 
-    rows, missing, copied, already = [], [], [], []
+    rows, missing, copied, already, to_copy = [], [], [], [], []
     refused = []          # 덮으면 레포 쪽 수정을 잃는 것들
     for f, v in sorted(need.items()):
         base = os.path.basename(f)
@@ -344,34 +348,29 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
         row['bytes'] = str(os.path.getsize(src))
         row['sha256'] = src_sha
         row['note'] = v.get('always') or '사람·외부 소유. 지우면 되살릴 방법이 없다'
+        row['src_mtime'] = guard.mtime_seoul(src)
 
         target = os.path.join(dest, base)
         dest_sha = sha(target) if os.path.isfile(target) else ''
         verdict = overwrite_verdict(recorded.get(f, ''), dest_sha, src_sha)
 
-        if verdict in (KEEP_REPO_EDITED, KEEP_CONFLICT):
-            # --force 로 덮을 때도 **적어 둔다.** 조용히 버리는 것이 바로 이번에 고치는
-            # 실패이고, force 라고 해서 사람이 무엇을 버렸는지 몰라도 되는 건 아니다.
-            refused.append((f, verdict))
-            if not force:
-                # 덮지 않는다. 그리고 **행을 지우지도 않는다** — 무엇을 안 담았는지가 기록이다.
-                # sha256 은 **직전 기록을 그대로** 둔다 (2026-09-29 정정).
-                #   담지도 않은 기기 바이트의 지문을 적으면 다음 실행이 「레포 그대로」로 잘못 읽고,
-                #   레포 사본의 지문을 적으면 「레포 그대로 · 기기 바뀜」으로 읽는다 — 어느 쪽이든
-                #   다음 실행이 오래된 기기 파일로 레포 수정을 조용히 덮는다.
-                #   기록이 그대로면 다음 실행도 같은 판정으로 다시 거부한다.
-                row['sha256'] = recorded.get(f) or dest_sha
-                row['bytes'] = str(os.path.getsize(target))
-                row['note'] = ('레포 쪽에서 고친 뒤라 덮지 않았다 — 기기 원본과 다르다'
-                               if verdict == KEEP_REPO_EDITED
-                               else '레포와 기기가 둘 다 바뀌었다 — 사람이 병합해야 한다')
-                rows.append(row)
-                continue
-
-        if pull:
-            shutil.copy2(src, target)
-            copied.append(f)
+        if verdict in guard.BLOCKING:
+            # --force 로 덮을 때도 **적어 둔다.** 조용히 버리는 것이 바로 이 가드가 막는 실패다.
+            refused.append({'file': f, 'verdict': verdict, 'src': src,
+                            'dest': os.path.join(DEST, base).replace('\\', '/'),
+                            'recorded_mtime': recorded_mtime.get(f, ''), 'src_mtime': row['src_mtime']})
+        # 복사는 **전부 판정한 뒤** 한다 (2026-10-12). 한 파일이라도 막히면 아무것도 담지 않는다 —
+        #   일부만 담고 MANIFEST를 다시 쓰면, 안 담은 파일의 지문이 어긋나 다음 실행이 헛판정한다.
+        to_copy.append((f, src, target))
         rows.append(row)
+
+    if guard.must_halt([r['verdict'] for r in refused], force):
+        # 레포에서 직접 고친 흔적 — 덮지 않고 멈춘다. MANIFEST도 쓰지 않는다: 직전 지문이 그대로 남아야
+        # 다음 실행도 같은 판정으로 멈춘다(2026-09-29 발견 — 지문을 바꾸면 다음 실행이 조용히 덮었다).
+        print()
+        for line in guard.halt_lines(refused):
+            print(line)
+        return guard.EXIT_HALT
 
     print(f"\n② 대체불가 {len(need)} = 레포보유 {len(already)} · 원본확보 "
           f"{len(need) - len(already) - len(missing)} · 원본없음 {len(missing)}")
@@ -390,6 +389,9 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
             why = '반드시 · ' + why
         print(f"     · {f:<40} {why}")
     if pull:
+        for f, src, target in to_copy:
+            shutil.copy2(src, target)
+            copied.append(f)
         print(f"\n③ 복사 {len(copied)}개 → {DEST}/")
         with open(os.path.join(repo, MANIFEST), 'w', encoding='utf-8', newline='') as fo:
             w = csv.DictWriter(fo, fieldnames=COLS)
@@ -414,25 +416,16 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
 
 
 def report_refusals(refused, force):
-    """덮지 않은 것을 **이름과 고치는 법**으로 찍는다.
+    """--force 로 덮은 것을 이름으로 찍는다. 막힌 경우는 run()이 guard.halt_lines로 먼저 멈춘다.
 
     숫자만 찍으면 사람이 안 본다. 2026-09-13에 421줄이 사라진 커밋도 화면에는
-    아무 표시가 없었다. 그래서 여기서는 무엇을·왜·어떻게 보는지를 같이 적는다.
+    아무 표시가 없었다. 덮을 때도 무엇을 버렸는지는 남긴다.
     """
-    if not refused:
+    if not refused or not force:
         return
-    if force:
-        print(f"\n  ⚠ --force 라서 레포 쪽 수정 {len(refused)}개를 덮었습니다.")
-        for f, _ in sorted(refused):
-            print(f"     · {f}")
-        return
-    print(f"\n  ⚠ 덮지 않은 파일 {len(refused)}개 — 레포 쪽에 기기와 다른 내용이 있습니다.")
-    for f, verdict in sorted(refused):
-        why = ('레포 쪽에서 고쳤다 (기기는 그대로)' if verdict == KEEP_REPO_EDITED
-               else '레포와 기기가 둘 다 바뀌었다')
-        print(f"     · {f:<40} {why}")
-    print("     무엇이 다른지:  git diff -- ops/ledgers/<파일>")
-    print("     기기 것으로 덮으려면:  --force  (레포 쪽 수정은 버려집니다)")
+    print(f"\n  ⚠ --force 라서 레포 쪽 수정 {len(refused)}개를 덮었습니다.")
+    for r in sorted(refused, key=lambda x: x['file']):
+        print(f"     · {r['file']}")
 
 
 # ═══════════════════════════════════════════════ 자체검사

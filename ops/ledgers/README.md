@@ -5,7 +5,7 @@
 > **다만 이 폴더에는 두 종류가 섞여 있다.** 위 문장은 기기 대장의 *사본*에 대한 것이다.
 > 가르는 기준은 하나다 — **`MANIFEST.csv`에 행이 있으면 사본(기기가 원본), 없으면 원본.**
 >
-> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `routines.pipeline-run증거제안_20260929.json` · `routines.기록없는이유제안_20260929.json` · `deep_analysis_index_proposed_20260929.csv` · `decision_inbox_proposed_20261008.csv` · `decision_inbox_proposed_20261009.csv` · `decision_journal_ai_20261009.csv` · `decision_premortem_20261009.csv` · `routines.deep-analysis허용제안_20261008.json` · `kill_rules.AAPL-K1제안_20261008.json` · `kill_rules.B3제안_20261009.json` · `health_rubric.v2.1제안_20261008.json` · `health_rubric.v2.1.candidate.json` · `constraints_staleness.json` · `unscored_reasons.json` · `panel_merged_ISRG제안_20260926.csv` · `protected_files.json` · `orchestration.json` · `manual_time_log.csv` · `doc_lost.proposal_s9s.json` · `panel_merged.proposed_ntsk_xom.csv` · `panel_merged.proposed_ntsk_xom.md` · `news_sources.csv` · `condition_defaults.제안_20261010.json` · `vp_mirror.json`
+> **원본 목록**: `MANIFEST.csv` · `README.md` · `asset_meanings.seed.json` · `assets.jsonl` · `tag_vocab.json` · `routines.백오피스제안.json` · `routines.축보강제안.json` · `routines.pipeline-run증거제안_20260929.json` · `routines.기록없는이유제안_20260929.json` · `deep_analysis_index_proposed_20260929.csv` · `decision_inbox_proposed_20261008.csv` · `decision_inbox_proposed_20261009.csv` · `decision_journal_ai_20261009.csv` · `decision_premortem_20261009.csv` · `routines.deep-analysis허용제안_20261008.json` · `kill_rules.AAPL-K1제안_20261008.json` · `kill_rules.B3제안_20261009.json` · `health_rubric.v2.1제안_20261008.json` · `health_rubric.v2.1.candidate.json` · `constraints_staleness.json` · `unscored_reasons.json` · `panel_merged_ISRG제안_20260926.csv` · `protected_files.json` · `orchestration.json` · `manual_time_log.csv` · `doc_lost.proposal_s9s.json` · `panel_merged.proposed_ntsk_xom.csv` · `panel_merged.proposed_ntsk_xom.md` · `news_sources.csv` · `condition_defaults.제안_20261010.json` · `vp_mirror.json` · `routines.기록없음제안_20261012.json` · `kill_rules.B3제안2_20261012.json` · `routines.ark-refresh허용제안_20261012.json` · `routines.external-jobs안A제안_20261012.json` · `routines.external-jobs안B제안_20261012.json` · `external_runs.예약교체제안_20261012.json` · `condition_defaults.제안_20261012.json`
 >
 > 나머지는 전부 사본이다. (목록을 한 줄에 두는 이유 — 시험이 이 줄만 읽어 실물과 맞댄다.
 > 문장 안에 흩어 두면 뽑는 쪽이 옆 문단까지 긁어 온다. 실제로 그랬다.)
@@ -109,8 +109,22 @@ python tools\ledger_backup.py --check --from "$HOME\Desktop\AI투자시스템"
 powershell -File ops\backup-ledgers.ps1
 ```
 
-`MANIFEST.csv`에는 파일마다 분류·읽는 층 수·만들던 층·레포 내 경로·크기·sha256·수집일이
+`MANIFEST.csv`에는 파일마다 분류·읽는 층 수·만들던 층·레포 내 경로·크기·sha256·원본 수정시각(`src_mtime`, Asia/Seoul)·수집일이
 적힌다. **원본을 찾지 못한 행도 지우지 않고 남긴다** — 무엇을 잃었는지가 기록이다.
+
+### 중단 메시지를 받았을 때
+
+`backup-ledgers.ps1`이 「멈춥니다 — 레포 사본 N개가 마지막 백업 뒤 레포에서 고쳐졌습니다」를 내고
+종료코드 2로 끝났다면, 레포 사본의 sha256이 MANIFEST 기록과 다르다는 뜻이다(레포에서 직접 고친 흔적).
+아무것도 복사하지 않았고 MANIFEST도 그대로다. 사람이 할 일은 세 줄이다.
+
+1. 화면에 찍힌 `git diff --no-index "<원본>" "<사본>"`으로 **레포에만 있는 줄**을 확인한다.
+2. 그 줄을 **기기 원본에 먼저 옮겨 적는다** — 레포 사본은 건드리지 않는다.
+3. `backup-ledgers.ps1`을 **다시 실행**한다 — 원본과 사본이 같아지면 조용히 통과하고 지문을 다시 맞춘다.
+
+원본 쪽에도 새 변경이 있어(둘 다 바뀜) 옮긴 뒤에도 다시 멈추면, 비교 명령으로 레포 줄이 원본에
+다 들어갔는지 확인한 다음에만 `-Force`로 돌린다. `-Force`는 레포 쪽 수정을 버린다.
+판정은 `tools/ledger_guard.py` 한 곳, 시험은 `tests/test_ledger_guard.py`(네 경우).
 
 ## 지금 상태 (2026-09-18)
 

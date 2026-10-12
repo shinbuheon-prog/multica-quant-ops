@@ -9,8 +9,14 @@
 #   push_results가 사람 손이라 매주 안 돌면, 06에서 고친 사람 소유 입력이 레포에 안 올라가
 #   목요일 Actions가 낡은 입력으로 돈다. 이제 주간 명령은 이것 하나다 — 끝나면 push만 사람이 한다.
 #   판정은 tools\sync_repo_copies.py 한 곳(push_results도 같은 것을 부른다). 06은 읽기만 한다.
+#
+# ★ 2026-10-12 — 레포에서 직접 고친 사본을 덮지 않고 **멈춘다** (종료코드 2).
+#   09-13 온톨로지 · 09-21 루틴 · 09-26 결함 대장 13건이 모두 「나중에 쓴 쪽이 앞 변경을 덮은」 사고였다.
+#   판정은 tools\ledger_guard.py 한 곳(MANIFEST의 sha256 · src_mtime = 지난 백업이 담은 원본).
+#   멈추면 화면의 「사람이 할 일」 세 줄대로 한 뒤 다시 돌린다. -Force는 레포 쪽 수정을 버린다.
 param(
-  [string]$Desk = "$env:USERPROFILE\Desktop\AI투자시스템"
+  [string]$Desk = "$env:USERPROFILE\Desktop\AI투자시스템",
+  [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
 
@@ -56,9 +62,18 @@ try {
   $syncRc = $LASTEXITCODE
   Write-Host ""
 
-  python tools\ledger_backup.py --pull `
-    --from "$Desk" --from "$env:USERPROFILE\Downloads" `
-    --ledger-dir "$Desk\06_데이터·대장"
+  $backupArgs = @('--from', "$Desk", '--from', "$env:USERPROFILE\Downloads",
+                  '--ledger-dir', "$Desk\06_데이터·대장")
+  if ($Force) { $backupArgs += '--force' }
+  python tools\ledger_backup.py --pull @backupArgs
+  $backupRc = $LASTEXITCODE
+  if ($backupRc -eq 2) {
+    # 레포 사본이 마지막 백업 뒤 레포에서 고쳐졌다 — 아무것도 복사하지 않았다. 위 화면의 경로·비교 명령을 본다.
+    Write-Host ""
+    Write-Host "백업을 멈췄습니다 (종료코드 2) — 레포에만 있는 줄을 기기 원본에 먼저 옮긴 뒤 다시 실행하십시오." -ForegroundColor Yellow
+    Write-Host "  레포 쪽 수정을 버려도 되는 것이 확실할 때만:  .\ops\backup-ledgers.ps1 -Force" -ForegroundColor Yellow
+    exit 2
+  }
 
   Write-Host ""
   Write-Host "달라진 것:" -ForegroundColor Cyan
