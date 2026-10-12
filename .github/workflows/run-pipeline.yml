@@ -134,7 +134,12 @@ jobs:
           python3 tools/kill_check.py --self-test | tail -1
           python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out /home/claude/kill_status.csv | head -6
 
+      # ★ 2026-10-12 P-3 — 7층(s7)이 레포의 src(시도 원장 · 공시일 as-of 검사)를 불러오고 ops/quant/backtest_trials.csv에 한 줄 더한다.
+      #   /home/claude에 펴진 사본은 레포가 아니라 뿌리를 알려 준다(없어도 GITHUB_WORKSPACE로 찾지만 명시한다).
+      #   그 줄은 아래 「레포에 커밋」의 git add ops/quant가 산출물과 같은 커밋에 담는다. 변이 실행은 MQO_TRIALS=off라 안 적는다.
       - name: 층 돌리기 — 기준선 아래로 내려가면 여기서 멈춘다
+        env:
+          MQO_REPO: ${{ github.workspace }}
         run: |
           set -o pipefail
           cp tools/run_restored.py /home/claude/
@@ -252,6 +257,8 @@ jobs:
           fi
           test -f ops/quant/run_summary.json || exit 0
           git add ops/quant/run_summary.json
+          # s7이 통과해 시도 원장에 한 줄 더했으면 그것도 남긴다 — 다른 층이 미달이어도 그 백테스트는 돌았다(시도 수에 들어간다)
+          [ -f ops/quant/backtest_trials.csv ] && git add ops/quant/backtest_trials.csv
           git diff --cached --quiet && exit 0
           OK=$(python3 -c "import json;print(json.load(open('ops/quant/run_summary.json'))['ok'])")
           git commit -m "pipeline: 기준선 미달 회차의 집계만 남긴다 (OK ${OK})"

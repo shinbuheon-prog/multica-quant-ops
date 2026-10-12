@@ -10,3 +10,8 @@
 #   불필요한 diff를 만든다(2026-09-08 직접 확인). -text가 지금 상태를 정확히 그대로 보존한다.
 *.csv -text
 ops/ir/**/*.gz binary
+
+# ★ 2026-10-12 P-3 — 백테스트 시도 원장은 append-only이고 쓰는 곳이 둘이다(Actions 주간 회차 · 기기/세션 실행).
+#   양쪽이 끝에 한 줄씩 더한 채 pull --rebase · merge를 하면 같은 자리 충돌이 난다. union은 두 쪽 줄을 다 남긴다.
+#   (머리행은 양쪽이 같아 한 번만 남는다. 줄 순서는 섞일 수 있으나 run_at 열이 있다.) -text는 위 *.csv 규칙 그대로.
+ops/quant/backtest_trials.csv -text merge=union
