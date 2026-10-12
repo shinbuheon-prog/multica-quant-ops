@@ -99,7 +99,7 @@ chk('rebuildPositions: 5종목 · 현금 = 시작현금 − 매수', pos.v.lengt
 // v6.6b G열 「상태」 · H열 「배정금액」 — 여기서는 전부 「적용」으로 시작(빈칸이면 v6.6b가 「관찰」로 채운다)
 const CFGROWS=[[1,'AAA',50,1,13000000,'','적용',''],[2,'CCC',40,10,1200000,'','적용','']];
 const ALLROWS=CFGROWS.concat([[3,'000001',50,1,15000000,'','적용',''],[4,'DDD',50,1,2700000,'','적용',''],[5,'EEE',100,1,260000,'','적용','']]);
-const setCfg=rows=>{delete sheets['섀넌설정'];put('섀넌설정',[['전략 원금(원)',50000000,'시작일','2026-10-01','밴드(%p)',5,'월중 긴급(%p)',15,'수수료율(%)',0.25],['※'],SHANNON.HEAD_CFG.concat(['상태','배정금액(원)','거래 집계 시작일'])].concat(rows.map(r=>r.slice())));};
+const setCfg=rows=>{delete sheets['섀넌설정'];put('섀넌설정',[['전략 원금(원)',50000000,'시작일','2026-10-01','밴드(%p)',5,'월중 긴급(%p)',15,'수수료율(%)',0.25],['※'],SHANNON.HEAD_CFG.concat(['상태','배정금액(원)','반영된 거래 수'])].concat(rows.map(r=>r.slice())));};
 const cfgSnap=()=>JSON.stringify(sheets['섀넌설정'].v);
 
 // ── 1) 비정기일 · 긴급 없음 → 상태 줄만 ──
@@ -191,10 +191,10 @@ chk('정합성 ④: 「적용」만 — DDD 킬 1종목, EEE(관찰)는 안 셈 
 chk('정합성 ③: 관찰 EEE의 시작현금 9억은 안 센다 → OK', line('섀넌 슬리브 합')[0]==='OK'&&/「적용」 3종목만 셈/.test(line('섀넌 슬리브 합')[2]));
 chk('v6.6b 없이 읽던 v6.5 동작: shStatus_가 없으면 전부 「적용」', (()=>{const keep=shStatus_;shStatus_=undefined;const r=shReadConfig_().rows.every(x=>x.state==='적용');shStatus_=keep;return r;})());
 
-// ── 5c) v6.8 — 시작일(10-01) 뒤에 산 종목을 나중에 옮겨 온다 ──
-chk('v6.8 순수: 다음 날(월말 · 연말)', shNextDay_('2026-10-31')==='2026-11-01'&&shNextDay_('2026-12-31')==='2027-01-01'&&shRowStartFor_('2026-11-04',1)==='2026-11-05'&&shRowStartFor_('2026-11-04',0)==='2026-11-04');
-const gtx=[{date:'2026-10-20',kind:'BUY',ticker:'GGG',qty:10,price:100,fee:0,fx:1300}];
-chk('v6.8 순수: I열이 D1보다 늦으면 그 전 매수는 안 센다', shSleeveCash_(1560000,gtx,'GGG','2026-10-01','2026-11-05').cash===1560000&&shSleeveCash_(1560000,gtx,'GGG','2026-10-01','').cash===260000);
+// ── 5c) v6.8 — 시작일(10-01) 뒤에 산 종목을 나중에 옮겨 온다 · 같은 날 뒤이은 거래 ──
+chk('v6.8 순수: 원장 종목별 매수 · 매도 · 배당 건수(입금 · 소문자 티커)', (c=>c.GGG===2&&c.AAA===1&&!('X' in c))(shTickerTxCount_([{kind:'매수',ticker:'ggg'},{kind:'SELL',ticker:'GGG'},{kind:'입금',ticker:'X'},{kind:'BUY',ticker:'AAA'}])));
+const gtx=[{date:'2026-10-20',kind:'BUY',ticker:'GGG',qty:10,price:100,fee:0,fx:1300},{date:'2026-11-04',kind:'SELL',ticker:'GGG',qty:2,price:120,fee:0,fx:1300}];
+chk('v6.8 순수: 반영된 1건을 건너뛰고 같은 날 뒤 매도는 센다 · 없으면 D1 규칙', shSleeveCash_(1560000,gtx,'GGG','2026-10-01',1).cash===1560000+312000&&shSleeveCash_(1560000,gtx,'GGG','2026-10-01',null).cash===260000+312000);
 sheets['원장'].v.push(['2026-10-20','t9','매수','GGG',10,100,0,1300,'']);
 const gRow=Array(HEAD_POS.length).fill(''); gRow[COL['티커']]='GGG'; gRow[COL['보유수량']]=10; gRow[COL['현재가(현지)']]=120; gRow[COL['적용환율']]=1300; gRow[COL['평가금액']]=1560000;
 pos.v.push(gRow);
@@ -202,7 +202,7 @@ sheets['섀넌설정'].v.push([6,'GGG',50,1,'','','적용','']);
 const other=JSON.stringify(sheets['섀넌설정'].v.slice(3,8).map(r=>r.slice(0,9)));
 TODAY='2026-11-04'; SH_ROW_START=null; shannonReview();
 const gCfg=cfgRow('GGG');
-chk('v6.8: 옮긴 행 I열 = 다음 날(보유 중) · 시작현금은 v6.6b가 평가금액으로', gCfg[8]==='2026-11-05'&&gCfg[4]===1560000);
+chk('v6.8: 옮긴 행 I열 = 반영된 거래 수 1 · 시작현금은 v6.6b가 평가금액으로', gCfg[8]===1&&gCfg[4]===1560000);
 chk('v6.8: 다른 행 I열 · 값은 건드리지 않는다', JSON.stringify(sheets['섀넌설정'].v.slice(3,8).map(r=>r.slice(0,9)))===other);
 const gOut=sheets['섀넌리밸런싱'].v.find(r=>r[1]==='GGG');
 chk('v6.8: 섀넌리밸런싱 GGG 슬리브 현금 1,560,000 · 주식 50% · 이탈 0(이전엔 260,000 · 85.7%)', gOut[8]===1560000&&gOut[10]===50&&gOut[11]===0);
@@ -210,6 +210,12 @@ const gRv=V().find(r=>r[0]==='GGG');
 chk('v6.8: 브리프에 가짜 「줄임」 없음(밴드 안 · 수량 0)', !gRv||(gRv[4]==='밴드 안'&&gRv[8]===0));
 runChecks();
 chk('v6.8: 정합성 ③ 슬리브 현금도 같은 집계(적용 4종목 18,460,000 — v6.8 없으면 17,160,000)', /슬리브 현금 18460000\)/.test(line('섀넌 슬리브 합')[2]));
+// 옮긴 같은 날, 그 뒤에 매도 2주 · 배당 — 「다음 날부터」였다면 영구히 빠졌을 거래(#151 리뷰 P1)
+sheets['원장'].v.push(['2026-11-04','t10','매도','GGG',2,120,0,1300,''],['2026-11-04','t11','배당','GGG','',5,0,1300,'']);
+gRow[COL['보유수량']]=8; gRow[COL['평가금액']]=8*120*1300;
+SH_ROW_START=null; shannonReview();
+const gOut2=sheets['섀넌리밸런싱'].v.find(r=>r[1]==='GGG');
+chk('v6.8: 같은 날 뒤이은 매도 · 배당은 센다(1,560,000 + 312,000 + 6,500)', gOut2[8]===1560000+312000+6500&&cfgRow('GGG')[8]===1);
 
 // ── 6) vpRunAllDaily — runAll → shannonRefresh → shannonReview_ 순서 · v6.6 작업 기록 · 주말 건너뜀 ──
 const calls=[], job=n=>JSON.parse(scriptProps['VP_JOB:'+n]||'null');

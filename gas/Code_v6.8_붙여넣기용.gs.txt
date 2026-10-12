@@ -1,41 +1,45 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   v6.8 — 파일 **맨 끝에** 붙이는 판 (2026-10-12) · 섀넌: 옮겨 온 종목의 거래 집계 시작일
+   v6.8 — 파일 **맨 끝에** 붙이는 판 (2026-10-12) · 섀넌: 옮겨 온 종목의 「반영된 거래 수」
    ★ 왜 (PR #150 리뷰 P1, 재현 확인)
      「섀넌설정」의 시작일(D1)은 탭 전체에 하나다. 시작일 **뒤에 산** 종목을 나중에 섀넌으로 옮기면 v6.6b가
      시작현금을 「지금 평가금액」으로 정하는데(그 매수가 이미 들어 있다), 슬리브 현금은 D1 이후 그 종목 거래를
      다시 빼서 같은 매수가 두 번 빠진다 → 주식 비중이 부풀고 규칙 수량에 가짜 「줄임」이 나온다.
      (예: 10-05에 1,000원어치 산 종목이 10-20에 1,200원 · 50:50으로 옮기면 시작현금 1,200 − 매수 1,000 = 200 → 85.7%)
+   ★ 왜 날짜가 아니라 「거래 수」인가 (PR #151 리뷰 P1)
+     첫 안은 「다음 날부터 센다」였는데, 그러면 옮긴 날 뒤이어 적힌 매도 · 배당까지 영구히 빠진다.
+     보유현황은 원장을 접은 것이므로, 옮긴 순간 시작현금에 반영된 것은 정확히 「그때 원장에 있던 그 종목의 거래」다.
    ★ 무엇을
-     ① 「섀넌설정」 I열 「거래 집계 시작일」. 시작현금(E열)을 새로 정하는 행에만 코드가 적는다 —
-        그 종목을 보유 중이면 **다음 날**(지금 평가금액에 오늘까지의 매수가 들어 있다), 보유가 없으면 **오늘**.
-        시작현금을 비워 다시 정하게 하면 이 칸도 다시 정한다. 나머지 행 · 사람이 적은 값은 건드리지 않는다.
-     ② 슬리브 현금은 그 종목 거래 중 「D1 시작일」과 「I열」 가운데 **늦은 날 이후**만 센다.
-        I열이 빈 기존 행은 v6.5 · v6.6b와 똑같다. v6.7 정합성 ③도 같은 함수를 쓰므로 함께 맞는다.
+     ① 「섀넌설정」 I열 「반영된 거래 수」. 시작현금(E열)을 새로 정하는 행에만 코드가 적는다 — 그 순간 원장에 있는
+        그 종목의 매수 · 매도 · 배당 건수. 시작현금을 비워 다시 정하게 하면 이 칸도 다시 센다.
+        나머지 행 · 사람이 적은 값은 건드리지 않는다.
+     ② I열이 있는 행의 슬리브 현금은 그 종목 거래를 원장 순서대로 세어 **앞의 I건을 건너뛰고** 그 뒤 것만 센다
+        (같은 날 나중에 적힌 매도 · 배당도, 뒤늦게 적은 거래도 센다). I열이 빈 행은 v6.5 · v6.6b와 똑같이 D1 이후.
+        v6.7 정합성 ③도 같은 함수를 쓰므로 함께 맞는다.
    ★ 지키는 것 — v6.6b 본문(shannonRefresh)은 다시 정의하지 않는다. 작은 함수 둘만 덮는다:
      shEnsureConfigV66_(v6.6b 그대로 + ①) · shSleeveCash_(v6.5 그대로 + ②). 계산만, 매매는 대표.
-     옮긴 날 **같은 날 더 산** 매수는 다음 날 집계에서 빠진다 — 그날은 원장 일자를 다음 날로 적거나,
-     시작현금(E) · I열을 비우고 shannonRefresh ▶ 다시.
+     원장은 append-only라 「앞의 I건」이 늘 같다 — 원장 중간에 행을 끼우거나 지우면 I열을 비우고 다시 계산한다.
    ★ 붙이는 자리 — v6.7 아래(파일 맨 끝). 순서: v6.5 → v6.6b → v6.6 → v6.7 → v6.8. 저장 → shannonReview ▶ 한 번.
    ══════════════════════════════════════════════════════════════════════════ */
 
 var SH_ROWSTART = {
   COL: 9,                        // I열
-  HEAD: '거래 집계 시작일'
+  HEAD: '반영된 거래 수',
+  KINDS: { BUY: 1, SELL: 1, DIV: 1 }
 };
-/* 티커 → 'YYYY-MM-DD'. 한 실행 안에서만 쓰는 캐시(null이면 처음 부를 때 「섀넌설정」에서 읽는다). */
+/* 티커 → 반영된 거래 수(정수). 한 실행 안에서만 쓰는 캐시(null이면 처음 부를 때 「섀넌설정」에서 읽는다). */
 var SH_ROW_START = null;
 
 /* ───────── 순수 계산 (시트·네트워크를 안 쓴다 · node로 검증) ───────── */
 
-/** 'YYYY-MM-DD' 다음 날. */
-function shNextDay_(ymd) {
-  var p = String(ymd).split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1));
-  return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
-}
-
-/** 시작현금을 새로 정하는 행의 거래 집계 시작일. 보유 중이면 다음 날, 아니면 오늘. */
-function shRowStartFor_(today, stockVal) {
-  return stockVal > 0 ? shNextDay_(today) : today;
+/** 원장 행들 [{kind, ticker}] → { 티커: 매수 · 매도 · 배당 건수 }. kind는 원장 칸 그대로(매수 · BUY …). */
+function shTickerTxCount_(rows) {
+  var n = {};
+  (rows || []).forEach(function (r) {
+    var k = KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()] || r.kind;
+    if (!SH_ROWSTART.KINDS[k]) return;
+    var t = String(r.ticker || '').trim().toUpperCase(); if (t) n[t] = (n[t] || 0) + 1;
+  });
+  return n;
 }
 
 /** v6.6b가 시작현금을 새로 정하는가 — v6.6b shannonRefresh의 unset 조건과 같다. */
@@ -43,13 +47,17 @@ function shStartUnset_(startCash, stockVal) {
   return startCash === '' || startCash === null || startCash === undefined || (num_(startCash) === 0 && !(stockVal > 0));
 }
 
-/** v6.5 shSleeveCash_ 대체 — 집계 시작 = max(D1 시작일, 그 종목 I열). rowStart를 안 넘기면 SH_ROW_START에서 찾는다. */
-function shSleeveCash_(startCash, txs, ticker, startDate, rowStart) {
-  var rs = rowStart !== undefined ? rowStart : shRowStartOf_(ticker);
-  var from = rs && String(rs) > String(startDate || '') ? String(rs) : String(startDate || '');
+/**
+ * v6.5 shSleeveCash_ 대체. skip(반영된 거래 수)이 있으면 그 종목 거래를 원장 순서로 세어 앞의 skip건을 건너뛰고,
+ * 없으면 v6.5처럼 startDate 이후. skip을 안 넘기면 SH_ROW_START에서 찾는다.
+ */
+function shSleeveCash_(startCash, txs, ticker, startDate, skip) {
+  var k = skip !== undefined ? skip : shRowStartOf_(ticker), useSkip = typeof k === 'number' && k >= 0, seen = 0;
   var cash = Number(startCash) || 0, n = 0;
   (txs || []).forEach(function (r) {
-    if (String(r.ticker || '').toUpperCase() !== ticker || String(r.date) < from) return;
+    if (String(r.ticker || '').toUpperCase() !== ticker) return;
+    if (useSkip) { if (!SH_ROWSTART.KINDS[r.kind]) return; if (seen++ < k) return; }
+    else if (String(r.date) < String(startDate)) return;
     var fx = r.fx > 0 ? r.fx : 1, fee = r.fee || 0;
     if (r.kind === 'BUY') { cash -= (r.qty * r.price + fee) * fx; n++; }
     else if (r.kind === 'SELL') { cash += (r.qty * r.price - fee) * fx; n++; }
@@ -60,27 +68,26 @@ function shSleeveCash_(startCash, txs, ticker, startDate, rowStart) {
 
 /* ───────── 시트 (Apps Script에서만) ───────── */
 
-/** SH_ROW_START에서 티커의 I열 값. 처음 부를 때 「섀넌설정」을 한 번 읽는다(시트가 없으면 빈 지도). */
+/** SH_ROW_START에서 티커의 I열 값(정수, 없으면 null). 처음 부를 때 「섀넌설정」을 한 번 읽는다(시트가 없으면 빈 지도). */
 function shRowStartOf_(ticker) {
   if (SH_ROW_START === null) {
     SH_ROW_START = {};
     try {
       var s = ss_().getSheetByName(SHANNON.CFG_SHEET);
       if (s && s.getLastRow() >= 4) {
-        var tz = ss_().getSpreadsheetTimeZone();
         s.getRange(4, 1, s.getLastRow() - 3, SH_ROWSTART.COL).getValues().forEach(function (r) {
-          var t = String(r[1] || '').trim().toUpperCase(), v = r[SH_ROWSTART.COL - 1];
-          if (!t || v === '' || v === null) return;
-          SH_ROW_START[t] = v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v).trim().slice(0, 10);
+          var t = String(r[1] || '').trim().toUpperCase(), v = num_(r[SH_ROWSTART.COL - 1]);
+          if (t && v !== null && v >= 0) SH_ROW_START[t] = Math.floor(v);
         });
       }
     } catch (e) { /* 시트가 없는 곳(시험)에서는 빈 지도 */ }
   }
-  return SH_ROW_START[String(ticker || '').toUpperCase()] || '';
+  var k = SH_ROW_START[String(ticker || '').toUpperCase()];
+  return k === undefined ? null : k;
 }
 
 /**
- * v6.6b shEnsureConfigV66_ 대체 — v6.6b 본문 그대로 + I열 「거래 집계 시작일」.
+ * v6.6b shEnsureConfigV66_ 대체 — v6.6b 본문 그대로 + I열 「반영된 거래 수」.
  * shannonRefresh(v6.6b)가 시작현금을 정하기 **전에** 부르므로, 여기서 새로 정해질 행에 I열을 먼저 적는다.
  */
 function shEnsureConfigV66_(s) {
@@ -94,19 +101,20 @@ function shEnsureConfigV66_(s) {
   v.forEach(function (r, i) {
     if (String(r[1] || '').trim() && !String(r[6] || '').trim()) s.getRange(4 + i, 7).setValue(SHANNON2.DEFAULT_STATE);
   });
-  // v6.8 ① — 시작현금이 새로 정해질 행의 거래 집계 시작일
+  // v6.8 ① — 시작현금이 새로 정해질 행의 「반영된 거래 수」(지금 원장에 있는 그 종목 매수 · 매도 · 배당 건수)
   if (String(s.getRange(3, SH_ROWSTART.COL).getValue()).trim() !== SH_ROWSTART.HEAD)
     s.getRange(3, SH_ROWSTART.COL).setValue(SH_ROWSTART.HEAD).setFontWeight('bold');
   var pos = ss_().getSheetByName(CFG.SHEET_POS), val = {};
   if (pos) pos.getDataRange().getValues().slice(3).forEach(function (r) {
     var t = String(r[COL['티커']] || '').trim().toUpperCase(); if (t) val[t] = num_(r[COL['평가금액']]) || 0;
   });
-  var today = Utilities.formatDate(new Date(), ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd'), wrote = 0;
+  var tx = ss_().getSheetByName(CFG.SHEET_TX), cnt = {}, wrote = 0;
+  if (tx) cnt = shTickerTxCount_(tx.getDataRange().getValues().slice(1).map(function (r) { return { kind: r[2], ticker: r[3] }; }));
   s.getRange(4, 1, last - 3, 5).getValues().forEach(function (r, i) {
     var t = String(r[1] || '').trim().toUpperCase();
     if (!t || !shStartUnset_(r[4], val[t] || 0)) return;
-    s.getRange(4 + i, SH_ROWSTART.COL).setValue(shRowStartFor_(today, val[t] || 0)); wrote++;
+    s.getRange(4 + i, SH_ROWSTART.COL).setValue(cnt[t] || 0); wrote++;
   });
   SH_ROW_START = null;                                        // 방금 쓴 값을 다음 shSleeveCash_가 읽게
-  if (wrote) audit_('shannonRefresh', 'OK', '거래 집계 시작일 ' + wrote + '행 기록(v6.8)');
+  if (wrote) audit_('shannonRefresh', 'OK', '반영된 거래 수 ' + wrote + '행 기록(v6.8)');
 }
