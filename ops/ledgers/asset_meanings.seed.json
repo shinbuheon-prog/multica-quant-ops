@@ -8730,6 +8730,50 @@
   "소유자": "세션",
   "적은날": "2026-10-12",
   "적은이": "세션"
+ },
+ {
+  "파일": "loop_health_기록없음분류_20261012.md",
+  "경로": "ops/analysis/loop_health_기록없음분류_20261012.md",
+  "의미": "2026-10-09 loop_health 스냅샷 점검 기록 — ark-refresh 「경과 35 · 허용 30인데 임박」의 원인 후보(경계 · 단위 · 기준일 · 축)를 재현 시험으로 가른 결과(결함 아님 · 축 차이), 기록없음 15 · 확인불가 2를 다섯 칸(안 돔 · 경로 바뀜 · 예약 없어짐 · 코드가 못 읽음 · 레포가 볼 자리 없음)으로 나눈 표, external-jobs 두 안의 loop_health · 관문 0→1 미리보기",
+  "아닌것": "loop_health.json 원본이 아니다 · 루틴 정의를 바꾸지 않는다 · 그날의 기록이라 지금 값이 아닐 수 있다",
+  "근거": "파일 본문 · tests/test_loop_health_boundary.py · tools/loop_preview.py 실행",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "routines.external-jobs제안_20261012.json",
+  "경로": "ops/ledgers/routines.external-jobs제안_20261012.json",
+  "의미": "external-jobs 루틴이 기다리던 예약 2개가 목록에서 빠진 데 대한 대표 선택용 제안 — 안 A(AI 부대표 주간 보고 · 매일 운영 점검으로 매핑, 증거 vp-weekly) · 안 B(비활성, 기록_없는_이유) 각각의 routines 패치와 external_runs 교체 항목, 2026-10-12 미리보기 결과(두 안 모두 관문 「밀림 · 임박」 3 → 2)",
+  "아닌것": "기기 routines.json · external_runs.json 자체가 아니다 · 적용된 결정이 아니다 · #148의 안A/안B/예약교체제안 세 파일을 대체하지만 지우지 않았다",
+  "근거": "파일 _설명 · tools/patch_routine.py --안 · tools/loop_preview.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_loop_preview.py",
+  "경로": "tests/test_loop_preview.py",
+  "의미": "loop_preview · patch_routine --안을 보는 pytest — 미리보기가 기기 폴더를 안 바꾸는지, 이전 값 · external_runs 항목이 안 맞으면 거부하는지, 실제 external-jobs 제안이 두 안 모두 사유 미기재를 늘리지 않는지",
+  "아닌것": "실제 기기 폴더를 읽지 않는다(임시 폴더 픽스처)",
+  "근거": "파일 docstring · pytest 실행",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "loop_preview.py",
+  "경로": "tools/loop_preview.py",
+  "의미": "routines 제안의 안을 임시 사본에 적용(patch_routine 안전장치 + external_runs 교체)한 뒤 loop_health와 관문 0→1(밀림 · 임박 · 사유 미기재)을 적용 전후로 다시 재는 읽기 전용 미리보기 도구",
+  "아닌것": "기기 원본이나 레포 대장을 쓰지 않는다 · 적용 도구가 아니다(적용은 patch_routine --write)",
+  "근거": "파일 docstring · tests/test_loop_preview.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
