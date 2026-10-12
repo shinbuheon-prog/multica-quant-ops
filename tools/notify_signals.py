@@ -67,6 +67,8 @@ STATE_REL = "ops/signals/notify_state.json"
 LEDGERS_REL = "ops/ledgers"
 LOCAL_TZ = ZoneInfo("Asia/Seoul")
 
+# 「확인 대기」(kill_check confirm_by 전)는 일부러 뺀다 — 대표가 확인일까지 발동으로 세지 않기로 했다(2026-10-12 B-3 2차).
+# confirm_by가 지나 「발동」으로 바뀌면 그때 새 열쇠(kill|…|발동)로 알린다.
 KILL_NOTIFY = ("발동", "근접")
 CHANNELS = ["discord", "telegram"]
 RETAIN_DAYS = 120          # 변화 이벤트 열쇠를 상태에 남기는 기간(파일에 아직 있는 것은 늘 남긴다)

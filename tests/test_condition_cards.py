@@ -453,6 +453,25 @@ def test_kill_quant_unjudged_is_unknown(tmp_path):
     assert S["DIP"]["unk"] == 1 and S["DIP"]["m"] == 5
 
 
+@pytest.mark.parametrize("pending", ["확인 대기", "데이터 부족"])
+def test_kill_pending_is_not_fired_and_not_signalled(tmp_path, pending):
+    """2026-10-12 B-3 2차: kill_check 「확인 대기」(confirm_by 전) · 「데이터 부족」(방향 조건)은 발동이 아니다 —
+    A5 · C1 모두 확인 불가, today_signals에 「점검 사유 발생」(C1)이 생기지 않는다."""
+    root = make_root(tmp_path)
+    cc.run(root)                                                          # 기준선: DIP K1 미발동
+    write_csv(root / "ops/quant/kill_status.csv",
+              [_kill("DIP", "K1", "quant", pending), _kill("UP", "K1", "quant", "미발동")],
+              ["ticker", "id", "kind", "status", "metric", "detail", "source_text"])
+    nxt = ASOF + timedelta(days=1)
+    _shift_prices(root, {"DIP": [100.0] * 52 + [70.0] * 201, "UP": [50 + i * 0.5 for i in range(261)], "JP1": [1000.0] * 31}, nxt)
+    cc.run(root)
+    C = cards_of(root)
+    assert (C[("DIP", "A5")]["상태"], C[("DIP", "C1")]["상태"]) == (cc.UNK, cc.UNK)
+    sig = [s for s in signals_of(root) if s["티커"] == "DIP" and s["조건ID"] in ("A5", "C1")]
+    assert not any(s["변화"] == "점검 사유 발생" for s in sig)
+    assert all(s["상태"] == cc.UNK for s in sig)                          # A5 충족 → 확인 불가(해제)만 — 발동(미충족)이 아니다
+
+
 # ── 사람 파일 CP949 (리뷰 #131 P1) ─────────────────────────────────────────────
 def test_cp949_human_files_are_read(tmp_path):
     root = make_root(tmp_path)

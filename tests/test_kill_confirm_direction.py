@@ -1,0 +1,104 @@
+"""킬 규칙 선택 필드 confirm_by(확인 대기) · direction(방향 조건) — 2026-10-12 B-3 2차 대표 결정.
+
+kill_check가 쓴 kill_status.csv를 소비처(notify_signals)가 그대로 읽어 「확인 대기」를 발동으로 세지 않는지까지 잇는다.
+날짜는 전부 시험 입력이다(--today로 준다 — 오늘 날짜에 기대지 않는다).
+"""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def _mod(name):
+    spec = importlib.util.spec_from_file_location(name, REPO / "tools" / f"{name}.py")
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+kc = _mod("kill_check")
+ns = _mod("notify_signals")
+
+QS = [("2025-01-01", "2025-03-31"), ("2025-04-01", "2025-06-30"), ("2025-07-01", "2025-09-30")]
+FACT_COLS = ["ticker", "concept", "start", "end", "val", "filed", "accn"]
+
+
+def _facts(path: Path, gp: dict[str, list[float]]) -> None:
+    """종목별 분기 매출 100 · 매출총이익 gp → 매출총이익률 = gp/100."""
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FACT_COLS)
+        w.writeheader()
+        for t, vals in gp.items():
+            for (st, en), g in zip(QS, vals):
+                for c, v in (("REV", 100), ("GP", g)):
+                    w.writerow({"ticker": t, "concept": c, "start": st, "end": en, "val": v, "filed": "2026-01-01", "accn": "a"})
+
+
+def _rule(t, rid="K1", **kw):
+    return dict({"ticker": t, "id": rid, "kind": "quant", "metric": "gross_margin_q", "op": "<", "threshold": 0.47,
+                 "consecutive": 1}, **kw)
+
+
+def _kill_check(tmp: Path, rules: list[dict], today: str) -> tuple[list[dict], Path]:
+    root = tmp / today
+    (root / "ops/quant").mkdir(parents=True)
+    (root / "rules.json").write_text(json.dumps({"rules": rules}, ensure_ascii=False), encoding="utf-8")
+    out = root / ns.KILL_REL
+    r = subprocess.run([sys.executable, str(REPO / "tools/kill_check.py"), "--facts", str(tmp / "facts.csv"),
+                        "--rules", str(root / "rules.json"), "--out", str(out), "--today", today],
+                       capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stderr
+    with open(out, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    return rows, root
+
+
+@pytest.fixture
+def facts(tmp_path):
+    # FALL: 48 → 47 → 44 (내려오는 중) · RISE: 40 → 42 → 45 · ONE: 한 분기뿐
+    _facts(tmp_path / "facts.csv", {"FALL": [48, 47, 44], "RISE": [40, 42, 45], "ONE": [44]})   # zip이 ONE을 한 분기로 자른다
+    return tmp_path
+
+
+def test_확인_대기는_kill_status에_그대로_적히고_알림이_세지_않는다(facts):
+    rules = [_rule("FALL", confirm_by="2026-10-23")]
+    rows, root = _kill_check(facts, rules, "2026-10-12")
+    assert [r["status"] for r in rows] == ["확인 대기"]
+    assert "confirm_by 2026-10-23" in rows[0]["detail"] and "44.0%" in rows[0]["detail"]
+    assert "발동" not in rows[0]["detail"]                      # 시트가 /발동/으로 찾는다
+    assert ns.kill_items(root) == []                             # 알림 대상 아님
+    # confirm_by 당일부터는 평소처럼 발동 → 알림 대상
+    rows2, root2 = _kill_check(facts, rules, "2026-10-23")
+    assert [r["status"] for r in rows2] == ["발동"]
+    assert [i.key for i in ns.kill_items(root2)] == ["kill|FALL|K1|발동"]
+
+
+def test_방향_조건_세_갈래(facts):
+    rules = [_rule("FALL", direction="rising"),                                  # 문턱 충족 · 감소 → 근접
+             _rule("RISE", op=">", threshold=0.44, direction="rising"),         # 45 > 44 · 42 → 45 증가 → 발동
+             _rule("ONE", direction="rising")]                                  # 한 분기뿐 → 데이터 부족
+    rows, root = _kill_check(facts, rules, "2026-10-12")
+    got = {r["ticker"]: r["status"] for r in rows}
+    assert got == {"FALL": "근접", "RISE": "발동", "ONE": "데이터 부족"}
+    assert "방향 미충족" in next(r for r in rows if r["ticker"] == "FALL")["detail"]
+    # 근접은 원래대로 알리고, 데이터 부족은 알리지 않는다
+    assert sorted(i.key for i in ns.kill_items(root)) == ["kill|FALL|K1|근접", "kill|RISE|K1|발동"]
+
+
+def test_방향_발동도_confirm_by_전이면_확인_대기(facts):
+    rows, _ = _kill_check(facts, [_rule("RISE", op=">", threshold=0.44, direction="rising", confirm_by="2026-10-23")],
+                          "2026-10-22")
+    assert rows[0]["status"] == "확인 대기"
+
+
+def test_today_기본값은_KST():
+    assert kc.KST.utcoffset(None).total_seconds() == 9 * 3600
