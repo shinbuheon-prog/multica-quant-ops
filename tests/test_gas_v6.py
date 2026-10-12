@@ -311,6 +311,7 @@ def test_v66_주말_정책_기본값은_v63과_같다() -> None:
 V67 = GAS / "Code_v6.7_붙여넣기용.gs.txt"
 # 시트에 붙어 있는 섀넌 v6.6(옮기기 · 관찰 · 이력) — 기기 파일 그대로, 레포 v6.6(작업 기록)과 이름만 구분했다
 V66B = GAS / "Code_v6.6b_붙여넣기용.gs.txt"
+V68 = GAS / "Code_v6.8_붙여넣기용.gs.txt"
 
 
 def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
@@ -322,7 +323,7 @@ def test_v67_가짜_GAS로_브리프와_정합성을_돌린다() -> None:
     node = shutil.which("node")
     if not node:
         pytest.skip("node 없음 — CI(ubuntu)에는 있다")
-    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66B), str(V66), str(V67)],
+    r = subprocess.run([node, str(REPO / "tests" / "gas_v67_check.js"), str(V6), str(V63), str(V65), str(V66B), str(V66), str(V67), str(V68)],
                        capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "ng 0" in r.stdout
@@ -388,3 +389,23 @@ def test_v66b는_기기_파일_그대로이고_v67과_함수_이름이_겹치지
     assert "runAll" not in b and "vpRunAllDaily" not in b, "v6.6b는 runAll · 트리거 흐름을 다시 정의하지 않는다"
     assert not set(b) & set(r67), sorted(set(b) & set(r67))
     assert not set(b) & set(r66), sorted(set(b) & set(r66))
+
+
+# ── v6.8 옮겨 온 종목의 거래 집계 시작일(2026-10-12, #150 리뷰 P1) ──
+
+
+def test_v68은_v66b_v65_본문을_그대로_두고_덧붙이기만_한다() -> None:
+    f68, f66b, f65 = (_fns(p.read_text(encoding="utf-8")) for p in (V68, V66B, V65))
+    for name in ("shannonRefresh", "runAll", "vpRunAllDaily", "runChecks", "shannonReview_"):
+        assert name not in f68, name
+    new, old = f68["shEnsureConfigV66_"].splitlines(), f66b["shEnsureConfigV66_"].splitlines()
+    assert new[:len(old) - 1] == old[:-1], "v6.6b 본문이 앞에 그대로 있어야 한다"
+    assert any("SH_ROWSTART.COL" in ln for ln in new[len(old) - 1:])
+    # shSleeveCash_: v6.5 본문에서 「어느 거래부터 세나」 줄만 바뀌었다(현금 계산 줄은 그대로)
+    a65 = [ln for ln in f65["shSleeveCash_"].splitlines()[1:] if "startDate" not in ln]
+    a68 = [ln for ln in f68["shSleeveCash_"].splitlines()[1:]
+           if not any(w in ln for w in ("startDate", "skip", "useSkip", "!== ticker"))]
+    assert a65 == a68, (a65, a68)
+    for name in ("shEnsureConfigV66_", "shRowStartOf_", "shSleeveCash_"):
+        for banned in ("writeDriveText_", "writeMeta_(", "UrlFetchApp.fetch"):
+            assert banned not in f68[name], (name, banned)
