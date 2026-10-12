@@ -6,10 +6,10 @@
   "unstructured": "아직 규칙으로 안 옮긴 문장 — 다음 배치에서 사람이 읽어 quant/qual로 나눈다"
  },
  "_metrics": "gross_margin_q · op_margin_q · net_margin_q · rev_yoy_q · ni_yoy_q · oi_yoy_q · ocf_q · fcf_q(CAPEX 필요) · capex_to_rev_q(CAPEX 필요) · goodwill_to_equity · debt_to_equity · cash_q(CASH 필요) — 정의는 kill_check.py METRICS",
- "version": "v1.2",
+ "version": "v1.3",
  "made_on": "2026-09-26",
- "_현황": "규칙 264건 · quant 14 · qual 32 · unstructured 218 (1차: 코어 12종목 + 문장이 분명한 2건 · v1.1 B-3 1차 정량 3건 · v1.2 B-3 2차 정량 3건)",
- "_변경메모": "v1.1 2026-10-12 — B-3 1차: ON K1 · ON K3 · RMBS K3 unstructured→quant (제안 kill_rules.B3제안_20261009.json · 10-09 결정함 「킬기준 B-3 1차」 승인). 그 외 규칙 변경 없음 || v1.2 2026-10-12 — B-3 2차: GOOGL K1(confirm_by 2026-10-23 · confirm_basis_quarter 2026-06) · BWXT K3(≥2.5 · direction=rising) · SPCX K5 unstructured→quant (결정반영판 kill_rules.B3제안2_결정반영_20261012.json · PR #156 · 대표 결정 2026-10-12). 보류: ALAB K3 · RMBS K1 옮기지 않음.",
+ "_현황": "규칙 264건 · quant 16 · qual 32 · unstructured 216 (1차: 코어 12종목 + 문장이 분명한 2건 · v1.1 B-3 1차 정량 3건 · v1.2 B-3 2차 정량 3건 · v1.3 B-3 3차 정량 2건)",
+ "_변경메모": "v1.1 2026-10-12 — B-3 1차: ON K1 · ON K3 · RMBS K3 unstructured→quant (제안 kill_rules.B3제안_20261009.json · 10-09 결정함 「킬기준 B-3 1차」 승인). 그 외 규칙 변경 없음 || v1.2 2026-10-12 — B-3 2차: GOOGL K1(confirm_by 2026-10-23 · confirm_basis_quarter 2026-06) · BWXT K3(≥2.5 · direction=rising) · SPCX K5 unstructured→quant (결정반영판 kill_rules.B3제안2_결정반영_20261012.json · PR #156 · 대표 결정 2026-10-12). 보류: ALAB K3 · RMBS K1 옮기지 않음. || v1.3 2026-10-12 — B-3 3차: ALAB K3(op_margin_q_chg < 0%p · 2분기 연속) · RMBS K1(dio_q > 185일 · direction=rising) unstructured→quant (제안 kill_rules.B3제안3_권장안_20261012.json · 대표 승인 2026-10-12).",
  "rules": [
   {
    "ticker": "AAPL",
@@ -57,7 +57,13 @@
    "ticker": "ALAB",
    "id": "K3",
    "source_text": "K3 GAAP 영업이익률이 SBC 확대로 2개 분기 연속 악화 → 비용 구조 우려 현실화, PER법 목표주가 하향",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "op_margin_q_chg",
+   "op": "<",
+   "threshold": 0,
+   "consecutive": 2,
+   "near": 0.01,
+   "note": "원문 「GAAP 영업이익률이 2개 분기 연속 악화」 — 영업이익률의 직전 분기 대비 변화가 0%p 미만인 분기가 2개 연속이면 발동. 「SBC 확대로」는 원인 서술이라 판정하지 않는다(SBC 비율은 사람이 본다)"
   },
   {
    "ticker": "AMZN",
@@ -425,7 +431,14 @@
    "ticker": "RMBS",
    "id": "K1",
    "source_text": "K1 재고(DIO 185일)가 3분기에도 하락 전환하지 못하고 추가 상승 → 재고평가손 리스크 현실화(매출의 45%가 한국 메모리 대형사 고객 집중), Bear 경로로 이동",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "dio_q",
+   "op": ">",
+   "threshold": 185,
+   "consecutive": 1,
+   "near": 20,
+   "note": "원문 「재고(DIO 185일)가 3분기에도 하락 전환하지 못하고 추가 상승」 — 문턱 185일 그대로 + 전분기 대비 증가(direction=rising). 주의: 원문 185일은 우리 DIO 정의(INV÷분기 COGS×91)와 기준이 다를 수 있다(우리 정의는 최근 8분기 최대 183일 · 최신 2026-03 146일, 직전 100일에서 급등) — 정의 차이는 사람이 본다",
+   "direction": "rising"
   },
   {
    "ticker": "RMBS",
