@@ -58,7 +58,10 @@ TOOLS_INTO_HOME = ['rubric_score.py']
 #   (valuation_manifest · valuation_freshness · price_keys · workbook_exclusions). 워크북은 레포 밖(02_밸류에이션워크북)에
 #   남고 JSON만 여기로 온다. 파이프라인은 `/home/claude/valuation_models/<이름>`으로 읽으므로 폴더 이름을 바꿔 놓는다.
 #   (2026-09-26 A0 — 이 넷이 없어서 Actions 산출물의 목표주가·투자기간·논지·킬기준 4열이 통째로 비었다.)
-RENAMED_DIRS = {'ops/valuation': 'valuation_models'}
+#   (2026-10-12 NG 입력) 관심종목 심층분석 입력 16개도 같다 — 9g층은 `/home/claude/detail_inputs/researched/<코드>.json`으로 읽는다
+#   (watchlist_researched_manifest.json의 detail_file). 기기 06의 detail_inputs/researched/가 정본이고, 레포 사본은 ops/detail_inputs/researched/.
+RENAMED_DIRS = {'ops/valuation': 'valuation_models',
+                'ops/detail_inputs/researched': 'detail_inputs/researched'}
 
 OK = NG = 0
 
@@ -164,13 +167,17 @@ def self_test():
         open(os.path.join(repo, 'ops', 'valuation', 'valuation_manifest.json'), 'w').write('{}')
         os.makedirs(os.path.join(repo, 'ops', 'signals'))
         open(os.path.join(repo, 'ops', 'signals', 'signal_history.csv'), 'w').write('run_date,ticker\n')
+        os.makedirs(os.path.join(repo, 'ops', 'detail_inputs', 'researched'))
+        open(os.path.join(repo, 'ops', 'detail_inputs', 'researched', '009540.json'), 'w').write('{}')
 
         jobs = plan(repo, home)
         dsts = sorted(os.path.relpath(d, home).replace('\\', '/') for _, d in jobs)
         chk('코드는 구조를 지키고 데이터는 평평하게 온다', dsts,
-            ['daily_prices.csv', 'ops/filings/filings.txt', 'panel_merged.csv',
+            ['daily_prices.csv', 'detail_inputs/researched/009540.json', 'ops/filings/filings.txt', 'panel_merged.csv',
              'pipeline/s0_universe.py', 'rubric_score.py', 'run_pipeline.sh',
              'signal_history.csv', 'valuation_models/valuation_manifest.json'])
+        chk('심층분석 입력은 detail_inputs/researched/ 로 이름을 바꿔 온다 (9g층이 그 경로로 읽는다)',
+            'detail_inputs/researched/009540.json' in dsts, True)
         chk('9q층 스냅샷 이력은 HOME 바로 아래로 온다 (없으면 「최근변화」가 매번 첫 적재로 빈다)',
             'signal_history.csv' in dsts, True)
         chk('밸류에이션 JSON은 valuation_models/ 로 이름을 바꿔 온다 (9f층이 그 경로로 읽는다)',
@@ -186,14 +193,14 @@ def self_test():
             any('README.md' in d for _, d in jobs), False)
 
         made, skipped = apply(jobs, force=False)
-        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (8, 0))
+        chk('처음에는 전부 놓인다', (len(made), len(skipped)), (9, 0))
         chk('사람 파일이 HOME 바로 아래에 온다',
             os.path.exists(os.path.join(home, 'panel_merged.csv')), True)
 
         # 두 번째 — 이미 있는 것을 말없이 덮지 않는다
         open(os.path.join(home, 'panel_merged.csv'), 'w').write('사람이 고친 값\n')
         made2, skipped2 = apply(plan(repo, home), force=False)
-        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 8))
+        chk('두 번째에는 아무것도 덮지 않는다', (len(made2), len(skipped2)), (0, 9))
         chk('사람이 고친 값이 그대로다',
             open(os.path.join(home, 'panel_merged.csv')).read(), '사람이 고친 값\n')
         apply(plan(repo, home), force=True)

@@ -1,0 +1,21 @@
+{
+ "ticker": "010140",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "KRW",
+ "health_grade": "D",
+ "health_points_100": 43.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2025-12-31",
+ "current_ratio": 0.786,
+ "debt_to_equity": 2.65,
+ "altman_z": 1.601,
+ "interest_coverage": 6.15,
+ "fcf_trillion_krw": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_krw": 8299.9,
+  "upside_pct": -61.2,
+  "note": "원-원 동일통화, 환산 불필요. 트레일링(FY2025 실적) 기준 적정가가 현재가·애널리스트 목표가(35,000원)보다 크게 낮음 -- 시장은 2024~2025 흑자전환 이후의 향후 수주·마진 개선을 선행 반영 중인 것으로 해석되며, 그레이엄 넘버 자체가 성장 기대를 반영하지 못하는 지표라는 한계를 감안해야 함"
+ }
+}

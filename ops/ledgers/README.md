@@ -30,6 +30,10 @@
 > MANIFEST는 기기가 찍는 것이라 여기서 행을 손으로 넣지 않는다. 그게 바로 이 폴더가
 > 막으려는 「사본을 레포에서 고치는」 일이다.
 
+> **★ 2026-10-12 밤 — `score_history.csv`가 사본으로 들어왔다(NG 입력 회수 · 기기 06 → 레포).** 9w층이 회차 간 점수 변화가 있을 때만 덧붙이는 누적 이력이고, 「비고」 칸은 사람이 적는다(지금은 2026-09-07 수기 3행). **정본은 기기 `06_데이터·대장/score_history.csv`**이고 MANIFEST에 행이 있다 — `backup-ledgers.ps1`(`ledger_backup.py --pull`)이 06 → 레포로 담는다(`ALWAYS`에 올렸다: 만드는 층이 살아 있어 「재생성가능」이지만 비고 행은 다시 안 생긴다). 9ab층(was-i-right)이 이 자리를 찾는다. 레포에서 직접 고치지 않는다. `sync_repo_copies.py`의 쌍 목록(PAIR_NAMES)에는 넣지 않았다.
+>
+> **★ 2026-10-12 밤 — 관심종목 심층분석 입력 16개가 사본으로 들어왔다.** 정본 `06_데이터·대장/detail_inputs/researched/*.json` → 레포 `ops/detail_inputs/researched/`. MANIFEST의 `file` 칸이 06 기준 상대 경로(`detail_inputs/researched/<코드>.json`)인 16행이 그것이다(`ledger_backup.py`의 `TREES`). 안내는 `ops/detail_inputs/README.md`.
+>
 > **★ 2026-09-29 — 대장 여섯이 원본으로 들어왔다(A9 push_results 커밋 · P0).** `candidate_rules.json`(투자대기 정책) · `quality_rubric.json`(사업질 눈금) · `verdict_rules.json`(판정 구간) · `quality_approved.csv`(사업질 승인값, append-only) · `protected_files.json`(사람 소유 목록 — 보호 훅이 읽는다)과 `orchestration.json`(오케스트레이션 정책 — 상한·킬 스위치·`no_trading`. 훅이 세션의 생성을 막아 처음에는 `orchestration_proposed_20260929.json`으로 옆에 두었고, 2026-09-29 사람이 PC에서 `git mv`로 이 이름으로 옮겼다(dc23897). 사람 소유 — 보호 목록에 있다)은 MANIFEST에 행이 없으니 이 README의 기준으로 원본이다. 앞의 넷은 06_데이터·대장에도 있어 push_results.ps1이 복사해 온다 — 2026-09-29부터 레포 쪽이 더 새로 고쳐졌으면 덮지 않고 멈춘다.
 >
 > **★ 2026-09-29 — 기기 백업이 대장 15개를 MANIFEST에 올렸다 → 이 15개는 이제 사본이다(원본은 기기 `06_데이터·대장`).** `candidate_rules.json` · `doc_lost.json` · `health_rubric.json` · `ir_sources.csv` · `judgment_scores.csv` · `kill_rules.json` · `pipeline_lost_steps.json` · `quality_approved.csv` · `quality_rubric.json` · `run_shrink_reasons.json` · `signal_rules.json` · `universe_members.csv` · `verdict_rules.json` · `watchlist_priceonly.csv` · `ytd_open_items.json`. 그 전에는 MANIFEST에 행이 없어 이 문서가 원본으로 적었지만, 기기 폴더에 같은 이름의 파일이 있어 백업이 행을 만들었다. 내용은 레포와 같았고(바뀐 파일 없음), 분류만 바뀐다 — 「MANIFEST에 행이 있으면 사본, 없으면 원본」이라는 위 기준 그대로다. 그래서 이 15개도 레포 쪽에서 직접 고치지 않는다(`push_results.ps1`이 06에서 복사해 오고, 레포가 더 새로 고쳐졌으면 멈춘다).

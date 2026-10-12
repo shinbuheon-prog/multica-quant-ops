@@ -1,0 +1,21 @@
+{
+ "ticker": "2802",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "B",
+ "health_points_100": 83.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2026-03-31",
+ "current_ratio": 1.568,
+ "debt_to_equity": 1.147,
+ "altman_z": 5.07,
+ "interest_coverage": 16.19,
+ "fcf_trillion_jpy": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 1570.1,
+  "upside_pct": -70.5,
+  "note": "√22.5×EPS×BVPS(엔화 기준, 지배주주지분 BVPS 사용)"
+ }
+}

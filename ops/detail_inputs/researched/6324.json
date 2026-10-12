@@ -1,0 +1,21 @@
+{
+ "ticker": "6324",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "A",
+ "health_points_100": 93.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2026-03-31",
+ "current_ratio": 4.159,
+ "debt_to_equity": 0.386,
+ "altman_z": 15.748,
+ "interest_coverage": 9.91,
+ "fcf_trillion_jpy": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 569.8,
+  "upside_pct": -92.7,
+  "note": "√22.5×EPS×BVPS(엔화 기준) -- 트레일링(FY2026/3 회복초기 실적) 기준이라 시장의 향후 실적개선 기대(차기 가이던스 순이익 +180%)를 반영하지 못하는 한계가 있음"
+ }
+}

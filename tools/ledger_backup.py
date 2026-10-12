@@ -93,6 +93,15 @@ ALWAYS = {
         '관심종목 가격전용 원본. watch_collect.py가 통화 대조·역행 거부·빈 값 금지로 지키는 사람 자산',
     'deep_analysis_index.csv':
         '스킬 보고서 판정을 사람이 승인해 적은 색인. append-only, 그림·시트는 전부 여기서 파생된다',
+    # ── 사람이 비고를 적는 이력 (2026-10-12 NG 입력 회수) ──
+    'score_history.csv':
+        '채점 이력(9w) — 층이 덧붙이지만 「비고」 행(2026-09-07 수기 3행)은 사람이 적었고, 새 작업 공간에서는 변화 0건이라 다시 안 생긴다',
+}
+
+# 하위 폴더 통째로 담는 것 (2026-10-12) — 06 안의 폴더 → 레포 폴더. MANIFEST의 file 칸에는 06 기준 상대 경로를 적는다.
+#   그래프는 하위 폴더의 파일을 모른다(리터럴 open()만 본다). 증명할 수 없으면 대체불가로 친다(add_ledger_dirs와 같은 규칙).
+TREES = {
+    'detail_inputs/researched': 'ops/detail_inputs/researched',   # 9g층이 매니페스트 detail_file로 여는 관심종목 심층분석 입력 16개
 }
 
 OK = NG = 0
@@ -364,6 +373,35 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
         to_copy.append((f, src, target))
         rows.append(row)
 
+    # 폴더 단위 항목 — 같은 판정(overwrite_verdict)과 같은 명세를 쓴다. 대상 폴더가 다를 뿐이다.
+    for ldir in ledger_dirs:
+        for rel, repo_rel in TREES.items():
+            tdir = os.path.join(ldir, *rel.split('/'))
+            if not os.path.isdir(tdir):
+                continue
+            for n in sorted(os.listdir(tdir)):
+                src = os.path.join(tdir, n)
+                if not os.path.isfile(src) or n.startswith('.'):
+                    continue
+                f = f'{rel}/{n}'
+                if any(r['file'] == f for r in rows):
+                    continue
+                src_sha = sha(src)
+                row = dict.fromkeys(COLS, '')
+                row.update(file=f, **{'class': '그래프밖'}, reads='0', captured_at=now,
+                           bytes=str(os.path.getsize(src)), sha256=src_sha,
+                           src_mtime=guard.mtime_seoul(src),
+                           note='사람·외부 소유(폴더 단위). 레포 사본: ' + repo_rel + '/')
+                target = os.path.join(repo, *repo_rel.split('/'), n)
+                dest_sha = sha(target) if os.path.isfile(target) else ''
+                verdict = overwrite_verdict(recorded.get(f, ''), dest_sha, src_sha)
+                if verdict in guard.BLOCKING:
+                    refused.append({'file': f, 'verdict': verdict, 'src': src,
+                                    'dest': f'{repo_rel}/{n}',
+                                    'recorded_mtime': recorded_mtime.get(f, ''), 'src_mtime': row['src_mtime']})
+                to_copy.append((f, src, target))
+                rows.append(row)
+
     if guard.must_halt([r['verdict'] for r in refused], force):
         # 레포에서 직접 고친 흔적 — 덮지 않고 멈춘다. MANIFEST도 쓰지 않는다: 직전 지문이 그대로 남아야
         # 다음 실행도 같은 판정으로 멈춘다(2026-09-29 발견 — 지문을 바꾸면 다음 실행이 조용히 덮었다).
@@ -390,6 +428,7 @@ def run(repo, roots, pull, ledger_dirs=(), force=False):
         print(f"     · {f:<40} {why}")
     if pull:
         for f, src, target in to_copy:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(src, target)
             copied.append(f)
         print(f"\n③ 복사 {len(copied)}개 → {DEST}/")

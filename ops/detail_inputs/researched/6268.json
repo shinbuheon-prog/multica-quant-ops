@@ -1,0 +1,21 @@
+{
+ "ticker": "6268",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "A",
+ "health_points_100": 88.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2025-12-31",
+ "current_ratio": 1.9,
+ "debt_to_equity": 0.606,
+ "altman_z": 3.528,
+ "interest_coverage": 23.99,
+ "fcf_trillion_jpy": null,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 2620.8,
+  "upside_pct": -39.7,
+  "note": "엔-엔 동일통화, 환산 불필요"
+ }
+}

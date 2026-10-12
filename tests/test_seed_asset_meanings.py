@@ -244,11 +244,13 @@ def test_the_shipped_seed_covers_every_manifest_row() -> None:
         return
 
     # 경로 패턴 행은 홑이름이 없다 — 대장 대조는 개별 행만 본다
+    #   폴더 단위 항목(MANIFEST의 file이 `detail_inputs/researched/X.json`처럼 경로)은 씨앗의 `경로`로 덮는다 — 2026-10-12
     seeded = {row["파일"] for row in seed_tool.load_seed(seed_path) if not row.get("경로패턴")}
+    covered = seeded | {row["경로"] for row in seed_tool.load_seed(seed_path) if row.get("경로") and not row.get("경로패턴")}
     with manifest.open(encoding="utf-8", newline="") as handle:
         names = {row["file"] for row in csv.DictReader(handle)}
 
-    assert names - seeded == set(), "씨앗이 덮지 않는 대체불가 파일이 있다"
+    assert names - covered == set(), "씨앗이 덮지 않는 대체불가 파일이 있다"
 
     # 씨앗이 대장보다 넓은 것은 괜찮다 — **원장이 아는 이름**이기만 하면.
     #

@@ -1,0 +1,21 @@
+{
+ "ticker": "4004",
+ "restored_from": "09-11판 대시보드 DETAIL",
+ "currency": "JPY",
+ "health_grade": "C",
+ "health_points_100": 63.0,
+ "n_items_scored": 5,
+ "fiscal_year": 2025,
+ "as_of": "2025-12-31",
+ "current_ratio": 1.803,
+ "debt_to_equity": 1.895,
+ "altman_z": 2.36,
+ "interest_coverage": 3.45,
+ "fcf_trillion_jpy": 0.02356,
+ "valuation_graham": {
+  "method": "graham_number",
+  "fair_value_jpy": 3734.0,
+  "upside_pct": -75.6,
+  "note": "√22.5×EPS×BVPS(엔화 기준) -- Stage2 22종목·009540 등과 동일 공식, 통화만 다름"
+ }
+}
