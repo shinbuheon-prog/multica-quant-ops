@@ -44,7 +44,14 @@ JUDGE_CSV = '/home/claude/judgment_scores.csv'
 #   컨테이너가 바뀌면 사라진다 — 실제로 사라져서 s9g가 칸을 조용히 비운 채 돌았다.
 #   (tools/restore_detail_inputs.py가 09-11판 화면에서 원래 모양으로 되살린 사본이 여기 있다)
 INPUTS = '/home/claude/detail_inputs'
-LIGHT_VAL_JSON = next((p for p in (f'{INPUTS}/light_valuation.json', f'{OUT}/light_valuation.json')
+# ★ 2026-10-12 — 레포에는 이 두 입력이 ops/ledgers/에 있고(기기 detail_inputs/의 거울, #105),
+#   bootstrap_workspace.py는 ops/ledgers/를 작업 공간 바로 아래(/home/claude/)로 **평평하게 편다.**
+#   detail_inputs/와 pipeline/out/만 보면 레포만으로 세운 작업 공간(CI)에서 둘 다 「없다」가 되어
+#   채점 70종목이 전부 valuation=unavailable로 조용히 비었다(source-path-missed-the-flattening과 같은 모양).
+#   기기 보존 폴더가 먼저 이기고, 그다음 레포 거울, 마지막이 산출물 폴더다.
+_FLAT = '/home/claude'
+LIGHT_VAL_JSON = next((p for p in (f'{INPUTS}/light_valuation.json', f'{_FLAT}/light_valuation.json',
+                                   f'{OUT}/light_valuation.json')
                        if os.path.exists(p)), f'{OUT}/light_valuation.json')
 MANUAL_DCF_CSV = f'{INPUTS}/manual_dcf.csv'
 
@@ -221,7 +228,9 @@ if os.path.exists(WATCH_CSV):
 # ── 2b) 관심종목 중 개별 심층분석이 끝난 종목 덮어쓰기 (2026-09-03 추가) ──
 #   SEC 비대상이라 구조적으로 None이던 health_grade/score를, 실제로 DART/언론/증권사
 #   자료를 교차확인해 산출한 종목만 골라 실제 값으로 바꾼다. 나머지는 그대로 None(SEC 비대상)이다.
-MANIFEST_PATH = next((p for p in (f'{INPUTS}/watchlist_researched_manifest.json', f'{OUT}/watchlist_researched_manifest.json')
+MANIFEST_PATH = next((p for p in (f'{INPUTS}/watchlist_researched_manifest.json',
+                                  f'{_FLAT}/watchlist_researched_manifest.json',   # 레포 거울(위 LIGHT_VAL_JSON 주석)
+                                  f'{OUT}/watchlist_researched_manifest.json')
                       if os.path.exists(p)), f'{OUT}/watchlist_researched_manifest.json')
 n_researched = 0
 if os.path.exists(MANIFEST_PATH):
@@ -328,13 +337,15 @@ chk('valuation 방법이 manual_dcf + graham_formula로 채점 종목 전체를 
     f'실제 manual={_n_manual} formula={_n_formula} unavailable={_n_unavail}')
 chk('valuation이 unavailable인 종목은 정확히 채점 보류 종목이다 (사유 없이 새지 않는다)',
     _unavail_set == sorted(_HOLD2), f'실제 {_unavail_set} vs 보류 {sorted(_HOLD2)}')
+# ★ 2026-10-12 — 이 검사는 늘 통과하고 있었다. chk(name, cond, detail)인데 (실제, 기대) 두 튜플을 넘겨
+#   cond 자리에 비어 있지 않은 튜플이 들어갔다 — 참이다. 실제로 OII·CRCL이 unavailable이던 회차도 OK였다.
+_oii_crcl = (tickers.get('OII', {}).get('valuation', {}).get('method'),
+             tickers.get('OII', {}).get('valuation', {}).get('fair_value'),
+             tickers.get('CRCL', {}).get('valuation', {}).get('method'),
+             tickers.get('CRCL', {}).get('valuation', {}).get('fair_value'))
 chk('OII·CRCL은 valuation.method가 graham_formula이되 fair_value는 None이다 (대상군엔 속하지만 '
     'Alpha Vantage 쿼터 소진으로 이번 세션엔 입력값이 없어 정직하게 산출불가)',
-    (tickers.get('OII', {}).get('valuation', {}).get('method'),
-     tickers.get('OII', {}).get('valuation', {}).get('fair_value'),
-     tickers.get('CRCL', {}).get('valuation', {}).get('method'),
-     tickers.get('CRCL', {}).get('valuation', {}).get('fair_value')),
-    ('graham_formula', None, 'graham_formula', None))
+    _oii_crcl == ('graham_formula', None, 'graham_formula', None), f'실제 {_oii_crcl}')
 chk('manual_dcf와 graham_formula가 서로 겹치지 않는다(한 종목에 한 방법)',
     all(v['valuation']['method'] in ('manual_dcf', 'graham_formula', 'unavailable') for v in _scored_v.values()))
 
