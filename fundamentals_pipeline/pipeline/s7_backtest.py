@@ -479,6 +479,8 @@ elif NG == 0:
             sharpe_per_period=TR.period_sharpe([r['net'] for r in _ew_rows]),
             n_obs=len(_ew_rows), periods_per_year=round(252 / H, 1),
             note=f'연환산 안 함(이 층 원칙) — 누적 비용후 {EW["cum_net"]:+.2f}%',
+            # 시도는 전략 하나씩이다 — 정답(oracle)·밴드 0 대조 실행은 후보가 아니라 검사라 넣지 않는다
+            variant_sharpes={k: TR.period_sharpe([r['net'] for r in ROWS[k]]) for k in RES},
         ))
         print(f"\n⑥ 시도 기록 — backtest_trials.csv에 한 줄 (params {_trow['params_hash']})")
 else:

@@ -8450,7 +8450,7 @@
  {
   "파일": "backtest_trials.csv",
   "경로": "ops/quant/backtest_trials.csv",
-  "의미": "백테스트 시도 원장(append-only) — 실행 한 번에 한 줄: run_at(UTC) · script · params_hash/params_json · 표본 기간 · 종목 수 · 비용 가정 · variants(같이 평가한 설정 수) · summary_basis · ann_return_pct · max_drawdown_pct · sharpe_per_period(연환산 안 함) · n_obs · periods_per_year · kind=hypothetical · note. Deflated Sharpe의 입력(시도 수 · 샤프 분산)",
+  "의미": "백테스트 시도 원장(append-only) — 실행 한 번에 한 줄: run_at(UTC) · script · params_hash/params_json · 표본 기간 · 종목 수 · 비용 가정 · variants(같이 평가한 설정 수) · variant_sharpes_json(설정별 기간당 샤프 — 시도를 세는 단위) · summary_basis · ann_return_pct · max_drawdown_pct · sharpe_per_period(연환산 안 함) · n_obs · periods_per_year · kind=hypothetical · note. Deflated Sharpe의 입력(시도 수 · 샤프 분산 — 시도는 줄이 아니라 설정 하나)",
   "아닌것": "실적·성과 기록이 아니다(가정 수익). 변이 실행(mutation_test)과 NG가 있는 s7 실행은 적지 않는다. 고치거나 지우지 않는다 — 병합은 union(.gitattributes)",
   "근거": "src/multica_quant_ops/backtest/trials.py FIELDS · 머리행 실물 · docs/운영_마스터플랜_20261008.md P-3",
   "블록": "H",
@@ -8461,7 +8461,7 @@
  {
   "파일": "trials.py",
   "경로": "src/multica_quant_ops/backtest/trials.py",
-  "의미": "시도 원장 쓰기·읽기(append_trial · read_trials · trial_stats)와 「백테스트 ≠ 실적」 고정 문구 DISCLAIMER, Deflated Sharpe 계산 자리(expected_max_sharpe · deflated_sharpe — 입력 시도 수 · 샤프 분산 · 관측 수)",
+  "의미": "시도 원장 쓰기·읽기(append_trial · read_trials · trial_stats — 줄이 아니라 variant_sharpes_json의 설정 하나를 시도로 센다)와 「백테스트 ≠ 실적」 고정 문구 DISCLAIMER, Deflated Sharpe 계산 자리(expected_max_sharpe · deflated_sharpe — 입력 시도 수 · 샤프 분산 · 관측 수)",
   "아닌것": "판정하지 않는다 — deflated_sharpe는 0~1 확률만 돌려주고 문턱이 없다. 원장의 기존 줄을 고치지 않는다",
   "근거": "src/multica_quant_ops/backtest/trials.py docstring",
   "블록": "H",

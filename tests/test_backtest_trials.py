@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import json
 import statistics
 from datetime import UTC, datetime
 from pathlib import Path
@@ -77,6 +78,18 @@ def test_시도_통계는_샤프_있는_줄만_센다(tmp_path: Path) -> None:
     assert T.trial_stats(T.read_trials(p)).n_trials == 3
 
 
+def test_여러_설정을_평가한_줄은_설정마다_시도로_센다(tmp_path: Path) -> None:
+    p = tmp_path / "t.csv"
+    T.append_trial(p, _trial(variants=3, variant_sharpes={"50:50": 0.1, "60:40": 0.2, "70:30": 0.4}))
+    T.append_trial(p, _trial(sharpe_per_period=0.3))                 # 설정별 값이 없으면 요약 하나
+    T.append_trial(p, _trial(variant_sharpes={"a": 0.5, "b": None}))  # 샤프 없는 설정은 안 센다
+    rows = T.read_trials(p)
+    assert rows[0]["variant_sharpes_json"] == '{"50:50":0.1,"60:40":0.2,"70:30":0.4}'
+    s = T.trial_stats(rows)
+    assert s.n_trials == 3 + 1 + 1
+    assert s.sharpe_variance == pytest.approx(statistics.variance([0.1, 0.2, 0.4, 0.3, 0.5]))
+
+
 def test_시도가_많을수록_운으로_기대되는_최대샤프가_커진다() -> None:
     sr10, sr100 = T.expected_max_sharpe(10, 0.04), T.expected_max_sharpe(100, 0.04)
     assert 0 < sr10 < sr100
@@ -121,3 +134,5 @@ def test_섀넌_실행마다_한_줄_쓰고_표기를_찍는다(tmp_path: Path, 
     assert len(rows) == 2 and rows[0]["params_hash"] != rows[1]["params_hash"]
     assert rows[0]["n_tickers"] == "1" and rows[0]["n_obs"] == "29" and rows[0]["variants"] == "3"
     assert rows[0]["sample_start"] == "2023-01-28" and rows[0]["sharpe_per_period"]
+    assert list(json.loads(rows[0]["variant_sharpes_json"])) == ["50:50", "60:40", "70:30"]
+    assert T.trial_stats(rows).n_trials == 6                         # 2회 실행 × 비율 3개

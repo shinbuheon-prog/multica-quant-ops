@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> None:
     print("| 종목 | 시작 | 개월 | 그냥 보유 연%/최대낙폭 | 50:50 | 60:40 | 70:30 | 도깨비 효과(50) |")
     print("|---|---|---|---|---|---|---|---|")
     done: list[tuple[str, str, float, float, float | None, int]] = []   # 종목 · 시작 · 끝 · 50:50 연%·낙폭%·월샤프 · 개월
+    ratio_srs: dict[float, list[float]] = {0.5: [], 0.6: [], 0.7: []}    # 비율별 종목 월샤프 — 시도는 비율 하나씩
     for t in core:
         me = month_ends(px.get(t, []))
         if len(me) < 24:
@@ -104,9 +105,11 @@ def main(argv: list[str] | None = None) -> None:
         v50 = None
         for r in (0.5, 0.6, 0.7):
             v, mdd, tr = rebalance(s, r, band, cy, fee)
+            sr = T.period_sharpe(monthly_returns(simulate(s, r, band, cy, fee)[0]))
+            if sr is not None:
+                ratio_srs[r].append(sr)
             if r == 0.5:
                 v50 = v
-                sr = T.period_sharpe(monthly_returns(simulate(s, r, band, cy, fee)[0]))
                 done.append((me[0][0], me[-1][0], (v ** (1 / yrs) - 1) * 100, mdd * 100, sr, n))
             cells.append(f"{(v ** (1 / yrs) - 1) * 100:.1f}%/{mdd * 100:.0f}% ({tr}회)")
         mix = 0.5 * bh + 0.5 * (1 + cy / 12) ** n
@@ -129,6 +132,8 @@ def main(argv: list[str] | None = None) -> None:
         sharpe_per_period=statistics.median(srs) if srs else None,
         n_obs=int(statistics.median(d[5] for d in done)), periods_per_year=12,
         note="종목마다 시작월이 다르다 — 표본 기간은 가장 이른 시작~가장 늦은 끝",
+        variant_sharpes={f"{round(r * 100)}:{round((1 - r) * 100)}": (statistics.median(v) if v else None)
+                         for r, v in ratio_srs.items()},
     ))
     print(f"시도 기록: {a.trials.name}에 한 줄 (params {row['params_hash']} · 이 스크립트 누적 "
           f"{T.trial_stats(T.read_trials(a.trials), 'tools/shannon_backtest.py').n_trials}회)")

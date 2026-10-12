@@ -103,6 +103,9 @@ def test_통과한_실행은_한_줄_변이_실행은_안_적는다(sandbox: tup
     assert "NG 0" in r.stdout
     rows = _ledger(repo)
     assert len(rows) == 1 and rows[0]["kind"] == "hypothetical" and rows[0]["sharpe_per_period"]
+    v = json.loads(rows[0]["variant_sharpes_json"])                  # 전략마다 하나 — EW · IV · 랭크EW 2개
+    assert sorted(v) == ["동일가중(EW)", "랭크EW mom_63d", "랭크EW pb", "역변동성(IV)"]
+    assert rows[0]["variants"] == "4"
 
     r = _run(script, MQO_REPO=str(repo), MQO_TRIALS="off")
     assert r.returncode == 0 and "MQO_TRIALS=off" in r.stdout

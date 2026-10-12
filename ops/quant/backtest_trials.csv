@@ -1,1 +1,1 @@
-run_at,script,params_hash,params_json,sample_start,sample_end,n_tickers,cost_assumption,variants,summary_basis,ann_return_pct,max_drawdown_pct,sharpe_per_period,n_obs,periods_per_year,kind,note
+run_at,script,params_hash,params_json,sample_start,sample_end,n_tickers,cost_assumption,variants,variant_sharpes_json,summary_basis,ann_return_pct,max_drawdown_pct,sharpe_per_period,n_obs,periods_per_year,kind,note

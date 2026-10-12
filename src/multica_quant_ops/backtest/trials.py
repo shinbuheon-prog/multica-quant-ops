@@ -10,6 +10,9 @@ Deflated Sharpe(Bailey & López de Prado, JPM 2014)는 그 운을 걷어 내는�
 - kind는 항상 `hypothetical`이다. 백테스트는 실적이 아니라 가정 수익이다(`DISCLAIMER`).
 - `sharpe_per_period`는 **연환산하지 않은 기간당 샤프**(평균/표준편차)다. DSR 식은 이 값과 관측 수 `n_obs`를 쓴다.
   연환산이 필요하면 `periods_per_year`로 사람이 곱한다 — 원장은 원값만 둔다.
+- 한 실행이 여러 설정(비율 3개 · 전략 n개)을 같이 평가하면 `variant_sharpes_json`에 **설정마다** 기간당 샤프를 남긴다.
+  `trial_stats`는 줄이 아니라 이 설정 하나하나를 시도로 센다 — 한 줄 = 시도 1이면 10개를 비교한 실행이
+  시도 1로 들어가 DSR이 바로 그 선택편향을 덜 깎는다(PR #155 리뷰).
 - `deflated_sharpe`는 계산 자리만 있다. 문턱·통과 판정은 하지 않는다(판정은 사람의 일).
 """
 from __future__ import annotations
@@ -40,6 +43,7 @@ FIELDS = [
     "n_tickers",         # 종목 수
     "cost_assumption",   # 비용 가정 (사람이 읽는 한 줄)
     "variants",          # 이 실행에서 같이 평가한 설정 수 (비율 3개 · 전략 n개 …)
+    "variant_sharpes_json",  # 설정별 기간당 샤프 {설정: 값} — trial_stats가 시도로 세는 단위
     "summary_basis",     # 아래 결과 요약이 어느 설정·어떤 집계인지
     "ann_return_pct",    # 연수익 % (연환산하지 않는 스크립트는 빈칸 — note에 이유)
     "max_drawdown_pct",  # 최대낙폭 % (음수)
@@ -67,6 +71,7 @@ class Trial:
     n_obs: int
     periods_per_year: float
     note: str = ""
+    variant_sharpes: Mapping[str, float | None] | None = None
 
 
 def params_json(params: Mapping[str, Any]) -> str:
@@ -101,6 +106,9 @@ def to_row(trial: Trial, run_at: datetime | None = None) -> dict[str, str]:
         "n_tickers": str(trial.n_tickers),
         "cost_assumption": trial.cost_assumption,
         "variants": str(trial.variants),
+        "variant_sharpes_json": "" if trial.variant_sharpes is None else json.dumps(
+            {k: (None if v is None else round(v, 6)) for k, v in sorted(trial.variant_sharpes.items())},
+            ensure_ascii=False, separators=(",", ":")),
         "summary_basis": trial.summary_basis,
         "ann_return_pct": _num(trial.ann_return_pct, 3),
         "max_drawdown_pct": _num(trial.max_drawdown_pct, 3),
@@ -142,14 +150,23 @@ def read_trials(path: Path) -> list[dict[str, str]]:
 
 @dataclass(frozen=True)
 class TrialStats:
-    n_trials: int              # 샤프가 있는 시도 수
+    n_trials: int              # 샤프가 있는 시도(설정) 수
     sharpe_variance: float | None
 
 
+def _row_sharpes(r: dict[str, str]) -> list[float]:
+    """한 줄 → 그 실행이 평가한 설정들의 샤프. 설정별 값이 없으면 요약 샤프 하나."""
+    raw = r.get("variant_sharpes_json") or ""
+    if raw:
+        return [float(v) for v in json.loads(raw).values() if v is not None]
+    return [float(r["sharpe_per_period"])] if r.get("sharpe_per_period") else []
+
+
 def trial_stats(rows: list[dict[str, str]], script: str | None = None) -> TrialStats:
-    """원장 → (시도 수, 시도들 샤프의 표본분산). script를 주면 그 스크립트만 센다."""
-    srs = [float(r["sharpe_per_period"]) for r in rows
-           if r.get("sharpe_per_period") and (script is None or r.get("script") == script)]
+    """원장 → (시도 수, 시도들 샤프의 표본분산). 시도는 줄이 아니라 **평가한 설정 하나**다.
+
+    script를 주면 그 스크립트만 센다."""
+    srs = [x for r in rows if script is None or r.get("script") == script for x in _row_sharpes(r)]
     return TrialStats(len(srs), statistics.variance(srs) if len(srs) > 1 else None)
 
 
