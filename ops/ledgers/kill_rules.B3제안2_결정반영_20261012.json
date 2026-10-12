@@ -1,0 +1,107 @@
+{
+ "_설명": "마스터플랜 B-3 2차 — 대표 결정(2026-10-12)을 반영한 판. 2차 제안(kill_rules.B3제안2_20261012.json)의 5건 중 옮길 3건(GOOGL K1 · BWXT K3 · SPCX K5)을 rules에, 보류 2건(ALAB K3 · RMBS K1)을 보류에 둔다. rules는 kill_check.py --rules로 바로 돌릴 수 있는 규격이다(새 선택 필드 confirm_by · direction — 뜻은 tools/kill_check.py 머리 주석 「규칙 규격」). 원본 kill_rules.json(기기 원본 사본 — MANIFEST 46행)은 고치지 않는다 — 대표가 이 판의 rules를 기기 06_데이터·대장/kill_rules.json 해당 행(지금 unstructured)에 옮긴다.",
+ "적은날": "2026-10-12",
+ "적은이": "세션",
+ "결정한이": "대표(2026-10-12 B-3 2차 결정 — 세션이 받아 적음)",
+ "2차_제안": "ops/ledgers/kill_rules.B3제안2_20261012.json",
+ "1차_제안": "ops/ledgers/kill_rules.B3제안_20261009.json",
+ "제외": "1차 quant 3건(ON K1 · ON K3 · RMBS K3)은 Cowork에서 기기에 반영 중이라 이 판에 다시 넣지 않는다",
+ "옮기는_법": "rules의 각 행에서 metric · op · threshold · consecutive · near · note · confirm_by · confirm_basis_quarter · direction을 정본 해당 행에 옮기고 kind를 quant로 바꾼다. 결정 · 지금_판정 · 확인_예정 · 확인_예정_근거는 메모 열이라 kill_check가 읽지 않는다(옮기지 않아도 된다). 정본에 옮기기 전에 kill_check.py가 confirm_by · direction을 아는 판(이 커밋 이후)이 Actions에서 돌아야 한다 — 모르는 판은 두 필드를 무시하고 GOOGL K1을 「발동」으로 낸다.",
+ "판정_기준": "tools/kill_check.py evaluate() · 팩트 ops/facts/facts.csv · 판정일 2026-10-12(KST). 상태 말: 발동 · 확인 대기 · 근접 · 정상(=미발동) · 데이터 없음(=판정불가) · 데이터 부족(방향을 볼 직전 분기 없음)",
+ "집계": {
+  "rules": 3,
+  "보류": 2,
+  "지금_판정": {
+   "확인 대기": 1,
+   "근접": 1,
+   "데이터 없음": 1
+  }
+ },
+ "rules": [
+  {
+   "ticker": "GOOGL",
+   "id": "K1",
+   "source_text": "K1 FCF가 추가로 2개 분기 연속 전년 대비 −20% 이상 감소 → CAPEX 부담이 구조적으로 고착된 것으로 판단, FCF_BASE 하향",
+   "metric": "fcf_yoy_q",
+   "op": "<=",
+   "threshold": -0.2,
+   "consecutive": 2,
+   "near": 0.05,
+   "note": "「추가로 2개 분기 연속 −20% 이상 감소」",
+   "확인_예정": "2026-10-23",
+   "확인_예정_근거": "ops/filings/filings.txt 직전 10-Q 기간말+1분기+직전 제출 지연일(추정) — 1차 제안 그대로",
+   "kind": "quant",
+   "confirm_by": "2026-10-23",
+   "confirm_basis_quarter": "2026-06",
+   "결정": "confirm_by 2026-10-23 — 그날(KST) 전까지는 문턱을 넘어도 「확인 대기」. 2026-06 분기가 누계 차감 파생값이고 원문 「추가로」의 시작 분기가 정해지지 않아, 2026-09 분기 실적(확인 예정 10-23)을 보고 판정한다. confirm_basis_quarter 2026-06 — 날짜가 지나도 판정의 최신 분기가 2026-06보다 새롭지 않으면 「확인 대기(새 분기 없음)」를 유지하고, 새 분기가 들어온 뒤에야 평소 판정(2026-10-12 추가 결정)",
+   "지금_판정": {
+    "상태": "확인 대기",
+    "kill_check_상태": "확인 대기",
+    "detail": "2026-06 -210.5%* · 2026-03 -46.6% <= -20.0% 문턱 충족 · confirm_by 2026-10-23(KST) 전까지 확인 대기 · 그 뒤에도 2026-06보다 새 분기가 들어와야 평소 판정",
+    "판정일_KST": "2026-10-12"
+   }
+  },
+  {
+   "ticker": "BWXT",
+   "id": "K3",
+   "source_text": "K3 순차입금/조정EBITDA 배수가 2.11배에서 2.5배 이상으로 확대(CAPEX 가이드 상향 6~7%가 예상보다 부담) → 재무 여력 재평가 필요",
+   "metric": "net_debt_to_ebitda",
+   "op": ">=",
+   "threshold": 2.5,
+   "consecutive": 1,
+   "near": 0.2,
+   "note": "원문 「순차입금/조정EBITDA 2.11배 → 2.5배 이상」. 조정EBITDA가 아니라 GAAP EBITDA로 근사 · 「확대」= 전분기 대비 증가(direction=rising)",
+   "확인_예정": "2026-11-03",
+   "확인_예정_근거": "ops/filings/filings.txt 직전 10-Q 기간말+1분기+직전 제출 지연일(추정) — 1차 제안 그대로",
+   "kind": "quant",
+   "direction": "rising",
+   "결정": "≥ 2.5 그대로 + direction=rising — 원문 「2.5배 이상으로 확대」의 「확대」를 전분기 대비 증가로 읽는다. 문턱만 넘고 내려오는 중이면 「근접」",
+   "지금_판정": {
+    "상태": "근접",
+    "kill_check_상태": "근접",
+    "detail": "2026-06 2.59배 >= 2.50배 문턱 충족 · 방향 미충족(전분기 대비 증가 아님: 2.85배 → 2.59배)",
+    "판정일_KST": "2026-10-12"
+   }
+  },
+  {
+   "ticker": "SPCX",
+   "id": "K5",
+   "source_text": "K5 분기 FCF 소진이 잔여 현금 대비 가속(런웨이 1년 미만) → 희석성 조달 불가피",
+   "metric": "cash_runway_q",
+   "op": "<",
+   "threshold": 12,
+   "consecutive": 1,
+   "near": 3,
+   "note": "원문 「런웨이 1년 미만」 — 단위 개월",
+   "확인_예정": "2026-11-04",
+   "확인_예정_근거": "ops/filings/filings.txt 직전 10-Q 기간말+1분기+직전 제출 지연일(추정) — 1차 제안 그대로",
+   "kind": "quant",
+   "결정": "2차 제안 그대로",
+   "지금_판정": {
+    "상태": "데이터 없음",
+    "kill_check_상태": "판정불가",
+    "detail": "재료 없음 (현금 런웨이(개월) CASH÷(−분기 FCF)×3 (FCF≥0이면 빈칸 = 해당 없음) · 분기 0개 < 1)",
+    "판정일_KST": "2026-10-12"
+   }
+  }
+ ],
+ "보류": [
+  {
+   "ticker": "ALAB",
+   "id": "K3",
+   "source_text": "K3 GAAP 영업이익률이 SBC 확대로 2개 분기 연속 악화 → 비용 구조 우려 현실화, PER법 목표주가 하향",
+   "metric": "op_margin_q_chg",
+   "상태": "보류",
+   "이유": "원문에 문턱 숫자가 없다(「2개 분기 연속 악화」) — 대표가 숫자를 정할 때까지 보류. 옮기지 않는다"
+  },
+  {
+   "ticker": "RMBS",
+   "id": "K1",
+   "source_text": "K1 재고(DIO 185일)가 3분기에도 하락 전환하지 못하고 추가 상승 → 재고평가손 리스크 현실화(매출의 45%가 한국 메모리 대형사 고객 집중), Bear 경로로 이동",
+   "metric": "dio_q",
+   "상태": "보류",
+   "이유": "원문은 수준(> 185일)과 방향(추가 상승) 두 조건 · 우리 DIO 정의로는 최근 8분기 최대 178일이라 185일과 기준이 다를 수 있다 — 보류. 옮기지 않는다",
+   "참고": "direction=rising이 생겼으므로 RMBS K1은 문턱 기준이 정해지면 dio_q > 문턱 + direction=rising 한 행으로 담을 수 있다"
+  }
+ ]
+}

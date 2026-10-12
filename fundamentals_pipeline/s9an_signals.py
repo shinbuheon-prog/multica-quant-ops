@@ -38,14 +38,17 @@ def kill_lines(rows):
     for r in rows:
         by.setdefault(r['ticker'], []).append(r)
     out = {}
-    order = ['발동', '근접', '미발동', '판정불가', '정성', '미구조화']
+    # 2026-10-12: kill_check의 「확인 대기」(confirm_by 전 · 새 분기 없음)와 「데이터 부족」(방향 조건)은 판정이 끝나지 않은 것 —
+    #   pending에 모아 「킬」 신호(kill_clear)를 켜지 않는다(Codex 리뷰 #156 P2). 순서는 kill_check.summarize와 같다
+    order = ['발동', '확인 대기', '근접', '미발동', '판정불가', '데이터 부족', '정성', '미구조화']
     for t, rs in by.items():
         sts = [r['status'] for r in rs]
         head = next((s for s in order if s in sts), '미구조화')
         out[t] = {'head': head, 'line': ' · '.join(f"{r['id']} {r['status']}" for r in rs),
                   'fired': [r['id'] for r in rs if r['status'] == '발동'],
                   'near': [r['id'] for r in rs if r['status'] == '근접'],
-                  'n_quant': sum(1 for s in sts if s in ('발동', '근접', '미발동'))}
+                  'pending': [r['id'] for r in rs if r['status'] in ('확인 대기', '데이터 부족')],
+                  'n_quant': sum(1 for s in sts if s in ('발동', '확인 대기', '근접', '미발동'))}
     return out
 
 
@@ -71,7 +74,7 @@ def flag_on(flag, row, kill):
         return not v
     if t == 'kill_clear':
         k = kill or {}
-        return k.get('n_quant', 0) > 0 and not k.get('fired') and not k.get('near')
+        return k.get('n_quant', 0) > 0 and not k.get('fired') and not k.get('near') and not k.get('pending')
     raise SystemExit(f'모르는 test {t}')
 
 
@@ -98,7 +101,8 @@ def apply(rows, cols, flags, kills):
         r[COL_KILL] = kill_cell(k)
         n, on = signal(r, flags, k)
         r[COL_SIG] = f"{n}/{len(flags)}" + (' · ' + '·'.join(on) if on else '')
-        detail[t] = {'n': n, 'on': on, 'kill': (k or {}).get('head', ''), 'kill_fired': (k or {}).get('fired', []), 'kill_near': (k or {}).get('near', [])}
+        detail[t] = {'n': n, 'on': on, 'kill': (k or {}).get('head', ''), 'kill_fired': (k or {}).get('fired', []), 'kill_near': (k or {}).get('near', []),
+                     'kill_pending': (k or {}).get('pending', [])}
     return out_cols, detail
 
 
@@ -124,6 +128,14 @@ def self_test():
     chk('D: 킬 규칙이 없으면 킬 신호는 켜지지 않는다 (모르는 것은 켜지 않음)', '킬' in det['D']['on'], False)
     chk('킬상태 칸 모양', rows[0][COL_KILL], '미발동 — K1 미발동 · K2 정성')
     chk('관심신호 칸 모양', rows[0][COL_SIG], '4/8 · 여력·킬·돌파·논지' if len(flags) == 8 else rows[0][COL_SIG])
+    kp = kill_lines([{'ticker': 'P', 'id': 'K1', 'status': '확인 대기'}, {'ticker': 'P', 'id': 'K2', 'status': '미발동'},
+                     {'ticker': 'Q', 'id': 'K1', 'status': '데이터 부족'}, {'ticker': 'Q', 'id': 'K2', 'status': '미발동'},
+                     {'ticker': 'R', 'id': 'K1', 'status': '확인 대기'}])
+    chk('확인 대기 · 데이터 부족이 섞이면 종목 판정이 미발동으로 보이지 않는다',
+        (kp['P']['head'], kp['Q']['head'], kp['R']['head']), ('확인 대기', '미발동', '확인 대기'))
+    kc = next((f for f in flags if f['test'] == 'kill_clear'), None)
+    chk('확인 대기 · 데이터 부족이 있으면 킬 신호(kill_clear)는 꺼진다',
+        [flag_on(kc, {}, kp[t]) for t in 'PQR'] if kc else [False] * 3, [False, False, False])
     cols2, _ = apply(rows, cols, flags, ks)
     chk('두 번 돌려도 열이 두 번 생기지 않는다(멱등)', cols2.count(COL_SIG), 1)
     print(f'  OK {OK} · NG {NG}')

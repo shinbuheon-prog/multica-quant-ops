@@ -12,6 +12,31 @@
     판정한 척하지 않는다.
   · 팩트에 없는 재료(예: CAPEX 미수집)면 「판정불가 — 재료 없음」. 0으로 채우지 않는다.
   · 상태는 넷: 발동(조건이 창 길이만큼 연속 충족) · 근접(최근 분기가 임계의 근접대 안) · 미발동 · 판정불가.
+    규칙이 아래 선택 필드를 가지면 둘이 더 생긴다 — 확인 대기 · 데이터 부족.
+
+★ 규칙 규격 (kind=quant 한 행) — kill_rules.json `_kind`의 짧은 설명을 여기서 풀어 쓴다
+  · metric        METRICS의 이름
+  · op            < · <= · > · >=
+  · threshold     문턱(숫자). 비어 있으면 옮기지 않는다 — float(None)에서 멈춘다
+  · consecutive   최근 몇 분기 연속 충족이어야 발동인가(기본 1). 분기는 이웃(80~100일 간격)해야 한다
+  · near          근접대 폭(기본 |문턱|×10%, 문턱 0이면 0.02)
+  · direction     (선택 · 2026-10-12 B-3 2차 대표 결정) 「rising」 = 전분기보다 증가. 최근 consecutive개 분기 각각이
+                  문턱을 넘고 **또** 바로 앞(이웃) 분기보다 커야 발동이다. 문턱만 넘고 방향이 아니면 「근접」.
+                  이웃한 분기가 consecutive+1개가 안 되면(예: 한 분기뿐) 「데이터 부족」 — 방향을 지어내지 않는다.
+                  rising 말고는 「판정불가 — 모르는 방향」(조용히 무시하지 않는다)
+  · confirm_by    (선택 · 같은 결정) 날짜 YYYY-MM-DD, 한국 시간(KST) 기준. 오늘(KST) < confirm_by 이면 「발동」 대신
+                  「확인 대기」를 낸다 — 근거값과 confirm_by를 detail에 적는다. confirm_by 당일부터는 평소처럼 판정한다.
+                  발동이 아닌 판정(근접 · 미발동 · 판정불가)은 바꾸지 않는다. 날짜 형식이 틀리면 무시하고 발동을 그대로 낸다
+                  (알림을 숨기는 쪽으로 틀리지 않는다) — detail에 「confirm_by 형식 오류」를 적는다.
+  · confirm_basis_quarter  (선택 · confirm_by와 함께 · 2026-10-12 추가 결정) 결정 때 본 최신 분기 YYYY-MM(예 2026-06).
+                  confirm_by가 지나도 판정에 쓰는 최신 분기가 이 분기보다 새롭지 않으면 「확인 대기」를 유지하고
+                  detail에 「새 분기 없음」을 적는다 — 같은 숫자로 날짜만 지나 발동하지 않게. 새 분기가 들어온 뒤에야 평소 판정.
+                  confirm_by 없이 홀로 있으면 쓰지 않는다. 실제 연-월(YYYY-MM 또는 YYYY-MM-DD)이 아니면 confirm_by 전이라도
+                  곧바로 발동을 낸다(숨기지 않는다 · Codex 리뷰 #156 P1) — detail에 형식 오류를 적는다.
+                  「확인 대기」는 발동으로 세지 않는다: kill_status 소비처(notify_signals KILL_NOTIFY ·
+                  condition_cards A5/C1 · 대시보드 kill.fired)는 「발동」 글자 그대로만 센다. detail에도 「발동」 낱말을 쓰지 않는다
+                  — 시트(gas 섀넌 검토)가 /발동/ 정규식으로 킬을 찾는다
+  · 확인_예정 · 지금_판정 같은 한글 열은 제안본 메모라 여기서는 읽지 않는다
 
 ★ 분기열 만들기
   facts.csv의 기간형 값 중 80~100일짜리를 분기로 본다. 10-K에는 4분기 값이 따로 없으므로 연간(350~380일) 값이 있고
@@ -19,6 +44,7 @@
 
 ★ 쓰는 법
   python3 tools/kill_check.py --facts ops/facts/facts.csv --rules ops/ledgers/kill_rules.json --out ops/quant/kill_status.csv
+  python3 tools/kill_check.py ... --today 2026-10-12   # 시험 · 재현용(기본은 오늘 KST)
   python3 tools/kill_check.py --self-test
 """
 import argparse, csv, datetime as dt, json, os, sys
@@ -273,8 +299,17 @@ def fmt(v, metric):
     return f'{v:,.0f}'
 
 
-def evaluate(rule, d):
-    """→ (status, detail)"""
+KST = dt.timezone(dt.timedelta(hours=9))
+DIRECTIONS = {'rising': ('전분기 대비 증가', lambda cur, prev: cur > prev)}
+PENDING, SHORT = '확인 대기', '데이터 부족'
+
+
+def today_kst():
+    return dt.datetime.now(KST).date()
+
+
+def evaluate(rule, d, today=None):
+    """→ (status, detail). today는 confirm_by 비교용(기본 오늘 KST)."""
     if rule.get('kind') != 'quant':
         return ('정성' if rule.get('kind') == 'qual' else '미구조화'), ''
     m = rule['metric']
@@ -285,7 +320,38 @@ def evaluate(rule, d):
     cut = ''.join(f' · 이상값 제외: {c} {en[:7]} {v:,.0f}(이웃 중앙값 {med:,.0f}의 {OUTLIER_RATIO}배 이상)'
                   for c, en, v, med in dict.fromkeys(EXCLUDED))
     st, detail = _judge(rule, s, m)
+    if st == '발동' and rule.get('confirm_by'):
+        st, detail = _confirm_gate(rule['confirm_by'], detail, today or today_kst(),
+                                   rule.get('confirm_basis_quarter'), s[0][0])
     return st, detail + cut
+
+
+def _basis_month(v):
+    """confirm_basis_quarter → 'YYYY-MM'. 실제 달력의 연-월(YYYY-MM · YYYY-MM-DD)이 아니면 None."""
+    v = str(v).strip()
+    try:
+        return dt.date.fromisoformat(v if len(v) == 10 else v + '-01').isoformat()[:7] if len(v) in (7, 10) else None
+    except ValueError:
+        return None
+
+
+def _confirm_gate(confirm_by, detail, today, basis=None, latest_end=''):
+    """발동 → 오늘(KST) < confirm_by 이면 확인 대기. 지나도 최신 분기가 basis(YYYY-MM)보다 새롭지 않으면 확인 대기(새 분기 없음).
+    형식이 틀리면 발동 그대로(숨기지 않는다)."""
+    try:
+        cb = dt.date.fromisoformat(str(confirm_by).strip())
+    except ValueError:
+        return '발동', f'{detail} · confirm_by 형식 오류({confirm_by!r}) — 무시'
+    bq = _basis_month(basis) if basis else ''
+    if bq is None:      # 형식 오류는 confirm_by 전이라도 곧바로 발동 — 숨기지 않는다(Codex 리뷰 #156 P1)
+        return '발동', f'{detail} · confirm_basis_quarter 형식 오류({basis!r}) — 무시'
+    until = f'confirm_by {cb.isoformat()}(KST)'
+    if today < cb:
+        tail = f' · 그 뒤에도 {bq}보다 새 분기가 들어와야 평소 판정' if bq else ' — 당일부터 평소 판정'
+        return PENDING, f'{detail} 문턱 충족 · {until} 전까지 확인 대기{tail}'
+    if bq and latest_end[:7] <= bq:
+        return PENDING, f'{detail} 문턱 충족 · 확인 대기(새 분기 없음 — 최신 {latest_end[:7]} ≤ 결정 기준 {bq}) · {until} 지남'
+    return '발동', detail
 
 
 def _judge(rule, s, m):
@@ -300,6 +366,21 @@ def _judge(rule, s, m):
     hit = all(op(v, thr) for _, v, _ in recent)
     latest_en, latest_v, latest_dv = s[0]
     obs = ' · '.join(f"{en[:7]} {fmt(v, m)}{'*' if dv else ''}" for en, v, dv in recent)
+    if rule.get('direction'):
+        dr = DIRECTIONS.get(rule['direction'])
+        if dr is None:
+            return '판정불가', f"모르는 방향 {rule['direction']!r} (rising만)"
+        # 방향은 최근 n개 분기 각각을 바로 앞 이웃 분기와 비교한다 → 이웃 분기 n+1개가 있어야 한다
+        if len(s) < n + 1 or not Q_MIN <= days(s[n][0], s[n - 1][0]) <= Q_MAX:
+            got = '문턱 충족' if hit else '문턱 미충족'
+            return SHORT, f"{obs} {rule['op']} {fmt(thr, m)} {got} · 방향({dr[0]})을 볼 직전 분기 없음"
+        pairs = [(s[i][1], s[i + 1][1]) for i in range(n)]
+        moved = all(dr[1](cur, prev) for cur, prev in pairs)
+        trend = ' → '.join(fmt(v, m) for _, v, _ in reversed(s[:n + 1]))     # 옛 분기 → 최신
+        if hit and not moved:
+            return '근접', f"{obs} {rule['op']} {fmt(thr, m)} 문턱 충족 · 방향 미충족({dr[0]} 아님: {trend})"
+        if hit:
+            return '발동', f"{obs} {rule['op']} {fmt(thr, m)} · {dr[0]}({trend})"
     if hit:
         return '발동', f"{obs} {rule['op']} {fmt(thr, m)}"
     near = rule.get('near')
@@ -310,11 +391,11 @@ def _judge(rule, s, m):
     return '미발동', f"{obs} vs {rule['op']} {fmt(thr, m)}"
 
 
-def run(rules, D):
+def run(rules, D, today=None):
     out = []
     for r in rules:
         d = D.get(r['ticker'], {'inst': {}, 'dur': {}})
-        st, detail = evaluate(r, d)
+        st, detail = evaluate(r, d, today)
         out.append({'ticker': r['ticker'], 'id': r['id'], 'kind': r.get('kind', 'unstructured'),
                     'status': st, 'metric': r.get('metric', ''), 'detail': detail,
                     'source_text': (r.get('source_text') or '')[:120]})
@@ -330,10 +411,8 @@ def summarize(rows):
     for t, rs in by.items():
         parts = [f"{r['id']} {r['status']}" for r in rs]
         sts = [r['status'] for r in rs]
-        head = ('발동' if '발동' in sts else '근접' if '근접' in sts else
-                '미발동' if '미발동' in sts else '판정불가' if '판정불가' in sts else
-                '정성' if '정성' in sts else '미구조화')
-        out[t] = {'head': head, 'line': ' · '.join(parts), 'n_quant': sum(1 for s in sts if s in ('발동', '근접', '미발동')),
+        head = next((h for h in ('발동', PENDING, '근접', '미발동', '판정불가', SHORT, '정성') if h in sts), '미구조화')
+        out[t] = {'head': head, 'line': ' · '.join(parts), 'n_quant': sum(1 for s in sts if s in ('발동', PENDING, '근접', '미발동')),
                   'n_total': len(rs), 'fired': [r['id'] for r in rs if r['status'] == '발동']}
     return out
 
@@ -385,6 +464,46 @@ def self_test():
     S = summarize(run([r1, r5, {'ticker': 'A', 'id': 'K3', 'kind': 'qual'}], D))
     chk('종목 요약은 발동이 하나라도 있으면 발동', (S['A']['head'], S['A']['fired']), ('발동', ['K1']))
     chk('종목 요약 한 줄', S['A']['line'], 'K1 발동 · K2 판정불가 · K3 정성')
+    # ── confirm_by(확인 대기) — 2026-10-12 B-3 2차 대표 결정. 날짜는 시험 입력이다
+    cb = dict(r1, confirm_by='2026-10-23')
+    before, on_day = dt.date(2026, 10, 12), dt.date(2026, 10, 23)
+    st, de = evaluate(cb, D['A'], before)
+    chk('confirm_by 전이면 문턱을 넘어도 확인 대기', st, '확인 대기')
+    chk('확인 대기 detail에 근거값 · confirm_by가 있고 「발동」 낱말은 없다',
+        ('44.0%' in de, 'confirm_by 2026-10-23' in de, '발동' in de), (True, True, False))
+    chk('confirm_by 당일부터는 평소처럼 발동', evaluate(cb, D['A'], on_day)[0], '발동')
+    chk('confirm_by 형식이 틀리면 숨기지 않고 발동', evaluate(dict(cb, confirm_by='10/23'), D['A'], before)[0], '발동')
+    chk('발동이 아닌 판정은 confirm_by가 바꾸지 않는다', evaluate(dict(r3, confirm_by='2026-10-23'), D['A'], before)[0], '근접')
+    Sc = summarize(run([cb], D, before))
+    chk('확인 대기는 종목 요약에서도 발동으로 세지 않는다', (Sc['A']['head'], Sc['A']['fired']), ('확인 대기', []))
+    # ── direction=rising — A의 이익률은 48 → 47 → 46 → 44로 내려오는 중
+    rd = dict(r1, direction='rising')
+    chk('문턱은 넘었는데 내려오는 중이면 근접', evaluate(rd, D['A'])[0], '근접')
+    F3 = []
+    for (st_, en_), g in zip(qs, (40, 42, 45)):
+        F3 += [row('B', 'REV', st_, en_, 100), row('B', 'GP', st_, en_, g)]
+    D3 = load_facts(F3 + [row('C', 'REV', *qs[0], 100), row('C', 'GP', *qs[0], 50)])
+    ru = {'ticker': 'B', 'id': 'K1', 'kind': 'quant', 'metric': 'gross_margin_q', 'op': '>', 'threshold': 0.44,
+          'consecutive': 1, 'direction': 'rising'}
+    chk('문턱과 방향(42 → 45 증가)을 둘 다 만족하면 발동', evaluate(ru, D3['B'])[0], '발동')
+    chk('2분기 연속 rising은 이웃 분기 3개(40 → 42 → 45)가 각각 증가해야 발동',
+        evaluate(dict(ru, consecutive=2, threshold=0.41), D3['B'])[0], '발동')
+    chk('한 분기뿐이면 데이터 부족', evaluate(dict(ru, ticker='C'), D3['C'])[0], '데이터 부족')
+    chk('모르는 방향은 판정불가', evaluate(dict(ru, direction='up'), D3['B'])[0], '판정불가')
+    chk('방향 발동도 confirm_by 전이면 확인 대기', evaluate(dict(ru, confirm_by='2026-10-23'), D3['B'], before)[0], '확인 대기')
+    # ── confirm_basis_quarter — A의 최신 분기는 2025-12(파생 Q4)
+    after = dt.date(2026, 10, 24)
+    st, de = evaluate(dict(cb, confirm_basis_quarter='2025-12'), D['A'], after)
+    chk('날짜 지남 + 새 분기 없음(최신 2025-12 ≤ 기준 2025-12) → 확인 대기', st, '확인 대기')
+    chk('그 detail은 「새 분기 없음」이고 「발동」 낱말이 없다', ('새 분기 없음' in de, '발동' in de), (True, False))
+    chk('날짜 지남 + 새 분기(2025-12 > 기준 2025-09) → 발동',
+        evaluate(dict(cb, confirm_basis_quarter='2025-09'), D['A'], after)[0], '발동')
+    for bad in ('Q2', '2025-99', '2025-13-01'):
+        for day in (before, after):
+            chk(f'confirm_basis_quarter {bad!r}는 confirm_by 전후 모두 숨기지 않고 발동({day})',
+                evaluate(dict(cb, confirm_basis_quarter=bad), D['A'], day)[0], '발동')
+    chk('confirm_by 없이 confirm_basis_quarter만 있으면 쓰지 않는다',
+        evaluate(dict(r1, confirm_basis_quarter='2025-12'), D['A'], after)[0], '발동')
     print(f'  OK {OK} · NG {NG}')
     return NG == 0
 
@@ -394,13 +513,14 @@ def main():
     ap.add_argument('--facts', default='ops/facts/facts.csv')
     ap.add_argument('--rules', default='ops/ledgers/kill_rules.json')
     ap.add_argument('--out', default='ops/quant/kill_status.csv')
+    ap.add_argument('--today', type=dt.date.fromisoformat, default=None, help='confirm_by 비교일(기본 오늘 KST) — 재현용')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
         sys.exit(0 if self_test() else 1)
     rules = json.load(open(a.rules, encoding='utf-8'))['rules']
     D = load_facts(list(csv.DictReader(open(a.facts, encoding='utf-8-sig'))))
-    rows = run(rules, D)
+    rows = run(rules, D, a.today)
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     with open(a.out, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=COLS, lineterminator='\n'); w.writeheader(); w.writerows(rows)
@@ -408,7 +528,7 @@ def main():
     c = Counter(r['status'] for r in rows)
     print(f"■ 킬기준 판정 — 규칙 {len(rows)}건 / 종목 {len({r['ticker'] for r in rows})} · " + ' · '.join(f'{k} {v}' for k, v in c.most_common()))
     for r in rows:
-        if r['status'] in ('발동', '근접'):
+        if r['status'] in ('발동', PENDING, '근접'):
             print(f"   {r['status']} {r['ticker']} {r['id']} — {r['detail']}")
     print(f"   저장: {a.out}")
 
