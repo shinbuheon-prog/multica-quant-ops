@@ -17,6 +17,7 @@
         v6.7 정합성 ③도 같은 함수를 쓰므로 함께 맞는다.
    ★ 지키는 것 — v6.6b 본문(shannonRefresh)은 다시 정의하지 않는다. 작은 함수 둘만 덮는다:
      shEnsureConfigV66_(v6.6b 그대로 + ①) · shSleeveCash_(v6.5 그대로 + ②). 계산만, 매매는 대표.
+     첫 v6.8(I열 날짜)을 붙였던 시트는 그 날짜를 같은 뜻의 건수(그 날짜 전 그 종목 거래 수)로 바꿔 적는다(#152 리뷰 P1).
      원장은 append-only라 「앞의 I건」이 늘 같다 — 원장 중간에 행을 끼우거나 지우면 I열을 비우고 다시 계산한다.
    ★ 붙이는 자리 — v6.7 아래(파일 맨 끝). 순서: v6.5 → v6.6b → v6.6 → v6.7 → v6.8. 저장 → shannonReview ▶ 한 번.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -38,6 +39,22 @@ function shTickerTxCount_(rows) {
     var k = KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()] || r.kind;
     if (!SH_ROWSTART.KINDS[k]) return;
     var t = String(r.ticker || '').trim().toUpperCase(); if (t) n[t] = (n[t] || 0) + 1;
+  });
+  return n;
+}
+
+/**
+ * 첫 v6.8(I열 = 「거래 집계 시작일」 날짜)에서 올라온 칸 → 반영된 거래 수. 옛 규칙은 「그 날짜부터 센다」였으므로
+ * 「그 날짜 **전** 그 종목 매수 · 매도 · 배당 건수」를 건너뛰면 결과가 같다. 날짜가 아니면 null.
+ * v: 칸 값('YYYY-MM-DD' 문자열 또는 이미 'yyyy-MM-dd'로 바꾼 Date), rows: [{date, kind, ticker}] 원장 순서.
+ */
+function shDateToSkip_(v, rows, ticker) {
+  var d = String(v === null || v === undefined ? '' : v).trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  var t = String(ticker || '').toUpperCase(), n = 0;
+  (rows || []).forEach(function (r) {
+    var k = KIND[String(r.kind || '').trim().toUpperCase()] || KIND[String(r.kind || '').trim()] || r.kind;
+    if (SH_ROWSTART.KINDS[k] && String(r.ticker || '').trim().toUpperCase() === t && String(r.date) < d) n++;
   });
   return n;
 }
@@ -68,6 +85,19 @@ function shSleeveCash_(startCash, txs, ticker, startDate, skip) {
 
 /* ───────── 시트 (Apps Script에서만) ───────── */
 
+/** 원장 → [{date, kind, ticker}] 원장 순서(빈 행 건너뜀). */
+function shReadTxRows_() {
+  var tx = ss_().getSheetByName(CFG.SHEET_TX); if (!tx) return [];
+  return tx.getDataRange().getValues().slice(1).filter(function (r) { return String(r[2] || '').trim(); }).map(function (r) {
+    return { date: r[0] instanceof Date ? ymd_(r[0]) : String(r[0] || '').trim(), kind: r[2], ticker: r[3] };
+  });
+}
+
+/** 칸 값(Date 또는 문자열) → 'yyyy-MM-dd' 문자열(그 밖은 그대로 문자열). */
+function shCellYmd_(v) {
+  return v instanceof Date ? Utilities.formatDate(v, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(v);
+}
+
 /** SH_ROW_START에서 티커의 I열 값(정수, 없으면 null). 처음 부를 때 「섀넌설정」을 한 번 읽는다(시트가 없으면 빈 지도). */
 function shRowStartOf_(ticker) {
   if (SH_ROW_START === null) {
@@ -75,8 +105,13 @@ function shRowStartOf_(ticker) {
     try {
       var s = ss_().getSheetByName(SHANNON.CFG_SHEET);
       if (s && s.getLastRow() >= 4) {
+        var txRows = null;
         s.getRange(4, 1, s.getLastRow() - 3, SH_ROWSTART.COL).getValues().forEach(function (r) {
-          var t = String(r[1] || '').trim().toUpperCase(), v = num_(r[SH_ROWSTART.COL - 1]);
+          var t = String(r[1] || '').trim().toUpperCase(), raw = r[SH_ROWSTART.COL - 1], v = num_(raw);
+          if (t && v === null && raw !== '' && raw !== null) {          // 첫 v6.8의 날짜 — 메모리에서만 건수로
+            if (txRows === null) txRows = shReadTxRows_();
+            v = shDateToSkip_(shCellYmd_(raw), txRows, t);
+          }
           if (t && v !== null && v >= 0) SH_ROW_START[t] = Math.floor(v);
         });
       }
@@ -108,13 +143,16 @@ function shEnsureConfigV66_(s) {
   if (pos) pos.getDataRange().getValues().slice(3).forEach(function (r) {
     var t = String(r[COL['티커']] || '').trim().toUpperCase(); if (t) val[t] = num_(r[COL['평가금액']]) || 0;
   });
-  var tx = ss_().getSheetByName(CFG.SHEET_TX), cnt = {}, wrote = 0;
-  if (tx) cnt = shTickerTxCount_(tx.getDataRange().getValues().slice(1).map(function (r) { return { kind: r[2], ticker: r[3] }; }));
-  s.getRange(4, 1, last - 3, 5).getValues().forEach(function (r, i) {
-    var t = String(r[1] || '').trim().toUpperCase();
-    if (!t || !shStartUnset_(r[4], val[t] || 0)) return;
-    s.getRange(4 + i, SH_ROWSTART.COL).setValue(cnt[t] || 0); wrote++;
+  var txRows = shReadTxRows_(), cnt = shTickerTxCount_(txRows), wrote = 0, moved = 0;
+  s.getRange(4, 1, last - 3, SH_ROWSTART.COL).getValues().forEach(function (r, i) {
+    var t = String(r[1] || '').trim().toUpperCase(); if (!t) return;
+    if (shStartUnset_(r[4], val[t] || 0)) { s.getRange(4 + i, SH_ROWSTART.COL).setValue(cnt[t] || 0); wrote++; return; }
+    var raw = r[SH_ROWSTART.COL - 1];                         // 첫 v6.8이 적은 날짜 → 같은 뜻의 건수로 바꿔 적는다
+    if (raw !== '' && raw !== null && num_(raw) === null) {
+      var k = shDateToSkip_(shCellYmd_(raw), txRows, t);
+      if (k !== null) { s.getRange(4 + i, SH_ROWSTART.COL).setValue(k); moved++; }
+    }
   });
   SH_ROW_START = null;                                        // 방금 쓴 값을 다음 shSleeveCash_가 읽게
-  if (wrote) audit_('shannonRefresh', 'OK', '반영된 거래 수 ' + wrote + '행 기록(v6.8)');
+  if (wrote || moved) audit_('shannonRefresh', 'OK', '반영된 거래 수 ' + wrote + '행 기록 · 날짜→건수 ' + moved + '행(v6.8)');
 }
