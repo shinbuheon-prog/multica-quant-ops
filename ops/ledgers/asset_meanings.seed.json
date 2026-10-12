@@ -8095,6 +8095,28 @@
   "소유자": "세션",
   "적은날": "2026-10-11",
   "적은이": "세션"
+ },
+ {
+  "파일": "ng_headroom_20261012.md",
+  "경로": "ops/analysis/ng_headroom_20261012.md",
+  "의미": "2026-10-12 파이프라인 NG 12건을 진짜 결함 / 자료 부족 / 검사 규칙 과민으로 나눈 분류표와, 이중 집계 2건을 고친 전후 실측(레포만으로 OK 614→616 · NG 12→10 · 터진 층 13→13) 기록",
+  "아닌것": "기준선(ops/verify_floor.json)을 바꾼 기록이 아니다. 남긴 NG를 푼 것이 아니다. 그날의 측정값이며 지금 값이 아니다",
+  "근거": "ops/analysis/ng_headroom_20261012.md 머리글·표 + tools/run_restored.py --summary 실측",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_reproducibility_sheet_cols.py",
+  "경로": "tests/test_reproducibility_sheet_cols.py",
+  "의미": "재현성 시험(fundamentals_pipeline/reproducibility_test.py)을 임시 폴더에서 대역 층으로 돌려, 시험 뒤 sheet_export.csv의 열 목록이 시험 전과 같은지(뒤 층이 덧붙인 열이 안 빠지는지) 보는 pytest — 9층을 대상에 되돌리면 깨진다",
+  "아닌것": "진짜 파이프라인 층을 돌리지 않는다. /home/claude 작업 공간을 건드리지 않는다",
+  "근거": "tests/test_reproducibility_sheet_cols.py 머리글 + ops/analysis/ng_headroom_20261012.md 「고친 것」 3",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-12",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
