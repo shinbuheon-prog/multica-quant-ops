@@ -6,9 +6,10 @@
   "unstructured": "아직 규칙으로 안 옮긴 문장 — 다음 배치에서 사람이 읽어 quant/qual로 나눈다"
  },
  "_metrics": "gross_margin_q · op_margin_q · net_margin_q · rev_yoy_q · ni_yoy_q · oi_yoy_q · ocf_q · fcf_q(CAPEX 필요) · capex_to_rev_q(CAPEX 필요) · goodwill_to_equity · debt_to_equity · cash_q(CASH 필요) — 정의는 kill_check.py METRICS",
- "version": "v1.0",
+ "version": "v1.2",
  "made_on": "2026-09-26",
- "_현황": "규칙 264건 · quant 8 · qual 32 · unstructured 224 (1차: 코어 12종목 + 문장이 분명한 2건)",
+ "_현황": "규칙 264건 · quant 14 · qual 32 · unstructured 218 (1차: 코어 12종목 + 문장이 분명한 2건 · v1.1 B-3 1차 정량 3건 · v1.2 B-3 2차 정량 3건)",
+ "_변경메모": "v1.1 2026-10-12 — B-3 1차: ON K1 · ON K3 · RMBS K3 unstructured→quant (제안 kill_rules.B3제안_20261009.json · 10-09 결정함 「킬기준 B-3 1차」 승인). 그 외 규칙 변경 없음 || v1.2 2026-10-12 — B-3 2차: GOOGL K1(confirm_by 2026-10-23 · confirm_basis_quarter 2026-06) · BWXT K3(≥2.5 · direction=rising) · SPCX K5 unstructured→quant (결정반영판 kill_rules.B3제안2_결정반영_20261012.json · PR #156 · 대표 결정 2026-10-12). 보류: ALAB K3 · RMBS K1 옮기지 않음.",
  "rules": [
   {
    "ticker": "AAPL",
@@ -165,7 +166,16 @@
    "ticker": "GOOGL",
    "id": "K1",
    "source_text": "K1 FCF가 추가로 2개 분기 연속 전년 대비 −20% 이상 감소 → CAPEX 부담이 구조적으로 고착된 것으로 판단, FCF_BASE 하향",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "fcf_yoy_q",
+   "op": "<=",
+   "threshold": -0.2,
+   "consecutive": 2,
+   "near": 0.05,
+   "note": "「추가로 2개 분기 연속 −20% 이상 감소」",
+   "확인_예정": "2026-10-23",
+   "confirm_by": "2026-10-23",
+   "confirm_basis_quarter": "2026-06"
   },
   {
    "ticker": "GOOGL",
@@ -268,7 +278,14 @@
    "ticker": "ON",
    "id": "K1",
    "source_text": "K1 CAPEX가 분기 매출의 6%를 초과 재개(정상화 시그널) → FCF −13~30%, EV/FCF 19.2배→24.5배 이상으로 재평가 필요, 목표주가 하향",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "capex_to_rev_q",
+   "op": ">",
+   "threshold": 0.06,
+   "consecutive": 1,
+   "near": 0.01,
+   "note": "원문 「CAPEX가 분기 매출의 6% 초과 재개」. CAPEX 미수집이면 판정불가로 남는다(AMZN K1과 같음)",
+   "확인_예정": "2026-11-02"
   },
   {
    "ticker": "ON",
@@ -280,7 +297,14 @@
    "ticker": "ON",
    "id": "K3",
    "source_text": "K3 Q3 매출총이익률 41.0% 가이던스 미달 → FY26 컨센서스 EPS $3.20 기각, PER법 목표주가 재산정 필요",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "gross_margin_q",
+   "op": "<",
+   "threshold": 0.41,
+   "consecutive": 1,
+   "near": 0.01,
+   "note": "원문 「Q3 매출총이익률 41.0% 가이던스 미달」 — 2026Q3 한 분기용. Q3 판정 뒤 다음 가이던스로 문턱을 바꿀지 사람이 정한다",
+   "확인_예정": "2026-11-02"
   },
   {
    "ticker": "ORCL",
@@ -413,7 +437,14 @@
    "ticker": "RMBS",
    "id": "K3",
    "source_text": "K3 영업현금흐름이 추가로 2개 분기 이상 감소(현재 $61.2M로 5개 분기 최저) → FCF_BASE 하향, DCF 목표주가 재산정 필요",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "ocf_q",
+   "op": "<",
+   "threshold": 61200000.0,
+   "consecutive": 2,
+   "near": 5000000.0,
+   "note": "근사 — 원문 「현재 $61.2M에서 추가로 2개 분기 이상 감소」를 「$61.2M 아래 2분기 연속」으로 판정. 엄밀한 「연속 감소」는 새 지표(ocf_q_chg)가 필요",
+   "확인_예정": "2026-10-28"
   },
   {
    "ticker": "TENB",
@@ -1021,7 +1052,14 @@
    "ticker": "SPCX",
    "id": "K5",
    "source_text": "K5 분기 FCF 소진이 잔여 현금 대비 가속(런웨이 1년 미만) → 희석성 조달 불가피",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "cash_runway_q",
+   "op": "<",
+   "threshold": 12,
+   "consecutive": 1,
+   "near": 3,
+   "note": "원문 「런웨이 1년 미만」 — 단위 개월",
+   "확인_예정": "2026-11-04"
   },
   {
    "ticker": "VRT",
@@ -1094,7 +1132,15 @@
    "ticker": "BWXT",
    "id": "K3",
    "source_text": "K3 순차입금/조정EBITDA 배수가 2.11배에서 2.5배 이상으로 확대(CAPEX 가이드 상향 6~7%가 예상보다 부담) → 재무 여력 재평가 필요",
-   "kind": "unstructured"
+   "kind": "quant",
+   "metric": "net_debt_to_ebitda",
+   "op": ">=",
+   "threshold": 2.5,
+   "consecutive": 1,
+   "near": 0.2,
+   "note": "원문 「순차입금/조정EBITDA 2.11배 → 2.5배 이상」. 조정EBITDA가 아니라 GAAP EBITDA로 근사 · 「확대」= 전분기 대비 증가(direction=rising)",
+   "확인_예정": "2026-11-03",
+   "direction": "rising"
   },
   {
    "ticker": "ENPH",
