@@ -1454,7 +1454,12 @@ def entry_table(cards: list[dict], kind: str) -> str:
     by = {(r["티커"], r["조건ID"]): r for r in cards}
     ts = sorted((t for t, s in S.items() if (s["kind"] == "SEC") == (kind == "SEC")),
                 key=lambda t: (-S[t]["met"], S[t]["unk"], t))
-    head = "".join(f"<th>{esc(h)}</th>" for h in ["티커", "종목명", "충족", "확인 불가"] + [lbl for _, lbl in TODAY_ENTRY])
+    head = "".join(f"<th>{esc(h)}</th>" for h in ["티커", "종목명", "충족", "확인 불가"] + [lbl for _, lbl in TODAY_ENTRY]
+                   + ["다음 실적"])
+    # 종목 단위 열(condition_cards.EARNINGS_COLS) — 어느 조건 행이든 같은 값이라 첫 행에서 읽는다
+    nxt = {}
+    for r in cards:
+        nxt.setdefault(r["티커"], (r.get("next_earnings") or "", r.get("earnings_note") or ""))
     body = []
     for t in ts:
         s = S[t]
@@ -1464,6 +1469,8 @@ def entry_table(cards: list[dict], kind: str) -> str:
             mark, cls = TODAY_MARK.get(r.get("상태", ""), ("—", "na"))
             cells.append(f'<td class="st st-{cls}" data-v="{esc(r.get("상태", ""))}" '
                          f'title="{esc(r.get("상태", ""))} · {esc(r.get("근거값", ""))} · 기준 {esc(r.get("기준", ""))}">{mark}</td>')
+        ne, note = nxt.get(t, ("", ""))
+        cells.append(f'<td data-v="{esc(ne)}" title="{esc(note or "실적 브리프 없음")}">{esc(ne or "—")}</td>')
         body.append(f'<tr data-t="{esc(t)}"><td>{esc(t)}</td><td>{esc(s["name"])}</td>'
                     f'<td data-v="{s["met"]}"><b>{s["met"]}/{s["m"]}</b></td><td>{s["unk"]}</td>{"".join(cells)}</tr>')
     return (f'<div class="scroll"><table class="sortable"><thead><tr>{head}</tr></thead>'

@@ -35,6 +35,7 @@ on:
     # 성공·실패를 가리지 않는다: Run pipeline은 기준선 미달 회차에도 요약을 커밋하고 실패로 끝난다.
     workflows:
       - Backfill long price history
+      - Collect earnings
       - Collect XBRL facts
       - Collect filing dates
       - Collect headlines
