@@ -11,3 +11,7 @@
 603986.SS
 # 2026-10-08 편입 — add_ticker.py
 688777.SS
+# 2026-10-13 편입 — add_ticker.py
+688836.SS
+# 2026-10-13 편입 — add_ticker.py
+002594.SZ

@@ -83,9 +83,9 @@ Downloader = Callable[[str, int], list[Bar]]
 def row_key(symbol: str) -> str:
     """CSV에 적을 종목 키. 도쿄 `2802.T`는 시트·대시보드가 쓰는 `2802`로 적는다.
 
-    홍콩 `.HK`·상해 `.SS`도 뗀다(2026-10-08) — 매일 시세(providers/yahoo.py row_key)가 이미 떼고 적으므로
+    홍콩 `.HK`·상해 `.SS`·선전 `.SZ`(2026-10-13)도 뗀다(2026-10-08) — 매일 시세(providers/yahoo.py row_key)가 이미 떼고 적으므로
     여기만 붙여 두면 같은 종목이 두 키로 갈린다."""
-    return symbol.split(".")[0] if symbol.endswith((".T", ".KS", ".KQ", ".HK", ".SS")) else symbol
+    return symbol.split(".")[0] if symbol.endswith((".T", ".KS", ".KQ", ".HK", ".SS", ".SZ")) else symbol
 
 
 def _num(value: object) -> float | None:
@@ -239,6 +239,7 @@ def self_test() -> int:
     check("한국 심볼도 접미사를 뗀다", row_key("005930.KS"), "005930")
     check("홍콩 심볼도 접미사를 뗀다", row_key("9880.HK"), "9880")
     check("상해 심볼도 접미사를 뗀다", row_key("688521.SS"), "688521")
+    check("선전 심볼도 접미사를 뗀다", row_key("002594.SZ"), "002594")
 
     check("벤치마크 키 규칙이 row_key와 같다", [benchmarks.key_of(x) == row_key(x) for x in
           ("SPY", "1306.T", "069500.KS", "0700.HK", "688521.SS")], [True] * 5)

@@ -2,3 +2,7 @@
 2026-10-13,session,MUFG,확인요청,MUFG 세 시각 브리프 검토 — 0.0점 차 · 불일치 2 · 사람이 정할 것 2 · 인용 통과 반론 3건 · sentiment 자료 부족,ops/analysis/brief/MUFG_20261013.md
 2026-10-13,session,2802,확인요청,2802 세 시각 브리프 검토 — 불일치 3 · 사람이 정할 것 1 · 인용 통과 반론 2건 · sentiment 자료 부족,ops/analysis/brief/2802_20261013.md
 2026-10-13,session,PLTR,확인요청,PLTR 세 시각 브리프 검토 — 3.1점 차 · 불일치 3 · 사람이 정할 것 2 · 인용 통과 반론 2건 · sentiment 자료 부족,ops/analysis/brief/PLTR_20261013.md
+2026-10-13,session,002594,확인요청,"선전 상장 BYD를 가격전용으로 편입했고 수집 목록에 처음으로 .SZ 접미사를 썼다 — 첫 시세 회차(10-14 이후)에 가격이 들어오는지 확인 후 승인. 안 들어오면 홍콩 H주(1211)로 바꾸는 안을 다시 올린다",ops/tickers_cn.txt
+2026-10-13,session,688836,확인요청,"유니트리(688836, 상해 과창판 2026-08-19 상장) 영문 사명을 언론 보도의 「Unitree Technology」로 적었다 — 공식 영문 법인명과 맞는지 확인 후 승인. 틀리면 note에 바른 이름",ops/ledgers/watchlist_priceonly.csv
+2026-10-13,session,NVDA,확인요청,"미국 5종목(RXRX·NVDA·POET·PSTG·NTAP)은 가격전용으로만 편입했다. SEC 채점 유니버스로 올릴지(CIK·섹터 필요 · 채점은 사람) — 올리려면 편입 행을 따로 제안한다. 지금은 보류가 기본",ops/ledgers/watchlist_priceonly.csv
+2026-10-13,session,6965,확인요청,"편입 12종목의 바구니는 세션이 기존 유사 종목에 맞춰 고른 값이다(6965·RXRX B5 · 8766 B3 · 688836·002594 B2 · 나머지 B1) — 다르게 두려면 시트 바구니를 바꾸면 그 값이 쓰인다",ops/ledgers/watchlist_priceonly.csv
