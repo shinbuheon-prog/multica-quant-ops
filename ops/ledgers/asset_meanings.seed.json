@@ -9473,6 +9473,17 @@
   "소유자": "파이프라인",
   "적은날": "2026-10-13",
   "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_push_results_ticker_lists.py",
+  "파일": "test_push_results_ticker_lists.py",
+  "블록": "H",
+  "의미": "push_results.ps1 시험 — add_ticker.PRICE_ONLY가 쓰는 종목 수집 목록 파일(tickers_kr·hk·cn·us_po·jp)이 전부 푸시 커밋 대상 목록에 있는지와 그 파일들이 레포에 실재하는지를 값으로 확인한다",
+  "아닌것": "푸시를 실제로 실행하지 않는다 · PowerShell을 돌리지 않는다(스크립트 본문 문자열만 읽는다)",
+  "소유자": "세션",
+  "근거": "tests/test_push_results_ticker_lists.py 머리 docstring (2026-10-13 012330.KS가 main 수집 목록에서 빠진 사고)",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"

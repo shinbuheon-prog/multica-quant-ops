@@ -45,6 +45,8 @@ $files = @(
   "ops/quant/backtest_trials.csv",         # 백테스트 시도 원장(append-only · 기기에서 돌린 shannon_backtest 줄 · union 병합 — .gitattributes)
   # 종목 편입 자리 (tools/add_ticker.py 가 쓰는 곳)
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
+  # 가격전용 수집 목록 — add_ticker.PRICE_ONLY가 쓰는 파일 전부(2026-10-13: kr·hk·cn·us_po가 빠져 012330.KS가 main 수집 목록에서 빠졌다)
+  "ops/tickers_kr.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt", "ops/tickers_us_po.txt",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
   "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
   "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"
