@@ -1,6 +1,6 @@
 /**
- * ARK 포트폴리오 빌더 v2 — 미국주식 GAS
- * 생성일: 2026-06-12 (Cowork) | 데이터 출처: ark-funds.com 공식 Holdings PDF
+ * ARK 포트폴리오 빌더 v3 — 미국주식 GAS
+ * 최초 작성 2026-06-12 (Cowork) · v3 = ARKX 포함(2026-09-08~) | 데이터 출처: ark-funds.com 공식 Holdings PDF
  * 데이터 기준일: ARK_DATA[code].asOf 참조 (파일마다 다름 — 상단 안내문에 표시)
  *
  * v2 추가 기능 (주간 갱신 워크플로):
@@ -28,7 +28,7 @@ function buildArkTabs() {
   buildChangesSheet_(ss, prev);
   writeSnapshot_(ss);
   ss.toast(prev ? "갱신 완료: ARK_변동 탭에서 직전 대비 변화를 확인하세요"
-                : "최초 실행 완료: 스냅샷 저장됨. 다음 갱신부터 변동이 표시됩니다", "ARK 포트폴리오 빌더 v2", 8);
+                : "최초 실행 완료: 스냅샷 저장됨. 다음 갱신부터 변동이 표시됩니다", "ARK 포트폴리오 빌더 v3", 8);
 }
 
 function key_(h) { return h[2] || h[1]; }
