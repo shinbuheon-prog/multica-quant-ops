@@ -9500,7 +9500,7 @@
   "경로": "tests/test_issuer_hq_region.py",
   "파일": "test_issuer_hq_region.py",
   "블록": "H",
-  "의미": "본사 지역 대장 시험 — add_ticker.py --check와 자체검사가 통과하는지, 이중 상장(MUFG·8306, BABA·9988)이 한 발행자·한 지역으로 묶였는지, 대표확정이 네 줄뿐인지, 근거 없는 발행자(CCJ·ARQQ·POET)를 미정으로 남겼는지 값으로 확인한다",
+  "의미": "본사 지역 대장 시험 — add_ticker.py --check와 자체검사가 통과하는지, 이중 상장(MUFG·8306, BABA·9988)이 한 발행자·한 지역으로 묶였는지, 대표확정이 열한 줄(이중 상장 4 + 미국 상장 예외 7)뿐인지, 그 7줄이 미국 칸이고 근거에 「예외」를 적었는지 값으로 확인한다",
   "아닌것": "본사 지역 값 자체가 옳은지 증명하지 않는다(세션제안은 대표 확인 대기) · 네트워크에 닿지 않는다",
   "소유자": "세션",
   "근거": "tests/test_issuer_hq_region.py 머리 docstring + ops/ledgers/issuer_hq_region.csv",
