@@ -45,13 +45,15 @@ def test_dual_listed_issuers_share_one_issuer_and_one_region() -> None:
     assert (rows["BABA"]["hq_region"], rows["9988"]["hq_region"]) == ("중국+홍콩", "중국+홍콩")
 
 
-def test_only_the_boss_decisions_are_marked_confirmed() -> None:
-    # 세션이 정한 값은 「세션제안」이다. 대표확정은 대표가 값을 말한 네 줄뿐이다(MUFG·8306·BABA·9988).
+def test_boss_confirmed_rows_are_the_dual_listings_and_the_seven_us_listed_exceptions() -> None:
+    # 세션이 정한 값은 「세션제안」이다. 대표확정은 대표가 값을 말한 줄뿐이다:
+    # MUFG·8306=일본, BABA·9988=중국+홍콩, 그리고 10-13 지시로 미국 거래소 상장 7종목=미국.
     confirmed = sorted(t for t, r in _rows().items() if r["status"] == "대표확정")
-    assert confirmed == ["8306", "9988", "BABA", "MUFG"]
+    assert confirmed == sorted(["8306", "9988", "BABA", "MUFG", "MDT", "ETN", "CCJ", "CRSP", "QBTS", "ARQQ", "POET"])
 
 
-def test_issuers_outside_the_four_regions_are_left_undecided_not_guessed() -> None:
+def test_us_listed_exceptions_are_us_and_say_they_are_exceptions_to_the_hq_rule() -> None:
     rows = _rows()
-    for t in ("CCJ", "ARQQ", "POET"):
-        assert rows[t]["hq_region"] == "미정", f"{t}: 근거가 없거나 네 지역 밖이라 세션이 정하지 않는다"
+    for t in ("MDT", "ETN", "CCJ", "CRSP", "QBTS", "ARQQ", "POET"):
+        assert rows[t]["hq_region"] == "미국", t
+        assert "예외" in rows[t]["basis"], f"{t}: 본사 기준의 예외라는 말이 근거에 있어야 한다"
