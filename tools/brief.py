@@ -6,6 +6,8 @@
   - fundamental: ops/analysis/deep/<티커>_*_분석.md 의 스킬 점수 · 결론 요약(줄 번호 인용).
   - valuation  : 시트 목표주가 · 여력 · 컨센서스 괴리 + ops/analysis/street/<티커>_*.csv 대조.
   - sentiment  : ops/news/headlines_latest.csv 링크만. 기준일 7일 안 3건 미만이면 「자료 부족」으로 끝낸다.
+  - 1단계 거시 : ops/macro/regime_<YYYY-MM>.json(tools/collect_macro.py 산출) 중 기준일 이전 수집분의 최신 카드 3칸을
+                 고정 문구로 인용만 한다(방향 · 기준일 — 해석하지 않는다). 파일이 없으면 「자료 부족」으로 끝낸다.
   - red-team 반론(--objections json): 반론마다 인용(파일 · 줄 · 발췌)이 있어야 하고, 발췌가 그 파일에
     실제로 있어야 한다. 인용이 없거나 안 맞는 반론은 **버린다**. 남은 게 없으면 「반론 없음 — 확인한 원천 n개」.
   - 합의를 강제하지 않는다. 일치 · 불일치 · 사람이 정할 것 세 칸으로 그대로 적는다.
@@ -37,6 +39,7 @@ SHEET = "ops/quant/sheet_export_generated.csv"
 DEEP_DIR = "ops/analysis/deep"
 STREET_DIR = "ops/analysis/street"
 HEADLINES = "ops/news/headlines_latest.csv"
+MACRO_DIR = "ops/macro"
 BRIEF_DIR = "ops/analysis/brief"
 ORCH = "ops/ledgers/orchestration.json"
 
@@ -164,6 +167,25 @@ def sentiment(ticker: str, asof: date, root: Path) -> dict:
     return {"status": "있음", "why": "", "items": items[:8], "source": HEADLINES}
 
 
+def macro_stage(asof: date, root: Path) -> dict:
+    """1단계 거시 — 기준일(포함) 이전에 수집된 가장 최근 regime 카드를 그대로 인용한다. 없으면 「자료 부족」."""
+    d = root / MACRO_DIR
+    files = [p for p in sorted(d.glob("regime_????-??.json")) if p.stem[len("regime_"):] <= asof.strftime("%Y-%m")] \
+        if d.is_dir() else []
+    for p in reversed(files):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        if str(doc.get("수집일", "")) <= asof.isoformat():
+            spec = importlib.util.spec_from_file_location("collect_macro_for_brief", REPO / "tools/collect_macro.py")
+            assert spec and spec.loader
+            cm = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = cm
+            spec.loader.exec_module(cm)
+            return {"status": "있음", "source": p.relative_to(root).as_posix(), "collected_on": doc.get("수집일", ""),
+                    "lines": cm.card_lines(doc)}
+    return {"status": "자료 부족", "source": None, "why": f"{MACRO_DIR}/regime_*.json 없음(기준일 {asof.isoformat()} 이전)",
+            "lines": []}
+
+
 def check_objection(o: dict, root: Path) -> tuple[bool, str]:
     """인용 검사. (통과 여부, 버린 이유)."""
     for k in ("claim", "source_kind", "cite_file", "excerpt"):
@@ -200,6 +222,7 @@ def render(ticker: str, asof: date, root: Path, objections: list[dict] | None) -
     deep = deep_facts(deep_path, root) if deep_path else None
     street = street_rows(ticker, root)
     senti = sentiment(ticker, asof, root)
+    macro = macro_stage(asof, root)
 
     kept: list[dict] = []
     dropped: list[str] = []
@@ -245,6 +268,13 @@ def render(ticker: str, asof: date, root: Path, objections: list[dict] | None) -
              f"시트 점수 {('%g' % sheet_score) if sheet_score is not None else '없음'} vs 스킬 점수 "
              f"{('%g' % skill) if skill is not None else '없음'}"
              + (f" ({gap:.1f}점 차)" if gap is not None else ""))
+    L.append("")
+    L.append("## 1단계 · 거시")
+    if macro["status"] == "있음":
+        L += [f"- {x}" for x in macro["lines"]]
+        L.append(f"  (방향만 인용 · 해석 없음 — {macro['source']} · 수집일 {macro['collected_on']})")
+    else:
+        L.append(f"- 자료 부족 — {macro['why']}")
     L.append("")
     L.append("## 일치")
     L += [f"- {x}" for x in agree] or ["- 없음"]
@@ -301,12 +331,12 @@ def render(ticker: str, asof: date, root: Path, objections: list[dict] | None) -
     L.append("## 출처")
     srcs = [SHEET if row else None, deep["file"] if deep else None,
             *sorted({r for r, _ in street}), senti["source"] if senti["status"] == "있음" else None,
-            *sorted({o["cite_file"] for o in kept})]
+            macro["source"], *sorted({o["cite_file"] for o in kept})]
     L += [f"- {s}" for s in dict.fromkeys(s for s in srcs if s)] or ["- 없음"]
     text = "\n".join(L) + "\n"
     report = {"ticker": ticker, "asof": asof.isoformat(), "kept": len(kept), "dropped": dropped,
               "agree": len(agree), "differ": len(differ), "ask": len(ask), "gap": gap,
-              "sentiment": senti["status"], "has_sheet": row is not None, "has_deep": deep is not None,
+              "sentiment": senti["status"], "macro": macro["status"], "has_sheet": row is not None, "has_deep": deep is not None,
               "evidence": f"{BRIEF_DIR}/{ticker}_{asof.strftime('%Y%m%d')}.md"}
     return text, report
 

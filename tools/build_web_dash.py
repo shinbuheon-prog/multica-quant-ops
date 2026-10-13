@@ -989,7 +989,54 @@ def render_funnel(got: dict[str, Input], opt: dict[str, Input | None], why: dict
     return f'<ol class="funnel" aria-label="종목 퍼널">{s1}{s2}{s3}{s4}{s5}</ol>'
 
 
-def render_overview(got, opt, why, m, gates, gate_asof, warnings, today) -> str:
+# ── 거시 방향 타일 (2026-10-13 S3) ──────────────────────────────────────────
+MACRO_DIR = "ops/macro"
+
+
+def _cm():
+    spec = importlib.util.spec_from_file_location("collect_macro_for_dash", REPO / "tools" / "collect_macro.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault(spec.name, mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_macro(root: Path) -> dict | None:
+    """최신 ops/macro/regime_<YYYY-MM>.json의 카드 3칸(방향 · 기준일)만. 없으면 None. 판정어가 있으면 빌드를 멈춘다."""
+    d = root / MACRO_DIR
+    files = sorted(d.glob("regime_????-??.json")) if d.is_dir() else []
+    if not files:
+        return None
+    p = files[-1]
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    cm = _cm()
+    try:
+        cm.check_forbidden("\n".join(cm.card_lines(doc)))
+    except cm.ns.ForbiddenWordError as e:
+        raise BuildError(f"{p.relative_to(root).as_posix()}: {e}") from e
+    card = {cell: [{k: m.get(k, "") for k in ("지표", "방향", "기준일")} for m in members]
+            for cell, members in (doc.get("카드") or {}).items()}
+    return {"path": p.relative_to(root).as_posix(), "collected_on": str(doc.get("수집일", "")), "card": card}
+
+
+def macro_tile(macro: dict | None) -> str:
+    label = '<div class="t-label">거시 방향 (월 1회)</div>'
+    if macro is None:
+        return (f'<div class="tile" data-tile="macro">{label}<div class="t-macro">자료 부족</div>'
+                f'<div class="t-sub"><code>{esc(MACRO_DIR)}/regime_*.json</code> 없음</div></div>')
+    cells = "".join(
+        f'<div data-macro="{esc(cell)}"><b>{esc(cell.replace(" 방향", ""))}</b> '
+        + " · ".join(f'<span class="macro-dir">{esc(m["지표"])} {esc(m["방향"])}</span>' for m in members) + "</div>"
+        for cell, members in macro["card"].items())
+    asofs = " · ".join(f'{esc(m["지표"])} {esc(m["기준일"] or "—")}'
+                       for members in macro["card"].values() for m in members)
+    return (f'<div class="tile" data-tile="macro">{label}<div class="t-macro">{cells}</div>'
+            f'<div class="t-sub">기준일 {asofs} · 수집 {esc(macro["collected_on"])} · '
+            f'<code>{esc(macro["path"])}</code> · 방향만(해석 없음)</div></div>')
+
+
+def render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro: dict | None = None) -> str:
     kill_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("kill.status."))
     grade_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("health.grade."))
     routine_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m)
@@ -1002,6 +1049,7 @@ def render_overview(got, opt, why, m, gates, gate_asof, warnings, today) -> str:
         tile("파이프라인 OK", "pipeline.ok", m, " · ".join(measure_span(f"pipeline.{k}", m, k)
                                                           for k in ("ng", "died", "ran", "skipped", "steps"))),
         tile("루틴", "routine.n", m, routine_sub),
+        macro_tile(macro),
         *[tile(f"관문 {s - 1}→{s} 통과", f"gate.s{s}.pass", m,
                f'전체 {measure_span(f"gate.s{s}.n", m, "")}개 중 · 미측정은 통과 아님')
           for s in sorted({g["stage"] for g in gates}) if s >= 1],
@@ -1629,6 +1677,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     m.update(inbox_measures(inbox))
     td = load_today(root)
     m.update(today_measures(td, m))
+    macro = load_macro(root)
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1670,7 +1719,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
         "today": render_today(got, td, m, today),
-        "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today),
+        "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
         "ops": render_ops(got, m, today, inbox),
@@ -1690,7 +1739,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                            universe_n=f'<span data-measure="universe.n">{uni_n}</span>')
 
     snapshots = {
-        "overview.json": {"measures": m, "gates": gates, "gate_asof": gate_asof,
+        "overview.json": {"measures": m, "gates": gates, "gate_asof": gate_asof, "macro": macro,
                           "changes": [r for r in got["changes"].rows
                                       if parse_date(r["run_date"]) == got["changes"].asof]},
         "queue.json": {"asof": got["candidates"].asof.isoformat(),

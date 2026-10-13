@@ -112,7 +112,9 @@ def test_sentiment_thin_is_insufficient(tmp_path):
         root = _world(tmp_path / f"s{n}", headlines=n)
         text, rep = br.render("AAA", ASOF, root, None)
         assert rep["sentiment"] == status
-        assert ("자료 부족" in text) == (status == "자료 부족")
+        # 2026-10-13 S3 — 1단계 거시도 「자료 부족」을 쓰므로 sentiment 칸만 본다
+        senti = text.split("### sentiment", 1)[1].split("\n## ", 1)[0]
+        assert ("자료 부족" in senti) == (status == "자료 부족")
 
 
 def test_sentiment_window_is_seven_days(tmp_path):
@@ -231,3 +233,42 @@ def test_red_team_spec_v2_mentions_citation_rules():
     raw = (REPO / ".claude/agents/red-team.md").read_text(encoding="utf-8")
     assert "출력 규격 v2" in raw and "인용 없는 반론은 버린다" in raw and "반론 없음 — 확인한 원천 n개" in raw
     assert "disallowedTools: Write" in raw           # 여전히 아무 파일도 쓰지 않는다
+
+
+# ── 1단계 거시 (2026-10-13 S3) ─────────────────────────────────────────────────
+def _regime(root: Path, month: str, collected_on: str) -> None:
+    doc = {"수집월": month, "수집일": collected_on, "지표": {},
+           "카드": {"금리 방향": [{"지표": "10년물", "id": "t10y", "방향": "상승", "기준일": "2026-09-01"},
+                                {"지표": "정책금리", "id": "fedfunds", "방향": "보합", "기준일": "2026-09-01"}],
+                  "인플레 방향": [{"지표": "CPI", "id": "cpi", "방향": "상승", "기준일": "2026-08-01"}],
+                  "고용 방향": [{"지표": "실업률", "id": "unemp", "방향": "하락", "기준일": "2026-09-01"}]}}
+    _w(root / f"ops/macro/regime_{month}.json", json.dumps(doc, ensure_ascii=False))
+
+
+def _macro_section(text: str) -> str:
+    return text.split("## 1단계 · 거시", 1)[1].split("\n## ", 1)[0]
+
+
+def test_거시_regime이_없으면_자료_부족으로_끝낸다(tmp_path):
+    root = _world(tmp_path)
+    text, rep = br.render("AAA", ASOF, root, None)
+    assert rep["macro"] == "자료 부족"
+    assert "자료 부족" in _macro_section(text)
+    assert "ops/macro" not in text.split("## 출처", 1)[1]
+    assert br.forbidden_problems(text) == []
+
+
+def test_거시_regime이_있으면_최신_카드를_고정_인용한다(tmp_path):
+    root = _world(tmp_path)
+    _regime(root, "2026-09", "2026-09-05")
+    _regime(root, "2026-10", "2026-10-03")
+    _regime(root, "2026-11", "2026-11-07")          # 기준일 뒤 — 인용하지 않는다
+    text, rep = br.render("AAA", ASOF, root, None)
+    sec = _macro_section(text)
+    assert rep["macro"] == "있음"
+    assert "- 금리 방향: 10년물 상승(2026-09-01) · 정책금리 보합(2026-09-01)" in sec
+    assert "- 인플레 방향: CPI 상승(2026-08-01)" in sec
+    assert "- 고용 방향: 실업률 하락(2026-09-01)" in sec
+    assert "regime_2026-10.json" in sec and "regime_2026-11" not in text
+    assert "- ops/macro/regime_2026-10.json" in text.split("## 출처", 1)[1]
+    assert br.forbidden_problems(text) == []
