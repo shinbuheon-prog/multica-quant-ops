@@ -46,3 +46,4 @@ NTAP,"NetApp, Inc.",넷앱,NASDAQ,NASDAQ:NTAP,USD,B1,테크·소프트웨어·�
 1810,Xiaomi Corporation,샤오미,HKG,HKG:1810,HKD,B1,테크·소프트웨어·반도체,,,,,,,홍콩증권거래소 상장 · SEC 정기보고 비대상 · 2026-10-13 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.,,,
 0700,Tencent Holdings Limited,텐센트,HKG,HKG:0700,HKD,B1,테크·소프트웨어·반도체,,,,,,,홍콩증권거래소 상장 · SEC 정기보고 비대상 · 2026-10-13 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.,,,
 BABA,Alibaba Group Holding Limited (ADR),알리바바,NYSE,NYSE:BABA,USD,B1,테크·소프트웨어·반도체,,,,,,,미국 뉴욕증권거래소(가격전용 · SEC 채점 밖) 상장 · SEC 정기보고 비대상 · 2026-10-13 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.,,,
+012330,Hyundai Mobis Co Ltd,현대모비스,KRX,KRX:012330,KRW,B6,소비·기타,,,,,,,한국거래소 코스피 상장 · SEC 정기보고 비대상 · 2026-10-13 편입 (tools/add_ticker.py) · 기준가·목표주가는 아직 조회하지 않아 비워 둡니다.,,,
