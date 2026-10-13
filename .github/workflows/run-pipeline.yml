@@ -308,6 +308,9 @@ jobs:
           # ★ 2026-09-27 — 저평가(이력): SEC 팩트 × 가격 이력으로 각 거래일 TTM P/S·P/E → 현재 값의 3년 백분위(candidates 앞에서 만든다 · 값 없음 = 보류 사유를 note 열에)
           python3 tools/hist_multiples.py --self-test | tail -1
           python3 tools/hist_multiples.py --facts ops/facts/facts.csv --prices ops/prices/prices_long_history.csv --mcap ops/quant/mcap.csv --out ops/quant/hist_multiples.csv | tail -3
+          # 종목별 펀더멘털 나란히 표(2026-10-13) — 같은 팩트 · 시총으로 TTM 손익 · ROE · PER · PBR과 제안 기준선 충족 수. 추천 아님(참고 축).
+          python3 tools/fundamentals_lineup.py --self-test | tail -1
+          python3 tools/fundamentals_lineup.py --facts ops/facts/facts.csv --mcap ops/quant/mcap.csv --universe ops/quant/universe_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --out ops/quant/fundamentals_lineup.csv | tail -1
           python3 tools/candidates.py --self-test | tail -1
           python3 tools/candidates.py --sheet ops/quant/sheet_export_generated.csv --watch ops/quant/watchlist_priceonly_export_generated.csv --prices ops/prices/prices_long_history.csv --rules ops/ledgers/candidate_rules.json --approved ops/ledgers/quality_approved.csv --judgment ops/ledgers/judgment_scores.csv --hist ops/quant/hist_multiples.csv --out ops/quant/candidates.csv | head -3
           # ★ 2026-10-10 — 종목별 조건 카드: candidates.csv 종목마다 진입 · 이익실현 구간 · 논지 점검 조건의 상태를 잰다(지시 아님 · 상태만).
