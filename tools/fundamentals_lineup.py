@@ -6,8 +6,8 @@
   SEC 채점 종목의 TTM 손익과 밸류 배수를 만든다. 새 값을 지어내지 않는다 — 모든 칸은 팩트 두 개의 나눗셈이고 근거 열(기준 분기 · 접수일)이 붙는다.
 
 ★ 저평가 기준선은 **제안**이다
-  IPS §3.1에 「저평가 기준 = 미정(대표 결정 대기)」로 적혀 있다. 그래서 기준선은 코드에 박지 않고 ops/ledgers/valuation_lines.제안_<날짜>.json에서
-  읽으며, 산출물의 상태 열에 「제안 기준선」이라고 적는다. 대표가 확정하면 파일 이름을 valuation_lines.json으로 바꾸고 상태가 「확정 기준선」이 된다.
+  기준선은 코드에 박지 않고 ops/ledgers/valuation_lines.json(대표 확정 2026-10-14 · 그 전엔 valuation_lines.제안_<날짜>.json)에서 읽으며,
+  산출물의 상태 열에 파일의 「상태」(확정 기준선 / 제안 기준선)를 그대로 적는다. 값을 바꾸는 것은 대표의 결정이다.
   기준선 충족 수는 **순위가 아니고 추천이 아니다** — 「싼 이유가 있는 싼 것(cheap for a reason)」을 가르지 못하므로 사업질 · 킬 기준 · 조건 카드와 나란히 본다.
 
 ★ 입력 (읽기만)
@@ -23,7 +23,7 @@
 
 ★ 쓰는 법
   python3 tools/fundamentals_lineup.py --facts ops/facts/facts.csv --mcap ops/quant/mcap.csv --universe ops/quant/universe_generated.csv \\
-      --watch ops/quant/watchlist_priceonly_export_generated.csv --lines ops/ledgers/valuation_lines.제안_20261013.json --out ops/quant/fundamentals_lineup.csv
+      --watch ops/quant/watchlist_priceonly_export_generated.csv --lines ops/ledgers/valuation_lines.json --out ops/quant/fundamentals_lineup.csv
   python3 tools/fundamentals_lineup.py --self-test
 """
 from __future__ import annotations
@@ -252,7 +252,7 @@ def main(argv=None):
     ap.add_argument("--facts", default="ops/facts/facts.csv"); ap.add_argument("--mcap", default="ops/quant/mcap.csv")
     ap.add_argument("--universe", default="ops/quant/universe_generated.csv")
     ap.add_argument("--watch", default="ops/quant/watchlist_priceonly_export_generated.csv")
-    ap.add_argument("--lines", default="ops/ledgers/valuation_lines.제안_20261013.json")
+    ap.add_argument("--lines", default="ops/ledgers/valuation_lines.json")
     ap.add_argument("--out", default="ops/quant/fundamentals_lineup.csv"); ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:

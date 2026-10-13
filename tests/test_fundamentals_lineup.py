@@ -43,13 +43,13 @@ def test_per_agrees_with_hist_multiples_within_tolerance():
     assert abs(ratios[len(ratios) // 2] - 1) <= 0.05, ratios
 
 
-def test_lines_file_is_a_proposal_until_the_boss_confirms():
-    p = REPO / "ops" / "ledgers" / "valuation_lines.제안_20261013.json"
+def test_lines_file_is_confirmed_by_the_boss_and_output_says_so():
+    p = REPO / "ops" / "ledgers" / "valuation_lines.json"
     d = json.loads(p.read_text(encoding="utf-8"))
-    assert d["적은이"] == "세션" and "제안" in d["상태"]
-    assert not (REPO / "ops" / "ledgers" / "valuation_lines.json").exists(), "확정 파일이 생기면 이 시험을 「확정」 기준으로 고친다"
+    assert d["상태"] == "확정 기준선" and "확정" in d, "2026-10-14 대표 「동의」로 확정 — 값 변경은 대표 결정"
+    assert set(d["기준"]) == {"저PER", "저PBR", "고ROE", "영업이익률", "매출성장"}
     rows = _rows(REPO / "ops" / "quant" / "fundamentals_lineup.csv")
-    assert {r["기준선상태"] for r in rows if r["기준선충족"]} == {"제안 기준선(대표 확정 전)"}
+    assert {r["기준선상태"] for r in rows if r["기준선충족"]} == {"확정 기준선"}
 
 
 def test_no_recommendation_or_holdings_words():
