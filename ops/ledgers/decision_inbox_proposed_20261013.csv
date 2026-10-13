@@ -6,3 +6,5 @@
 2026-10-13,session,688836,확인요청,"유니트리(688836, 상해 과창판 2026-08-19 상장) 영문 사명을 언론 보도의 「Unitree Technology」로 적었다 — 공식 영문 법인명과 맞는지 확인 후 승인. 틀리면 note에 바른 이름",ops/ledgers/watchlist_priceonly.csv
 2026-10-13,session,NVDA,확인요청,"미국 5종목(RXRX·NVDA·POET·PSTG·NTAP)은 가격전용으로만 편입했다. SEC 채점 유니버스로 올릴지(CIK·섹터 필요 · 채점은 사람) — 올리려면 편입 행을 따로 제안한다. 지금은 보류가 기본",ops/ledgers/watchlist_priceonly.csv
 2026-10-13,session,6965,확인요청,"편입 12종목의 바구니는 세션이 기존 유사 종목에 맞춰 고른 값이다(6965·RXRX B5 · 8766 B3 · 688836·002594 B2 · 나머지 B1) — 다르게 두려면 시트 바구니를 바꾸면 그 값이 쓰인다",ops/ledgers/watchlist_priceonly.csv
+2026-10-13,signal,JNJ,확인요청,JNJ 어닝 D-3 — 발표 예정 2026-10-13 (남은 0일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-10-13,signal,JPM,확인요청,JPM 어닝 D-3 — 발표 예정 2026-10-13 (남은 0일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
