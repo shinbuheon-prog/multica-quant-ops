@@ -56,8 +56,9 @@ def test_committed_output_is_well_formed() -> None:
         rd = csv.DictReader(f)
         assert rd.fieldnames == cc.COLS
         rows = list(rd)
-    assert {r["단위"] for r in rows} == {"UCITS", "바구니", "섹터", "종목"}
-    assert {r["상태"] for r in rows} <= {"정상", "집중 주의", "매핑 없음", "5% 초과", "10% 초과", cc.UCITS_OVER}
+    assert {r["단위"] for r in rows} >= {"UCITS", "바구니", "섹터", "종목"}
+    assert {r["단위"] for r in rows} <= {"UCITS", "바구니", "섹터", "지역", "종목"}
+    assert {r["상태"] for r in rows} <= {"정상", "집중 주의", "매핑 없음", "5% 초과", "10% 초과", cc.UCITS_OVER, cc.REGION_NOTE}
 
 
 def test_no_holdings_or_nav_in_output_or_inputs() -> None:
@@ -76,3 +77,25 @@ def test_workflow_runs_it_and_vp_mirror_carries_it() -> None:
     assert "python3 tools/concentration.py --out ops/quant/concentration.csv" in wf
     items = json.loads((REPO / "ops" / "ledgers" / "vp_mirror.json").read_text(encoding="utf-8"))
     assert {"src": "ops/quant/concentration.csv", "dst": "concentration_latest.csv"} in items
+
+
+def test_region_rows_come_from_the_hq_ledger_and_never_warn(tmp_path: Path) -> None:
+    out = tmp_path / "c.csv"
+    assert cc.main(["--out", str(out)]) == 0
+    with open(out, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    reg = [r for r in rows if r["단위"] == "지역"]
+    assert reg, "본사 지역 대장이 있는데 지역 줄이 없다"
+    assert {r["상태"] for r in reg} <= {cc.REGION_NOTE, "매핑 없음"}, "지역 줄은 경고를 내지 않는다"
+    assert round(sum(float(r["가상비중"]) for r in reg)) == 100
+    core = cc.load_core(str(REPO / "ops" / "ledgers" / "core_watch.csv"))
+    in_regions = sorted(t for r in reg for t in r["종목"].split())
+    assert in_regions == sorted(core), "코어 종목이 지역 줄에 빠짐없이 한 번씩 들어 있어야 한다"
+    assert not any(r["이름"].startswith("(") for r in reg), "코어 종목이 본사 지역 대장에 없다 — add_ticker --check가 먼저 잡는다"
+
+
+def test_without_the_hq_file_the_old_four_units_remain(tmp_path: Path) -> None:
+    out = tmp_path / "c.csv"
+    assert cc.main(["--out", str(out), "--hq", str(tmp_path / "없는파일.csv")]) == 0
+    with open(out, encoding="utf-8", newline="") as f:
+        assert {r["단위"] for r in csv.DictReader(f)} == {"UCITS", "바구니", "섹터", "종목"}

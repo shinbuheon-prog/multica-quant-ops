@@ -14,10 +14,15 @@
               사람 소유라 쓰지 않고, Excel 저장본을 위해 utf-8-sig → cp949 순으로 읽는다(human_csv.py와 같은 규칙).
   바구니      fundamentals_pipeline/baskets_seed.csv (ticker → basket · basket_name) — 파이프라인 basket_build가 잇는 씨앗
   섹터        ops/fundamentals/universe.csv (ticker → sector)
-  매핑이 없는 종목은 지어내지 않는다 — 「(바구니 없음)」 · 「(섹터 없음)」 줄에 모으고 상태를 「매핑 없음」으로 둔다.
+  본사 지역   ops/ledgers/issuer_hq_region.csv (ticker → issuer · hq_region) — 2026-10-13 신설, IPS §3.1 「분류 기준 = 본사 지역」.
+              파일이 없으면 「지역」 줄만 빠지고 나머지는 그대로다.
+  매핑이 없는 종목은 지어내지 않는다 — 「(바구니 없음)」 · 「(섹터 없음)」 · 「(본사 지역 없음)」 줄에 모으고 상태를 「매핑 없음」으로 둔다.
 
 ★ 산출  ops/quant/concentration.csv
-  단위    UCITS(5/10/40 요약 한 줄) · 바구니 · 섹터 · 종목
+  단위    UCITS(5/10/40 요약 한 줄) · 바구니 · 섹터 · 지역 · 종목
+  지역    본사 지역별 가상 비중. **같은 발행자(이중 상장: MUFG · 8306)는 한 번만 센다** — 분모도 코어의 서로 다른 발행자 수다
+          (IPS §3.1 「지역 비중과 7번 집중도는 한 발행자로 합쳐 한 번만」). 상태는 「참고」뿐이다 — 지역 목표(미국 60 등)와의
+          비교나 40% 경고는 하지 않는다(조정 폭 · 상한은 정해진 적 없고, 미국 기본 비중 자체가 40%를 넘는다). 값이 「미정」이면 그대로 「미정」 줄
   이름    바구니는 「B1 테크·소프트웨어·반도체」처럼 코드+이름, 섹터는 universe의 코드 그대로
   가상비중 % (소수 둘째 자리) · 종목수 · 상태 · 종목(공백 구분)
   상태    바구니 · 섹터: 「집중 주의」(> 40%) / 「정상」 / 「매핑 없음」
@@ -40,7 +45,8 @@ import sys
 COLS = ["단위", "이름", "가상비중", "종목수", "상태", "종목"]
 GROUP_LIMIT = 40.0       # 바구니 · 섹터 · UCITS 묶음 합 한도(%)
 NAME_5, NAME_10 = 5.0, 10.0
-NO_BASKET, NO_SECTOR = "(바구니 없음)", "(섹터 없음)"
+NO_BASKET, NO_SECTOR, NO_HQ = "(바구니 없음)", "(섹터 없음)", "(본사 지역 없음)"
+REGION_NOTE = "참고"      # 지역 줄의 상태 — 경고가 아니다
 CORE_STATUS = ("편입", "보유")   # s9ac_core_screen.py · build_web_dash.py와 같은 정의
 UCITS_OVER = "참고: 초과"
 
@@ -73,8 +79,26 @@ def _pct(x: float) -> str:
     return f"{x:.2f}"
 
 
-def build(core: list[str], baskets: dict[str, str], sectors: dict[str, str]) -> list[dict]:
-    """core: 티커 목록 · baskets: 티커 → 「B1 이름」 · sectors: 티커 → 섹터 코드. 순수 계산."""
+def region_rows(core: list[str], hq: dict[str, tuple[str, str]]) -> list[dict]:
+    """hq: 티커 → (발행자, 본사 지역). 코어를 발행자로 묶어 한 발행자는 한 번만 센다. 순수 계산."""
+    issuer_of = {t: (hq[t][0] if t in hq and hq[t][0] else t) for t in core}
+    issuers = sorted(set(issuer_of.values()))
+    w = 100.0 / len(issuers)
+    members: dict[str, dict[str, list[str]]] = {}
+    for t in core:
+        name = hq[t][1] if t in hq and hq[t][1] else NO_HQ
+        members.setdefault(name, {}).setdefault(issuer_of[t], []).append(t)
+    out: list[dict] = []
+    for name, by_issuer in sorted(members.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        tickers = sorted(t for ts in by_issuer.values() for t in ts)
+        out.append({"단위": "지역", "이름": name, "가상비중": _pct(w * len(by_issuer)), "종목수": len(by_issuer),
+                    "상태": "매핑 없음" if name == NO_HQ else REGION_NOTE, "종목": " ".join(tickers)})
+    return out
+
+
+def build(core: list[str], baskets: dict[str, str], sectors: dict[str, str],
+          hq: dict[str, tuple[str, str]] | None = None) -> list[dict]:
+    """core: 티커 목록 · baskets: 티커 → 「B1 이름」 · sectors: 티커 → 섹터 코드 · hq: 티커 → (발행자, 본사 지역, 없으면 None). 순수 계산."""
     if not core:
         raise ValueError("코어 명단이 비었다 — 가상 비중을 낼 수 없다")
     w = 100.0 / len(core)
@@ -95,6 +119,9 @@ def build(core: list[str], baskets: dict[str, str], sectors: dict[str, str]) -> 
             status = "매핑 없음" if name == missing else ("집중 주의" if share > GROUP_LIMIT else "정상")
             rows.append({"단위": unit, "이름": name, "가상비중": _pct(share), "종목수": len(ts),
                          "상태": status, "종목": " ".join(sorted(ts))})
+
+    if hq is not None:
+        rows.extend(region_rows(core, hq))
 
     for t in sorted(core):
         status = "10% 초과" if w > NAME_10 else ("5% 초과" if w > NAME_5 else "정상")
@@ -141,6 +168,14 @@ def self_test() -> bool:
         with open(cw, "wb") as f:
             f.write("ticker,status,since,memo\nAAA,편입,,\nBBB,대기,,\nCCC,관찰,,\nDDD,보유,,\nAAA,편입,,\n".encode("cp949"))
         chk("코어 = 편입 · 보유만 · cp949 저장본도 읽는다", load_core(cw), ["AAA", "DDD"])
+    hq = {t: ("X" if t in ("T00", "T01") else t, "미국" if i < 15 else ("일본" if i < 20 else "미정")) for i, t in enumerate(core)}
+    reg = {r["이름"]: r for r in region_rows(core, hq)}
+    chk("이중 상장(T00·T01 = 발행자 X)은 한 번만 센다 → 발행자 21 · 미국 14", (reg["미국"]["종목수"], reg["미국"]["가상비중"]), (14, f"{14 * 100 / 21:.2f}"))
+    chk("지역 줄의 가상비중 합 = 100", round(sum(float(r["가상비중"]) for r in reg.values())), 100)
+    chk("지역 줄은 경고를 내지 않는다(참고 · 매핑 없음뿐)", sorted({r["상태"] for r in reg.values()}), [REGION_NOTE])
+    chk("본사 지역이 미정이면 지어내지 않고 「미정」 줄로 둔다", reg["미정"]["종목"], "T20 T21")
+    chk("대장에 없는 종목은 「(본사 지역 없음)」 · 매핑 없음", {r["이름"]: r["상태"] for r in region_rows(["A", "B"], {"A": ("A", "미국")})}, {"미국": REGION_NOTE, NO_HQ: "매핑 없음"})
+    chk("hq를 안 주면 지역 줄이 없다(옛 동작 그대로)", {r["단위"] for r in rows}, {"UCITS", "바구니", "섹터", "종목"})
     chk("가상비중 합(종목) = 100", round(sum(float(r["가상비중"]) for r in rows if r["단위"] == "종목")), 100)
     chk("금칙 열 없음(보유 · 평단 · NAV)", [c for c in COLS if any(b in c for b in ("보유", "평단", "NAV", "평가", "손익"))], [])
     try:
@@ -157,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--core", default="ops/ledgers/core_watch.csv")
     ap.add_argument("--baskets", default="fundamentals_pipeline/baskets_seed.csv")
     ap.add_argument("--universe", default="ops/fundamentals/universe.csv")
+    ap.add_argument("--hq", default="ops/ledgers/issuer_hq_region.csv")
     ap.add_argument("--out", default="ops/quant/concentration.csv")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
@@ -167,7 +203,9 @@ def main(argv: list[str] | None = None) -> int:
                for r in read_rows(a.baskets) if (r.get("ticker") or "").strip() and (r.get("basket") or "").strip()}
     sectors = {r["ticker"].strip(): r["sector"].strip()
                for r in read_rows(a.universe) if (r.get("ticker") or "").strip() and (r.get("sector") or "").strip()}
-    rows = build(core, baskets, sectors)
+    hq = ({r["ticker"].strip(): ((r.get("issuer") or "").strip(), (r.get("hq_region") or "").strip())
+           for r in read_rows(a.hq) if (r.get("ticker") or "").strip()} if os.path.exists(a.hq) else None)
+    rows = build(core, baskets, sectors, hq)
     write_csv(rows, a.out)
     warn = [f"{r['단위']} {r['이름']} {r['가상비중']}%" for r in rows if r["상태"] == "집중 주의"]
     miss = [r["이름"] for r in rows if r["상태"] == "매핑 없음"]

@@ -9,6 +9,8 @@ UCITS,5% 초과 종목 합(5/10/40),100.00,12,참고: 초과,AAPL AMZN ANET BKR 
 섹터,heal,16.67,2,정상,JNJ NTRA
 섹터,power,16.67,2,정상,BKR OII
 섹터,infra,8.33,1,정상,ANET
+지역,미국,91.67,11,참고,AAPL AMZN ANET BKR HOOD JNJ JPM MSFT NTRA OII PLTR
+지역,일본,8.33,1,참고,MUFG
 종목,AAPL,8.33,1,5% 초과,AAPL
 종목,AMZN,8.33,1,5% 초과,AMZN
 종목,ANET,8.33,1,5% 초과,ANET
