@@ -8,3 +8,18 @@
 2026-10-13,session,6965,확인요청,"편입 12종목의 바구니는 세션이 기존 유사 종목에 맞춰 고른 값이다(6965·RXRX B5 · 8766 B3 · 688836·002594 B2 · 나머지 B1) — 다르게 두려면 시트 바구니를 바꾸면 그 값이 쓰인다",ops/ledgers/watchlist_priceonly.csv
 2026-10-13,signal,JNJ,확인요청,JNJ 어닝 D-3 — 발표 예정 2026-10-13 (남은 0일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
 2026-10-13,signal,JPM,확인요청,JPM 어닝 D-3 — 발표 예정 2026-10-13 (남은 0일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-10-13,signal,ON,확인요청,ON 킬 기준 K3 발동 — gross_margin_q 2026-07 38.4% < 41.0% — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-10-13,signal,COHR,확인요청,COHR 킬 기준 K3 발동 — gross_margin_q 2026-06 38.5%* · 2026-03 37.7%* < 40.0% — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-10-13,signal,BWXT,확인요청,BWXT 킬 기준 K3 근접 — net_debt_to_ebitda 2026-06 2.59배 >= 2.50배 문턱 충족 · 방향 미충족(전분기 대비 증가 아님: 2.85배 → 2.59배) — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-10-13,signal,AMZN,확인요청,AMZN 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,COHR,확인요청,COHR 신호 변화 — 2026-10-12 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,COIN,확인요청,COIN 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,CRCL,확인요청,CRCL 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,ETN,확인요청,ETN 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,GLW,확인요청,GLW 신호 변화 — 2026-10-12 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,LLY,확인요청,LLY 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,MDT,확인요청,MDT 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,MRK,확인요청,MRK 신호 변화 — 2026-10-12 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,ON,확인요청,ON 신호 변화 — 2026-10-12 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,PSNL,확인요청,PSNL 신호 변화 — 2026-10-12 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-10-13,signal,RMBS,확인요청,RMBS 신호 변화 — 2026-10-12 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
