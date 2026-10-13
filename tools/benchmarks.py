@@ -10,7 +10,7 @@ from pathlib import Path
 
 DEFAULT_PATH = "ops/benchmarks.txt"
 MARKETS = ("US", "JP", "KR")
-_STRIP_SUFFIXES = (".T", ".KS", ".KQ", ".HK", ".SS")   # backfill_prices.row_key와 같다 (시험이 맞춘다)
+_STRIP_SUFFIXES = (".T", ".KS", ".KQ", ".HK", ".SS", ".SZ")   # backfill_prices.row_key와 같다 (시험이 맞춘다)
 
 
 @dataclass(frozen=True)

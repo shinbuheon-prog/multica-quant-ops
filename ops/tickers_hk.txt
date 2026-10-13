@@ -7,3 +7,7 @@
 9880.HK
 # 2026-10-08 편입 — add_ticker.py
 3750.HK
+# 2026-10-13 편입 — add_ticker.py
+1810.HK
+# 2026-10-13 편입 — add_ticker.py
+0700.HK

@@ -5,3 +5,15 @@
 # file with the ledger. Created 2026-10-08 (these tickers had no collection list before).
 # 2026-10-08 편입 — add_ticker.py
 ARQQ
+# 2026-10-13 편입 — add_ticker.py
+RXRX
+# 2026-10-13 편입 — add_ticker.py
+NVDA
+# 2026-10-13 편입 — add_ticker.py
+POET
+# 2026-10-13 편입 — add_ticker.py
+PSTG
+# 2026-10-13 편입 — add_ticker.py
+NTAP
+# 2026-10-13 편입 — add_ticker.py
+BABA

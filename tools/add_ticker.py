@@ -17,6 +17,7 @@
     · 06/watchlist_priceonly.csv + repo/ops/ledgers/watchlist_priceonly.csv  ← 관심종목 대장 (18열)
     · repo/ops/tickers_jp.txt                                              ← Yahoo 시세 수집 목록 (.T)
   홍콩(가격전용, --exchange HKG) · 상해(가격전용, --exchange SHA) — 2026-10-08 신설
+  선전(--exchange SHE, .SZ → tickers_cn.txt) · 뉴욕(--exchange NYSE, tickers_us_po.txt) — 2026-10-13 신설
     · 06/watchlist_priceonly.csv + repo/ops/ledgers/watchlist_priceonly.csv  ← 관심종목 대장 (18열, 통화 HKD·CNY)
     · repo/ops/tickers_hk.txt (.HK) · repo/ops/tickers_cn.txt (.SS)         ← Yahoo 시세 수집 목록 (통화별 한 파일)
     · 행 키는 도쿄·한국처럼 접미사를 뗀 코드다(9880 · 688521). 홍콩 4자리는 도쿄와, 상해 6자리는 한국과
@@ -57,6 +58,9 @@ PRICE_ONLY = {
     'KRX': (r'\d{6}', 'KRW', '.KS', 'tickers_kr.txt', '한국거래소 코스피'),
     'KOSDAQ': (r'\d{6}', 'KRW', '.KQ', 'tickers_kr.txt', '한국거래소 코스닥'),
     'NASDAQ': (r'[A-Z][A-Z0-9-]{0,5}', 'USD', '', 'tickers_us_po.txt', '미국 나스닥(가격전용 · SEC 채점 밖)'),
+    # 2026-10-13 — 뉴욕(BABA·PSTG)과 선전(BYD 002594)을 받는다. 선전의 Google Finance 거래소 코드는 SHE다.
+    'NYSE': (r'[A-Z][A-Z0-9-]{0,5}', 'USD', '', 'tickers_us_po.txt', '미국 뉴욕증권거래소(가격전용 · SEC 채점 밖)'),
+    'SHE': (r'[03]\d{5}', 'CNY', '.SZ', 'tickers_cn.txt', '중국 선전증권거래소'),
 }
 
 OK = NG = 0
@@ -214,7 +218,9 @@ def check(repo, desk):
     watch = read_csv(os.path.join(L, 'watchlist_priceonly.csv'))[0]
     for ex, (_, _, suffix, listfile, _) in PRICE_ONLY.items():
         path = os.path.join(repo, 'ops', listfile)
-        in_ledger = {r['ticker'].strip() for r in watch if r['exchange'].strip() == ex}
+        # 같은 목록 파일에 같은 접미사로 적히는 거래소(NASDAQ·NYSE는 둘 다 tickers_us_po.txt)는 한 덩어리로 대조한다
+        sharing = {e for e, v in PRICE_ONLY.items() if v[2] == suffix and v[3] == listfile}
+        in_ledger = {r['ticker'].strip() for r in watch if r['exchange'].strip() in sharing}
         if not in_ledger and not os.path.exists(path):
             continue  # 그 거래소 종목이 아직 하나도 없다
         # 접미사가 없는 거래소(NASDAQ)는 줄 전체가 코드다 — l[:-0]은 빈 문자열이 되므로 길이로 자른다
@@ -286,6 +292,12 @@ def self_test():
         log5 = []; add_priceonly(d, repo, desk, '2026-10-08', log5, 'SHA')
         chk('상해 종목은 tickers_cn에 .SS로 들어간다', '688521.SS' in _txt(os.path.join(repo, 'ops', 'tickers_cn.txt')), True)
         chk('홍콩·상해를 넣고 나서도 맞는다', check(repo, desk), True)
+        h = argparse.Namespace(ticker='002594', name='BYD Company Limited', name_ko='BYD', basket='B6', note='')
+        log7 = []; add_priceonly(h, repo, desk, '2026-10-13', log7, 'SHE')
+        chk('선전 종목은 tickers_cn에 .SZ로 들어간다', '002594.SZ' in _txt(os.path.join(repo, 'ops', 'tickers_cn.txt')), True)
+        sz = [r for r in read_csv(os.path.join(desk, 'watchlist_priceonly.csv'))[0] if r['ticker'] == '002594']
+        chk('선전 행은 SHE · SHE:002594 · CNY로 적힌다', [(r['exchange'], r['gf_symbol'], r['currency']) for r in sz], [('SHE', 'SHE:002594', 'CNY')])
+        chk('선전을 넣고 나서도 맞는다', check(repo, desk), True)
         e = argparse.Namespace(ticker='009540', name='HD Korea Shipbuilding', name_ko='HD한국조선해양', basket='B6', note='')
         f = argparse.Namespace(ticker='090360', name='Robostar', name_ko='로보스타', basket='B6', note='')
         g = argparse.Namespace(ticker='ARQQ', name='Arqit Quantum', name_ko='', basket='B1', note='')
@@ -296,6 +308,8 @@ def self_test():
         kr = _txt(os.path.join(repo, 'ops', 'tickers_kr.txt'))
         chk('코스피는 .KS · 코스닥은 .KQ로 같은 한국 목록에 들어간다', ('009540.KS' in kr, '090360.KQ' in kr), (True, True))
         chk('가격전용 미국은 접미사 없이 들어간다', 'ARQQ' in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).split(), True)
+        add_priceonly(argparse.Namespace(ticker='BABA', name='Alibaba Group Holding Ltd (ADR)', name_ko='알리바바', basket='B1', note=''), repo, desk, '2026-10-13', log6, 'NYSE')
+        chk('뉴욕 종목도 접미사 없이 같은 가격전용 미국 목록에 들어간다', 'BABA' in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).split(), True)
         chk('한국·미국 가격전용을 넣고 나서도 맞는다', check(repo, desk), True)
         try:
             add_priceonly(argparse.Namespace(ticker='300750', name='CATL', name_ko='', basket='', note=''), repo, desk, '2026-10-08', [], 'SHA')
