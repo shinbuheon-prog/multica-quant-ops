@@ -36,7 +36,7 @@
 
 ## 산출물 (`web/dist/`, 커밋하지 않음)
 
-    index.html        5탭(오늘 · 개요 · 우선순위 큐 · 종목 표 · 운영 캘린더 — 「오늘」은 2026-10-10 조건 카드). 표는 여기서 미리 그린다 —
+    index.html        5탭(오늘 · 개요 · 우선순위 큐 · 종목 표 · 운영 캘린더 — 「오늘」은 2026-10-10 조건 카드 · 개요의 「집중도」는 2026-10-13 concentration.csv 그대로). 표는 여기서 미리 그린다 —
                       JS는 탭 전환 · 정렬 · 필터만 하고 외부 CDN이 없어 파일로 열어도 보인다
     data/*.json       탭별 입력 스냅샷(키 정렬)
     build.json        input_sha(입력 **내용만**으로 계산 — 같은 입력이면 같은 값) · 입력별 sha256 ·
@@ -1036,7 +1036,8 @@ def macro_tile(macro: dict | None) -> str:
             f'<code>{esc(macro["path"])}</code> · 방향만(해석 없음)</div></div>')
 
 
-def render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro: dict | None = None) -> str:
+def render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro: dict | None = None,
+                    conc: dict | None = None) -> str:
     kill_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("kill.status."))
     grade_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m) if k.startswith("health.grade."))
     routine_sub = " · ".join(measure_span(k, m, k.split(".")[-1]) for k in sorted(m)
@@ -1072,7 +1073,71 @@ def render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro: 
         changes=changes,
         changes_asof=esc(ch.asof),
         changes_count=f'<span data-measure="changes.latest">{m["changes.latest"]}</span>',
+        concentration=render_concentration(conc, str(got["run_summary"].asof or "")),
     )
+
+
+# ── 집중도 (가상 · 코어 동일가중) — 2026-10-13 ─────────────────────────────────
+# 옛 85종목 아티팩트(동결)의 「집중모니터링」을 웹으로 옮긴 첫 조각. tools/concentration.py가 run-pipeline에서 쓰는
+# ops/quant/concentration.csv를 **그대로** 보인다 — 새로 계산하지 않는다. 지역 줄은 본사 지역 대장(issuer_hq_region.csv)
+# 기준이고 같은 발행자(이중 상장)를 한 번만 센다. 지역 목표(IPS §3.1)와의 비교 · 경고는 하지 않는다(조정 폭 미정).
+# 선택 입력이다 — 없거나 열이 모자라면 「자료 없음」으로 보이고 빌드는 성공한다.
+CONCENTRATION_FILE = "ops/quant/concentration.csv"
+CONCENTRATION_COLS = ["단위", "이름", "가상비중", "종목수", "상태", "종목"]
+CONCENTRATION_UNITS = [("바구니", "바구니 · 40% 초과면 「집중 주의」"), ("섹터", "섹터 · 40% 초과면 「집중 주의」"),
+                       ("지역", "본사 지역 · 같은 발행자는 한 번만 · 참고(경고 없음)")]
+
+
+def load_concentration(root: Path) -> dict | None:
+    """concentration.csv를 단위별로 묶는다. 없음 · 빈 파일 · 열 부족이면 None(그 자리는 「자료 없음」)."""
+    p = root / CONCENTRATION_FILE
+    if not p.is_file() or p.stat().st_size == 0:
+        return None
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        rd = csv.DictReader(f)
+        if not rd.fieldnames or any(c not in rd.fieldnames for c in CONCENTRATION_COLS):
+            return None
+        rows = list(rd)
+    units: dict[str, list[dict]] = {}
+    for r in rows:
+        units.setdefault(r["단위"], []).append({c: r[c] for c in CONCENTRATION_COLS})
+    core_n = len(units.get("종목", []))
+    return {"path": CONCENTRATION_FILE, "units": units, "core_n": core_n}
+
+
+def render_concentration(conc: dict | None, measured_on: str) -> str:
+    if conc is None:
+        return (f'<p class="muted" data-conc="none">자료 없음 — <code>{esc(CONCENTRATION_FILE)}</code>가 없거나 열이 모자란다'
+                ' (run-pipeline의 tools/concentration.py가 쓴다)</p>')
+    blocks = []
+    for unit, note in CONCENTRATION_UNITS:
+        rows = conc["units"].get(unit, [])
+        if not rows:
+            blocks.append(f'<div class="conc-block" data-conc-unit="{esc(unit)}"><h3>{esc(unit)}</h3>'
+                          f'<p class="muted">이 회차에는 {esc(unit)} 줄이 없다</p></div>')
+            continue
+        items = []
+        for r in rows:
+            try:
+                w = max(0.0, min(100.0, float(r["가상비중"])))
+            except ValueError:
+                w = 0.0
+            st = r["상태"]
+            cls = "c-warn" if st == "집중 주의" else ("c-miss" if st == "매핑 없음" else "c-ok")
+            items.append(
+                f'<li data-conc-row="{esc(unit)}|{esc(r["이름"])}"><div class="conc-line">'
+                f'<span class="conc-name" title="{esc(r["이름"])}">{esc(r["이름"])}</span>'
+                f'<span class="conc-bar" aria-hidden="true"><span style="width:{w:.2f}%"></span></span>'
+                f'<span class="num conc-pct">{esc(r["가상비중"])}%</span>'
+                f'<span class="conc-st {cls}">{esc(st)}</span></div>'
+                f'<div class="conc-tk muted">{esc(r["종목수"])}종목 · {esc(r["종목"])}</div></li>')
+        blocks.append(f'<div class="conc-block" data-conc-unit="{esc(unit)}"><h3>{esc(unit)}</h3>'
+                      f'<p class="asof">{esc(note)}</p><ul class="conc-list">{"".join(items)}</ul></div>')
+    ucits = conc["units"].get("UCITS", [])
+    u = (f' · UCITS 5/10/40 요약: {esc(ucits[0]["상태"])}(동일가중이면 종목 수만으로 정해져 경고로 쓰지 않는다)' if ucits else "")
+    return (f'<p class="asof" data-conc="ok">코어(편입 · 보유) <b data-conc-core>{conc["core_n"]}</b>종목을 똑같이 담았다고 가정한 '
+            f'<b>가상 비중</b>이다 — 실제 보유 비중이 아니다 · <code>{esc(conc["path"])}</code> · run-pipeline 회차 {esc(measured_on)}'
+            f'{esc(KILL_DATE_NOTE)}{u}</p><div class="conc">{"".join(blocks)}</div>')
 
 
 def table(rows: list[dict], cols: list[str], *, core: set[str], row_attrs=None, cell=None) -> str:
@@ -1619,7 +1684,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
         p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
         for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
-    for rel in GATE_FILES + list(TODAY_FILES.values()) + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
+    for rel in GATE_FILES + [CONCENTRATION_FILE] + list(TODAY_FILES.values()) + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1678,6 +1743,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     td = load_today(root)
     m.update(today_measures(td, m))
     macro = load_macro(root)
+    conc = load_concentration(root)
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1719,7 +1785,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
         "today": render_today(got, td, m, today),
-        "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro),
+        "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
         "ops": render_ops(got, m, today, inbox),
@@ -1739,7 +1805,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                            universe_n=f'<span data-measure="universe.n">{uni_n}</span>')
 
     snapshots = {
-        "overview.json": {"measures": m, "gates": gates, "gate_asof": gate_asof, "macro": macro,
+        "overview.json": {"measures": m, "gates": gates, "gate_asof": gate_asof, "macro": macro, "concentration": conc,
                           "changes": [r for r in got["changes"].rows
                                       if parse_date(r["run_date"]) == got["changes"].asof]},
         "queue.json": {"asof": got["candidates"].asof.isoformat(),
