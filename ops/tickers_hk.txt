@@ -11,3 +11,5 @@
 1810.HK
 # 2026-10-13 편입 — add_ticker.py
 0700.HK
+# 2026-10-13 편입 — add_ticker.py
+9988.HK
