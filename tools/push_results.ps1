@@ -47,6 +47,8 @@ $files = @(
   "ops/tickers.txt", "ops/tickers_jp.txt", "fundamentals_pipeline/baskets_seed.csv",
   # 가격전용 수집 목록 — add_ticker.PRICE_ONLY가 쓰는 파일 전부(2026-10-13: kr·hk·cn·us_po가 빠져 012330.KS가 main 수집 목록에서 빠졌다)
   "ops/tickers_kr.txt", "ops/tickers_hk.txt", "ops/tickers_cn.txt", "ops/tickers_us_po.txt",
+  # 본사 지역 대장 — add_ticker.py가 종목마다 한 줄씩 쓰는 레포 전용 대장(06 원본 없음). 목록에 없으면 편입해도 푸시되지 않아 main에서 --check가 NG가 된다(2026-10-13)
+  "ops/ledgers/issuer_hq_region.csv",
   # 밸류에이션 JSON (extract_manifest.py 산출 · 워크북은 레포 밖)
   "ops/valuation/valuation_manifest.json", "ops/valuation/valuation_freshness.json",
   "ops/valuation/price_keys.json", "ops/valuation/workbook_exclusions.json"

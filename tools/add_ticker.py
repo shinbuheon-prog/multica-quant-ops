@@ -63,6 +63,15 @@ PRICE_ONLY = {
     'SHE': (r'[03]\d{5}', 'CNY', '.SZ', 'tickers_cn.txt', '중국 선전증권거래소'),
 }
 
+# 본사 지역 대장 — 종목마다 「본사 지역」 한 값을 둔다(2026-10-13 대표 결정: 지역 분류 기준 = 본사 지역, IPS §3.1).
+# 레포에서 처음 만든 파일이라 06 원본이 없다(레포 ops/ledgers에만 둔다). 시트 태깅 · 대시보드 · 7번 집중도가 이 한 곳을 읽게 할 자리다.
+HQ_FILE = 'issuer_hq_region.csv'
+HQ_COLS = ['ticker', 'exchange', 'issuer', 'hq_region', 'status', 'basis', 'set_on']
+HQ_REGIONS = ['미국', '일본', '한국', '중국+홍콩', '미정']          # 미정 = 네 지역 밖이거나 근거가 없어 사람이 정할 것
+HQ_STATUS = ['대표확정', '세션제안']                               # 세션이 적은 값은 대표가 확인하기 전까지 제안이다
+# 현지 거래소에만 상장한 현지 기업은 거래소 나라 = 본사 나라로 둔다(세션제안). 미국 상장은 ADR·외국 법인이 섞여 있어 자동으로 안 정한다.
+HQ_DEFAULT = {'TYO': '일본', 'KRX': '한국', 'KOSDAQ': '한국', 'SHA': '중국+홍콩', 'SHE': '중국+홍콩', 'HKG': '중국+홍콩'}
+
 OK = NG = 0
 
 
@@ -123,6 +132,25 @@ def append_line(path, line, log, comment=None):
     log.append(f'  + {path} — {line}'); return True
 
 
+def add_hq(repo, a, exchange, today, log):
+    """본사 지역 대장에 한 줄. 기존 행은 고치지 않는다. 값은 --hq > 현지 거래소 기본값 > 미정 순이다."""
+    region = getattr(a, 'hq', None) or HQ_DEFAULT.get(exchange, '미정')
+    if region not in HQ_REGIONS:
+        raise SystemExit(f'--hq 는 {HQ_REGIONS} 중 하나')
+    status = getattr(a, 'hq_status', None) or '세션제안'
+    given = bool(getattr(a, 'hq', None))
+    basis = getattr(a, 'hq_basis', None) or (
+        f'{today} 편입 시 --hq 인자 (add_ticker.py)' if given else
+        f'{today} 편입 — 현지 거래소 상장 기업이라 거래소 나라 = 본사 나라로 둠 (add_ticker.py 기본값, 대표 확인 대기)' if region != '미정' else
+        f'{today} 편입 — 본사 지역을 아직 모른다. SEC 회사 검색의 소재지를 확인해 --hq 로 다시 정하거나 대표가 정한다')
+    row = dict(ticker=a.ticker, exchange=exchange, issuer=(getattr(a, 'issuer', None) or a.ticker).strip().upper(),
+               hq_region=region, status=status, basis=basis, set_on=today)
+    path = os.path.join(repo, 'ops', 'ledgers', HQ_FILE)
+    if not os.path.exists(path):  # 이 파일이 처음 생기는 때 — 06 원본이 없는 레포 전용 대장이다
+        open(path, 'wb').write(('\ufeff' + ','.join(HQ_COLS) + '\r\n').encode('utf-8'))
+    append_csv(path, row, HQ_COLS, log)
+
+
 def add_reason(path, ticker, today, log):
     d = json.load(open(path, encoding='utf-8'))
     if ticker in d['종목']:
@@ -155,6 +183,7 @@ def add_us(a, repo, desk, today, log):
         if os.path.exists(rp):
             add_reason(rp, a.ticker, today, log)
     append_line(os.path.join(repo, 'ops', 'tickers.txt'), a.ticker, log, comment=f'{today} 편입 — add_ticker.py')
+    add_hq(repo, a, 'SEC', today, log)
     # 수집기 넷(collect_facts·collect_filings·collect_metrics·fill_panel_from_facts)은 아직 ops/fundamentals/universe.csv(18열)의
     # ticker·cik를 읽는다. 명단 원천은 universe_members.csv지만 그 넷을 고치기 전까지 여기에도 같은 줄을 둔다(재무·시세 칸은 비움).
     uni = os.path.join(repo, 'ops', 'fundamentals', 'universe.csv')
@@ -198,6 +227,7 @@ def add_priceonly(a, repo, desk, today, log, exchange='TYO'):
     for base in [p for p in (desk, os.path.join(repo, 'ops', 'ledgers')) if p]:
         append_csv(os.path.join(base, 'watchlist_priceonly.csv'), row, WATCH_COLS, log)
     append_line(os.path.join(repo, 'ops', listfile), f'{a.ticker}{suffix}', log, comment=f'{today} 편입 — add_ticker.py')
+    add_hq(repo, a, exchange, today, log)
 
 
 def add_tyo(a, repo, desk, today, log):
@@ -237,6 +267,25 @@ def check(repo, desk):
     seed = os.path.join(repo, 'fundamentals_pipeline', 'baskets_seed.csv')
     if os.path.exists(seed):
         chk('유니버스 종목은 전부 바구니 씨앗에 있다', sorted(members - tick(seed)), [])
+    hq_path = os.path.join(L, HQ_FILE)
+    if not os.path.exists(hq_path):
+        chk(f'{HQ_FILE}가 있다 (종목마다 본사 지역 한 줄)', False, True)
+    else:
+        hq, hq_cols = read_csv(hq_path)[:2]
+        chk(f'{HQ_FILE} 머리글', [c.strip() for c in hq_cols], HQ_COLS)
+        hq_keys = [r['ticker'].strip() for r in hq]
+        chk('본사 지역 대장에 같은 코드가 두 번 없다', sorted({k for k in hq_keys if hq_keys.count(k) > 1}), [])
+        chk('명단·관심종목 종목 = 본사 지역 대장 종목 (종목마다 한 줄 — 빠지면 지역 비중이 조용히 어긋난다)',
+            sorted((members | set(keys)) ^ set(hq_keys)), [])
+        chk('hq_region은 정해진 다섯 값 안에 있다', sorted({r['hq_region'] for r in hq} - set(HQ_REGIONS)), [])
+        chk('status는 대표확정·세션제안 중 하나다', sorted({r['status'] for r in hq} - set(HQ_STATUS)), [])
+        chk('대표확정인데 지역이 미정인 행이 없다', sorted(r['ticker'] for r in hq if r['status'] == '대표확정' and r['hq_region'] == '미정'), [])
+        chk('근거(basis)가 빈 행이 없다', sorted(r['ticker'] for r in hq if not r['basis'].strip()), [])
+        by_issuer = {}
+        for r in hq:
+            by_issuer.setdefault(r['issuer'].strip(), set()).add(r['hq_region'])
+        chk('같은 발행자(이중 상장)는 본사 지역이 하나다', sorted(i for i, v in by_issuer.items() if len(v) > 1), [])
+        print(f'  · 본사 지역 {len(hq)}줄 — 미정 {sum(r["hq_region"] == "미정" for r in hq)} · 세션제안 {sum(r["status"] == "세션제안" for r in hq)} · 대표확정 {sum(r["status"] == "대표확정" for r in hq)}')
     if desk:
         for n in ('universe_members.csv', 'watchlist_priceonly.csv'):
             chk(f'06/{n} 종목 = 레포 사본 종목 (push_results 전이면 06이 앞설 수 있다 — 그러면 push_results)',
@@ -264,6 +313,8 @@ def self_test():
         os.makedirs(os.path.join(repo, 'ops', 'fundamentals'))
         open(os.path.join(repo, 'ops', 'fundamentals', 'universe.csv'), 'w').write('ticker,name,sector,cik,fye_month,watch_added,list_date,exit_date,status,fin_first,fin_last,fin_quarters,px_first,px_last,px_obs,px_source,periodic_filer,note\nAAPL,Apple,soft,0000320193,9,2026-08-28,,,active,,,,,,,,yes,\n')
         open(os.path.join(repo, 'ops', 'tickers_jp.txt'), 'w').write('# jp\n2802.T\n')
+        open(os.path.join(repo, 'ops', 'ledgers', HQ_FILE), 'wb').write(('\ufeff' + ','.join(HQ_COLS) + '\r\n'
+            + 'AAPL,SEC,AAPL,미국,세션제안,시험,2026-01-01\r\n2802,TYO,2802,일본,세션제안,시험,2026-01-01\r\n').encode('utf-8'))
         open(os.path.join(repo, 'fundamentals_pipeline', 'baskets_seed.csv'), 'w').write('ticker,basket,basket_name,group,source\nAAPL,B1,테크·소프트웨어·반도체,sec,x\n')
         print('■ 자체검사')
         chk('처음엔 네 곳이 맞는다', check(repo, desk), True)
@@ -271,20 +322,24 @@ def self_test():
         a = argparse.Namespace(ticker='ISRG', name='Intuitive Surgical', cik='0001035267', sector='heal', fye='12',
                                filer='yes', note='', basket='')
         add_us(a, repo, desk, '2026-09-26', log)
-        chk('미국 종목은 일곱 자리에 들어간다 (06 명단·레포 명단·06 사유·레포 사유·tickers·씨앗·수집기용 universe.csv)', sum(1 for l in log if l.startswith('  + ')), 7)
+        chk('미국 종목은 여덟 자리에 들어간다 (06 명단·레포 명단·06 사유·레포 사유·tickers·본사 지역 대장·씨앗·수집기용 universe.csv)', sum(1 for l in log if l.startswith('  + ')), 8)
         rows = read_csv(os.path.join(desk, 'universe_members.csv'))[0]
         chk('06 명단에 ISRG 행이 생기고 CIK가 그대로다', [r['cik'] for r in rows if r['ticker'] == 'ISRG'], ['0001035267'])
         chk('BOM·CRLF가 유지된다', open(os.path.join(desk, 'universe_members.csv'), 'rb').read()[:3] == b'\xef\xbb\xbf' and b'\r\n' in open(os.path.join(desk, 'universe_members.csv'), 'rb').read(), True)
         log2 = []; add_us(a, repo, desk, '2026-09-26', log2)
         chk('두 번 넣어도 두 줄이 안 된다', sum(1 for l in log2 if l.startswith('  + ')), 0)
+        hqr = {r['ticker']: r for r in read_csv(os.path.join(repo, 'ops', 'ledgers', HQ_FILE))[0]}
+        chk('미국 종목은 --hq 없이 들어가면 본사 지역이 미정이다 (지어내지 않는다)', (hqr['ISRG']['hq_region'], hqr['ISRG']['status']), ('미정', '세션제안'))
         b = argparse.Namespace(ticker='6501', name='Hitachi, Ltd.', name_ko='히타치제작소', basket='B2', note='')
         log3 = []; add_tyo(b, repo, desk, '2026-09-26', log3)
-        chk('도쿄 종목은 세 자리에 들어간다 (06 대장·레포 대장·tickers_jp)', sum(1 for l in log3 if l.startswith('  + ')), 3)
+        chk('도쿄 종목은 네 자리에 들어간다 (06 대장·레포 대장·tickers_jp·본사 지역 대장)', sum(1 for l in log3 if l.startswith('  + ')), 4)
+        hqr = {r['ticker']: r for r in read_csv(os.path.join(repo, 'ops', 'ledgers', HQ_FILE))[0]}
+        chk('도쿄 종목의 본사 지역 기본값은 일본이다', hqr['6501']['hq_region'], '일본')
         chk('tickers_jp에 .T 붙은 줄이 생긴다', '6501.T' in open(os.path.join(repo, 'ops', 'tickers_jp.txt')).read(), True)
         chk('넣고 나서도 네 곳이 맞는다', check(repo, desk), True)
         c = argparse.Namespace(ticker='9880', name='UBTECH Robotics Corp Ltd', name_ko='유비테크로보틱스', basket='B2', note='')
         log4 = []; add_priceonly(c, repo, desk, '2026-10-08', log4, 'HKG')
-        chk('홍콩 종목은 세 자리에 들어간다 (06 대장·레포 대장·tickers_hk)', sum(1 for l in log4 if l.startswith('  + ')), 3)
+        chk('홍콩 종목은 네 자리에 들어간다 (06 대장·레포 대장·tickers_hk·본사 지역 대장)', sum(1 for l in log4 if l.startswith('  + ')), 4)
         chk('tickers_hk에 .HK 붙은 줄이 생긴다', '9880.HK' in _txt(os.path.join(repo, 'ops', 'tickers_hk.txt')), True)
         hk = [r for r in read_csv(os.path.join(desk, 'watchlist_priceonly.csv'))[0] if r['ticker'] == '9880']
         chk('홍콩 행은 HKG · HKG:9880 · HKD로 적힌다', [(r['exchange'], r['gf_symbol'], r['currency']) for r in hk], [('HKG', 'HKG:9880', 'HKD')])
@@ -308,7 +363,13 @@ def self_test():
         kr = _txt(os.path.join(repo, 'ops', 'tickers_kr.txt'))
         chk('코스피는 .KS · 코스닥은 .KQ로 같은 한국 목록에 들어간다', ('009540.KS' in kr, '090360.KQ' in kr), (True, True))
         chk('가격전용 미국은 접미사 없이 들어간다', 'ARQQ' in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).split(), True)
-        add_priceonly(argparse.Namespace(ticker='BABA', name='Alibaba Group Holding Ltd (ADR)', name_ko='알리바바', basket='B1', note=''), repo, desk, '2026-10-13', log6, 'NYSE')
+        add_priceonly(argparse.Namespace(ticker='BABA', name='Alibaba Group Holding Ltd (ADR)', name_ko='알리바바', basket='B1', note='',
+                                         hq='중국+홍콩', issuer='BABA', hq_status='대표확정', hq_basis='시험'), repo, desk, '2026-10-13', log6, 'NYSE')
+        add_priceonly(argparse.Namespace(ticker='9988', name='Alibaba Group Holding Limited', name_ko='알리바바(홍콩)', basket='B1', note='',
+                                         issuer='BABA'), repo, desk, '2026-10-13', log6, 'HKG')
+        hqr = {r['ticker']: r for r in read_csv(os.path.join(repo, 'ops', 'ledgers', HQ_FILE))[0]}
+        chk('NYSE ADR(BABA)와 홍콩 9988은 같은 발행자·같은 본사 지역이다', (hqr['BABA']['issuer'], hqr['9988']['issuer'], hqr['BABA']['hq_region'], hqr['9988']['hq_region']), ('BABA', 'BABA', '중국+홍콩', '중국+홍콩'))
+        chk('가격전용 미국(ARQQ)은 --hq 없이는 미정이다', hqr['ARQQ']['hq_region'], '미정')
         chk('뉴욕 종목도 접미사 없이 같은 가격전용 미국 목록에 들어간다', 'BABA' in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).split(), True)
         chk('한국·미국 가격전용을 넣고 나서도 맞는다', check(repo, desk), True)
         try:
@@ -326,6 +387,18 @@ def self_test():
         _caught = not check(repo, desk)        # 일부러 어긋나게 한 것 — 이 NG는 기대한 것이라 세지 않는다
         NG = _ng
         chk('수집 목록에만 있는 종목을 잡는다', _caught, True)
+        open(os.path.join(repo, 'ops', 'tickers.txt'), 'w').write('# list\nAAPL\nISRG\n')   # 되돌린다
+        hqp = os.path.join(repo, 'ops', 'ledgers', HQ_FILE)
+        good = open(hqp, 'rb').read()
+        open(hqp, 'wb').write(good.replace('중국+홍콩,대표확정'.encode(), '일본,대표확정'.encode(), 1))    # BABA만 일본으로 — 9988과 갈린다
+        _ng = NG; _caught = not check(repo, desk); NG = _ng
+        chk('같은 발행자인데 본사 지역이 갈린 것을 잡는다', _caught, True)
+        open(hqp, 'wb').write(good)
+        lines_ = good.decode('utf-8').split('\r\n')
+        open(hqp, 'wb').write('\r\n'.join(l for l in lines_ if not l.startswith('009540,')).encode('utf-8'))   # 한 종목의 줄을 뺀다
+        _ng = NG; _caught = not check(repo, desk); NG = _ng
+        chk('본사 지역 대장에서 종목이 빠진 것을 잡는다', _caught, True)
+        open(hqp, 'wb').write(good)
     print(f'\n  자체검사 OK {OK} · NG {NG}')
     return NG == 0
 
@@ -336,6 +409,11 @@ def main():
     ap.add_argument('--ticker'); ap.add_argument('--name'); ap.add_argument('--name-ko', dest='name_ko')
     ap.add_argument('--cik'); ap.add_argument('--sector'); ap.add_argument('--fye', default='12')
     ap.add_argument('--filer', default='yes', choices=['yes', 'no']); ap.add_argument('--basket'); ap.add_argument('--note')
+    ap.add_argument('--hq', choices=HQ_REGIONS, help='본사 지역. 미국 상장은 SEC 회사 검색의 소재지를 확인해 넣는다(현지 거래소 종목은 기본값이 있다)')
+    ap.add_argument('--issuer', help='같은 발행자의 이중 상장이면 쌍의 대표 코드(예: 8306 → MUFG). 없으면 자기 코드')
+    ap.add_argument('--hq-status', dest='hq_status', choices=HQ_STATUS, default='세션제안',
+                    help='대표확정은 사용자가 값을 지정했을 때만. --hq-basis 에 누가 정했는지 적는다')
+    ap.add_argument('--hq-basis', dest='hq_basis')
     ap.add_argument('--repo'); ap.add_argument('--desk'); ap.add_argument('--no-desk', action='store_true')
     ap.add_argument('--check', action='store_true'); ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
