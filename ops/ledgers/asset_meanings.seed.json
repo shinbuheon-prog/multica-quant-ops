@@ -9380,10 +9380,10 @@
   "경로": "ops/ledgers/av_budget.json",
   "파일": "av_budget.json",
   "블록": "H",
-  "의미": "Alpha Vantage 실적 수집 예산 대장 — 일일_한도는 budgets.json#alpha-vantage-daily를 가리키고(숫자를 두 곳에 두지 않음), 공유 사용량 파일(alphavantage_usage.json)·주 상한 15·엔드포인트별 주 상한(EARNINGS_CALENDAR 1·EARNINGS 12)·EARNINGS 종목당 분기 1회와 수집기가 덧붙이는 사용_기록(호출·건너뜀(예산)·실패)",
+  "의미": "Alpha Vantage 실적 수집 예산 대장 — 일일_한도는 budgets.json#alpha-vantage-daily를 가리키고(숫자를 두 곳에 두지 않음), 공유 사용량 파일(alphavantage_usage.json)·주 상한 15·엔드포인트별 주 상한(EARNINGS_CALENDAR 1·EARNINGS 12)·EARNINGS 종목당 분기 1회와 수집기가 덧붙이는 사용_기록(호출·건너뜀(예산)·실패) + 「거시_월간」 블록(2026-10-13 S3 — TREASURY_YIELD·FEDERAL_FUNDS_RATE·CPI·UNEMPLOYMENT 엔드포인트별 월 1회·전체 월 4회와 그 블록만의 사용_기록, 실적 주 상한과 섞지 않음)",
   "아닌것": "budgets.json의 사본이 아니다 · 하루 25회 숫자를 담지 않는다 · 시세 수집(refresh-daily-prices)의 계획은 여기서 정하지 않는다",
   "소유자": "세션",
-  "근거": "ops/ledgers/av_budget.json _설명·_두_곳에_두지_않는다 + tools/collect_earnings.py budget_block",
+  "근거": "ops/ledgers/av_budget.json _설명·_두_곳에_두지_않는다 + tools/collect_earnings.py budget_block · 「거시_월간」._따로_두는_이유 + tools/collect_macro.py budget_block",
   "적은날": "2026-10-13",
   "적은이": "세션"
  },
@@ -9428,6 +9428,39 @@
   "아닌것": "판단·증감률 계산을 하지 않는다 · 권유 문장·보유·NAV·금액이 있으면 쓰지 않는다(종료코드 2)",
   "소유자": "세션",
   "근거": "tools/earnings_brief.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": ".github/workflows/collect-macro.yml",
+  "파일": "collect-macro.yml",
+  "블록": "H",
+  "의미": "거시 수집 워크플로 — 매주 토요일 04:41 UTC(시세 평일 21:30·실적 일요일 03:17을 피함)에 collect_macro.py를 돌려 ops/macro·av_budget.json 거시_월간 사용 기록·공유 AV 카운터(alphavantage_usage.json)를 봇 커밋한다. 이번 달 regime 파일이 있으면 코드가 건너뛰어 실제 호출은 월 1회. 수동 실행은 dry_run 입력. ALPHAVANTAGE_API_KEY는 Secrets에서만",
+  "아닌것": "키를 파일에 쓰지 않는다 · 아직 Actions에서 한 번도 안 돌았다(2026-10-13 신설) · 예산에 걸린 회차도 빨갛게 하지 않는다",
+  "소유자": "파이프라인",
+  "근거": ".github/workflows/collect-macro.yml 머리 주석",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/collect_macro.py",
+  "파일": "collect_macro.py",
+  "블록": "H",
+  "의미": "거시 4지표 월 1회 수집기 — AV TREASURY_YIELD(10년)·FEDERAL_FUNDS_RATE·CPI·UNEMPLOYMENT를 받아 ops/macro/regime_<YYYY-MM>.json(지표별 최신값·전월값·방향·기준일·출처·단위·수집일)과 금리·인플레·고용 방향 카드 3칸을 쓴다. 방향은 소수점 둘째 자리 반올림 비교(상승·하락·보합·자료 부족)만. 예산·공유 카운터·redact는 collect_earnings.py를, 이름·단위·상식 범위는 macro_collect.py SERIES를, 금칙어는 notify_signals.FORBIDDEN을 재사용",
+  "아닌것": "해석·판정어(긴축·완화 등)·권유를 쓰지 않는다(금칙어에 걸리면 쓰지 않고 종료코드 2) · 세션·기기에서 AV를 부르지 않는다 · fundamentals_pipeline/macro_series.csv를 바꾸지 않는다",
+  "소유자": "세션",
+  "근거": "tools/collect_macro.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_collect_macro.py",
+  "파일": "test_collect_macro.py",
+  "블록": "H",
+  "의미": "collect_macro.py 시험 — 가짜 AV 응답으로 방향 경계(둘째 자리 반올림 보합·상승·하락·결측 자료 부족)·전월 공백·상식 범위·4지표 카드 3칸·월 중복 건너뜀·하루/월 상한 건너뜀(예산)·부분 수집·키 로그 미노출·AV 거절·dry-run·판정어/지시형 금칙어·웹 개요 타일과 금지 열·워크플로 시각과 Secrets",
+  "아닌것": "실제 Alpha Vantage를 부르지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_collect_macro.py 머리 docstring",
   "적은날": "2026-10-13",
   "적은이": "세션"
  }

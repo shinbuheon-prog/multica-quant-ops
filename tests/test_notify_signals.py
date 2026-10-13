@@ -328,7 +328,8 @@ def wf() -> dict:
 def test_워크플로는_Run_pipeline_뒤_workflow_run과_수동만(wf):
     on = wf.get("on", wf.get(True))
     # 매일 회차는 2026-10-10 · 실적 일정(어닝 D-7 · D-3)은 2026-10-13
-    assert on["workflow_run"]["workflows"] == ["Run pipeline", "Condition cards daily", "Collect earnings"]
+    # 거시 카드(2026-10-13 S3)도 같은 날 연결
+    assert on["workflow_run"]["workflows"] == ["Run pipeline", "Condition cards daily", "Collect earnings", "Collect macro"]
     assert on["workflow_run"]["types"] == ["completed"]
     assert on["workflow_run"]["branches"] == ["main"]
     assert "workflow_dispatch" in on

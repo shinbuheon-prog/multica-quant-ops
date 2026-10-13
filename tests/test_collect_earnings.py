@@ -95,7 +95,11 @@ def test_하루_한도는_budgets_json_한_곳에만_있고_av_budget은_가리�
     eps = b["엔드포인트"]
     assert set(eps) == {"EARNINGS", "EARNINGS_CALENDAR"}
     assert eps["EARNINGS"]["종목당_분기_상한"] == 1
-    assert b["사용_기록"] == []                                                 # 레포 첫 판은 빈 기록
+    # 레포 첫 판은 빈 기록이었으나 2026-10-13 첫 실전 회차가 11행을 커밋했다 — 행 모양 · 어휘만 본다
+    for r in b["사용_기록"]:
+        assert set(r) == {"날짜", "주", "엔드포인트", "종목", "결과", "사유"}
+        assert r["엔드포인트"] in eps and r["결과"] in (ce.CALLED, ce.SKIPPED, ce.FAILED)
+        assert "apikey" not in r["사유"]
 
 
 def test_참조가_깨지면_멈춘다(tmp_path):
