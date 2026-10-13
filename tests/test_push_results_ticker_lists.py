@@ -21,6 +21,14 @@ def _price_only_ticker_files() -> set[str]:
     return {"ops/" + row[3] for row in mod.PRICE_ONLY.values()}
 
 
+def _hq_ledger_file() -> str:
+    spec = importlib.util.spec_from_file_location("add_ticker_for_push_test_hq", REPO_ROOT / "tools" / "add_ticker.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return "ops/ledgers/" + mod.HQ_FILE
+
+
 def test_every_price_only_ticker_list_is_in_the_push_results_file_list() -> None:
     files = _price_only_ticker_files()
     assert files, "add_ticker.PRICE_ONLY에서 수집 목록 파일을 하나도 못 읽었다 — 검사가 빈 채 통과한다"
@@ -35,3 +43,11 @@ def test_every_price_only_ticker_list_is_in_the_push_results_file_list() -> None
 def test_the_ticker_lists_named_in_the_push_results_file_exist_in_the_repo() -> None:
     for name in _price_only_ticker_files():
         assert (REPO_ROOT / name).is_file(), f"{name} 이(가) 레포에 없다 — add_ticker가 쓰는 수집 목록이다"
+
+
+def test_the_hq_region_ledger_add_ticker_writes_is_in_the_push_results_file_list() -> None:
+    # add_ticker.py는 종목마다 본사 지역 대장에도 한 줄을 쓴다. 이 파일이 목록에 없으면 수집 목록 때와 같은 일이 되풀이된다.
+    name = _hq_ledger_file()
+    text = (REPO_ROOT / "tools" / "push_results.ps1").read_text(encoding="utf-8-sig")
+    assert f'"{name}"' in text, f"push_results.ps1의 커밋 대상 목록에 {name} 이(가) 없다"
+    assert (REPO_ROOT / name).is_file()

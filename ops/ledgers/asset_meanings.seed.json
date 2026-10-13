@@ -9478,10 +9478,32 @@
   "경로": "tests/test_push_results_ticker_lists.py",
   "파일": "test_push_results_ticker_lists.py",
   "블록": "H",
-  "의미": "push_results.ps1 시험 — add_ticker.PRICE_ONLY가 쓰는 종목 수집 목록 파일(tickers_kr·hk·cn·us_po·jp)이 전부 푸시 커밋 대상 목록에 있는지와 그 파일들이 레포에 실재하는지를 값으로 확인한다",
+  "의미": "push_results.ps1 시험 — add_ticker.PRICE_ONLY가 쓰는 종목 수집 목록 파일(tickers_kr·hk·cn·us_po·jp)이 전부 푸시 커밋 대상 목록에 있는지와 그 파일들이 레포에 실재하는지를 값으로 확인한다. 본사 지역 대장(issuer_hq_region.csv)도 같은 목록에 있는지 본다",
   "아닌것": "푸시를 실제로 실행하지 않는다 · PowerShell을 돌리지 않는다(스크립트 본문 문자열만 읽는다)",
   "소유자": "세션",
   "근거": "tests/test_push_results_ticker_lists.py 머리 docstring (2026-10-13 012330.KS가 main 수집 목록에서 빠진 사고)",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/issuer_hq_region.csv",
+  "파일": "issuer_hq_region.csv",
+  "블록": "H",
+  "의미": "종목마다 본사 지역 한 값(미국·일본·한국·중국+홍콩·미정)과 발행자(이중 상장 묶음)·상태(대표확정/세션제안)·근거를 적은 대장. 지역 분류 기준이 본사 지역으로 바뀐(IPS §3.1, 2026-10-13) 뒤 시트 태깅·대시보드·7번 집중도가 한 곳에서 읽을 자리. tools/add_ticker.py가 편입 때 한 줄을 쓰고 --check가 빠짐을 잡는다",
+  "아닌것": "정책 값이 아니다(세션제안은 대표 확인 전까지 제안) · 상장 시장 대장이 아니다(그건 watchlist_priceonly.csv의 exchange 열) · 06 원본이 없는 레포 전용 대장이다",
+  "소유자": "세션",
+  "근거": "docs/투자정책서_v1.md §3.1 + tools/add_ticker.py 머리 상수(HQ_FILE·HQ_COLS) + 대표 지시 2026-10-13(본사 지역 기준, MUFG=일본·BABA=중국+홍콩)",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_issuer_hq_region.py",
+  "파일": "test_issuer_hq_region.py",
+  "블록": "H",
+  "의미": "본사 지역 대장 시험 — add_ticker.py --check와 자체검사가 통과하는지, 이중 상장(MUFG·8306, BABA·9988)이 한 발행자·한 지역으로 묶였는지, 대표확정이 네 줄뿐인지, 근거 없는 발행자(CCJ·ARQQ·POET)를 미정으로 남겼는지 값으로 확인한다",
+  "아닌것": "본사 지역 값 자체가 옳은지 증명하지 않는다(세션제안은 대표 확인 대기) · 네트워크에 닿지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_issuer_hq_region.py 머리 docstring + ops/ledgers/issuer_hq_region.csv",
   "적은날": "2026-10-13",
   "적은이": "세션"
  }
