@@ -1,0 +1,4 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-10-13,session,MUFG,확인요청,MUFG 세 시각 브리프 검토 — 0.0점 차 · 불일치 2 · 사람이 정할 것 2 · 인용 통과 반론 3건 · sentiment 자료 부족,ops/analysis/brief/MUFG_20261013.md
+2026-10-13,session,2802,확인요청,2802 세 시각 브리프 검토 — 불일치 3 · 사람이 정할 것 1 · 인용 통과 반론 2건 · sentiment 자료 부족,ops/analysis/brief/2802_20261013.md
+2026-10-13,session,PLTR,확인요청,PLTR 세 시각 브리프 검토 — 3.1점 차 · 불일치 3 · 사람이 정할 것 2 · 인용 통과 반론 2건 · sentiment 자료 부족,ops/analysis/brief/PLTR_20261013.md

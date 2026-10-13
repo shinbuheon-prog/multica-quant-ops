@@ -1,0 +1,57 @@
+{
+  "MUFG": [
+    {
+      "claim": "PBR 1.83배가 요구하는 ROE(13%)가 회사 목표 ROE(12%)보다 높다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/MUFG_20260908_분석.md",
+      "cite_line": 111,
+      "excerpt": "PBR 1.83배는 ROE 13%를 요구하는데 회사 목표는 12%다"
+    },
+    {
+      "claim": "순이익의 약 3분의 1이 지분법 이익이라 자체 은행업 밖 변수에 기댄다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/MUFG_20260908_분석.md",
+      "cite_line": 111,
+      "excerpt": "순이익의 32.3%가 MS 지분법"
+    },
+    {
+      "claim": "1Q 환율 순풍이 엔화 강세로 역풍이 될 수 있다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/MUFG_20260908_분석.md",
+      "cite_line": 111,
+      "excerpt": "엔화가 6월 말 대비 5.6% 강해져 1Q에 받은 환율 순풍(+500억엔)이 역풍으로 바뀌고 있다"
+    }
+  ],
+  "2802": [
+    {
+      "claim": "엔화 강세가 회사 통기 환율 가정(150엔)을 밑돌 위험",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/2802_아지노모토_20260908_분석.md",
+      "cite_line": 73,
+      "excerpt": "USD/JPY가 150엔 밑으로 진행되면"
+    },
+    {
+      "claim": "현재 밸류에이션이 ABF 성장 지속을 상당폭 선반영했다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/2802_아지노모토_20260908_분석.md",
+      "cite_line": 75,
+      "excerpt": "현재 밸류에이션(PBR 6.6배, 10년래 최고)은 ABF® 성장 지속을 상당폭 선반영했다"
+    }
+  ],
+  "PLTR": [
+    {
+      "claim": "현재가가 DCF 낙관 시나리오보다도 높다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/PLTR_20260921_분석.md",
+      "cite_line": 3,
+      "excerpt": "주가 $177.64는 제 DCF 낙관 시나리오($157.16)보다도 높고"
+    },
+    {
+      "claim": "현재가를 정당화하려면 10년간 연평균 47.6% 매출 성장이 필요하다",
+      "source_kind": "내부 분석(2차)",
+      "cite_file": "ops/analysis/deep/PLTR_20260921_분석.md",
+      "cite_line": 3,
+      "excerpt": "10년 동안 매출이 매년 평균 47.6%씩 자라"
+    }
+  ]
+}
