@@ -1163,3 +1163,41 @@ def test_수동확인_루틴은_기록없음과_따로_흐리게_보인다(fixtu
     assert 'class="st-수동확인"' in html and 'class="st-기록없음"' in html
     assert meta["measures"]["routine.수동확인"] == 1 and meta["measures"]["routine.기록없음"] == 1
     assert "tr.st-수동확인 td" in html
+
+
+# 집중도 (2026-10-13 — 옛 85종목 아티팩트 「집중모니터링」을 웹 개요로) ────────────────────────
+def _conc_csv_rows() -> list[dict]:
+    return read_csv(REPO / bw.CONCENTRATION_FILE)
+
+
+def test_overview_shows_concentration_exactly_as_the_csv(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    want = {(r["단위"], r["이름"]): r["가상비중"] for r in _conc_csv_rows() if r["단위"] in ("바구니", "섹터", "지역")}
+    got = dict(re.findall(r'data-conc-row="([^"|]+\|[^"]+)">.*?<span class="num conc-pct">([0-9.]+)%</span>', html))
+    assert {tuple(k.split("|", 1)): v for k, v in got.items()} == want, "화면의 가상 비중이 concentration.csv와 다르다"
+
+
+def test_concentration_region_rows_are_never_warnings(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    block = html[html.index('data-conc-unit="지역"'):]
+    block = block[:block.index("</ul>")]
+    assert "집중 주의" not in block, "지역 줄은 참고뿐이다 — 목표 비교 · 경고를 하지 않는다(IPS §3.1)"
+    assert 'data-conc-row="지역|' in block
+
+
+def test_concentration_core_count_matches_the_core_ledger(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    n = int(re.search(r"<b data-conc-core>(\d+)</b>", html).group(1))
+    assert n == sum(1 for r in _conc_csv_rows() if r["단위"] == "종목")
+
+
+def test_missing_concentration_file_shows_no_data_and_still_builds(fixture_root, tmp_path):
+    p = fixture_root / bw.CONCENTRATION_FILE
+    if p.exists():
+        p.unlink()
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert 'data-conc="none"' in html
