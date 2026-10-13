@@ -4,6 +4,7 @@ abb_ABBN_detail.json,생산자유실,1,abb_ABBN_calc.py,,,,,,2026-10-13,원본�
 ajinomoto_2802_detail.json,생산자유실,1,ajinomoto_2802_calc.py,,,,,,2026-10-13,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 ark_holdings_20260611.json,그래프밖,0,,,ops/ark/ark_holdings_20260611.json,,,,2026-10-13,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 ark_holdings_20260904.json,그래프밖,0,,,,56632,910ea09aa38a9cccdf6ca8537eb875cbfc2581a36985ac40bd0fd305c56e6981,2026-09-08T10:10:19+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
+ark_holdings_20261012.json,그래프밖,0,,,,57397,c963db3228dd48e5f882cacdae916a9184b9542ec633b427fc7680ec9df185b4,2026-10-13T11:06:16+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 arqit_ARQQ_detail.json,생산자유실,1,arqit_ARQQ_calc.py,,,,,,2026-10-13,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
 av_dividend_coverage.csv,그래프밖,0,,,,2691,2d9c4eb8720a734f8ab8f4694b14fb61ce39ae67d976ee6e46c545af19af955c,2026-09-07T13:24:56+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 av_dividends.csv,그래프밖,0,,,,1215,1c5f975a08c3235fca9d1ed8667f56faff0d619b4d20431c5ea0214e960cc78c,2026-09-07T10:22:25+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
@@ -50,7 +51,7 @@ kill_rules.json.bak_20261012_3차전,그래프밖,0,,,,71958,61ac1efc9a741716070
 kill_rules.json.bak_20261013_되돌리기전,그래프밖,0,,,,73121,e56b8efad2ab3e232e15468d90eff6be070fcb82c050bb28e9a2acd1079d7cb9,2026-10-12T21:47:38+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 layer_graph.json,재생성가능·반드시,1,s9y_layer_graph.py,s9y_layer_graph.py,,25064,ee89bd1042bdcad1384ebb8276394bbcb02a8cb4f4a79ef6eb6111c64837cab5,2026-09-08T06:14:31+09:00,2026-10-13,복구의 근거가 되는 지도 — 이게 없으면 무엇을 잃었는지도 못 센다
 light_valuation.json,생산자유실,2,light_valuation_calc.py,,,5511,e8e8a10f1cd1a8de6bb223b3f94289829f8c79ee96e14d7e5cb8b4acc7cb49c6,2026-09-21T13:52:23+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
-loop_health.json,그래프밖,0,,,,10331,bd2aab600530b2923236b6444f76041abe517ab1b5681c7d488a0733f89618ff,2026-10-13T10:05:21+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
+loop_health.json,그래프밖,0,,,,10330,73d76c8cb6f952290e86e726aea8dc1f0973a41efb97739d4817a6bdb830fa95,2026-10-13T11:06:47+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 loop_remind_state.json,그래프밖,0,,,,228,fb7ac2b4634d5b1cf65362cf80777be7edad61f5dcfa6774ba5e98967edcc882,2026-09-26T15:54:10+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 macro_series.csv,그래프밖,0,,,,35962,d4a2e999648b01995e27a369fe79362261ef83c5cc1e81d63b593cbb1e28222d,2026-09-23T13:03:58+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 mitsubishielectric_6503_detail.json,생산자유실,1,mitsubishielectric_6503_calc.py,,,,,,2026-10-13,원본을 찾지 못했다 — 이미 잃었거나 아직 만들어진 적이 없다
@@ -113,7 +114,7 @@ valuation_freshness.json,고아입력,3,,,ops/valuation/valuation_freshness.json
 valuation_manifest.json,고아입력,3,,,ops/valuation/valuation_manifest.json,,,,2026-10-13,레포가 코드로 이미 갖고 있다 — 두 벌로 만들지 않는다
 verdict_rules.json,그래프밖,0,,,,1105,bb71a79c5aeee6ae82c5092ad1e931708d4174e1d5a571f322a7bc27f62e97fa,2026-09-27T09:30:37+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 vintage_복원본_20260918.csv,그래프밖,0,,,,2194,77ac311a38f4a334c48f9f4710c34f9e0ceafc0b6fb38a236217ae1a26dfdee5,2026-09-18T17:25:52+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
-watchlist_priceonly.csv,재생성가능·반드시,6,basket_build.py,basket_build.py,,18976,e389150795aa88ac2c2edcef150a960b54ead629f9ea84abf3c021c228096a64,2026-10-08T13:27:51+09:00,2026-10-13,관심종목 가격전용 원본. watch_collect.py가 통화 대조·역행 거부·빈 값 금지로 지키는 사람 자산
+watchlist_priceonly.csv,재생성가능·반드시,6,basket_build.py,basket_build.py,,22660,77512d7895d2af25f2e4eb8ea14d56ea711d9b374ddecb5765cda60e35c32f90,2026-10-13T12:41:44+09:00,2026-10-13,관심종목 가격전용 원본. watch_collect.py가 통화 대조·역행 거부·빈 값 금지로 지키는 사람 자산
 watchlist_priceonly_export.csv,그래프밖,0,,,,14648,8c783e171254db611abc6ad1ebc031bcc2c481f85a9d0f1be3b53f8f78f16f58,2026-09-26T21:38:12+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 watchlist_researched_manifest.json,고아입력,2,,,,12365,3b663441dd980507598847bf737bde915d934a441e4a0a4cfbb8e15b27d780ad,2026-09-21T13:52:24+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
 workbook_exclusions.json,그래프밖,0,,,,1952,6dc3cf4997ca54451fd2a4d48fc7f6bf24887f3854bd95f3b5811c9d94ee18f9,2026-09-07T10:53:09+09:00,2026-10-13,사람·외부 소유. 지우면 되살릴 방법이 없다
