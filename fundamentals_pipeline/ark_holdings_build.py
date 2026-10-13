@@ -43,6 +43,22 @@ ROW_RE = re.compile(r'^(\d+) (.+) (\d{1,3}(?:\.\d+)?)%$')
 ETF_TAIL_RE = re.compile(r'^(.+?) ([\d,]+) \$([\d,]+\.\d{2})$')
 
 
+WRAPPED_ROW_RE = re.compile(r'^(\d+) (\d{1,3}(?:\.\d+)?)%$')
+
+
+def normalize_row_line(lines, index):
+    """사명이 두 줄로 꺾여 순번·비중만 가운데 줄에 남은 행을 한 줄로 합친다 (tools/ark 사본과 같은 함수).
+    합치지 않으면 행이 조용히 빠져 비중 합계가 모자란다."""
+    line = lines[index].strip()
+    match = WRAPPED_ROW_RE.match(line)
+    if not match:
+        return line
+    before = lines[index - 1].strip() if index else ''
+    after = lines[index + 1].strip() if index + 1 < len(lines) else ''
+    name = ' '.join(part for part in (before, after) if part)
+    return f"{match.group(1)} {name} {match.group(2)}%"
+
+
 def find_pdfs(pdf_dir):
     out = {}
     for fn in os.listdir(pdf_dir):
@@ -64,7 +80,9 @@ def parse_fund(code, path):
         raise ValueError(f"{code}: 'As of' 기준일을 찾지 못함")
     as_of = m.group(1)
     rows = []
-    for line in text.split('\n'):
+    lines = text.split('\n')
+    for index in range(len(lines)):
+        line = normalize_row_line(lines, index)
         lm = ROW_RE.match(line.strip())
         if not lm:
             continue
