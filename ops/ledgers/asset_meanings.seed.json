@@ -9320,6 +9320,116 @@
   "소유자": "외부",
   "적은날": "2026-10-13",
   "적은이": "세션"
+ },
+ {
+  "경로": ".claude/skills/earnings-brief/SKILL.md",
+  "파일": "SKILL.md",
+  "블록": "H",
+  "의미": "earnings-brief 스킬 — 코어 종목 어닝 D-7·D-3 확인 요청이나 실적 원문 도착 뒤 ops/ir 원문 인용만으로 입력 JSON을 쓰고 tools/earnings_brief.py로 1쪽 브리프(ops/analysis/earnings/<티커>_<YYYYQn>.md)를 만드는 순서와 금지(수치 지어내기·가이던스를 사실로 쓰기·단위 통화 변경·권유 문장·보유 금액)",
+  "아닌것": "레포 skills/(보관용)의 뼈대가 아니다 — Claude Code가 자동으로 읽는 .claude/skills 자리다. 브리프를 직접 쓰지 않으며 원문이 없으면 멈춘다",
+  "소유자": "세션",
+  "근거": ".claude/skills/earnings-brief/SKILL.md 머리 frontmatter·「순서」·「금지」 절",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": ".github/workflows/collect-earnings.yml",
+  "파일": "collect-earnings.yml",
+  "블록": "H",
+  "의미": "실적 수집 워크플로 — 일요일 03:17 UTC(시세 수집이 안 도는 날)에 collect_earnings.py --av --filings를 돌려 ops/earnings·av_budget.json 사용 기록·공유 AV 카운터(alphavantage_usage.json)를 봇 커밋한다. 수동 실행은 dry_run 입력만. ALPHAVANTAGE_API_KEY는 Secrets에서만",
+  "아닌것": "키를 파일에 쓰지 않는다 · 아직 Actions에서 한 번도 안 돌았다(2026-10-13 신설) · 예산에 걸린 회차도 빨갛게 하지 않는다",
+  "소유자": "파이프라인",
+  "근거": ".github/workflows/collect-earnings.yml 머리 주석",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/earnings/av_earnings.json",
+  "파일": "av_earnings.json",
+  "블록": "H",
+  "의미": "Alpha Vantage EARNINGS 저장본 — 코어 미국 종목별 수집일·원천·통화 메모와 최근 8분기의 결산일·발표일·보고 EPS(원천 문자열 그대로). 2차 원천이라 브리프에 「AV(2차) — 원문 대조 전」으로만 나온다",
+  "아닌것": "공시 원문이 아니다 · 컨센서스 추정치(estimatedEPS·surprise)를 담지 않는다 · 2026-10-13 첫 판은 빈 객체(아직 수집 전)",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_earnings.py 머리 docstring 「출력」 절 · parse_earnings",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/earnings/calendar.csv",
+  "파일": "calendar.csv",
+  "블록": "H",
+  "의미": "코어 종목 실적 발표 예정일 — ticker·market·report_date·fiscal_date_ending·source·collected_on. AV EARNINGS_CALENDAR 한 번 호출에서 코어만 남기고 지난 발표일도 120일 남긴다. 조건 카드 next_earnings 열과 어닝 D-7·D-3 확인 요청 알림의 입력",
+  "아닌것": "추정치·통화 열이 없다(일정만) · 코어 아닌 종목은 없다 · 2026-10-13 첫 판은 머리글만(아직 수집 전)",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_earnings.py CAL_COLS·merge_calendar · tools/notify_signals.py earn_items",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/earnings/filings.csv",
+  "파일": "filings.csv",
+  "블록": "H",
+  "의미": "일본·한국 코어 종목의 결산 공시 링크 — ticker·market·date·source·title·url. 헤드라인 수집기가 쓴 ops/news/headlines_*.csv에서 EDINET·DART 결산 양식 제목(有価証券報告書·半期報告書·決算短信·사업/반기/분기보고서·잠정실적)만 골라 120일 남긴다",
+  "아닌것": "수치가 없다(링크만) · 네트워크를 새로 부르지 않는다 · 2026-10-13 첫 판은 머리글만",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_earnings.py collect_filings · FILING_TITLE_RE",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/av_budget.json",
+  "파일": "av_budget.json",
+  "블록": "H",
+  "의미": "Alpha Vantage 실적 수집 예산 대장 — 일일_한도는 budgets.json#alpha-vantage-daily를 가리키고(숫자를 두 곳에 두지 않음), 공유 사용량 파일(alphavantage_usage.json)·주 상한 15·엔드포인트별 주 상한(EARNINGS_CALENDAR 1·EARNINGS 12)·EARNINGS 종목당 분기 1회와 수집기가 덧붙이는 사용_기록(호출·건너뜀(예산)·실패)",
+  "아닌것": "budgets.json의 사본이 아니다 · 하루 25회 숫자를 담지 않는다 · 시세 수집(refresh-daily-prices)의 계획은 여기서 정하지 않는다",
+  "소유자": "세션",
+  "근거": "ops/ledgers/av_budget.json _설명·_두_곳에_두지_않는다 + tools/collect_earnings.py budget_block",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_collect_earnings.py",
+  "파일": "test_collect_earnings.py",
+  "블록": "H",
+  "의미": "collect_earnings.py 시험 — 가짜 AV getter로 캘린더 코어만·추정치 안 옮김·공유 카운터 증가·하루/주/엔드포인트/분기 상한 초과 시 건너뜀(예산) 후 종료·AV 거절 응답·키 지움·dry-run·명단 미하드코딩·결산 공시 링크 고르기 + 조건 카드 next_earnings·earnings_note 열·금지 열·웹 「다음 실적」 열 + 어닝 D-7·D-3 알림 1회씩·재발송 억제·결정함 확인요청 행 + 워크플로 구조",
+  "아닌것": "실제 Alpha Vantage를 부르지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_collect_earnings.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_earnings_brief.py",
+  "파일": "test_earnings_brief.py",
+  "블록": "H",
+  "의미": "earnings_brief.py 시험 — 가짜 회사 원문(gzip)으로 가이던스·경영진 코멘트에 「검증 대상」 표시·인용에 없는 수치와 원문에 없는 인용 버림·단위 통화 유지와 미기재 표기·증감률 미계산·권유 문장/보유 낱말이면 종료코드 2·ops 밖 원문 거부·결과 한 줄이 카드 메모로 읽힘·스킬 파일 자리",
+  "아닌것": "실제 공시가 아니다(FAKE 가짜 글)",
+  "소유자": "세션",
+  "근거": "tests/test_earnings_brief.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/collect_earnings.py",
+  "파일": "collect_earnings.py",
+  "블록": "H",
+  "의미": "코어 종목 실적 일정·원천 수집기 — AV EARNINGS_CALENDAR·EARNINGS(키는 Secrets 환경변수)와 헤드라인 파일에서 EDINET·DART 결산 공시 링크를 ops/earnings에 쓰고, av_budget.json 예산(하루는 budgets.json 참조+공유 카운터, 주·엔드포인트·분기 상한)에 걸리면 건너뜀(예산)으로 적고 끝낸다. 코어 명단은 core_watch.csv 편입·보유. 조건 카드·알림이 쓰는 next_earnings·earnings_notes도 여기 있다",
+  "아닌것": "수치를 만들지 않는다 · 세션·기기에서 AV를 부르지 않는다(Actions 전용) · 매매·보유 정보를 다루지 않는다",
+  "소유자": "세션",
+  "근거": "tools/collect_earnings.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/earnings_brief.py",
+  "파일": "earnings_brief.py",
+  "블록": "H",
+  "의미": "어닝 1쪽 브리프 도구 — 세션이 ops/ir 원문에서 옮긴 입력 JSON의 인용이 원문에 그대로 있는지·값이 인용 안에 있는지 검사해 어긋난 항목을 버리고, 가이던스·경영진 코멘트에 「검증 대상」을 붙여 ops/analysis/earnings/<티커>_<YYYYQn>.md로 쓴다. 결과 한 줄이 조건 카드 earnings_note가 된다",
+  "아닌것": "판단·증감률 계산을 하지 않는다 · 권유 문장·보유·NAV·금액이 있으면 쓰지 않는다(종료코드 2)",
+  "소유자": "세션",
+  "근거": "tools/earnings_brief.py 머리 docstring",
+  "적은날": "2026-10-13",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"

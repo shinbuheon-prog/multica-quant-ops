@@ -33,11 +33,13 @@
   낙폭 · 이동평균은 adj_close — candidates.py와 같은 식) · ops/quant/kill_status.csv · ops/ledgers/kill_rules.json(확인 예정일)
   · ops/analysis/street/snapshot/consensus_*.csv(A2 · B1) · ops/ledgers/watchlist_priceonly.csv(target_price — B3 · 거래 통화) · ops/ledgers/deep_analysis_index.csv
   · ops/ledgers/decision_premortem_*.csv(+ 같은 열쇠의 decision_inbox_proposed_*.csv로 티커를 찾는다) · ops/quant/run_summary.json
+  · ops/earnings/calendar.csv · ops/analysis/earnings/<티커>_<YYYYQn>.md(실적 열만 — tools/collect_earnings.py가 읽는다, 2026-10-13)
   보유 · 포지션 파일은 읽지 않는다. 날짜는 입력에서만 — 전체 기준일(asof) = 가격 이력의 마지막 날짜.
 
 ## 출력
 
   ops/quant/condition_cards.csv  종목 × 조건 × 상태 · 근거값 · 기준 · 기준출처 · asof
+                                 + 종목 단위 next_earnings · earnings_note(EARNINGS_COLS — 2026-10-13, 상태 계산에는 안 씀)
   ops/quant/today_signals.csv    직전 카드 대비 바뀐 것만 — 새로 충족 · 해제 · 이익실현 구간 도달/이탈 · 점검 사유 발생
     · 직전 카드 파일이 없으면 기준선 회차 — 신호 0행(첫 회차 폭주 방지).
     · 같은 asof로 다시 돌면(같은 날 재실행) 이미 적힌 같은 asof 신호를 지우지 않고 합친다.
@@ -98,7 +100,12 @@ ENTRY, PROFIT, CHECK = "진입 조건", "이익실현 구간", "논지 점검"
 SEC, PRICE_ONLY = "SEC", "가격전용"
 SRC_PROPOSED, SRC_HUMAN, SRC_OVERRIDE = "세션 제안", "사람 확정", "사람 덮어쓰기"
 
-CARD_COLS = ["asof", "티커", "종목명", "분류", "묶음", "조건ID", "조건", "상태", "근거값", "기준", "기준출처", "근거asof"]
+CARD_COLS = ["asof", "티커", "종목명", "분류", "묶음", "조건ID", "조건", "상태", "근거값", "기준", "기준출처", "근거asof",
+             "next_earnings", "earnings_note"]
+# 종목 단위 열(2026-10-13) — 그 종목의 모든 조건 행에 같은 값. 조건 상태 · 신호 계산에는 쓰지 않는다.
+#   next_earnings  ops/earnings/calendar.csv(tools/collect_earnings.py — AV EARNINGS_CALENDAR)의 기준일 이후 가장 가까운 발표일
+#   earnings_note  ops/analysis/earnings/<티커>_<YYYYQn>.md(earnings-brief 스킬) 최신 분기의 「**결과 한 줄**:」
+EARNINGS_COLS = ("next_earnings", "earnings_note")
 SIGNAL_COLS = ["asof", "직전asof", "티커", "종목명", "분류", "묶음", "변화", "조건ID", "조건", "직전상태", "상태", "요약", "근거값"]
 
 # 조건ID → (묶음, 이름). 이름은 화면 · 알림에 그대로 나간다(금칙어 검사 대상).
@@ -145,6 +152,7 @@ def _load_notify():
 
 _ns = _load_notify()
 _ss = _load_tool("street_snapshot")
+_ce = _load_tool("collect_earnings")
 FORBIDDEN = _ns.FORBIDDEN
 STATE_PHRASES = _ns.STATE_PHRASES
 ForbiddenWordError = _ns.ForbiddenWordError
@@ -684,6 +692,15 @@ def carry_fin(cards: list[dict], prev_rows: list[dict], asof: date) -> list[dict
     return out
 
 
+def add_earnings(cards: list[dict], root: Path, asof: date) -> list[dict]:
+    """종목 단위 실적 열을 채운다(매 회차 새로 — 직전 카드 값을 옮기지 않는다). 메모는 금칙어 검사를 거친다."""
+    nxt = _ce.next_earnings(root, asof)
+    notes = _ce.earnings_notes(root)
+    for n in notes.values():
+        check_forbidden(n)
+    return [dict(r, next_earnings=nxt.get(r["티커"], ""), earnings_note=notes.get(r["티커"], "")) for r in cards]
+
+
 def append_log(path: Path, signals: list[dict], asof: date) -> list[dict]:
     """신호 로그 — 열쇠(asof · 티커 · 조건ID · 변화)로 중복 없이 덧붙이고 RETAIN_DAYS보다 오래된 행은 버린다."""
     cutoff = (asof - timedelta(days=_ns.RETAIN_DAYS)).isoformat()
@@ -709,6 +726,7 @@ def run(root: Path, prices_only: bool = False) -> dict:
     cards = build_cards(candidates, ctx, asof, prev_rows)
     if prices_only and prev_rows:
         cards = carry_fin(cards, prev_rows, asof)
+    cards = add_earnings(cards, root, asof)
     baseline = not prev_rows
     signals = [] if baseline else diff_signals(prev_rows, cards, asof)
     if prev_rows and prev_rows[0]["asof"] == asof.isoformat():

@@ -7,11 +7,14 @@
   · ops/quant/kill_status.csv           — 킬 기준 판정 중 「발동」 · 「근접」만
   · ops/quant/today_signals.csv         — 조건 카드(tools/condition_cards.py)의 직전 회차 대비 변화
                                           (새로 충족 · 해제 · 이익실현 구간 도달/이탈 · 점검 사유 발생, 2026-10-10)
+  · ops/earnings/calendar.csv           — 코어 종목 실적 발표 예정일(tools/collect_earnings.py, 2026-10-13).
+                                          발표 7일 전 창(D-7: 4~7일)과 3일 전 창(D-3: 0~3일)에 한 번씩 「확인 요청」.
+                                          코어 명단은 core_watch.csv(편입 · 보유)에서 그때그때 읽는다 — 코드에 박지 않는다.
 
 ## 흐름 (운영 마스터플랜 §5 B-1 · B-2)
 
   ① 세 파일에서 이벤트 열쇠를 만든다 — 변화: chg|<run_date>|<ticker>|<event> · 킬: kill|<ticker>|<id>|<status>
-     · 조건: cond|<asof>|<ticker>|<조건ID>|<변화>
+     · 조건: cond|<asof>|<ticker>|<조건ID>|<변화> · 어닝: earn|<발표일>|<ticker>|D-7 또는 D-3
   ② ops/signals/notify_state.json(지난 회차까지 본 열쇠)에 없는 것만 새 이벤트다.
   ③ 문구를 만들어 금칙어(매매 지시형 · 보유 언급)를 검사한다 — 걸리면 보내지 않고 멈춘다.
   ④ 공시 알림과 같은 발송기(fundamentals/notify.deliver — DISCORD_WEBHOOK_URL · TELEGRAM_* Secrets)로 보낸다.
@@ -62,7 +65,9 @@ from multica_quant_ops.fundamentals.notify import deliver
 EVENTS_REL = "ops/signals/local_change_events.csv"
 KILL_REL = "ops/quant/kill_status.csv"
 COND_REL = "ops/quant/today_signals.csv"
-COND_LOG_REL = "ops/quant/condition_signal_log.csv"   # condition_cards가 RETAIN_DAYS만큼 쌓는다 — 발송 실패분도 남는다
+COND_LOG_REL = "ops/quant/condition_signal_log.csv"
+EARN_REL = "ops/earnings/calendar.csv"
+EARN_WINDOWS = (("D-3", 0, 3), ("D-7", 4, 7))   # (이름, 발표까지 남은 날 최소, 최대) — 창마다 한 번   # condition_cards가 RETAIN_DAYS만큼 쌓는다 — 발송 실패분도 남는다
 STATE_REL = "ops/signals/notify_state.json"
 LEDGERS_REL = "ops/ledgers"
 LOCAL_TZ = ZoneInfo("Asia/Seoul")
@@ -108,7 +113,7 @@ inbox = _load_inbox()
 @dataclass(frozen=True)
 class Item:
     key: str
-    kind: str            # "chg" | "kill" | "cond"
+    kind: str            # "chg" | "kill" | "cond" | "earn"
     ticker: str
     text: str            # 사람이 읽는 한 줄(고정 어휘)
     run_date: str = ""
@@ -170,6 +175,35 @@ def cond_items(root: Path) -> list[Item]:
     return items
 
 
+def _load_earnings():
+    spec = importlib.util.spec_from_file_location("collect_earnings", REPO / "tools" / "collect_earnings.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("collect_earnings", mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def earn_items(root: Path, today: date) -> list[Item]:
+    """코어 종목의 발표 예정일이 D-7 · D-3 창에 들면 한 건. 같은 (발표일 · 티커 · 창)은 상태 열쇠가 한 번만 보낸다."""
+    ce = _load_earnings()
+    core = set(ce.core_tickers(root))
+    items: list[Item] = []
+    for r in _read_csv(root / EARN_REL):
+        t, d = r.get("ticker", ""), r.get("report_date", "")
+        if t not in core:
+            continue
+        try:
+            left = (date.fromisoformat(d) - today).days
+        except ValueError:
+            continue
+        for name, lo, hi in EARN_WINDOWS:
+            if lo <= left <= hi:
+                text = f"어닝 {name} — 발표 예정 {d} (남은 {left}일 · 원천 {r.get('source') or '캘린더'})"
+                items.append(Item(f"earn|{d}|{t}|{name}", "earn", t, text, d))
+    return items
+
+
 # ── 상태 ─────────────────────────────────────────────────────────────────────
 def load_state(root: Path) -> set[str] | None:
     """상태 파일의 열쇠 집합. 파일이 없으면 None(기준선 회차). 깨졌으면 덮지 않고 멈춘다."""
@@ -190,7 +224,7 @@ def next_state_keys(prev: set[str], items: list[Item], today: date) -> list[str]
     """다음 상태 열쇠. 킬은 지금 걸린 것만(풀렸다가 다시 걸리면 다시 알린다), 변화 · 조건은 RETAIN_DAYS 동안 + 파일에 있는 것."""
     current = {i.key for i in items}
     cutoff = (today - timedelta(days=RETAIN_DAYS)).isoformat()
-    keep = {k for k in prev if k.startswith(("chg|", "cond|")) and k.split("|", 2)[1] >= cutoff}
+    keep = {k for k in prev if k.startswith(("chg|", "cond|", "earn|")) and k.split("|", 2)[1] >= cutoff}
     return sorted(keep | current)
 
 
@@ -216,6 +250,7 @@ def build_message(new: list[Item], today: date) -> str:
     chg = [i for i in new if i.kind == "chg"]
     kill = [i for i in new if i.kind == "kill"]
     cond = [i for i in new if i.kind == "cond"]
+    earn = [i for i in new if i.kind == "earn"]
     lines = [f"[신호 확인 요청] {today.isoformat()} — 지난 회차 이후 새로 생긴 변화 {len(new)}건"]
     if kill:
         lines.append("■ 킬 기준 상태 — 원문을 확인해 주세요")
@@ -226,6 +261,9 @@ def build_message(new: list[Item], today: date) -> str:
     if cond:
         lines.append("■ 조건 상태 변화 — 종목 카드(웹 「오늘」 탭)를 확인해 주세요")
         lines += [f"- {i.ticker} ({i.run_date}): {i.text}" for i in cond]
+    if earn:
+        lines.append("■ 실적 발표 일정(코어) — 직전 분기 브리프(ops/analysis/earnings) · 공시 원문을 확인해 주세요")
+        lines += [f"- {i.ticker}: {i.text}" for i in earn]
     lines.append("판단은 결정함(시트)에서 사람이 합니다. 이 알림은 확인 요청이며 지시가 아닙니다.")
     msg = "\n".join(lines)
     if len(msg) > MESSAGE_MAX:
@@ -248,6 +286,8 @@ def proposal_rows(new: list[Item], today: date) -> list[dict]:
     for t, its in sorted(by_t.items()):
         what = "; ".join(f"{i.run_date} {i.text}" for i in its)
         rows.append(_row(today, t, f"{t} 신호 변화 — {what}. 차트를 확인해 주세요", EVENTS_REL))
+    for i in (x for x in new if x.kind == "earn"):
+        rows.append(_row(today, i.ticker, f"{i.ticker} {i.text} — 직전 분기 브리프 · 공시 원문 확인 요청", EARN_REL))
     for r in rows:
         check_forbidden(r["proposal"])
     return rows
@@ -264,7 +304,7 @@ def _row(today: date, ticker: str, proposal: str, evidence: str) -> dict:
 def run(root: Path, today: date, env: dict[str, str], channels: list[str] | None = None,
         dry_run: bool = False, baseline: bool = False) -> int:
     channels = channels or CHANNELS
-    items = kill_items(root) + change_items(root) + cond_items(root)
+    items = kill_items(root) + change_items(root) + cond_items(root) + earn_items(root, today)
     prev = load_state(root)
 
     if baseline or prev is None:

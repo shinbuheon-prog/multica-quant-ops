@@ -1,0 +1,71 @@
+# 코어 종목 실적 일정 · 실적 원천을 주 1회 받는다 — 어닝 전후 1쪽 브리프의 입력 (2026-10-13 신설).
+#
+# ★ 언제
+#   일요일 03:17 UTC(KST 12:17). Alpha Vantage 무료 키는 하루 25회(budgets.json alpha-vantage-daily)인데 시세 수집
+#   (refresh-daily-prices, 평일 21:30 UTC)이 하루 약 20회를 쓴다 — 그래서 그 작업이 돌지 않는 일요일(UTC 날짜)에 돈다.
+#   그래도 하루 사용량은 같은 카운터(ops/prices/alphavantage_usage.json)에서 읽고 더한다.
+#
+# ★ 무엇을 (자세한 규칙은 tools/collect_earnings.py 머리말)
+#   AV EARNINGS_CALENDAR(1회) · EARNINGS(코어 미국 종목 중 차례가 된 것만) → ops/earnings/calendar.csv · av_earnings.json
+#   헤드라인 파일(ops/news)에서 EDINET · DART 결산 공시 링크 → ops/earnings/filings.csv
+#   예산(ops/ledgers/av_budget.json)에 걸리면 「건너뜀(예산)」으로 적고 끝낸다(빨갛게 하지 않는다).
+#
+# ★ 비밀값
+#   ALPHAVANTAGE_API_KEY는 GitHub Secrets에서만 읽는다. 로그에는 값을 지워 찍는다. 세션 · 기기는 AV를 부르지 않는다.
+name: Collect earnings
+
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = 계획 · 예산만 보고 AV를 부르지 않고 아무것도 쓰지 않는다"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-earnings
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # collect_earnings는 표준 라이브러리만 쓴다 — 설치할 것이 없다.
+      - name: 받기
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -o pipefail
+          if [ "$IN_DRY" = "true" ]; then
+            python3 tools/collect_earnings.py --av --dry-run
+          else
+            python3 tools/collect_earnings.py --av --filings
+          fi
+
+      # 일부 호출이 실패해도(종료코드 1) 받은 것 · 사용 기록 · 공유 카운터는 남긴다(카운터를 잃으면 다음 날 한도를 넘는다).
+      - name: 레포에 커밋
+        if: ${{ always() && inputs.dry_run != true }}
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/earnings ops/ledgers/av_budget.json ops/prices/alphavantage_usage.json
+          if git diff --cached --quiet; then echo "바뀐 것이 없어 커밋하지 않습니다."; exit 0; fi
+          git commit -m "earnings: 실적 일정 · 원천 수집 (AV 예산 대장 기록 포함)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::push가 세 번 거절됐습니다 — 사람이 봅니다."; exit 1
