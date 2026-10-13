@@ -1,1 +1,519 @@
-{}
+{
+ "AAPL": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-30",
+    "reported_eps": "2.02"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-30",
+    "reported_eps": "2.01"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-01-29",
+    "reported_eps": "2.84"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-30",
+    "reported_eps": "1.85"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-31",
+    "reported_eps": "1.57"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-05-01",
+    "reported_eps": "1.65"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-01-30",
+    "reported_eps": "2.4"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-31",
+    "reported_eps": "0.97"
+   }
+  ]
+ },
+ "AMZN": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-30",
+    "reported_eps": "1.88"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-29",
+    "reported_eps": "2.78"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-05",
+    "reported_eps": "1.95"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-30",
+    "reported_eps": "1.95"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-31",
+    "reported_eps": "1.68"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-05-01",
+    "reported_eps": "1.59"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-06",
+    "reported_eps": "1.86"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-31",
+    "reported_eps": "1.43"
+   }
+  ]
+ },
+ "ANET": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-08-04",
+    "reported_eps": "0.95"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-05-05",
+    "reported_eps": "0.87"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-12",
+    "reported_eps": "0.82"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-11-04",
+    "reported_eps": "0.75"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-08-05",
+    "reported_eps": "0.73"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-05-06",
+    "reported_eps": "0.65"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-18",
+    "reported_eps": "0.65"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-11-07",
+    "reported_eps": "0.6"
+   }
+  ]
+ },
+ "BKR": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-26",
+    "reported_eps": "0.64"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-23",
+    "reported_eps": "0.58"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-01-25",
+    "reported_eps": "0.78"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-23",
+    "reported_eps": "0.68"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-22",
+    "reported_eps": "0.63"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-22",
+    "reported_eps": "0.51"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-01-30",
+    "reported_eps": "0.7"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-22",
+    "reported_eps": "0.67"
+   }
+  ]
+ },
+ "HOOD": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-29",
+    "reported_eps": "0.62"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-28",
+    "reported_eps": "0.47"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-10",
+    "reported_eps": "0.66"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-11-05",
+    "reported_eps": "0.61"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-30",
+    "reported_eps": "0.42"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-30",
+    "reported_eps": "0.44"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-12",
+    "reported_eps": "1.04"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-30",
+    "reported_eps": "0.26"
+   }
+  ]
+ },
+ "JNJ": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-15",
+    "reported_eps": "2.9"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-14",
+    "reported_eps": "2.7"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-01-21",
+    "reported_eps": "2.46"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-14",
+    "reported_eps": "2.8"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-16",
+    "reported_eps": "2.77"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-15",
+    "reported_eps": "2.77"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-01-22",
+    "reported_eps": "2.04"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-15",
+    "reported_eps": "2.42"
+   }
+  ]
+ },
+ "JPM": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-14",
+    "reported_eps": "6.14"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-14",
+    "reported_eps": "5.94"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-01-13",
+    "reported_eps": "4.63"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-14",
+    "reported_eps": "5.07"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-15",
+    "reported_eps": "4.96"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-11",
+    "reported_eps": "5.07"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-01-15",
+    "reported_eps": "4.81"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-11",
+    "reported_eps": "4.37"
+   }
+  ]
+ },
+ "MSFT": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-29",
+    "reported_eps": "4.74"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-29",
+    "reported_eps": "4.27"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-01-28",
+    "reported_eps": "5.16"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-29",
+    "reported_eps": "3.72"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-30",
+    "reported_eps": "3.65"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-30",
+    "reported_eps": "3.46"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-01-29",
+    "reported_eps": "3.23"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-30",
+    "reported_eps": "3.3"
+   }
+  ]
+ },
+ "NTRA": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-08-06",
+    "reported_eps": "-0.47"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-05-07",
+    "reported_eps": "-0.6"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-26",
+    "reported_eps": "0.35"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-11-06",
+    "reported_eps": "-0.64"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-08-07",
+    "reported_eps": "-0.74"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-05-08",
+    "reported_eps": "-0.5"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-27",
+    "reported_eps": "-0.41"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-11-12",
+    "reported_eps": "-0.26"
+   }
+  ]
+ },
+ "OII": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-07-22",
+    "reported_eps": "0.65"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-04-22",
+    "reported_eps": "0.3"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-18",
+    "reported_eps": "0.45"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-10-22",
+    "reported_eps": "0.55"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-07-23",
+    "reported_eps": "0.49"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-04-23",
+    "reported_eps": "0.43"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-19",
+    "reported_eps": "0.37"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-10-23",
+    "reported_eps": "0.4"
+   }
+  ]
+ },
+ "PLTR": {
+  "collected_on": "2026-10-13",
+  "source": "Alpha Vantage EARNINGS (2차 원천)",
+  "currency_note": "원천 미표기 — 원문(10-Q · 8-K) 통화로 대조",
+  "quarterly": [
+   {
+    "fiscal_date_ending": "2026-06-30",
+    "reported_date": "2026-08-03",
+    "reported_eps": "0.41"
+   },
+   {
+    "fiscal_date_ending": "2026-03-31",
+    "reported_date": "2026-05-04",
+    "reported_eps": "0.33"
+   },
+   {
+    "fiscal_date_ending": "2025-12-31",
+    "reported_date": "2026-02-02",
+    "reported_eps": "0.25"
+   },
+   {
+    "fiscal_date_ending": "2025-09-30",
+    "reported_date": "2025-11-03",
+    "reported_eps": "0.21"
+   },
+   {
+    "fiscal_date_ending": "2025-06-30",
+    "reported_date": "2025-08-04",
+    "reported_eps": "0.16"
+   },
+   {
+    "fiscal_date_ending": "2025-03-31",
+    "reported_date": "2025-05-05",
+    "reported_eps": "0.13"
+   },
+   {
+    "fiscal_date_ending": "2024-12-31",
+    "reported_date": "2025-02-03",
+    "reported_eps": "0.14"
+   },
+   {
+    "fiscal_date_ending": "2024-09-30",
+    "reported_date": "2024-11-04",
+    "reported_eps": "0.1"
+   }
+  ]
+ }
+}
