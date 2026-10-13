@@ -897,7 +897,8 @@ def test_priceonly_rows_match_ledger_and_daily_prices_real(real_build):
     for r in po["rows"]:
         d = daily.get(r["티커"])
         if d and r["가격일"] == d["date"]:
-            assert float(r["종가"]) == pytest.approx(float(d["close"]))
+            # 화면은 소수 둘째 자리로 반올림해 싣는다(16.655 → 16.66) — 반올림 오차 안에서 같으면 된다.
+            assert float(r["종가"]) == pytest.approx(float(d["close"]), abs=0.0051)
             assert r["통화"] == d["currency"]
     html = (out / "index.html").read_text(encoding="utf-8")
     assert 'id="priceonly-table"' in html and measures_in(html)["priceonly.rows"] == meta["priceonly_n"]
