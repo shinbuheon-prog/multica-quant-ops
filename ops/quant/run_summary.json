@@ -1,12 +1,12 @@
 {
- "measured_on": "2026-10-09",
- "ok": 614,
- "ng": 12,
- "died": 13,
+ "measured_on": "2026-10-13",
+ "ok": 774,
+ "ng": 5,
+ "died": 12,
  "ran": 77,
  "skipped": 29,
  "steps": 106,
- "seconds": 17,
+ "seconds": 27,
  "layer_ok": {
   "s0_universe.py": 13,
   "s0b_prices.py": 7,
@@ -21,7 +21,7 @@
   "s9x_score_evidence.py": 4,
   "s9c_predict_log.py": 1,
   "s6b_bench.py": 15,
-  "s7_backtest.py": 27,
+  "s7_backtest.py": 30,
   "s3_signals.py": 14,
   "s3b_horizon.py": 10,
   "s4_view.py": 6,
@@ -40,27 +40,27 @@
   "s9ac_core_screen.py": 6,
   "s9m_tag_stall.py": 3,
   "s9k_decision_boundary.py": 7,
-  "s9s_doc_guard.py": 2,
+  "s9s_doc_guard.py": 3,
   "s9l_ledgers.py": 10,
   "s9v_data_queue.py": 6,
   "s9ad_macro_regime.py": 7,
   "s9z_human_loop.py": 5,
-  "s9ab_golden_questions.py": 2,
-  "s9g_ticker_detail.py": 9,
+  "s9ab_golden_questions.py": 4,
+  "s9g_ticker_detail.py": 12,
   "s9t_drive_sync.py": 8,
   "s9ae_routine_calendar.py": 9,
   "s9af_deep_index.py": 12,
   "s9ah_deep_chart.py": 5,
   "s9ag_watchlist_deep.py": 6,
   "rubric_sensitivity.py": 1,
-  "reproducibility_test.py": 6,
+  "reproducibility_test.py": 7,
   "rubric_edge_test.py": 26,
+  "gas_verify.js": 150,
   "s9u_run_delta.py": 9
  },
  "died_layers": [
   "extract_manifest.py",
   "mutation_test.py",
-  "gas_verify.js",
   "gas_sim.js",
   "build_ops_dash.py",
   "build_ticker_detail_dash.py",
@@ -75,10 +75,9 @@
  "ng_layers": {
   "s2_factors.py": 1,
   "s9x_score_evidence.py": 1,
-  "s9s_doc_guard.py": 2,
-  "s9ab_golden_questions.py": 2,
-  "s9g_ticker_detail.py": 4,
-  "reproducibility_test.py": 2
+  "s9s_doc_guard.py": 1,
+  "s9g_ticker_detail.py": 1,
+  "reproducibility_test.py": 1
  },
  "skipped_layers": [
   "duckdb_setup.py",
@@ -111,5 +110,6 @@
   "build_backtest_section.py",
   "build_priceonly_panel_tab.py"
  ],
+ "no_runtime_layers": {},
  "_뜻": "이 회차의 집계. 기준선(ops/verify_floor.json)을 올릴 때 이 값을 쓴다 — Actions 로그를 사람이 펼쳐 읽지 않아도 되게 하려고 남긴다."
 }
