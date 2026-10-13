@@ -6,7 +6,7 @@
  "_적은이": "세션(대표 지시 2026-10-13 23:04)",
  "항목": [
   {"id": "N1", "허용": true, "상태": "대기", "제목": "Alpha Vantage OVERVIEW · EARNINGS_ESTIMATES 수집기 설계 · 코드(호출 없이)",
-   "할일": "tools/collect_overview.py + .github/workflows/collect-overview.yml + ops/ledgers/av_budget.json 「개요_주간」 블록. 하루 20호출(시세 수집 없는 날만) · 두 엔드포인트라 120종목 = 240호출 → 커서로 돌려 약 12일에 한 바퀴(코드 리뷰 지적 반영 2026-10-14 — 6일이 아니다). 배분(OVERVIEW는 주 1회 · ESTIMATES 우선 등)은 수집기 설계에서 정하고 예산 블록에 숫자로 적는다 · 산출 ops/quant/overview_latest.csv(PER·PBR·EPS·ROE·마진·RevenueTTM·AnalystTargetPrice·SharesOutstanding) · ops/quant/estimates_latest.csv(분기·연간 예상 EPS·예상 매출·7/30일 상향·하향 수정 건수·애널리스트 수). collect_earnings.py의 예산·카운터 규칙을 그대로 따른다. 가짜 응답으로 자체검사. 실제 호출은 하지 않는다(대표가 워크플로를 켠다).",
+   "할일": "tools/collect_overview.py + .github/workflows/collect-overview.yml + ops/ledgers/av_budget.json 「개요_주간」 블록. 하루 20호출(시세 수집 없는 날만) · 두 엔드포인트라 120종목 = 240호출 → 커서로 돌려 약 12일에 한 바퀴(코드 리뷰 지적 반영 2026-10-14 — 6일이 아니다). 배분(OVERVIEW는 주 1회 · ESTIMATES 우선 등)은 수집기 설계에서 정하고 예산 블록에 숫자로 적는다 · 산출 ops/quant/overview_latest.csv(PER·PBR·EPS·ROE·마진·RevenueTTM·AnalystTargetPrice·SharesOutstanding) · ops/quant/estimates_latest.csv(분기·연간 예상 EPS·예상 매출·7/30일 상향·하향 수정 건수·애널리스트 수). collect_earnings.py의 예산·카운터 규칙을 그대로 따른다. 가짜 응답으로 자체검사. 실제 호출은 하지 않는다. 대표가 2026-10-14 「켠다」에 동의했으므로 워크플로의 schedule을 켜진 상태로 넣되, 첫 호출은 머지 뒤 예약 시각에만 일어난다(세션 · 야간 작업자가 직접 호출하지 않는다).",
    "근거": "대표 요청 2026-10-13(적정가치·상승여력·예상 매출·예상 EPS·EPS 수정·애널리스트 목표가) · 세션이 JPM 1건으로 EARNINGS_ESTIMATES 필드 확인 · ops/ledgers/av_budget.json 규칙",
    "완료조건": "PR 열림 · CI 초록 · self-test NG 0 · 예산 블록에 주_상한이 있다"},
   {"id": "N2", "허용": true, "상태": "대기", "제목": "웹 대시보드 종목 표에 나란히 표 열 붙이기(PER · PBR · ROE · 영업이익률 · 기준선충족)",
@@ -20,7 +20,7 @@
    "할일": "tools/notify_signals.py의 D-day 라벨이 남은 일수와 어긋나는 곳을 재현 시험으로 잡고 고친다. 결정함 제안 행 형식은 바꾸지 않는다.",
    "근거": "진척 문서 10-13 「미세 결함: 라벨 D-3 … 남은 0일」", "완료조건": "재현 시험이 수정 전 실패 · 수정 후 통과"},
   {"id": "N5", "허용": true, "상태": "대기", "제목": "「주목 종목」 카드 설계 문서(추천 아님 — 조건 충족 순위)",
-   "할일": "docs/주목종목_카드_설계_<날짜>.md 초안: 입력(조건 카드 충족 n/m · 기준선충족 · EPS 상향 breadth(N1 산출) · 컨센서스 목표가 대비 여력 · 킬 상태), 상태 어휘만(진입 조건 충족 n/m · 논지 점검 필요 · 확인 불가), 매수·매도·추천 금지, 웹 「오늘」 탭 카드 1장 형식. 코드는 쓰지 않는다 — 대표 결정 카드로 올린다.",
+   "할일": "docs/주목종목_카드_설계_<날짜>.md 초안: 입력(조건 카드 충족 n/m · 기준선충족 · EPS 상향 breadth(N1 산출) · 컨센서스 목표가 대비 여력 · 킬 상태), 상태 어휘만(진입 조건 충족 n/m · 논지 점검 필요 · 확인 불가), 매수·매도·추천 금지, 웹 「오늘」 탭 카드 1장 형식. 코드는 쓰지 않는다. 방향(추천 없이 조건 충족 순위 · 상태 어휘만)은 대표가 2026-10-14 동의했으므로 설계 문서는 「결정 카드」가 아니라 「구현 전 설계」로 쓴다.",
    "근거": "대표 요청(investing.com AI 선별 유사 기능) · IPS §2 거버넌스(AI는 제안만)", "완료조건": "PR 열림(문서만)"},
   {"id": "N6", "허용": false, "상태": "대표 결정 대기", "제목": "섹터별 저평가 기준선(은행 · 바이오 · 적자 성장주)",
    "할일": "valuation_lines에 섹터별 눈금을 두는 안 — 값은 대표가 정한다.", "근거": "valuation_lines.제안_20261013.json _근거", "완료조건": "대표가 값 지정"}
