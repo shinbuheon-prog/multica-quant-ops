@@ -1,0 +1,83 @@
+{
+ "_설명": "ops/ledgers/pipeline_lost_steps.json(기기 사본, MANIFEST 65행)에 대한 **제안**이다. 기기 사본은 이 PR에서 고치지 않는다 — 사람이 06 원본에 반영하면 backup-ledgers가 레포로 옮긴다.",
+ "_적은날": "2026-10-13",
+ "_적은이": "세션",
+ "_근거": "docs/심층분석계산기_복원판정_20261013.md",
+ "_무엇이_바뀌나": "목록(화면_조립부·개별_심층분석_계산기·그밖)은 **그대로 둔다** — 19개 계산기는 여전히 작업 공간에 없고 run_restored도 계속 건너뛴다. 「개별_심층분석_계산기_판정」 한 항목만 더한다. 또 _영향 ②의 「18개」는 목록의 계산기 19개(light_valuation_calc 제외)와 수가 맞지 않아 이유를 적는다.",
+ "_영향_②_정정안": "개별 심층분석 계산기 19개(목록에는 light_valuation_calc 포함 20개). 산출물(detail json)은 레포·기기 어디에도 없고, 남은 것은 09-11판 대시보드 DETAIL에서 되살린 요약 입력 16개(ops/detail_inputs/researched)뿐이다 — 「산출물이 남아 있어 값은 유효」가 아니라 「요약값만 남아 있고 원재료(raw_inputs·scores)는 없다」.",
+ "개별_심층분석_계산기_판정": {
+  "입력_있음_원본_없음": {
+   "뜻": "요약 입력(ops/detail_inputs/researched/<코드>.json, #164)은 있다. 원본 *_calc.py · 옛 *_detail.json · 원재료(raw_inputs·scores)는 git 이력(전 브랜치)·기기 05_파이프라인코드·복구시도_20260918·03_대시보드 보관본 어디에도 없다(기기는 사용자가 2026-10-13 확인). 원재료를 확보하면 복원한다.",
+   "계산기": [
+    "hd_009540_calc.py",
+    "hanwha_012450_calc.py",
+    "posco_022100_calc.py",
+    "robostar_090360_calc.py",
+    "hyundaiautoever_307950_calc.py",
+    "resonac_4004_calc.py",
+    "sumitomo_5802_calc.py",
+    "mitsubishielectric_6503_calc.py",
+    "tdk_6762_calc.py",
+    "arqit_ARQQ_calc.py",
+    "furukawa_5801_calc.py",
+    "nabtesco_6268_calc.py",
+    "gsyuasa_6674_calc.py",
+    "samsungheavy_010140_calc.py",
+    "ajinomoto_2802_calc.py",
+    "hds_6324_calc.py"
+   ]
+  },
+  "입력_없음_관심종목에서_빠짐": {
+   "뜻": "요약 입력도 없다. 관심종목에서 이미 빠졌다(fundamentals_pipeline/s9g_ticker_detail.py 361행 주석, watchlist_researched_manifest.json 16항목에 없음). 복원 대상 아님.",
+   "계산기": [
+    "abb_ABBN_calc.py",
+    "ipsen_IPSEY_calc.py",
+    "oxford_OXIG_calc.py"
+   ]
+  },
+  "따로": {
+   "light_valuation_calc.py": "이 판정 대상 밖(공식형 그레이엄 넘버, 입력은 av_overview_stage2.json 등)."
+  }
+ },
+ "원본_목록_사본": {
+  "_설명": "run_pipeline.sh가 부르는데 **작업공간에 없는** 스크립트 명단입니다. 여기 이름이 적힌 것만 건너뛰고, 목록 밖의 스크립트가 없으면 회차는 그 자리에서 멈춥니다. 되찾으면 이 목록에서 지우십시오.",
+  "_유실": "2026-09-18 컨테이너 초기화. 바탕화면 05_파이프라인코드(69개)·레포 fundamentals_pipeline(76개) 어느 쪽에도 사본이 없습니다.",
+  "_적은날": "2026-09-26",
+  "_영향": "① 화면 조립부(build_*_section·priceonly 탭)가 없어 **화면을 처음부터 다시 구울 수 없습니다** — 지금 정본에 이미 구워져 있는 구간은 그대로 살아 있습니다. ② 개별 심층분석 계산기 18개는 산출물이 남아 있어 값은 유효하고, 다시 계산만 못 합니다. ③ duckdb·light_valuation은 부가 기능입니다.",
+  "화면_조립부": [
+   "build_backtest_section.py",
+   "build_hardening_section.py",
+   "build_ic_section.py",
+   "build_price_section.py",
+   "build_priceonly_panel_tab.py",
+   "build_score5_section.py",
+   "build_score5b_section.py",
+   "build_sheet_section.py"
+  ],
+  "개별_심층분석_계산기": [
+   "abb_ABBN_calc.py",
+   "ajinomoto_2802_calc.py",
+   "arqit_ARQQ_calc.py",
+   "furukawa_5801_calc.py",
+   "gsyuasa_6674_calc.py",
+   "hanwha_012450_calc.py",
+   "hd_009540_calc.py",
+   "hds_6324_calc.py",
+   "hyundaiautoever_307950_calc.py",
+   "ipsen_IPSEY_calc.py",
+   "light_valuation_calc.py",
+   "mitsubishielectric_6503_calc.py",
+   "nabtesco_6268_calc.py",
+   "oxford_OXIG_calc.py",
+   "posco_022100_calc.py",
+   "resonac_4004_calc.py",
+   "robostar_090360_calc.py",
+   "samsungheavy_010140_calc.py",
+   "sumitomo_5802_calc.py",
+   "tdk_6762_calc.py"
+  ],
+  "그밖": [
+   "duckdb_setup.py"
+  ]
+ }
+}
