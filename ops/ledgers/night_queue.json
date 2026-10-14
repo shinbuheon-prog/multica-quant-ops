@@ -44,6 +44,10 @@
   {"id": "N12", "허용": true, "상태": "대기", "제목": "가격전용 → SEC 채점 승격 명령 add_ticker.py --from-priceonly (카드 02 · 대표 승인 2026-10-14)",
    "할일": "tools/add_ticker.py에 --from-priceonly 옵션. **순서가 핵심**(코드 리뷰 2026-10-14: check()가 universe·watchlist 겹침을 NG로 보므로 watchlist 행이 남은 채로는 사후조건을 만족할 수 없다): ① 선행 조건 검사 — 티커가 ops/ledgers/watchlist_priceonly.csv에 아직 있으면 **아무것도 바꾸지 않고** 「대표가 06 원본에서 지울 행 + ops\\backup-ledgers.ps1」을 출력하고 종료코드 1(명령이 멈춘다, 부분 수정 없음). ② 행이 사라진 뒤 다시 돌리면 ops/tickers_us_po.txt에서 빼고 US 편입 절차를 그대로 돈다(issuer_hq_region.csv 행은 기존 값 유지 · 지어내지 않음). ③ 끝에 check()가 그대로 통과해야 한다(검사를 약하게 만들지 않는다). 시험: 가짜 레포에서 (a) watchlist에 남아 있으면 종료코드 1 · 파일 무변경, (b) 지운 뒤엔 universe +1 · tickers_us_po −1 · check OK. 대상 5종목(대표 승인, CIK는 SEC 검색 확인): NVDA 0001045810 fye 1 · NTAP 0001002047 fye 4 · PSTG 0001474432 fye 2 · RXRX 0001601830 fye 12 · POET 0001437424 20-F(filer no). 섹터는 watchlist_priceonly.csv 바구니(B1 테크 → soft/semi · B5 헬스 → heal)에서 가져오되 NVDA·NTAP·PSTG·POET이 soft인지 semi인지는 대표가 정한다 — 정하기 전엔 명령만 만들고 실행하지 않는다. 시험: 가짜 레포에서 승격 뒤 두 목록에 중복 0 · universe 행 수 +1.",
    "근거": "결정함 20261013 #6(NVDA 등 5종목 SEC 편입) 대표 「승인」 2026-10-14 20:04 · CLAUDE.md 「종목 편입은 add_ticker.py 한 명령으로만」 · 지금은 승격 경로가 없어 손으로 네 곳을 고쳐야 한다",
-   "완료조건": "PR 열림 · self-test NG 0 · 시험 (a)(b) 통과 · 명령 5줄(실행 전)을 PR 본문에 적음 · 사람 소유 파일 무변경 · check() 무변경"}
+   "완료조건": "PR 열림 · self-test NG 0 · 시험 (a)(b) 통과 · 명령 5줄(실행 전)을 PR 본문에 적음 · 사람 소유 파일 무변경 · check() 무변경"},
+  {"id": "N13", "허용": true, "상태": "대기", "제목": "웹 대시보드 「시장별 모니터링」 구역 — 미국·일본·한국·중국·홍콩 패널 (대표 지시 2026-10-14 23:47)",
+   "할일": "docs/시장별모니터링_설계_20261014.md 대로 tools/build_web_dash.py에 render_market_monitor 함수 하나를 더해 「오늘」 탭 아래에 붙인다. 입력은 ops/quant/candidates.csv · ops/ledgers/issuer_hq_region.csv뿐(새 수집 · 외부 호출 없음). 시장 패널 5개, 종목별 52주낙폭 · 50일선% · 200일선% · 가격 태그(색) · 킬상태(아이콘), 일본은 바구니별. 정렬 = 충족 조건 수 → 킬상태 → 낙폭(먼저 볼 순서, 매수 순위 아님). 시세 없는 행은 「가격 이력 없음」, 재무 없는 시장은 「재무 미연결 — 2축」 표시. 기존 render_queue · render_priceonly · render_concentration 무수정. 시트 · GAS 무변경.",
+   "근거": "docs/시장별모니터링_설계_20261014.md · 대표 질문 2026-10-14 23:43 · candidates.csv 구분 분포(US 21 · TYO 22 · KRX 5 · KOSDAQ 1 · NASDAQ 1 · HKG 2 · SHA 4)",
+   "완료조건": "PR 열림 · CI 초록 · 시험: (a) 시장 5패널 모두 렌더 (b) 종목 수 합 = candidates.csv 행 수 (c) 시세 없는 행이 「가격 이력 없음」으로 나옴 (d) 산출 HTML에 추천 · 매수 · 매도 낱말 없음 · 스크린샷 1장을 PR 본문에 첨부"}
  ]
 }
