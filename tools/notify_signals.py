@@ -199,7 +199,9 @@ def earn_items(root: Path, today: date) -> list[Item]:
             continue
         for name, lo, hi in EARN_WINDOWS:
             if lo <= left <= hi:
-                text = f"어닝 {name} — 발표 예정 {d} (남은 {left}일 · 원천 {r.get('source') or '캘린더'})"
+                # 열쇠에는 창 이름(D-3 · D-7 — 중복 발송 억제용), 사람이 읽는 라벨에는 실제 남은 날(N4: 「D-3 … 남은 0일」 방지)
+                label = "발표 당일" if left == 0 else f"D-{left}"
+                text = f"어닝 {label} — 발표 예정 {d} (남은 {left}일 · 원천 {r.get('source') or '캘린더'})"
                 items.append(Item(f"earn|{d}|{t}|{name}", "earn", t, text, d))
     return items
 

@@ -347,3 +347,18 @@ def test_워크플로는_일요일에_돌고_키를_Secrets에서만_받는다()
     assert "- Collect earnings" in rescan
     notify = (ROOT / ".github/workflows/notify-signals.yml").read_text(encoding="utf-8")
     assert "- Collect earnings" in notify
+
+
+def test_어닝_알림_라벨은_남은_일수와_어긋나지_않는다(tmp_path):
+    """N4 재현: 창 이름(D-3)을 그대로 라벨로 써서 발표 당일에 「D-3 … 남은 0일」, 4일 전에 「D-7 … 남은 4일」이 나왔다.
+    열쇠(earn|발표일|티커|창)는 그대로 — 창 이름은 중복 발송 억제용이고, 사람이 읽는 라벨은 실제 남은 날이다."""
+    root = earn_root(tmp_path)
+    for today, left in ((date(2026, 10, 28), 0), (date(2026, 10, 25), 3), (date(2026, 10, 24), 4), (date(2026, 10, 21), 7)):
+        items = [i for i in ns.earn_items(root, today) if i.ticker == "AAA"]
+        assert len(items) == 1, (today, items)
+        it = items[0]
+        want = "발표 당일" if left == 0 else f"D-{left}"
+        assert f"어닝 {want} —" in it.text, it.text
+        assert f"남은 {left}일" in it.text, it.text
+    assert {i.key for i in ns.earn_items(root, date(2026, 10, 28)) if i.ticker == "AAA"} == {"earn|2026-10-28|AAA|D-3"}
+    assert {i.key for i in ns.earn_items(root, date(2026, 10, 24)) if i.ticker == "AAA"} == {"earn|2026-10-28|AAA|D-7"}
