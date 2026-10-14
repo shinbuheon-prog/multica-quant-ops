@@ -34,5 +34,12 @@
   {"id": "N9", "허용": true, "상태": "대기", "제목": "결함 대장 복구 — 날짜 있는 사고를 defect_ledger 제안 파일에 다시 센다 (피드백 루프 ⑧)",
    "할일": "CLAUDE.md · AGENTS.md · docs/의 날짜가 적힌 사고 문장(09-21 스캔 순서 3회 · 09-26 ISRG · 7203 누락 · 10-13 012330 수집 목록 누락 · 10-14 #186 예산 계산 오류 등)을 날짜 · 증상 · 원인 · 재발방지(시험 경로)로 적는다. 지어내지 않는다 — 문서에 적힌 것만. defect_ledger.json은 MANIFEST 사본이라 레포에서 고치지 않고 ops/ledgers/defect_ledger.제안_<날짜>.json으로 낸다(기기 원본 반영은 대표).",
    "근거": "docs/피드백루프_설계_20261014.md §1-1 결함 0건 · 프로젝트 지침 「원본과 사본」 · MANIFEST.csv에 defect_ledger.json 행 있음", "완료조건": "PR 열림 · 항목 ≥ 5 · 각 항목에 출처 경로"}
+,
+  {"id": "N10", "허용": true, "상태": "대기", "제목": "투자대기 가격전용 「최근종가」 열 — 레포 시세로 채운다 (시트 현재가 빈칸 31/50의 원인)",
+   "할일": "tools/candidates.py가 가격전용 행에 ops/prices/daily_prices.csv의 최신 close · date를 「최근종가」 · 「최근종가일」 새 열로 붙인다(기준종가 = 사람 손값 ref_price는 그대로 둔다 — 뜻이 다르다). 열 추가는 시트 9층 내보내기(s9_sheet_export)와 build_web_dash COLUMN_KIND에도 근거와 함께 넣는다. 시세가 없는 종목은 빈칸 + 메모(PSTG). 시험: 49/50 채워짐을 레포 데이터로 확인.",
+   "근거": "2026-10-14 재고: daily_prices 최신 close 49/50 · watchlist ref_price 19/50 · candidates.py 150행이 ref_price를 기준종가로 넘김 · 시트 투자대기 현재가 열 빈칸 스크린샷", "완료조건": "PR 열림 · CI 초록 · 산출물 최근종가 ≥ 49/50"},
+  {"id": "N11", "허용": true, "상태": "대기", "제목": "PSTG 시세 0건 결함 조사 — tickers_us_po.txt에 있는데 daily · 장기 이력 모두 없음",
+   "할일": "refresh-daily-prices · backfill 워크플로 로그와 tools/refresh_daily_prices.py(또는 수집기)에서 PSTG가 왜 빠지는지 재현한다(심볼 · 접미사 · 예산 건너뜀). 원인과 수정을 같은 PR에, 재현 시험을 둔다. 수정이 외부 호출을 늘리면 코드만 올리고 호출은 하지 않는다.",
+   "근거": "2026-10-14 재고: PSTG daily 0 · 장기 0봉, 같은 목록의 NTAP · NVDA · POET · RXRX · BABA는 정상", "완료조건": "PR 열림 · 원인 한 줄 · 재현 시험"}
  ]
 }
