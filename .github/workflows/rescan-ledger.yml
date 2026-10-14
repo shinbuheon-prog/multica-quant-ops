@@ -38,6 +38,7 @@ on:
       - Collect earnings
       - Collect XBRL facts
       - Collect macro
+      - Collect overview
       - Collect filing dates
       - Collect headlines
       - Collect IR texts
