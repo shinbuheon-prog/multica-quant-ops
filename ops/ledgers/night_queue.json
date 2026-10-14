@@ -40,6 +40,10 @@
    "근거": "2026-10-14 재고: daily_prices 최신 close 49/50 · watchlist ref_price 19/50 · candidates.py 150행이 ref_price를 기준종가로 넘김 · 시트 투자대기 현재가 열 빈칸 스크린샷", "완료조건": "PR 열림 · CI 초록 · 산출물 최근종가 ≥ 49/50"},
   {"id": "N11", "허용": true, "상태": "대기", "제목": "PSTG 시세 0건 결함 조사 — tickers_us_po.txt에 있는데 daily · 장기 이력 모두 없음",
    "할일": "refresh-daily-prices · backfill 워크플로 로그와 tools/refresh_daily_prices.py(또는 수집기)에서 PSTG가 왜 빠지는지 재현한다(심볼 · 접미사 · 예산 건너뜀). 원인과 수정을 같은 PR에, 재현 시험을 둔다. 수정이 외부 호출을 늘리면 코드만 올리고 호출은 하지 않는다.",
-   "근거": "2026-10-14 재고: PSTG daily 0 · 장기 0봉, 같은 목록의 NTAP · NVDA · POET · RXRX · BABA는 정상", "완료조건": "PR 열림 · 원인 한 줄 · 재현 시험"}
+   "근거": "2026-10-14 재고: PSTG daily 0 · 장기 0봉, 같은 목록의 NTAP · NVDA · POET · RXRX · BABA는 정상", "완료조건": "PR 열림 · 원인 한 줄 · 재현 시험"},
+  {"id": "N12", "허용": true, "상태": "대기", "제목": "가격전용 → SEC 채점 승격 명령 add_ticker.py --from-priceonly (카드 02 · 대표 승인 2026-10-14)",
+   "할일": "tools/add_ticker.py에 --from-priceonly 옵션. **순서가 핵심**(코드 리뷰 2026-10-14: check()가 universe·watchlist 겹침을 NG로 보므로 watchlist 행이 남은 채로는 사후조건을 만족할 수 없다): ① 선행 조건 검사 — 티커가 ops/ledgers/watchlist_priceonly.csv에 아직 있으면 **아무것도 바꾸지 않고** 「대표가 06 원본에서 지울 행 + ops\\backup-ledgers.ps1」을 출력하고 종료코드 1(명령이 멈춘다, 부분 수정 없음). ② 행이 사라진 뒤 다시 돌리면 ops/tickers_us_po.txt에서 빼고 US 편입 절차를 그대로 돈다(issuer_hq_region.csv 행은 기존 값 유지 · 지어내지 않음). ③ 끝에 check()가 그대로 통과해야 한다(검사를 약하게 만들지 않는다). 시험: 가짜 레포에서 (a) watchlist에 남아 있으면 종료코드 1 · 파일 무변경, (b) 지운 뒤엔 universe +1 · tickers_us_po −1 · check OK. 대상 5종목(대표 승인, CIK는 SEC 검색 확인): NVDA 0001045810 fye 1 · NTAP 0001002047 fye 4 · PSTG 0001474432 fye 2 · RXRX 0001601830 fye 12 · POET 0001437424 20-F(filer no). 섹터는 watchlist_priceonly.csv 바구니(B1 테크 → soft/semi · B5 헬스 → heal)에서 가져오되 NVDA·NTAP·PSTG·POET이 soft인지 semi인지는 대표가 정한다 — 정하기 전엔 명령만 만들고 실행하지 않는다. 시험: 가짜 레포에서 승격 뒤 두 목록에 중복 0 · universe 행 수 +1.",
+   "근거": "결정함 20261013 #6(NVDA 등 5종목 SEC 편입) 대표 「승인」 2026-10-14 20:04 · CLAUDE.md 「종목 편입은 add_ticker.py 한 명령으로만」 · 지금은 승격 경로가 없어 손으로 네 곳을 고쳐야 한다",
+   "완료조건": "PR 열림 · self-test NG 0 · 시험 (a)(b) 통과 · 명령 5줄(실행 전)을 PR 본문에 적음 · 사람 소유 파일 무변경 · check() 무변경"}
  ]
 }
