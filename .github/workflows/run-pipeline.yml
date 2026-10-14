@@ -287,6 +287,14 @@ jobs:
       - name: 원본을 대신할 수 있는지 잰다 (덮지 않는 이유를 숫자로 남긴다)
         run: python3 tools/sheet_gap.py --generated out/sheet_export.csv
 
+      # AI 에이전트 성과표(2026-10-14 피드백 루프 ①) — GitHub PR 흔적만 센다. 실패해도 파이프라인을 막지 않는다(continue-on-error).
+      - name: AI 에이전트 성과표 (agent_scorecard · 지난 7일)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/agent_scorecard.py --self-test | tail -1
+          python3 tools/agent_scorecard.py --days 7 --out ops/quant/agent_scorecard.csv | tail -1
       - name: 레포에 커밋
         if: github.event_name == 'schedule' || inputs.commit
         run: |
