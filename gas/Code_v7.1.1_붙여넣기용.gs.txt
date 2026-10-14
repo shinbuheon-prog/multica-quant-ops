@@ -1,0 +1,17 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   v7.1.1 — 파일 **맨 끝에** 붙이는 판 (2026-10-14) · 「투자대기」 탭에 SEC 채점 종목만 (대표 결정 B안)
+   ★ 왜 — 가격전용 50종목이 「투자대기」와 「관심종목(가격전용)」 두 탭에 겹쳐 실렸다. 가격전용은 투자점수 · 건전성 ·
+     판정 · 내재가치 · P/S가 설계상 비어(재무 없음) 투자대기 표의 절반이 빈칸이었다. 가격전용의 정본 탭은
+     「관심종목(가격전용)」 하나로 두고, 투자대기는 candidates.csv의 구분 == 'US'(SEC 채점) 행만 보인다.
+   ★ 레포 ops/quant/candidates.csv는 그대로다 — 조건 카드 · 웹 대시보드 · 월가 스냅샷이 가격전용 행을 읽는다.
+   ★ 되돌리기 — CANDIDATES_ONLY_SEC = false.
+   ─────────────────────────────────────────────────────────────────────────── */
+var CANDIDATES_ONLY_SEC = true;
+
+/** 순수: 파싱된 행 → 탭에 쓸 2차원 배열(머리글 포함). v7.1.1: 구분 != 'US' 행을 뺀다(가격전용은 자기 탭에서). */
+function cdGrid_(header, rows) {
+  var keep = CANDIDATES_ONLY_SEC
+    ? rows.filter(function (r) { return String(r['구분'] === undefined ? '' : r['구분']).trim() === 'US'; })
+    : rows;
+  return [header].concat(keep.map(function (r) { return header.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));
+}
