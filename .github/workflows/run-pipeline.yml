@@ -308,6 +308,9 @@ jobs:
           #   파이프(| head)를 붙이지 않는다 — 이 단계는 pipefail이 없어 실패가 삼켜지고, head가 먼저 닫으면 출력 도중 끊긴다.
           python3 tools/risk_metrics.py --self-test
           python3 tools/risk_metrics.py --prices ops/prices/prices_long_history.csv --out ops/quant/risk_metrics.csv --sheet ops/quant/sheet_export_generated.csv
+          # ★ 2026-10-15 전략 설계 M1 — 리스크 단위(ATR14 · 스톱 거리% · 1R당 크기 환산 · 추세). 수정 OHLC만 읽는다(보유·NAV 없음).
+          #   산출 ops/quant/risk_units.csv → 웹 「시장별 모니터링」의 스톱 거리 · 추세 열. 배수(2·3)는 가설이다.
+          python3 tools/risk_units.py --prices ops/prices/prices_long_history.csv --out ops/quant/risk_units.csv
           # ★ 2026-10-12 R-2 — 집중도(가상): 코어 명단(core_watch.csv, 읽기만) 동일가중으로 바구니 · 섹터 쏠림을 잰다(40% 초과 = 집중 주의).
           #   보유 · 비중 원장은 읽지 않는다. 산출 ops/quant/concentration.csv → 부대표 Drive 사본(vp_mirror.json).
           python3 tools/concentration.py --self-test

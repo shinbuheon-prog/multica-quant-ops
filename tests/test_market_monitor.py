@@ -123,3 +123,46 @@ def test_unknown_exchange_gets_other_panel_so_sum_holds():
     got = {"candidates": SimpleNamespace(rows=rows, path="ops/quant/candidates.csv")}
     html = bw.render_market_monitor(got, {"cards": None}, None, {}, DAY)
     assert 'data-panel="기타" data-n="1"' in html and 'id="market-monitor" data-n="2"' in html
+
+
+# ── 리스크 단위 열 (전략 설계 M1 · 2026-10-15) — 스톱 거리 · 추세는 ops/quant/risk_units.csv를 그대로 보인다 ─────────
+def _ru() -> dict[str, dict]:
+    with open(ROOT / "ops/quant/risk_units.csv", encoding="utf-8-sig", newline="") as f:
+        return {r["ticker"]: r for r in csv.DictReader(f)}
+
+
+def test_risk_unit_columns_match_csv(tmp_path):
+    mon = _monitor(tmp_path)
+    assert "<th>스톱 거리</th>" in mon and "<th>추세</th>" in mon
+    ru = _ru()
+    rows = {m.group(1): m.group(2) for m in re.finditer(r'<tr data-mt="([^"]+)">(.*?)</tr>', mon, re.DOTALL)}
+    shown = checked = 0
+    for t, body in rows.items():
+        u = ru.get(t)
+        if not u or not u["stop2_pct"]:
+            continue
+        shown += 1
+        m = re.search(r'<td data-v="([^"]*)" class="num" title="ATR14[^"]*">([\d.]+)%</td>', body)
+        assert m, t
+        assert float(m.group(1)) == float(u["stop2_pct"]) and m.group(2) == f'{float(u["stop2_pct"]):.1f}'
+        if u["trend"] != "관측 부족":
+            assert f'<td data-v="{u["trend"]}" title="종가' in body, t
+            checked += 1
+    assert shown == len(rows) == len(_cands()) and checked >= shown - 3, (shown, checked)
+
+
+def test_risk_unit_columns_blank_when_input_missing(tmp_path):
+    import shutil
+    root = tmp_path / "repo"
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "node_modules", "dist", "__pycache__", ".pytest_cache"))
+    (root / "ops/quant/risk_units.csv").unlink()
+    mon = _monitor(tmp_path, root)
+    assert 'title="리스크 단위 없음' in mon and 'class="num" title="ATR14' not in mon
+
+
+def test_risk_unit_title_has_no_position_or_trade_words():
+    row = bw._mm_row({"티커": "AAA", "구분": "US", "종목명": "x", "가격일": "2026-10-14", "태그": "", "킬상태": ""},
+                     "미국", {}, {}, DAY,
+                     {"AAA": {"stop2_pct": "4.0", "stop3_pct": "6.0", "atr14_pct": "2.0", "asof": "2026-10-14", "trend": "상승"}})
+    assert "ATR14 2.0% × 2 = 4.0% · × 3 = 6.0%" in row
+    assert bw.today_forbidden(row) == []
