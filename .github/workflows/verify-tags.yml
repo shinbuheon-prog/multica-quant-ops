@@ -29,6 +29,10 @@ on:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      - 'ops/ledgers/asset_meanings.seed.json'
+      - 'tools/seed_asset_meanings.py'
+      - 'tools/check_ledger_human_preserved.py'
+      - 'tests/test_ledger_mode.py'
       # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
       - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
@@ -157,6 +161,10 @@ on:
       - 'src/multica_quant_ops/tagging/**'
       - 'tests/test_tagging_*.py'
       - 'ops/ledgers/assets.jsonl'
+      - 'ops/ledgers/asset_meanings.seed.json'
+      - 'tools/seed_asset_meanings.py'
+      - 'tools/check_ledger_human_preserved.py'
+      - 'tests/test_ledger_mode.py'
       # 영업 개수 요약 — 이름이 들어올 자리가 없는지 모양 시험이 본다 (2026-09-23)
       - 'ops/ledgers/scans/**'
       - 'ops/ledgers/tag_vocab.json'
@@ -418,17 +426,36 @@ jobs:
           python tools/check_share_numbers.py
           PYTHONPATH=src python -m pytest tests/test_share_prompts.py tests/test_share_numbers.py tests/test_share_folder_no_pii.py -q
 
+      # ★ 원장 지문은 PR이 아니라 main의 재스캔 봇이 맞춘다 (결정 13 · A안, 2026-10-15 —
+      #   docs/원장충돌구조_설계_20261015.md). 모든 PR이 assets.jsonl을 함께 고쳐서 먼저 머지된 쪽과 같은 줄에서 충돌했다.
+      #   PR · push에서는 작업 공간에서만 스캔 → 씨앗 표 적용 → 스캔한 뒤 verify를 돌린다(커밋하지 않는다).
+      #   그래서 새 파일의 의미 빈칸(⑥)은 PR에서 그대로 막히고, 지문이 낡았다는 이유로는 빨개지지 않는다.
+      #   커밋된 원장과의 바이트 일치는 주간 예약 · 수동 실행에서만 센다(아래 「재현성」).
+      - name: 원장 임시 스캔 · 씨앗 적용 (PR · push 전용 — 커밋하지 않는다)
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          cp ops/ledgers/assets.jsonl /tmp/committed.jsonl
+          PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
+          PYTHONPATH=src python tools/seed_asset_meanings.py --write > /dev/null
+          PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
+
       - name: 검사 ①~⑦
         run: PYTHONPATH=src python -m multica_quant_ops.tagging.cli verify
 
-      - name: 재현성 — 두 번 돌려 같은 바이트인가
+      - name: 사람이 적은 의미 보존 (PR · push 전용)
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python tools/check_ledger_human_preserved.py /tmp/committed.jsonl ops/ledgers/assets.jsonl
+
+      - name: 재현성 — 두 번 돌려 같은 바이트인가 (주간 예약 · 수동 전용)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           cp ops/ledgers/assets.jsonl /tmp/before.jsonl
           PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
           PYTHONPATH=src python -m multica_quant_ops.tagging.cli scan --write
           if ! cmp -s /tmp/before.jsonl ops/ledgers/assets.jsonl; then
-            echo "::error::스캔 결과가 커밋된 원장과 다릅니다. 로컬에서 scan --write 후 커밋하십시오."
+            echo "::error::스캔 결과가 커밋된 원장과 다릅니다. 재스캔 봇(rescan-ledger.yml)이 멈춰 있는지 먼저 확인하십시오."
             diff <(cut -c1-120 /tmp/before.jsonl) <(cut -c1-120 ops/ledgers/assets.jsonl) | head -40
             exit 1
           fi

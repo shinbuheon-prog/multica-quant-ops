@@ -206,7 +206,7 @@ def repo(tmp_path: Path) -> dict[str, Path]:
 
 def run_bot(repo: dict[str, Path], **env: str) -> subprocess.CompletedProcess:
     full = {**os.environ, "TAG_CLI": f"{sys.executable} {repo['cli']}",
-            "FAKE_STATE": str(repo["tmp"] / "scan_count"), "RESCAN_BRANCH": "main",
+            "FAKE_STATE": str(repo["tmp"] / "scan_count"), "RESCAN_BRANCH": "main", "SEED_CMD": "true",
             "GIT_AUTHOR_NAME": "github-actions[bot]", "GIT_COMMITTER_NAME": "github-actions[bot]",
             "GIT_AUTHOR_EMAIL": "bot@example.invalid", "GIT_COMMITTER_EMAIL": "bot@example.invalid", **env}
     return subprocess.run(["bash", str(BOT)], cwd=repo["work"], env=full, capture_output=True, text=True,
@@ -295,3 +295,27 @@ def test_원격도_원장을_바꿔_rebase가_충돌하면_실패로_둔다(repo
     # rebase를 끊고 나왔다 — 진행 중인 rebase가 남지 않는다
     assert not (repo["work"] / ".git" / "rebase-merge").exists()
     assert not (repo["work"] / ".git" / "rebase-apply").exists()
+
+
+# ── 씨앗 적용 단계 (결정 13 · A안) — PR이 원장을 커밋하지 않으면 새 파일의 의미를 봇이 옮겨 적는다 ──────────
+def test_봇은_스캔_뒤_씨앗을_적용하고_다시_스캔한다(repo):
+    """순서: scan → SEED_CMD → scan → verify. 씨앗이 채운 의미가 최종 원장에 남는다."""
+    log = repo["tmp"] / "order.log"
+    seed = repo["tmp"] / "seed.sh"
+    seed.write_text(f'#!/usr/bin/env bash\necho "seed 전 스캔=$(cat "$FAKE_STATE")" >> "{log}"\n', encoding="utf-8")
+    r = run_bot(repo, FAKE_LEDGER="새 지문 · 의미 채움\n", SEED_CMD=f"bash {seed}")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert log.read_text(encoding="utf-8").strip() == "seed 전 스캔=1"  # 첫 스캔 뒤, 둘째 스캔 전
+    assert git(repo["remote"], "show", f"main:{LEDGER}") == "새 지문 · 의미 채움\n"
+
+
+def test_씨앗이_실패하면_커밋하지_않는다(repo):
+    r = run_bot(repo, FAKE_LEDGER="새 지문\n", SEED_CMD="false")
+    assert r.returncode != 0
+    assert remote_log(repo) == ["init"]
+
+
+def test_봇_기본_씨앗_명령은_씨앗_도구를_부른다():
+    text = BOT.read_text(encoding="utf-8")
+    assert 'SEED_CMD="${SEED_CMD:-python tools/seed_asset_meanings.py --write}"' in text
+
