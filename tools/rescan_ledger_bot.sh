@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 원장 지문 재스캔 봇 — .github/workflows/rescan-ledger.yml이 부른다 (D-3 · 로드맵 P4 A안, 2026-09-29 승인).
 #
-# 하는 일: tagging scan --write → 「assets.jsonl 한 파일만」 바뀌었고 verify가 NG 0이면 그 한 파일만 커밋해 push.
+# 하는 일: tagging scan --write → 씨앗 표 적용(seed_asset_meanings.py) → scan --write → 「assets.jsonl 한 파일만」 바뀌었고 verify가 NG 0이면 그 한 파일만 커밋해 push.
 # 하지 않는 일:
 #   - 의미(human.meaning)를 쓰지 않는다. 새 파일이 들어와 의미 빈칸이 생기면 verify의 ⑥기준선
 #     (ops/tag_floor.json max_unmeaning 0)이 NG를 내고, 여기서는 커밋하지 않고 실패로 끝낸다 —
@@ -18,9 +18,16 @@ LEDGER="ops/ledgers/assets.jsonl"
 MARK="[ledger-rescan]"
 TAG_CLI="${TAG_CLI:-python -m multica_quant_ops.tagging.cli}"
 BRANCH="${RESCAN_BRANCH:-main}"
+# 새 파일의 의미는 씨앗 표(asset_meanings.seed.json)에서 원장으로 옮겨 적힌다 — 스캔은 지문만 만든다.
+# PR이 원장을 커밋하지 않게 된 뒤(결정 13 · A안, docs/원장충돌구조_설계_20261015.md)에는 이 단계가 봇 몫이다.
+# 씨앗 표에 없는 새 파일은 의미 빈칸으로 남아 아래 verify ⑥이 막는다 — 봇은 의미를 짓지 않는다.
+SEED_CMD="${SEED_CMD:-python tools/seed_asset_meanings.py --write}"
 
 # 스캔 → 원장 밖 변경 검사 → verify → 재현성. 하나라도 어긋나면 실패(종료코드 1).
 rescan_and_check() {
+  # 사람 세션의 순서와 같다: 스캔 → 씨앗 적용 → 스캔. 이미 의미가 적힌 자산은 씨앗이 덮지 않는다(--force 없음).
+  $TAG_CLI scan --write
+  $SEED_CMD >/dev/null
   $TAG_CLI scan --write
 
   local others

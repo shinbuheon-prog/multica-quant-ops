@@ -1,5 +1,7 @@
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from multica_quant_ops.tagging.cli import main
@@ -81,8 +83,28 @@ def test_scan_of_an_outside_locus_exits_two_and_says_where_to_go(capsys) -> None
     assert "outside --source desk" in capsys.readouterr().err
 
 
-def test_verify_passes_on_the_shipped_registry(capsys) -> None:  # type: ignore[no-untyped-def]
-    code = _run("--root", str(REPO_ROOT), "verify", "--measured-on", "2026-09-18")
+def test_verify_passes_on_the_shipped_registry(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    """출고 원장 + 지금 레포 파일 → verify NG 0.
+
+    원장 지문은 PR이 아니라 main의 재스캔 봇이 맞춘다(결정 13 · A안). 그래서 커밋된 원장을 그대로 재지 않고
+    임시 복사본을 「스캔 → 씨앗 적용 → 스캔」한 뒤 잰다 — Verify tags의 임시 스캔 단계와 같은 순서다.
+    새 파일의 의미 빈칸 · 어휘 · 누락은 여전히 여기서 잡힌다.
+    """
+    work = tmp_path / "assets.jsonl"
+    shutil.copy(REPO_ROOT / "ops/ledgers/assets.jsonl", work)
+    base = ("--root", str(REPO_ROOT), "--registry", str(work))
+
+    assert _run(*base, "scan", "--write", "--measured-on", "2026-09-18") == 0
+    seeded = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "tools/seed_asset_meanings.py"), "--root", str(REPO_ROOT),
+         "--registry", str(work), "--write"],
+        capture_output=True, text=True, check=False,
+    )
+    assert seeded.returncode == 0, seeded.stdout + seeded.stderr
+    assert _run(*base, "scan", "--write", "--measured-on", "2026-09-18") == 0
+    capsys.readouterr()
+
+    code = _run(*base, "verify", "--measured-on", "2026-09-18")
 
     assert code == 0
     assert "NG 0" in capsys.readouterr().out
