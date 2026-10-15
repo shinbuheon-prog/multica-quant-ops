@@ -278,6 +278,12 @@ COLUMN_KIND: dict[str, tuple[str, str]] = {
     "통화": (IDENT, "daily_prices.csv currency(없으면 대장 currency)"),
     "종가": (COLLECT, "daily_prices.csv close — Alpha Vantage · Yahoo 매일 수집"),
     "심층분석일": (HUMAN, "deep_analysis_index.csv analyzed_on(사람 승인 뒤 append) 최대"),
+    # 나란히 표(2026-10-15 N2) — tools/fundamentals_lineup.py가 SEC 팩트 · mcap.csv로 계산한 열을 티커로 붙인다
+    "PER": (CALC, "tools/fundamentals_lineup.py — 주가 ÷ EPS_TTM(적자면 빈칸 → 「—」)"),
+    "PBR": (CALC, "tools/fundamentals_lineup.py — 시가총액 ÷ 기말 자본(자본 ≤ 0이면 빈칸 → 「—」)"),
+    "ROE": (CALC, "tools/fundamentals_lineup.py — 순이익TTM ÷ 평균 자본(%)"),
+    "영업이익률": (CALC, "tools/fundamentals_lineup.py — 영업이익TTM ÷ 매출TTM(%)"),
+    "기준선충족": (CALC, "tools/fundamentals_lineup.py — valuation_lines.json 기준선 중 충족 n/m. 순위 · 추천 아님, 기준선 상태(제안/확정)는 칸에 그대로 적는다"),
 }
 
 
@@ -1213,7 +1219,19 @@ def render_queue(got, today) -> str:
 
 
 STOCK_CORE = ["티커", "종목명", "판정", "투자점수", "매력도", "채점일", "건전성v2등급", "킬상태",
-              "가격일", "기준종가", "50일선괴리", "현재가여력"]
+              "가격일", "기준종가", "50일선괴리", "현재가여력", "PER", "PBR", "ROE", "영업이익률", "기준선충족"]
+
+# 나란히 표(2026-10-15 N2) — 선택 입력이다. 없음 · 빈 파일 · 열 부족이면 5열 모두 「—」이고 빌드는 성공한다.
+LINEUP_FILE = "ops/quant/fundamentals_lineup.csv"
+LINEUP_COLS = ["PER", "PBR", "ROE", "영업이익률", "기준선충족"]
+
+
+def load_lineup(root: Path) -> dict[str, dict] | None:
+    """fundamentals_lineup.csv를 티커로 묶는다. 없음 · 못 읽음 · 필수 열 부족이면 None."""
+    rows = _soft_csv(root / LINEUP_FILE)
+    if not rows or any(c not in rows[0] for c in ["티커", "기준선상태", *LINEUP_COLS]):
+        return None
+    return {r["티커"].strip(): r for r in rows if r.get("티커", "").strip()}
 
 
 def render_priceonly(rows: list[dict] | None, prices: dict[str, Input | None], why: dict[str, str],
@@ -1382,12 +1400,28 @@ def tk_cell(t: str) -> str:
     return f'<button type="button" class="tk" data-t="{esc(t)}" aria-haspopup="dialog">{esc(t)}</button>'
 
 
-def render_stocks(got, today, priceonly: str = "", details: str = "") -> str:
+def lineup_rows(sx_rows: list[dict], lineup: dict[str, dict] | None) -> list[dict]:
+    """종목 표 행에 나란히 표 5열(+기준선상태)을 티커로 붙인다. 없으면 빈 값 — 화면은 「—」."""
+    out = []
+    for r in sx_rows:
+        li = (lineup or {}).get(r.get("티커", "").strip(), {})
+        out.append(dict(r, **{c: li.get(c, "") for c in LINEUP_COLS}, 기준선상태=li.get("기준선상태", "")))
+    return out
+
+
+def render_stocks(got, today, priceonly: str = "", details: str = "", lineup: dict[str, dict] | None = None) -> str:
     sx = got["sheet_export"]
-    cols = sx.header
+    cols = sx.header + [c for c in LINEUP_COLS if c not in sx.header]
+    rows = lineup_rows(sx.rows, lineup)
 
     def cell(c, r):
         v = r.get(c, "")
+        if c in LINEUP_COLS:
+            if not v.strip():
+                return "—"
+            if c == "기준선충족" and r.get("기준선상태"):
+                return f'{esc(v)} <span class="muted">({esc(r["기준선상태"])})</span>'
+            return esc(v)
         if c == "채점일":
             return human_age_cell(v, today)
         if c == "티커" and details:
@@ -1403,7 +1437,7 @@ def render_stocks(got, today, priceonly: str = "", details: str = "") -> str:
         stale='<span class="badge stale">낡음</span>' if is_stale(sx.asof, today) else "",
         count=f'<span data-measure="universe.n">{len(tickers(sx.rows, "티커"))}</span>',
         ncols=str(len(cols)), unclassified=note,
-        table=table(sx.rows, cols, core=set(STOCK_CORE), cell=cell),
+        table=table(rows, cols, core=set(STOCK_CORE), cell=cell),
         priceonly=priceonly,
         details=details,
     )
@@ -1836,7 +1870,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
         p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
         for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
-    for rel in GATE_FILES + [CONCENTRATION_FILE] + list(TODAY_FILES.values()) + [RISK_UNITS_FILE] + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
+    for rel in GATE_FILES + [CONCENTRATION_FILE, LINEUP_FILE] + list(TODAY_FILES.values()) + [RISK_UNITS_FILE] + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1896,6 +1930,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     m.update(today_measures(td, m))
     macro = load_macro(root)
     conc = load_concentration(root)
+    lineup = load_lineup(root)
     uni_n = m["universe.n"]
     meta = {
         "schema": 1,
@@ -1939,7 +1974,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
         "today": render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)),
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
-        "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
+        "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html, lineup),
         "ops": render_ops(got, m, today, inbox),
     }
     nav = "".join(
