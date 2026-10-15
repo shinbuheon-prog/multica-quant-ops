@@ -1674,9 +1674,17 @@ MONITOR_KILL_ORDER = {"발동": 0, "근접": 1, "판정불가": 2, "확인 대�
 MONITOR_KILL_ICON = {"발동": ("◆", "fire"), "근접": ("◇", "near"), "미발동": ("✓", "ok")}
 MONITOR_DRAWDOWN_FULL = 80.0     # 막대 가득 = 낙폭 80% (그보다 깊어도 가득)
 HQ_FILE = "ops/ledgers/issuer_hq_region.csv"
+# 리스크 단위(전략 설계 M1, 2026-10-15) — tools/risk_units.py 산출. 시세만으로 정해진 값이라 보유와 무관하다. 없으면 「—」(빌드는 성공)
+RISK_UNITS_FILE = "ops/quant/risk_units.csv"
 # 패널마다 열 너비를 같게 — 시장끼리 눈으로 맞대어 볼 수 있게
 MONITOR_COLGROUP = ("<colgroup>" + "".join(f'<col style="width:{w}">' for w in
-                    ("68px", "auto", "74px", "54px", "190px", "92px", "176px", "84px", "84px", "104px")) + "</colgroup>")
+                    ("68px", "auto", "74px", "54px", "190px", "92px", "176px", "84px", "84px", "96px", "88px", "104px")) + "</colgroup>")
+
+
+def load_risk_units(root: Path) -> dict[str, dict]:
+    """{티커: risk_units.csv 행} — 파일이 없으면 빈 표(열은 「—」)."""
+    rows = _soft_csv(root / RISK_UNITS_FILE) or []
+    return {(r.get("ticker") or "").strip(): r for r in rows if (r.get("ticker") or "").strip()}
 
 
 def load_hq_regions(root: Path) -> dict[str, str]:
@@ -1699,7 +1707,7 @@ def _mm_sort_key(r: dict, S: dict):
             dd if dd is not None else 1.0, r["티커"])
 
 
-def _mm_row(r: dict, panel: str, S: dict, hq: dict[str, str], today: date) -> str:
+def _mm_row(r: dict, panel: str, S: dict, hq: dict[str, str], today: date, ru: dict[str, dict] | None = None) -> str:
     t = r["티커"]
     s = S.get(t)
     ex = r["구분"]
@@ -1732,15 +1740,28 @@ def _mm_row(r: dict, panel: str, S: dict, hq: dict[str, str], today: date) -> st
             return '<td data-v="" class="muted">—</td>'
         return f'<td data-v="{v}" class="num">{"▲" if v >= 0 else "▼"} {abs(v):.1f}%</td>'
 
+    u = (ru or {}).get(t)
+    stop = _mm_num(u.get("stop2_pct")) if u else None
+    if stop is None:
+        stop_td = '<td data-v="" class="muted" title="리스크 단위 없음(시세 이력 부족 또는 입력 없음)">—</td>'
+    else:
+        st3 = _mm_num(u.get("stop3_pct"))
+        tip = (f'ATR14 {esc(u.get("atr14_pct", ""))}% × 2 = {stop:.1f}%'
+               + (f' · × 3 = {st3:.1f}%' if st3 is not None else "")
+               + f' · 기준일 {esc(u.get("asof", ""))} · 시세만으로 잰 변동 폭(지시 아님)')
+        stop_td = f'<td data-v="{stop}" class="num" title="{tip}">{stop:.1f}%</td>'
+    tr = (u.get("trend") or "").strip() if u else ""
+    trend_td = (f'<td data-v="{esc(tr)}" title="종가 · 50일선 · 200일선 배열(상승 · 하락 · 혼조)">{esc(tr)}</td>'
+                if tr and tr != "관측 부족" else '<td data-v="" class="muted">—</td>')
     stale = '<span class="badge stale">낡음</span>' if (day and is_stale(day, today)) else ""
     dtxt = f'{esc(day.isoformat())}{stale}' if day else "—"
     return (f'<tr data-mt="{esc(t)}"><td>{tk_cell(t)}</td><td>{esc(r.get("종목명", ""))}{hq_lab}</td>'
-            f'<td><span class="mm-kind">{esc(kind)}</span></td>{met}<td>{tags}</td>{kill}{bar}{ma("50일선%")}{ma("200일선%")}'
+            f'<td><span class="mm-kind">{esc(kind)}</span></td>{met}<td>{tags}</td>{kill}{bar}{ma("50일선%")}{ma("200일선%")}{stop_td}{trend_td}'
             f'<td data-v="{esc(r.get("가격일", ""))}">{dtxt}</td></tr>')
 
 
 def render_market_monitor(got: dict[str, Input], td: dict, po_rows: list[dict] | None,
-                          hq: dict[str, str], today: date) -> str:
+                          hq: dict[str, str], today: date, ru: dict[str, dict] | None = None) -> str:
     rows = got["candidates"].rows
     S = _cc().summarize(td["cards"]) if td.get("cards") else {}
     basket = {r["티커"]: r.get("바구니", "") for r in (po_rows or [])}
@@ -1748,7 +1769,7 @@ def render_market_monitor(got: dict[str, Input], td: dict, po_rows: list[dict] |
     panels = list(MONITOR_PANELS)
     if any(r["구분"] not in known for r in rows):      # 표에 없는 거래소도 센다 — 합이 대장과 어긋나지 않게
         panels.append(("기타", tuple(sorted({r["구분"] for r in rows} - known))))
-    head = "".join(f"<th>{h}</th>" for h in ["티커", "종목명", "구분", "충족", "가격 태그", "킬상태", "52주 낙폭", "50일선", "200일선", "가격일"])
+    head = "".join(f"<th>{h}</th>" for h in ["티커", "종목명", "구분", "충족", "가격 태그", "킬상태", "52주 낙폭", "50일선", "200일선", "스톱 거리", "추세", "가격일"])
     out = []
     for name, exs in panels:
         pr = sorted((r for r in rows if r["구분"] in exs), key=lambda r: _mm_sort_key(r, S))
@@ -1774,11 +1795,11 @@ def render_market_monitor(got: dict[str, Input], td: dict, po_rows: list[dict] |
             for r in pr:
                 groups.setdefault(basket.get(r["티커"], "") or "바구니 미정", []).append(r)
             body = "".join(
-                f'<tr class="mm-grp"><td colspan="10">바구니 {esc(b)} · {len(g)}종목</td></tr>'
-                + "".join(_mm_row(r, name, S, hq, today) for r in g)
+                f'<tr class="mm-grp"><td colspan="12">바구니 {esc(b)} · {len(g)}종목</td></tr>'
+                + "".join(_mm_row(r, name, S, hq, today, ru) for r in g)
                 for b, g in sorted(groups.items(), key=lambda kv: (kv[0] == "바구니 미정", kv[0])))
         else:
-            body = "".join(_mm_row(r, name, S, hq, today) for r in pr)
+            body = "".join(_mm_row(r, name, S, hq, today, ru) for r in pr)
         ex_note = " · ".join(sorted({r["구분"] for r in pr if r["구분"] != "US"}))
         out.append(
             f'<div class="blk mm-panel" data-panel="{esc(name)}" data-n="{len(pr)}"><h3>{esc(name)} — {len(pr)}종목'
@@ -1787,10 +1808,10 @@ def render_market_monitor(got: dict[str, Input], td: dict, po_rows: list[dict] |
             f'<div class="scroll"><table class="mm">{MONITOR_COLGROUP}<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></div>')
     n = len({r["티커"] for r in rows})
     intro = ('먼저 볼 순서 = 충족 조건 수 → 킬상태(발동 · 근접이 위) → 52주 낙폭 큰 순 — 순위가 아니라 살펴볼 차례다. '
-             '막대는 52주 고점에서 얼마나 내려왔는지(가득 = 80%). 상태만 보인다(지시 아님)')
+             '막대는 52주 고점에서 얼마나 내려왔는지(가득 = 80%). 스톱 거리 = 14일 평균 변동 폭(ATR)의 2배(%) — 시세로 잰 값이고 가설 배수다. 상태만 보인다(지시 아님)')
     return (f'<div class="blk pinned" id="market-monitor" data-n="{n}"><h3>시장별 모니터링 — {n}종목 · {len(panels)}개 시장</h3>'
             f'<div class="t-src">입력 <code>{esc(got["candidates"].path)}</code> · <code>{esc(TODAY_FILES["cards"])}</code> · '
-            f'<code>{esc(HQ_FILE)}</code>({COPY_NOTE}) · 새로 계산하지 않는다 · 시트는 건드리지 않는다</div>'
+            f'<code>{esc(HQ_FILE)}</code>({COPY_NOTE}) · <code>{esc(RISK_UNITS_FILE)}</code> · 새로 계산하지 않는다 · 시트는 건드리지 않는다</div>'
             f'<p class="t-note">{esc(intro)}</p>{"".join(out)}</div>')
 
 
@@ -1815,7 +1836,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
         p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
         for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
-    for rel in GATE_FILES + [CONCENTRATION_FILE] + list(TODAY_FILES.values()) + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
+    for rel in GATE_FILES + [CONCENTRATION_FILE] + list(TODAY_FILES.values()) + [RISK_UNITS_FILE] + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1915,7 +1936,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
 
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
-        "today": render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today),
+        "today": render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)),
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
