@@ -1290,3 +1290,48 @@ def test_lineup_changes_input_sha(fixture_root):
     p.write_text("구분,티커,PER,PBR,ROE,영업이익률,기준선충족,기준선상태\r\nSEC,AAA,1,1,1,1,1/1,제안 기준선\r\n",
                  encoding="utf-8-sig", newline="")
     assert bw.build(fixture_root, None, DAY)["input_sha"] != before
+
+
+# 나란히 표 리뷰 반영 (Codex P2 2건 · 2026-10-15) ────────────────────────────────────────────
+def _write_lineup(root: Path, rows: list[list[str]]) -> None:
+    p = root / bw.LINEUP_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(["구분", "티커", "주가일", "PER", "PBR", "ROE", "영업이익률", "기준선충족", "기준선상태"])
+    w.writerows(rows)
+    p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+
+
+def test_stocks_json_carries_the_lineup_columns_and_values_like_the_screen(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2026-09-30", "12.5", "1.8", "15.0", "22.0", "3/5", "제안 기준선(대표 확정 전)"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    snap = json.loads((tmp_path / "d" / "data" / "stocks.json").read_text(encoding="utf-8"))
+    for c in [*bw.LINEUP_COLS, *bw.LINEUP_EXTRA]:
+        assert c in snap["columns"] and snap["columns"][c] != "미분류", c
+    aaa = next(r for r in snap["rows"] if r["티커"] == "AAA")
+    assert (aaa["PER"], aaa["기준선충족"], aaa["기준선상태"], aaa["나란히주가일"]) == ("12.5", "3/5", "제안 기준선(대표 확정 전)", "2026-09-30")
+    ccc = next(r for r in snap["rows"] if r["티커"] == "CCC")
+    assert ccc["PER"] == "" and ccc["나란히주가일"] == "", "표에 없는 종목은 빈 값"
+    assert snap["lineup_asof"] == "2026-09-30"
+
+
+def test_stale_lineup_price_date_is_shown_not_hidden(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2020-01-01", "9.0", "1.0", "10.0", "11.0", "1/5", "확정 기준선"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "2020-01-01" in html, "나란히 표 주가일이 화면에 없다"
+    tbl = _stocks_html(tmp_path / "d")
+    cells = _lineup_cells(tbl, "AAA")
+    assert "낡음" in cells["PER"] and "2020-01-01" in cells["PER"] and "낡음" in cells["PBR"]
+    assert "낡음" not in cells["ROE"], "가격과 무관한 열에는 달지 않는다"
+    snap = json.loads((tmp_path / "d" / "data" / "stocks.json").read_text(encoding="utf-8"))
+    assert snap["lineup_asof"] == "2020-01-01"
+
+
+def test_fresh_lineup_shows_its_date_line_without_stale_badge(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2026-09-30", "9.0", "1.0", "10.0", "11.0", "1/5", "확정 기준선"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "주가일 최대 2026-09-30" in html
+    assert "낡음" not in _lineup_cells(_stocks_html(tmp_path / "d"), "AAA")["PER"]

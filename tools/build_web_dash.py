@@ -283,6 +283,8 @@ COLUMN_KIND: dict[str, tuple[str, str]] = {
     "PBR": (CALC, "tools/fundamentals_lineup.py — 시가총액 ÷ 기말 자본(자본 ≤ 0이면 빈칸 → 「—」)"),
     "ROE": (CALC, "tools/fundamentals_lineup.py — 순이익TTM ÷ 평균 자본(%)"),
     "영업이익률": (CALC, "tools/fundamentals_lineup.py — 영업이익TTM ÷ 매출TTM(%)"),
+    "기준선상태": (CALC, "tools/fundamentals_lineup.py — valuation_lines 파일의 상태(확정 기준선 / 제안 기준선)를 그대로"),
+    "나란히주가일": (COLLECT, "fundamentals_lineup.csv 주가일 — PER · PBR의 가격이 어느 날 것인지(시트 가격일과 다를 수 있다)"),
     "기준선충족": (CALC, "tools/fundamentals_lineup.py — valuation_lines.json 기준선 중 충족 n/m. 순위 · 추천 아님, 기준선 상태(제안/확정)는 칸에 그대로 적는다"),
 }
 
@@ -1401,12 +1403,22 @@ def tk_cell(t: str) -> str:
 
 
 def lineup_rows(sx_rows: list[dict], lineup: dict[str, dict] | None) -> list[dict]:
-    """종목 표 행에 나란히 표 5열(+기준선상태)을 티커로 붙인다. 없으면 빈 값 — 화면은 「—」."""
+    """종목 표 행에 나란히 표 5열(+기준선상태 · 주가일)을 티커로 붙인다. 없으면 빈 값 — 화면은 「—」."""
     out = []
     for r in sx_rows:
         li = (lineup or {}).get(r.get("티커", "").strip(), {})
-        out.append(dict(r, **{c: li.get(c, "") for c in LINEUP_COLS}, 기준선상태=li.get("기준선상태", "")))
+        out.append(dict(r, **{c: li.get(c, "") for c in LINEUP_COLS}, 기준선상태=li.get("기준선상태", ""),
+                        나란히주가일=li.get("주가일", "")))
     return out
+
+
+LINEUP_EXTRA = ["기준선상태", "나란히주가일"]   # 화면 열은 아니지만 stocks.json 행에는 실린다(스냅샷이 화면과 같은 값을 갖게)
+
+
+def lineup_asof(lineup: dict[str, dict] | None) -> date | None:
+    """나란히 표 주가일 최대 — 시트 가격일과 따로 보이기 위해."""
+    ds = [d for d in (parse_date(r.get("주가일")) for r in (lineup or {}).values()) if d]
+    return max(ds) if ds else None
 
 
 def render_stocks(got, today, priceonly: str = "", details: str = "", lineup: dict[str, dict] | None = None) -> str:
@@ -1419,6 +1431,9 @@ def render_stocks(got, today, priceonly: str = "", details: str = "", lineup: di
         if c in LINEUP_COLS:
             if not v.strip():
                 return "—"
+            px = parse_date(r.get("나란히주가일"))
+            if c in ("PER", "PBR") and is_stale(px, today):   # 가격이 낡은 배수는 값 옆에 날짜를 보인다
+                return f'{esc(v)} <span class="badge stale" title="나란히 표 주가일 {esc(px)}">낡음 {esc(px)}</span>'
             if c == "기준선충족" and r.get("기준선상태"):
                 return f'{esc(v)} <span class="muted">({esc(r["기준선상태"])})</span>'
             return esc(v)
@@ -1429,8 +1444,14 @@ def render_stocks(got, today, priceonly: str = "", details: str = "", lineup: di
         return esc(v)
 
     unclassified = [c for c in cols if column_kind(c) == UNCLASSIFIED]
-    note = (f'<p class="warn">⚠ 미분류 열 {len(unclassified)}개: {esc(" · ".join(unclassified))} — '
-            f'COLUMN_KIND에 근거와 함께 넣을 때까지 「미분류」로 보인다</p>') if unclassified else ""
+    la = lineup_asof(lineup)
+    lineup_stale = '' if la is None or not is_stale(la, today) else ' <span class="badge stale">낡음</span>'
+    lineup_note = ("" if lineup is None else
+                   f'<p class="asof">나란히 표 열(PER · PBR · ROE · 영업이익률 · 기준선충족) · <code>{esc(LINEUP_FILE)}</code> · '
+                   f'주가일 최대 {esc(la) if la else "불명"}{(" · " + age_text(la, today)) if la else ""} · 계산{lineup_stale}'
+                   f' — 시트 가격일과 다를 수 있다</p>')
+    note = lineup_note + ((f'<p class="warn">⚠ 미분류 열 {len(unclassified)}개: {esc(" · ".join(unclassified))} — '
+            f'COLUMN_KIND에 근거와 함께 넣을 때까지 「미분류」로 보인다</p>') if unclassified else "")
     return render_template(
         "stocks",
         asof=esc(sx.asof), age=age_text(sx.asof, today),
@@ -1999,8 +2020,10 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
                        "columns": {c: column_kind(c) for c in QUEUE_COLS},
                        "rows": [{c: r.get(c, "") for c in QUEUE_COLS} for r in queue_rows(got)]},
         "stocks.json": {"asof": got["sheet_export"].asof.isoformat(),
-                        "columns": {c: column_kind(c) for c in got["sheet_export"].header},
-                        "rows": got["sheet_export"].rows,
+                        "lineup_asof": _asof_iso_d(lineup_asof(lineup)),
+                        "columns": {c: column_kind(c) for c in
+                                    got["sheet_export"].header + [c for c in LINEUP_COLS if c not in got["sheet_export"].header] + LINEUP_EXTRA},
+                        "rows": lineup_rows(got["sheet_export"].rows, lineup),
                         "priceonly": None if po_rows is None else {
                             "asof": _asof_iso(prices.get("daily_prices")),
                             "columns": {c: column_kind(c) for c in PO_COLS},
