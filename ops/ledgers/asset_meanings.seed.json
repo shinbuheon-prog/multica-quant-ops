@@ -9577,7 +9577,7 @@
   "경로": "ops/quant/agent_scorecard.csv",
   "파일": "agent_scorecard.csv",
   "블록": "H",
-  "의미": "AI 에이전트 성과표 산출물 — 주(week)마다 PR 수·머지·닫힘·머지율·재작업률·댓글률·머지 중앙값(h)·야간 작업자 PR/머지. 첫 줄 2026-W42",
+  "의미": "AI 에이전트 성과표 산출물 — 주(week)마다 PR 수·머지·닫힘·머지율·재작업률·댓글률·머지 중앙값(h)·야간 작업자 PR/머지 · (10-15 추가) PR 본문 「재작업: …」 사유별 열 rework_none/ci/review/ledger/conflict/other/unstated. 첫 줄 2026-W42(사유 열은 소급하지 않아 빈칸)",
   "아닌것": "품질 판정이 아니다(숫자뿐) · 사람의 머지 속도가 섞인 값",
   "소유자": "파이프라인",
   "근거": "tools/agent_scorecard.py COLS",
@@ -9593,6 +9593,39 @@
   "소유자": "세션",
   "근거": "tests/test_agent_scorecard.py 본문",
   "적은날": "2026-10-14",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/run_summary_history.py",
+  "파일": "run_summary_history.py",
+  "블록": "H",
+  "의미": "run_summary 추세 도구 — run_summary.json(최근 회차 하나)의 measured_on · ok · ng · died · ran을 ops/quant/run_summary_history.csv에 한 줄로 쌓는다. 같은 측정일은 덮고 날짜 오름차순. 못 읽으면 쓰지 않고 종료코드 1. run-pipeline이 매 회차 돈다(미달 회차에도)",
+  "아닌것": "파이프라인 값을 바꾸지 않는다(읽기만) · 해석하지 않는다(숫자만) · 못 읽은 회차를 지어내서 채우지 않는다",
+  "소유자": "세션",
+  "근거": "docs/피드백루프_설계_20261014.md §3 ③ + tools/run_summary_history.py 머리 docstring + --self-test 13건",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/run_summary_history.csv",
+  "파일": "run_summary_history.csv",
+  "블록": "H",
+  "의미": "run_summary 추세 산출물 — 측정일(measured_on)마다 ok · ng · died · ran 한 줄. 첫 줄은 2026-10-13(그 시점 run_summary.json 값). 이후 회차는 run-pipeline이 append",
+  "아닌것": "과거 회차를 소급해 채운 것이 아니다(10-13 이전 줄 없음) · 판정이 아니다(숫자뿐)",
+  "소유자": "파이프라인",
+  "근거": "tools/run_summary_history.py COLS · ops/quant/run_summary.json measured_on 2026-10-13 값과 대조(tests/test_run_summary_history.py)",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_run_summary_history.py",
+  "파일": "test_run_summary_history.py",
+  "블록": "H",
+  "의미": "추세 도구 시험 — 자체검사, 커밋된 산출물이 run_summary.json 값과 같은지, 같은 날짜 덮어쓰기, 못 읽으면 쓰지 않음, 워크플로 배선(커밋 전 · 미달 경로)",
+  "아닌것": "GitHub · 네트워크에 접속하지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_run_summary_history.py 본문",
+  "적은날": "2026-10-15",
   "적은이": "세션"
  },
  {
