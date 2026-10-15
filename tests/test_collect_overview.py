@@ -95,3 +95,17 @@ def test_다른_AV_수집과_시각이_겹치지_않는다():
     mine = mins("collect-overview.yml")
     for other in ("collect-earnings.yml", "collect-macro.yml", "refresh-daily-prices.yml"):
         assert not (mine & mins(other))
+
+
+def test_채점_종목이_명단_앞에_선다_호출_횟수는_그대로():
+    """실제 레포: 채점 21종목이 앞 21자리, 나머지는 명단 순서 그대로, 집합은 같다(순서만 바뀜)."""
+    import csv
+    us, _ = co.split_symbols(co.lineup_tickers(ROOT))
+    ordered = co.scored_first(ROOT, us)
+    with open(ROOT / "ops/quant/candidates.csv", encoding="utf-8-sig", newline="") as f:
+        scored = {r["티커"] for r in csv.DictReader(f) if r["구분"] == "US"}
+    n = len([t for t in us if t in scored])
+    assert n >= 1 and sorted(ordered) == sorted(us) and len(ordered) == len(us)
+    assert set(ordered[:n]) == scored & set(us)
+    assert [t for t in ordered[n:]] == [t for t in us if t not in scored]
+    assert [t for t in ordered[:n]] == [t for t in us if t in scored]            # 안쪽 순서도 명단 그대로

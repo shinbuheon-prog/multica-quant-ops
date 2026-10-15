@@ -17,7 +17,7 @@
 ★ 명단 · 커서
   대상 = ops/quant/fundamentals_lineup.csv의 티커 중 미국 심볼(영문 · 「.」 허용)만. 숫자 코드(도쿄 · 코스피 · 상하이)는 AV가
   이 두 엔드포인트로 주지 않으므로 부르지 않고 산출물에 「미지원(비미국 코드)」 한 줄만 둔다(지어내지 않는다).
-  커서(ops/quant/overview_cursor.json)가 가리키는 종목부터 명단 순서로 돈다. 종목마다 EARNINGS_ESTIMATES(우선 1) → OVERVIEW(우선 2).
+  커서(ops/quant/overview_cursor.json)가 가리키는 종목부터 돈다 — 순서는 SEC 채점 종목(candidates.csv 구분 「US」) 먼저, 그다음 명단 순서. 종목마다 EARNINGS_ESTIMATES(우선 1) → OVERVIEW(우선 2).
   저장본이 「재수집_최소_간격_일」 안이면 그 엔드포인트는 건너뛴다(둘째 바퀴부터는 ESTIMATES만 자주, OVERVIEW는 드물게).
   허용 횟수를 다 쓰면 커서를 **아직 끝내지 못한 종목**에 두고 멈춘다 — 다음 회차가 이어 받는다.
 
@@ -60,6 +60,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 BLOCK = "개요_주간"
 LINEUP_REL = "ops/quant/fundamentals_lineup.csv"
+CANDIDATES_REL = "ops/quant/candidates.csv"            # 구분 「US」 = SEC 채점 종목 — 바퀴 안에서 먼저 돈다
 OVERVIEW_REL = "ops/quant/overview_latest.csv"
 ESTIMATES_REL = "ops/quant/estimates_latest.csv"
 CURSOR_REL = "ops/quant/overview_cursor.json"
@@ -117,6 +118,15 @@ def lineup_tickers(root: Path) -> list[str]:
         if t and t not in out:
             out.append(t)
     return out
+
+
+def scored_first(root: Path, us: list[str]) -> list[str]:
+    """SEC 채점 종목(candidates.csv 구분 「US」)을 앞으로, 나머지는 뒤로 — 각 묶음 안의 순서는 명단 그대로(안정).
+
+    한 바퀴가 약 5주라 명단 순서만 따르면 채점 종목이 첫 바퀴 끝(명단 68번째)까지 4주를 기다린다.
+    candidates.csv가 없거나 비면 순서를 바꾸지 않는다(지어내지 않는다). 호출 횟수는 늘지 않는다 — 순서만 바뀐다."""
+    scored = {r.get("티커", "") for r in ce._read_csv(root / CANDIDATES_REL) if r.get("구분") == "US"}
+    return [t for t in us if t in scored] + [t for t in us if t not in scored]
 
 
 def split_symbols(tickers: list[str]) -> tuple[list[str], list[str]]:
@@ -276,6 +286,7 @@ def collect(root: Path, today: date, get: Getter, *, secrets: list[str], utc_day
     if not tickers:
         raise OverviewError(f"{LINEUP_REL}에 티커가 없다")
     us, other = split_symbols(tickers)
+    us = scored_first(root, us)
     old_ovw, old_est = ce._read_csv(root / OVERVIEW_REL), ce._read_csv(root / ESTIMATES_REL)
     last_est, last_ovw = latest_by(old_est), latest_by([r for r in old_ovw if r.get("원천") == SRC_OVW])
     cursor = load_cursor(root)
@@ -466,6 +477,16 @@ def self_test() -> int:
             chk(name, True, True)
     chk("None은 빈칸", parse_overview(dict(FAKE_OVW, ForwardPE="None"), "AAA", sat)["선행PER"], "")
     chk("미국 심볼 판정", split_symbols(["AAPL", "BRK.B", "7203", "005930", "0700", "BABA", "688521"]), (["AAPL", "BRK.B", "BABA"], ["7203", "005930", "0700", "688521"]))
+    # 7) 명단 순서 — SEC 채점 종목(candidates.csv 구분 US)이 앞, 안쪽 순서는 명단 그대로 · 파일이 없으면 그대로
+    with tempfile.TemporaryDirectory() as d:
+        root = _fake_repo(Path(d))
+        chk("candidates 없음 → 순서 그대로", scored_first(root, ["AAA", "BBB", "CCC"]), ["AAA", "BBB", "CCC"])
+        (root / CANDIDATES_REL).write_text("구분,티커\nUS,CCC\nTYO,7203\nUS,AAA\nNASDAQ,BBB\n", encoding="utf-8")
+        chk("채점(US) 먼저 · 안쪽은 명단 순서", scored_first(root, ["AAA", "BBB", "CCC"]), ["AAA", "CCC", "BBB"])
+        av = FakeAV()
+        collect(root, sat, av, secrets=[], sleep=lambda s: None)
+        chk("첫 호출은 채점 종목 AAA · 그다음 CCC · 마지막 BBB",
+            [c["symbol"] for c in av.calls if c["function"] == EP_EST], ["AAA", "CCC", "BBB"])
     print(f"self-test OK {ok} · NG {ng}")
     return 0 if ng == 0 else 1
 
