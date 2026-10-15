@@ -1663,6 +1663,137 @@ def render_today(got: dict[str, Input], td: dict, m: dict[str, int], today: date
             + f'<div class="two">{blk_profit}{blk_check}</div>')
 
 
+# ── 시장별 모니터링 (N13 · 2026-10-15) ────────────────────────────────────────
+# 「오늘」 탭 아래 구역 — 미국 · 일본 · 한국 · 중국 · 홍콩 시장마다 한 패널. 새로 계산하는 것은 없다:
+# candidates.csv(가격 · 태그 · 킬상태) + 조건 카드(충족 수) + 본사 지역 대장 + 가격전용 대장(바구니)을 **그대로** 보인다.
+# 정렬은 「먼저 볼 순서」다 — 충족 수 → 킬상태(발동 · 근접이 위) → 52주 낙폭 큰 순. 순위 · 지시가 아니다.
+# 설계: docs/시장별모니터링_설계_20261014.md
+MONITOR_PANELS = [("미국", ("US", "NASDAQ", "NYSE")), ("일본", ("TYO",)), ("한국", ("KRX", "KOSDAQ")),
+                  ("중국", ("SHA", "SHE")), ("홍콩", ("HKG",))]
+MONITOR_KILL_ORDER = {"발동": 0, "근접": 1, "판정불가": 2, "확인 대기": 3, "정성": 4, "미구조화": 5, "미발동": 6}
+MONITOR_KILL_ICON = {"발동": ("◆", "fire"), "근접": ("◇", "near"), "미발동": ("✓", "ok")}
+MONITOR_DRAWDOWN_FULL = 80.0     # 막대 가득 = 낙폭 80% (그보다 깊어도 가득)
+HQ_FILE = "ops/ledgers/issuer_hq_region.csv"
+# 패널마다 열 너비를 같게 — 시장끼리 눈으로 맞대어 볼 수 있게
+MONITOR_COLGROUP = ("<colgroup>" + "".join(f'<col style="width:{w}">' for w in
+                    ("68px", "auto", "74px", "54px", "190px", "92px", "176px", "84px", "84px", "104px")) + "</colgroup>")
+
+
+def load_hq_regions(root: Path) -> dict[str, str]:
+    """{티커: 본사 지역} — 대장이 없으면 빈 표(라벨을 달지 않는다, 지어내지 않는다)."""
+    rows = _soft_csv(root / HQ_FILE) or []
+    return {(r.get("ticker") or "").strip(): (r.get("hq_region") or "").strip() for r in rows if (r.get("ticker") or "").strip()}
+
+
+def _mm_num(v) -> float | None:
+    try:
+        return float(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _mm_sort_key(r: dict, S: dict):
+    s = S.get(r["티커"])
+    dd = _mm_num(r.get("52주낙폭%"))
+    return (-(s["met"] if s else -1), MONITOR_KILL_ORDER.get((r.get("킬상태") or "").strip(), 9),
+            dd if dd is not None else 1.0, r["티커"])
+
+
+def _mm_row(r: dict, panel: str, S: dict, hq: dict[str, str], today: date) -> str:
+    t = r["티커"]
+    s = S.get(t)
+    ex = r["구분"]
+    kind = ("채점됨" if ex == "US" else "가격만") if panel == "미국" else ex
+    hqr = hq.get(t, "")
+    same = hqr == panel or (hqr == "중국+홍콩" and panel in ("중국", "홍콩"))
+    hq_lab = f' <span class="mm-hq" title="본사 지역 대장 기준">본사 {esc(hqr)}</span>' if hqr and not same else ""
+    met = (f'<td data-v="{s["met"]}" title="진입 조건 충족 {s["met"]}/{s["m"]} · 확인 불가 {s["unk"]}">'
+           f'<b>{s["met"]}/{s["m"]}</b></td>') if s else '<td data-v="-1" title="조건 카드에 없는 종목">—</td>'
+    tags = "".join(f'<span class="tg tg-{esc(tag_axes(x)[0])}">{esc(x)}</span>'
+                   for x in [x.strip() for x in (r.get("태그") or "").split("·")] if x) or "—"
+    ks = (r.get("킬상태") or "").strip()
+    if ks:
+        ico, cls = MONITOR_KILL_ICON.get(ks, ("·", "na"))
+        kill = f'<td data-v="{esc(ks)}"><span class="ki ki-{cls}" aria-hidden="true">{ico}</span> {esc(ks)}</td>'
+    else:
+        kill = '<td data-v="" title="가격전용 — 킬 규칙 없음" class="muted">—</td>'
+    dd = _mm_num(r.get("52주낙폭%"))
+    day = parse_date(r.get("가격일"))
+    if dd is not None:
+        w = min(abs(dd) / MONITOR_DRAWDOWN_FULL * 100, 100)
+        bar = (f'<td data-v="{dd}"><span class="dd"><i style="width:{w:.0f}%"></i></span>'
+               f'<span class="dd-n">{("0.0" if abs(dd) < 0.05 else f"{dd:+.1f}")}%</span></td>')
+    else:
+        bar = (f'<td data-v="" class="muted">{"가격 이력 없음" if day is None else "관측 부족"}</td>')
+
+    def ma(k: str) -> str:
+        v = _mm_num(r.get(k))
+        if v is None:
+            return '<td data-v="" class="muted">—</td>'
+        return f'<td data-v="{v}" class="num">{"▲" if v >= 0 else "▼"} {abs(v):.1f}%</td>'
+
+    stale = '<span class="badge stale">낡음</span>' if (day and is_stale(day, today)) else ""
+    dtxt = f'{esc(day.isoformat())}{stale}' if day else "—"
+    return (f'<tr data-mt="{esc(t)}"><td>{tk_cell(t)}</td><td>{esc(r.get("종목명", ""))}{hq_lab}</td>'
+            f'<td><span class="mm-kind">{esc(kind)}</span></td>{met}<td>{tags}</td>{kill}{bar}{ma("50일선%")}{ma("200일선%")}'
+            f'<td data-v="{esc(r.get("가격일", ""))}">{dtxt}</td></tr>')
+
+
+def render_market_monitor(got: dict[str, Input], td: dict, po_rows: list[dict] | None,
+                          hq: dict[str, str], today: date) -> str:
+    rows = got["candidates"].rows
+    S = _cc().summarize(td["cards"]) if td.get("cards") else {}
+    basket = {r["티커"]: r.get("바구니", "") for r in (po_rows or [])}
+    known = {ex for _, exs in MONITOR_PANELS for ex in exs}
+    panels = list(MONITOR_PANELS)
+    if any(r["구분"] not in known for r in rows):      # 표에 없는 거래소도 센다 — 합이 대장과 어긋나지 않게
+        panels.append(("기타", tuple(sorted({r["구분"] for r in rows} - known))))
+    head = "".join(f"<th>{h}</th>" for h in ["티커", "종목명", "구분", "충족", "가격 태그", "킬상태", "52주 낙폭", "50일선", "200일선", "가격일"])
+    out = []
+    for name, exs in panels:
+        pr = sorted((r for r in rows if r["구분"] in exs), key=lambda r: _mm_sort_key(r, S))
+        if not pr:
+            out.append(f'<div class="blk mm-panel" data-panel="{esc(name)}" data-n="0"><h3>{esc(name)} — 0종목</h3>'
+                       '<p class="d-none muted">이 시장의 종목이 없다</p></div>')
+            continue
+        n_sec = sum(1 for r in pr if r["구분"] == "US")
+        counts = {a: sum(1 for r in pr if a in tag_axes(r.get("태그", ""))) for a in TAG_AXES + ["기타"]}
+        tag_line = " · ".join(f"{a} {c}" for a, c in counts.items() if c)
+        days = [d for d in (parse_date(r.get("가격일")) for r in pr) if d]
+        latest = max(days) if days else None
+        fresh = (f'가격일 최대 {esc(latest.isoformat())} · {age_text(latest, today)}'
+                 + ('<span class="badge stale">낡음</span>' if is_stale(latest, today) else "")) if latest else "가격 이력 없음"
+        if n_sec:
+            fin = f'채점됨 {n_sec} · 가격만 {len(pr) - n_sec}' if n_sec != len(pr) else f'채점됨 {n_sec}'
+            if n_sec != len(pr):
+                fin += ' · 가격만 행은 재무 축 없음'
+        else:
+            fin = "재무 미연결 — 가격 2축(조정 · 추세)만 있다"
+        if name == "일본":      # 바구니별로 다시 묶는다 — 22종목이 한 줄로 늘어서면 읽히지 않는다
+            groups: dict[str, list[dict]] = {}
+            for r in pr:
+                groups.setdefault(basket.get(r["티커"], "") or "바구니 미정", []).append(r)
+            body = "".join(
+                f'<tr class="mm-grp"><td colspan="10">바구니 {esc(b)} · {len(g)}종목</td></tr>'
+                + "".join(_mm_row(r, name, S, hq, today) for r in g)
+                for b, g in sorted(groups.items(), key=lambda kv: (kv[0] == "바구니 미정", kv[0])))
+        else:
+            body = "".join(_mm_row(r, name, S, hq, today) for r in pr)
+        ex_note = " · ".join(sorted({r["구분"] for r in pr if r["구분"] != "US"}))
+        out.append(
+            f'<div class="blk mm-panel" data-panel="{esc(name)}" data-n="{len(pr)}"><h3>{esc(name)} — {len(pr)}종목'
+            f'{f" <span class=muted style=font-weight:400>({esc(ex_note)})</span>" if ex_note and name != "미국" else ""}</h3>'
+            f'<div class="t-src">{fresh} · {esc(tag_line) or "태그 없음"} · {esc(fin)}</div>'
+            f'<div class="scroll"><table class="mm">{MONITOR_COLGROUP}<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></div>')
+    n = len({r["티커"] for r in rows})
+    intro = ('먼저 볼 순서 = 충족 조건 수 → 킬상태(발동 · 근접이 위) → 52주 낙폭 큰 순 — 순위가 아니라 살펴볼 차례다. '
+             '막대는 52주 고점에서 얼마나 내려왔는지(가득 = 80%). 상태만 보인다(지시 아님)')
+    return (f'<div class="blk pinned" id="market-monitor" data-n="{n}"><h3>시장별 모니터링 — {n}종목 · {len(panels)}개 시장</h3>'
+            f'<div class="t-src">입력 <code>{esc(got["candidates"].path)}</code> · <code>{esc(TODAY_FILES["cards"])}</code> · '
+            f'<code>{esc(HQ_FILE)}</code>({COPY_NOTE}) · 새로 계산하지 않는다 · 시트는 건드리지 않는다</div>'
+            f'<p class="t-note">{esc(intro)}</p>{"".join(out)}</div>')
+
+
 def today_forbidden(panel_html: str) -> list[str]:
     """패널 글자와 title 속성(마우스를 올리면 보이는 근거값)에 금칙어가 있는가 — 상태 구절은 지우고 본다."""
     titles = " ".join(re.findall(r'title="([^"]*)"', panel_html))
@@ -1784,7 +1915,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
 
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
-        "today": render_today(got, td, m, today),
+        "today": render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today),
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html),
