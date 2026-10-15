@@ -1,0 +1,4 @@
+setting_id,entry,k,exit,time_stop,n,n_forced,win_rate,avg_win_r,avg_loss_r,payoff,expectancy_r,median_r,max_consec_loss,avg_hold,n_gap_loss,n_2022,expectancy_2022_r,ctrl_mean_r,ctrl_p90_r,ctrl_pctile,ann_return_pct,max_dd_pct,sharpe_per_period,n_months,n_taken,n_skipped,dsr,c1_n30,c2_positive,c3_ctrl90,c4_neighbors,pass_is
+E1a|k2|X1b|T40,E1a,2,X1b,1,412,41,0.3325,2.7044,0.9303,2.9069,0.2783,-0.6529,18,24.5898,39,109,-0.5497,0.3899,0.5508,21.5000,9.7883,-24.0896,0.1953,29,298,114,0.8110,1,1,0,1,0
+E1a|k2|X2|T40,E1a,2,X2,1,416,42,0.3269,2.6494,0.9081,2.9176,0.2549,-0.5582,17,24.0986,39,108,-0.4815,0.3451,0.5240,21.5000,8.4479,-22.5810,0.1811,29,303,113,0.7905,1,1,0,0,0
+E1b|k2|X1b|T40,E1b,2,X1b,1,373,33,0.3110,2.7668,0.9118,3.0344,0.2322,-0.6375,17,24.2708,28,89,-0.5650,0.4125,0.5764,8.0000,7.4426,-21.3519,0.1686,29,282,91,0.7714,1,1,0,1,0
