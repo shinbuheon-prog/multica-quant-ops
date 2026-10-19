@@ -9972,6 +9972,39 @@
   "근거": "docs/수익길게손실짧게_사전등록_20261015.md · docs/수익길게손실짧게_결과_설계구간_20261015.md · ops/prices/prices_long_history.csv의 SPY 200일선 · 낙폭 실측",
   "적은날": "2026-10-15",
   "적은이": "세션"
+ },
+ {
+  "파일": "signal_outcomes.py",
+  "경로": "tools/signal_outcomes.py",
+  "의미": "피드백 루프 ② 신호 결과 대조 — ops/signals/local_change_events.csv의 50/200일선 교차 · 급변 신호를 정규식 어휘(notify_signals와 같음)로 종류별로 나누고, 장기 수정주가(prices_long_history.csv)로 신호 run_date 봉에서 20 · 60거래일 뒤 수익률 중앙값 · 양수 비율을 ops/quant/signal_outcomes.csv에 쓴다. 봉이 모자란 신호는 「미도달」 빈칸. signal_history.csv는 (run_date, ticker) 존재 대조에만 쓴다. 산출 문구는 notify_signals.FORBIDDEN으로 검사(「미도달」만 허용)",
+  "아닌것": "매매 기준 · 추천이 아니다(상태 어휘 「참고」 · 「미도달」뿐). 보유 · 평단 · NAV를 읽지도 쓰지도 않는다. 조건 카드(condition_cards)의 결과 대조는 아니다",
+  "근거": "tools/signal_outcomes.py 머리글 + --self-test 21건 + docs/피드백루프_설계_20261014.md §1-2 · §3 ② + .github/workflows/run-pipeline.yml 단계(2026-10-19)",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "파일": "signal_outcomes.csv",
+  "경로": "ops/quant/signal_outcomes.csv",
+  "의미": "피드백 루프 ② 산출물 — 신호(50일선 상향/하향돌파 · 200일선 상향/하향돌파 · 급변 상승/하락) × 지평(20 · 60거래일)마다 신호수 · 측정 · 미도달 · 수익률중앙값(%) · 양수비율(%) · 상태(참고/미도달) · 메모. run-pipeline이 회차마다 다시 쓴다. 첫 판(2026-10-19)은 이벤트가 09-25 이후라 전부 미도달(측정 0/158)",
+  "아닌것": "매매 기준 · 순위가 아니다. 미도달 칸의 빈 값은 지어내지 않은 것이지 0이 아니다",
+  "근거": "tools/signal_outcomes.py COLS · 머리글 + ops/signals/local_change_events.csv 64건 실측",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_signal_outcomes.py",
+  "경로": "tests/test_signal_outcomes.py",
+  "의미": "tools/signal_outcomes.py 시험 — 자체 시험 · 이벤트 문장 어휘 · 레포 변화 64건이 전부 읽히고 신호 79개 · 봉 부족은 미도달 빈칸 · 레포 입력으로 돌린 산출물 형식과 매매 낱말 없음 · run-pipeline 단계 연결",
+  "아닌것": "커밋된 산출물을 바이트로 맞추지 않는다(시세 이력이 늘면 측정 수가 바뀐다)",
+  "근거": "tests/test_signal_outcomes.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
