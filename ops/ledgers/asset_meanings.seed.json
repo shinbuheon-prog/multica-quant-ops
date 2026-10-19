@@ -9972,6 +9972,17 @@
   "근거": "docs/수익길게손실짧게_사전등록_20261015.md · docs/수익길게손실짧게_결과_설계구간_20261015.md · ops/prices/prices_long_history.csv의 SPY 200일선 · 낙폭 실측",
   "적은날": "2026-10-15",
   "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_candidates_recent_close.py",
+  "파일": "test_candidates_recent_close.py",
+  "블록": "H",
+  "의미": "N10(2026-10-19) 투자대기 가격전용 행의 「최근종가 · 최근종가일」 시험 — 레포 데이터(watchlist_priceonly_export_generated.csv 50행 · daily_prices.csv)로 49/50 채워짐, 종목마다 daily_prices의 stale 아닌 최신 행 close와 값 단위로 같음, 기준종가(사람 손값 ref_price)는 그대로, US 행은 빈칸, 시세 없는 종목(PSTG)은 빈칸+「시세 없음」, write()가 candidate_rules.json(사람 소유)을 고치지 않고 태그 앞에 두 열을 붙임, 파일 없으면 빈칸",
+  "아닌것": "시세를 수집하지 않는다(daily_prices.csv를 읽기만). 시트 「투자대기」 현재가 수식(GAS)을 바꾸는 시험이 아니다 — 그건 사람이 GAS에서 「최근종가」 열을 대체 순서에 넣을 때의 일",
+  "소유자": "세션",
+  "근거": "tests/test_candidates_recent_close.py 머리 docstring · tools/candidates.py load_daily_latest · TOOL_COLS · ops/ledgers/night_queue.json N10(2026-10-14 재고: daily_prices 최신 close 49/50 · ref_price 19/50)",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
  }
  ],
  "_고친날": "2026-09-23"
