@@ -53,7 +53,11 @@ from multica_quant_ops.data.providers.usage import (
     DailyCallLimitExceededError,
     ProviderRateLimitError,
 )
-from multica_quant_ops.data.providers.yahoo import YahooDataError, YahooMarketDataProvider
+from multica_quant_ops.data.providers.yahoo import (
+    YahooDataError,
+    YahooMarketDataProvider,
+    load_symbol_overrides,
+)
 
 CSV_FIELDS = [
     "ticker",
@@ -701,7 +705,9 @@ def main(argv: list[str] | None = None) -> int:
         # No key, no rotation: the Tokyo list is nine symbols and Yahoo's daily
         # bars come in one call per symbol. Every symbol is attempted every run;
         # a Yahoo outage degrades each symbol to stale=true, never fails the run.
-        yahoo_provider = YahooMarketDataProvider()
+        # N11 (2026-10-19): a list symbol whose Yahoo symbol changed (PSTG -> P) is
+        # fetched under the current symbol but still written under the list key.
+        yahoo_provider = YahooMarketDataProvider(overrides=load_symbol_overrides())
         return run(
             args.tickers_file,
             args.output,

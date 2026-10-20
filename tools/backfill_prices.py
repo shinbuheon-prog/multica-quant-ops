@@ -58,7 +58,7 @@ import benchmarks  # 벤치마크 전용 목록 읽기 — 종목 목록과 분�
 # 장중 봉 판정은 매일 시세와 **같은 표**를 쓴다(providers/yahoo.py SESSION_CLOSE_UTC) — 두 벌이면 어긋난다.
 # 그 모듈은 표준 라이브러리만 쓴다(yfinance는 다운로더 안에서만 부른다) — 파이프라인 venv에서도 읽힌다.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from multica_quant_ops.data.providers.yahoo import is_session_closed
+from multica_quant_ops.data.providers.yahoo import is_session_closed, load_symbol_overrides, yahoo_symbol
 
 HEADER = ["ticker", "timestamp", "open", "high", "low", "close", "adj_close", "volume"]
 
@@ -349,12 +349,13 @@ def main(argv: list[str] | None = None) -> int:
     partial: list[str] = []
     now = datetime.now(UTC)
     wants = {s: days_for(s, store, args.days, args.deep_days, args.deep_below) for s in symbols}   # 병합 전 이력으로 정한다
+    overrides = load_symbol_overrides()   # ops/ledgers/yahoo_symbol_overrides.json — 없으면 빈 dict(행 키는 목록 심볼 그대로)
     deep = [s for s in symbols if wants[s] > args.days]
     if deep:
         print(f"장기 요청({args.deep_days}일 · 봉 {args.deep_below}개 미만 {len(deep)}종목): {' '.join(row_key(s) for s in deep)}\n")
     for index, symbol in enumerate(symbols, 1):
         try:
-            bars = yfinance_downloader(symbol, wants[symbol])
+            bars = yfinance_downloader(yahoo_symbol(symbol, overrides), wants[symbol])   # N11: PSTG → P 같은 심볼 변경
         except Exception as exc:  # 종목 하나가 실패해도 나머지는 살린다
             failed.append((symbol, f"{type(exc).__name__}: {exc}"[:120]))
             print(f"  [{index:>3}/{len(symbols)}] {symbol:<12} 실패 — 건너뜀")
