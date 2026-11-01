@@ -160,7 +160,24 @@
   },
   "넘기면": "그 회차를 「건너뜀(예산)」으로 사용_기록에 적고 끝낸다(종료코드 0). 커서(ops/quant/overview_cursor.json)가 아직 끝내지 못한 종목에 서서 다음 회차가 이어 받는다.",
   "끊기면": "손상 없음 — 산출 CSV는 회차 끝에 한 번에 쓰고 받은 종목만 바뀐다. 공유 카운터는 호출 직전에 1을 더하므로 끊겨도 적게 세지 않는다.",
-  "사용_기록": []
+  "사용_기록": [
+   {
+    "날짜": "2026-11-01",
+    "주": "2026-W44",
+    "엔드포인트": "EARNINGS_ESTIMATES",
+    "종목": "ALAB",
+    "결과": "호출",
+    "사유": ""
+   },
+   {
+    "날짜": "2026-11-01",
+    "주": "2026-W44",
+    "엔드포인트": "OVERVIEW",
+    "종목": "ALAB",
+    "결과": "실패",
+    "사유": "RuntimeError: AV 거절 응답 — Information: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly "
+   }
+  ]
  },
  "거시_월간": {
   "_설명": "거시 4지표 월 1회 수집(tools/collect_macro.py · .github/workflows/collect-macro.yml, 2026-10-13 S3)의 한도와 사용 기록. 정책(위)은 사람 · 세션이 고치고, 「사용_기록」은 수집기가 덧붙인다.",
