@@ -325,6 +325,10 @@ jobs:
           #   보유 · 비중 원장은 읽지 않는다. 산출 ops/quant/concentration.csv → 부대표 Drive 사본(vp_mirror.json).
           python3 tools/concentration.py --self-test
           python3 tools/concentration.py --out ops/quant/concentration.csv
+          # ★ 2026-10-19 피드백 루프 ② (야간 N7) — 신호 결과 대조: 50/200일선 교차 · 급변 신호 뒤 20 · 60거래일 수익률 중앙값 · 양수 비율.
+          #   입력은 ops/signals 두 파일 + 장기 수정주가뿐(보유 · 비중 없음). 봉이 모자란 신호는 「미도달」 빈칸 — 지어내지 않는다. 상태 어휘 「참고」뿐(매매 기준 아님).
+          python3 tools/signal_outcomes.py --self-test
+          python3 tools/signal_outcomes.py --events ops/signals/local_change_events.csv --history ops/signals/signal_history.csv --prices ops/prices/prices_long_history.csv --out ops/quant/signal_outcomes.csv
           # ★ 2026-09-27 — 투자대기 대기열: 시트 열을 candidate_rules.json 으로 걸러 candidates.csv (새 점수 아님 · 시트 v5.20 「투자대기」 탭이 읽는다)
           # ★ 2026-09-27 — 저평가(이력): SEC 팩트 × 가격 이력으로 각 거래일 TTM P/S·P/E → 현재 값의 3년 백분위(candidates 앞에서 만든다 · 값 없음 = 보류 사유를 note 열에)
           python3 tools/hist_multiples.py --self-test | tail -1
