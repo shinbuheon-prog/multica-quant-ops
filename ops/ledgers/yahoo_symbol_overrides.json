@@ -1,0 +1,11 @@
+{
+ "_설명": "Yahoo 수집(refresh_daily_prices --provider yahoo · tools/backfill_prices.py)에서 목록 심볼과 Yahoo 심볼이 다른 종목. 행 키(daily_prices.csv · prices_long_history.csv의 ticker)는 목록 심볼 그대로 두고, Yahoo에는 「yahoo」 값으로 묻는다. 없는 파일 = 덮어쓰기 없음.",
+ "_왜": "2026-10-19 N11 — PSTG가 2026-10-13 편입 뒤 시세 0건. 2026-10-15 refresh-daily-prices 로그(job 116170971759 · US price-only 단계): HTTP 404 「Quote not found for symbol: PSTG」. 회사가 Everpure로 바뀌며 NYSE 티커가 PSTG → P (2026-04-17 발효, 상장 · CUSIP 불변). 대장(watchlist_priceonly.csv 등 네 곳)의 티커 변경은 사람 결정이라 수집기 쪽 별칭으로 잇는다.",
+ "_적은이": "세션(야간 작업자 2026-10-19) — 값은 회사 보도자료 기준, 판단 아님",
+ "PSTG": {
+  "yahoo": "P",
+  "since": "2026-04-17",
+  "reason": "Pure Storage → Everpure 사명 변경, NYSE 티커 PSTG → P. 상장 · CUSIP 불변",
+  "source": "https://www.everpuredata.com/company/newsroom/press-releases/everpure-to-change-ticker-symbol.html"
+ }
+}

@@ -46,13 +46,31 @@ written as closes with ``stale=false``, and the append-only history kept them:
 values. ``fetch_history`` therefore drops a bar until its market's close has
 passed (``SESSION_CLOSE_UTC`` by symbol suffix, ``is_session_closed``).
 tools/backfill_prices.py uses the same table.
+
+Symbol overrides (2026-10-19, night_queue N11)
+----------------------------------------------
+PSTG had 0 rows in daily_prices.csv and 0 bars of history although it sat in
+ops/tickers_us_po.txt since 2026-10-13. The 2026-10-15 run log (job 116170971759,
+step "US price-only, Yahoo") says why: ``HTTP Error 404 ... "Quote not found for
+symbol: PSTG"`` / ``$PSTG: No data found, symbol may be delisted``. Pure Storage
+became Everpure and its NYSE ticker changed from PSTG to ``P`` on 2026-04-17
+(company press release; listing and CUSIP unchanged). The ledgers still key the
+issuer as PSTG (watchlist_priceonly.csv is human-owned, and renaming a ticker
+touches four lists), so the collector keeps the list symbol as the row key and
+asks Yahoo for the *current* symbol from ``ops/ledgers/yahoo_symbol_overrides.json``
+(``{"PSTG": {"yahoo": "P", ...}}``). ``load_symbol_overrides`` reads it;
+``YahooMarketDataProvider(overrides=...)`` applies it inside ``fetch_history`` so
+``fetch_quote`` and the history writer both benefit; tools/backfill_prices.py
+applies the same map. A missing file means no overrides -- never a failure.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
+from pathlib import Path
 from typing import Any
 
 from multica_quant_ops.data.providers.base import MarketDataProvider, MarketQuote
@@ -103,6 +121,35 @@ def is_session_closed(symbol: str, trading_day: date, now: datetime) -> bool:
     the bar's date and its close share one UTC date.
     """
     return now >= datetime.combine(trading_day, session_close_utc(symbol), tzinfo=UTC)
+
+
+SYMBOL_OVERRIDES_PATH = Path("ops/ledgers/yahoo_symbol_overrides.json")
+
+
+def load_symbol_overrides(path: Path | str = SYMBOL_OVERRIDES_PATH) -> dict[str, str]:
+    """``{list symbol: Yahoo symbol}`` from the overrides ledger; ``{}`` when the file is absent.
+
+    The file keeps the reason and source next to each entry (see the module docstring);
+    only the ``yahoo`` field is used here. Keys are compared upper-cased, like
+    ``load_ticker_list`` upper-cases the list.
+    """
+    path = Path(path)
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    for key, value in data.items():
+        if key.startswith("_"):
+            continue
+        yahoo = value.get("yahoo") if isinstance(value, Mapping) else value
+        if isinstance(yahoo, str) and yahoo.strip():
+            out[key.strip().upper()] = yahoo.strip()
+    return out
+
+
+def yahoo_symbol(symbol: str, overrides: Mapping[str, str]) -> str:
+    """The symbol to ask Yahoo for: the override when the list symbol has one, else itself."""
+    return overrides.get(symbol.strip().upper(), symbol)
 
 
 # A "downloader" is anything that, given a Yahoo symbol and a number of calendar
@@ -159,9 +206,12 @@ class YahooMarketDataProvider(MarketDataProvider):
         downloader: Downloader | None = None,
         history_days: int = 150,
         clock: Callable[[], datetime] | None = None,
+        overrides: Mapping[str, str] | None = None,
     ) -> None:
         self.downloader: Downloader = downloader or _yfinance_downloader
         self.history_days = history_days
+        # {list symbol: Yahoo symbol} -- the row key stays the list symbol (see module docstring).
+        self.overrides: dict[str, str] = dict(overrides or {})
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now(UTC))
         # (row key, trading day) of every in-progress bar dropped this run, for the run's log line.
         # A set: fetch_quote and the history writer each call fetch_history for the same symbol.
@@ -173,8 +223,9 @@ class YahooMarketDataProvider(MarketDataProvider):
         return symbol.split(".")[0].strip().upper()
 
     def fetch_history(self, symbol: str) -> list[DailyBar]:
+        asked = yahoo_symbol(symbol, self.overrides)
         try:
-            bars = self.downloader(symbol, self.history_days)
+            bars = self.downloader(asked, self.history_days)
         except YahooDataError:
             raise
         except Exception as exc:  # yfinance raises a zoo of exception types; all mean "no data"

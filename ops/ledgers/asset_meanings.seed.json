@@ -10040,6 +10040,17 @@
   "적은이": "세션"
  },
  {
+  "경로": "ops/ledgers/yahoo_symbol_overrides.json",
+  "파일": "yahoo_symbol_overrides.json",
+  "블록": "H",
+  "의미": "Yahoo 수집용 심볼 별칭 원장(N11 2026-10-19) — 목록 심볼(행 키)과 Yahoo 심볼이 다른 종목. 지금은 PSTG → P 한 건(Pure Storage → Everpure, NYSE 티커 변경 2026-04-17, 상장 · CUSIP 불변). refresh_daily_prices --provider yahoo와 tools/backfill_prices.py가 읽어 Yahoo에는 「yahoo」 값으로 묻고 CSV 행 키는 목록 심볼 그대로 적는다. 없는 파일 = 별칭 없음",
+  "아닌것": "대장(watchlist_priceonly.csv · tickers_us_po.txt · issuer_hq_region.csv · 시트 gf_symbol)의 티커를 바꾸지 않는다 — 그건 사람 결정. 시세 값 자체를 담지 않는다",
+  "소유자": "세션",
+  "근거": "2026-10-15 refresh-daily-prices 로그(job 116170971759 · US price-only 단계: HTTP 404 Quote not found for symbol: PSTG) · 회사 보도자료(파일 안 source URL) · tests/test_yahoo_symbol_overrides.py",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
   "경로": "tests/test_candidates_recent_close.py",
   "파일": "test_candidates_recent_close.py",
   "블록": "H",
@@ -10047,6 +10058,17 @@
   "아닌것": "시세를 수집하지 않는다(daily_prices.csv를 읽기만). 시트 「투자대기」 현재가 수식(GAS)을 바꾸는 시험이 아니다 — 그건 사람이 GAS에서 「최근종가」 열을 대체 순서에 넣을 때의 일",
   "소유자": "세션",
   "근거": "tests/test_candidates_recent_close.py 머리 docstring · tools/candidates.py load_daily_latest · TOOL_COLS · ops/ledgers/night_queue.json N10(2026-10-14 재고: daily_prices 최신 close 49/50 · ref_price 19/50)",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_yahoo_symbol_overrides.py",
+  "파일": "test_yahoo_symbol_overrides.py",
+  "블록": "H",
+  "의미": "N11(2026-10-19) PSTG 시세 0건 결함의 재현 시험 — 2026-10-15 로그 그대로 PSTG는 404 · P는 봉이 오는 가짜 다운로더로, 별칭 없이는 PSTG 행이 빠지고(never successfully fetched) 별칭 {PSTG: P}가 있으면 Yahoo에 P로 묻되 행 키 PSTG로 적힘을 확인. 레포 별칭 파일이 PSTG → P를 근거 URL과 함께 담고 tickers_us_po.txt에 PSTG가 있음, 파일 없으면 별칭 없음, main --provider yahoo가 별칭을 provider에 넘김",
+  "아닌것": "Yahoo에 실제로 접속하지 않는다. 티커 변경(대장 네 곳)을 하지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_yahoo_symbol_overrides.py 머리 docstring · src/multica_quant_ops/data/providers/yahoo.py 모듈 docstring 「Symbol overrides」",
   "적은날": "2026-10-19",
   "적은이": "세션"
  },
