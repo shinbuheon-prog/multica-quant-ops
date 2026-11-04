@@ -181,6 +181,55 @@ td.st-unk { color:var(--human); } td.st-na { color:var(--lineStrong); font-weigh
 footer { max-width:1280px; margin:0 auto; padding:12px 16px 24px; font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
 footer a { color:var(--accent); }
 @media (max-width: 640px) { .two { grid-template-columns:1fr; } .t-num { font-size:22px; } }
+/* 홈 — 증권사 앱 홈 모양(2026-10-16). 한국 관례: 상승 빨강 · 하락 파랑 */
+:root { --up:#D2362B; --down:#2A62D0; --upSoft:#FBE9E7; --downSoft:#E6EEFB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --up:#FF7B70; --down:#7DA5F7; --upSoft:#2E1A19; --downSoft:#172036; } }
+:root[data-theme="dark"] { --up:#FF7B70; --down:#7DA5F7; --upSoft:#2E1A19; --downSoft:#172036; }
+.hm { margin-bottom:18px; }
+.hm-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:14px; align-items:start; }
+.hm-main, .hm-side { min-width:0; display:flex; flex-direction:column; gap:12px; }
+.hm-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.hm-card { font:inherit; text-align:left; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; position:relative; cursor:pointer; min-width:0; }
+.hm-card[aria-pressed="true"] { border:2px solid var(--ink); padding:9px 11px; }
+.hm-card.off { cursor:default; }
+.hm-k { font-size:12px; font-weight:600; } .hm-k .muted { font-weight:400; }
+.hm-v { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+.hm-chg { font-size:12px; font-variant-numeric:tabular-nums; display:block; white-space:nowrap; }
+.hm-chg.up, td.up { color:var(--up); } .hm-chg.down, td.down { color:var(--down); } .hm-chg.flat, td.flat { color:var(--muted); }
+.hm-d { font-size:11px; margin-top:2px; }
+.hm-spark { position:absolute; right:10px; bottom:10px; width:84px; height:28px; fill:none; stroke-width:1.6; }
+.hm-spark.up, .hm-big.up { stroke:var(--up); } .hm-spark.down, .hm-big.down { stroke:var(--down); } .hm-spark.flat, .hm-big.flat { stroke:var(--muted); }
+.hm-row { display:grid; grid-template-columns:minmax(0,1fr) 270px; align-items:stretch; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+.hm-row > * { padding:12px 14px; min-width:0; }
+.hm-row > .hm-box { border:0; border-left:1px solid var(--line); border-radius:0; background:none; }
+.hm-chart { background:none; }
+.hm-box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+.hm-status { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; margin:-2px 0 10px; }
+.hm-chip { display:inline-flex; align-items:center; gap:5px; } .hm-chip i { width:6px; height:6px; border-radius:50%; background:var(--good); }
+.hm-chip.late i { background:var(--human); }
+.hm-list a { color:var(--ink); text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .hm-list a:hover { text-decoration:underline; }
+.hm-chart[hidden] { display:none; }
+.hm-chart h3, .hm-box h3 { margin:0 0 6px; font-size:14px; } .hm-box h3 .muted { font-weight:400; font-size:11px; }
+.hm-big { width:100%; height:auto; fill:none; stroke-width:2; }
+.hm-big .area { fill:currentColor; opacity:.0; stroke:none; }
+.hm-big.up .area { fill:var(--upSoft); opacity:1; } .hm-big.down .area { fill:var(--downSoft); opacity:1; }
+.hm-big circle { fill:currentColor; stroke:none; } .hm-big.up circle { fill:var(--up); } .hm-big.down circle { fill:var(--down); }
+.hm-big text { fill:var(--muted); font-size:10px; stroke:none; }
+.hm-52 { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); margin-top:6px; font-variant-numeric:tabular-nums; }
+.hm-52 .bar { position:relative; flex:1; height:4px; border-radius:2px; background:var(--line); }
+.hm-52 .bar i { position:absolute; top:-4px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--panel); border:2px solid var(--ink); }
+.hm-big .grid { stroke:var(--line); stroke-width:1; stroke-dasharray:3 3; }
+.hm-big circle { stroke:none; }
+.hm-mini { width:100%; font-size:12px; } .hm-mini th { cursor:default; position:static; text-align:right; font-weight:500; color:var(--muted); }
+.hm-mini td { text-align:right; font-variant-numeric:tabular-nums; } .hm-mini td:first-child, .hm-mini th:first-child { text-align:left; }
+.hm-note { font-size:11px; color:var(--muted); margin:8px 0 0; }
+.hm-list { list-style:none; margin:0; padding:0; font-size:12px; }
+.hm-list li { padding:6px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; } .hm-list li:first-child { border-top:0; }
+.hm-date { display:inline-block; min-width:3.2em; color:var(--muted); font-variant-numeric:tabular-nums; }
+.hm-mine li { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.hm-px { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
+.hm-brief { margin:0; }
+@media (max-width: 960px) { .hm-grid, .hm-row { grid-template-columns:1fr; } .hm-cards { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -216,6 +265,14 @@ footer a { color:var(--accent); }
       show(a.dataset.goto);
       var el = document.getElementById(a.dataset.target);
       if (el) el.scrollIntoView({ block: 'start' });
+    });
+  });
+  // 홈 — 시장 카드를 누르면 큰 차트가 바뀐다
+  var hmCards = document.querySelectorAll('[data-hm]');
+  hmCards.forEach(function (b) {
+    b.addEventListener('click', function () {
+      hmCards.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('[data-hm-for]').forEach(function (c) { c.hidden = c.dataset.hmFor !== b.dataset.hm; });
     });
   });
   try { var k = localStorage.getItem('dash.tab'); if (k && document.getElementById('panel-' + k)) show(k); } catch (e) {}

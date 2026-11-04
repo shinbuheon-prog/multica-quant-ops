@@ -1203,6 +1203,109 @@ def test_missing_concentration_file_shows_no_data_and_still_builds(fixture_root,
     assert 'data-conc="none"' in html
 
 
+# ── 홈(2026-10-16) — 「오늘」 탭 맨 위 구역. 새 탭이 아니다 ──────────────────────────
+def _inp(rows):
+    return bw.Input(key="x", path="x", label="x", raw=b"", rows=rows)
+
+
+def test_home_change_hides_split_like_jumps():
+    ser = [(date(2026, 10, 1), 100.0), (date(2026, 10, 2), 5.0)]     # −95% — 분할 · 결측 의심
+    ch = bw.home_change(ser)
+    assert ch and ch["suspect"] is True
+    assert "—" in bw._home_chg_html(ch, "USD") and "−" not in bw._home_chg_html(ch, "USD").replace("—", "")
+    assert bw.home_change([(date(2026, 10, 1), 100.0)]) is None        # 한 점으로는 등락을 못 센다
+
+
+def test_home_direction_treats_rounding_zero_as_flat():
+    assert bw._home_dir(0.004) == "flat" and bw._home_dir(-0.004) == "flat"
+    assert bw._home_dir(0.02) == "up" and bw._home_dir(-0.02) == "down"
+
+
+def test_home_series_daily_prices_override_history_on_same_date():
+    hist = _inp([{"ticker": "AAA", "timestamp": "2026-10-01", "close": "10"},
+                 {"ticker": "AAA", "timestamp": "2026-10-02", "close": "11"},
+                 {"ticker": "ZZZ", "timestamp": "2026-10-02", "close": "99"}])
+    daily = _inp([{"ticker": "AAA", "date": "2026-10-02", "close": "12"},
+                  {"ticker": "AAA", "date": "2026-10-03", "close": "13"}])
+    ser = bw.home_series({"long_history": hist, "daily_prices": daily}, {"AAA"})
+    assert ser == {"AAA": [(date(2026, 10, 1), 10.0), (date(2026, 10, 2), 12.0), (date(2026, 10, 3), 13.0)]}
+
+
+def test_home_is_first_block_of_today_panel_and_adds_no_tab(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    panel = html[html.index('id="panel-today"'):html.index('id="panel-overview"')]
+    assert '<div class="hm">' in panel and panel.index('<div class="hm">') < panel.index("오늘 — 조건 상태")
+    assert [k for k, _ in bw.TABS] == ["today", "overview", "queue", "stocks", "ops"]
+
+
+def test_home_benchmark_card_prices_match_the_price_files(real_build):
+    """카드의 종가 · 기준일은 시세 CSV에서 따로 읽은 마지막 값과 같다(대조)."""
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    hist = read_csv(REPO / "ops" / "prices" / "prices_long_history.csv")
+    for tk, cur in (("SPY", "USD"), ("1306", "JPY"), ("069500", "KRW")):
+        last = max((r for r in hist if r["ticker"] == tk), key=lambda r: r["timestamp"])
+        card = html[html.index(f'data-hm="{tk}"'):]
+        card = card[:card.index("</button>")]
+        assert bw._home_px(float(last["close"]), cur) in card, tk
+        assert f'{last["timestamp"]} 종가' in card, tk
+
+
+def test_home_shows_no_position_words_and_marks_non_realtime(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    block = html[html.index('<div class="hm">'):html.index("오늘 — 조건 상태")]
+    assert "실시간 아님" in block
+    for w in bw.FORBIDDEN_WORDS if hasattr(bw, "FORBIDDEN_WORDS") else ("보유", "평단", "수량"):
+        assert w not in re.sub(r"<[^>]+>", "", block), w
+
+
+def test_home_without_price_inputs_still_builds_with_empty_cards(fixture_root, tmp_path):
+    for rel in ("ops/prices/daily_prices.csv", "ops/prices/prices_long_history.csv"):
+        p = fixture_root / rel
+        if p.exists():
+            p.unlink()
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "시세 입력 없음" in html and "차트를 그릴 시세 입력이 없다" in html
+
+
+def test_home_universe_counts_cover_every_ticker_and_match_an_independent_recount(real_build):
+    """시장별 상승 · 하락 수의 합은 (종목 지표 ∪ 가격전용) 고유 티커 수와 같고, 한국 · 중국 줄은 따로 센 값과 같다."""
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    box = html[html.index("유니버스 등락"):]
+    box = box[:box.index("</table>")]
+    cells = {m[0]: [int(x) for x in m[1:]] for m in
+             re.findall(r"<tr><td>(\S+?)</td><td class=\"up\">(\d+)</td><td class=\"flat\">(\d+)</td><td class=\"down\">(\d+)</td><td class=\"muted\">(\d+)</td></tr>", box)}
+    sheet = {r["티커"] for r in read_csv(REPO / "ops" / "quant" / "sheet_export_generated.csv")}
+    po = {r["ticker"] for r in bw._soft_csv(REPO / "ops" / "ledgers" / "watchlist_priceonly.csv")}
+    assert sum(sum(v) for v in cells.values()) == len(sheet | po)
+    hist = read_csv(REPO / "ops" / "prices" / "prices_long_history.csv")
+    daily = read_csv(REPO / "ops" / "prices" / "daily_prices.csv")
+    px: dict[str, dict[str, float]] = {}
+    for r in hist:
+        px.setdefault(r["ticker"], {})[r["timestamp"]] = float(r["close"])
+    for r in daily:
+        px.setdefault(r["ticker"], {})[r["date"]] = float(r["close"])
+
+    def kind(t):
+        s = sorted(px.get(t, {}).items())
+        if len(s) < 2:
+            return 3
+        pct = (s[-1][1] / s[-2][1] - 1) * 100
+        return 3 if abs(pct) > 40 else (1 if abs(round(pct, 2)) < 0.005 else (0 if pct > 0 else 2))
+
+    ex = {r["ticker"]: r["exchange"] for r in bw._soft_csv(REPO / "ops" / "ledgers" / "watchlist_priceonly.csv")}
+    for panel, codes in (("한국", ("KRX", "KOSDAQ")), ("중국", ("SHA", "SHE"))):
+        mine = [t for t, e in ex.items() if e in codes]
+        want = [0, 0, 0, 0]
+        for t in mine:
+            want[kind(t)] += 1
+        assert cells[panel] == want, panel
+
+
 # 나란히 표 열 (2026-10-15 N2 — fundamentals_lineup.csv를 종목 표에 티커로 붙인다) ──────────────
 def _stocks_html(out: Path) -> str:
     html = (out / "index.html").read_text(encoding="utf-8")

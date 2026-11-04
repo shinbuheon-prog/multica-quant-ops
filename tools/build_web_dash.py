@@ -36,7 +36,7 @@
 
 ## 산출물 (`web/dist/`, 커밋하지 않음)
 
-    index.html        5탭(오늘 · 개요 · 우선순위 큐 · 종목 표 · 운영 캘린더 — 「오늘」은 2026-10-10 조건 카드 · 개요의 「집중도」는 2026-10-13 concentration.csv 그대로). 표는 여기서 미리 그린다 —
+    index.html        5탭(오늘 · 개요 · 우선순위 큐 · 종목 표 · 운영 캘린더 — 「오늘」은 2026-10-10 조건 카드 · 그 맨 위 「홈」은 2026-10-16 시장 카드·차트·실적 일정·코어 종목(직전 수집 종가, 실시간 아님) · 개요의 「집중도」는 2026-10-13 concentration.csv 그대로). 표는 여기서 미리 그린다 —
                       JS는 탭 전환 · 정렬 · 필터만 하고 외부 CDN이 없어 파일로 열어도 보인다
     data/*.json       탭별 입력 스냅샷(키 정렬)
     build.json        input_sha(입력 **내용만**으로 계산 — 같은 입력이면 같은 값) · 입력별 sha256 ·
@@ -1929,6 +1929,231 @@ def dumps(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1)
 
 
+# ── 홈 (2026-10-16) — 「오늘」 탭 맨 위 ───────────────────────────────────────
+# 증권사 앱의 홈처럼 한눈에 보는 구역: 시장 카드(벤치마크 ETF) · 차트 · 유니버스 상승/하락 수 · 실적 일정 · 소식 · 코어 종목.
+# 새 탭이 아니다(탭 목록은 시험이 고정한다) — 「오늘」 패널의 첫 구역이다.
+# ★ 실시간이 아니다: 레포에 있는 **직전 수집 종가**만 쓴다. 카드마다 기준일을 적고, 지수 자체가 아니라 ETF 대용임을 밝힌다.
+# ★ 지어내지 않는다: 입력이 없으면 그 칸은 「—」 · 「없음」이고, 분할 · 결측이 의심되는 변동(±40% 초과)은 값을 숨긴다.
+# 새 계산은 전일 대비 등락률 하나뿐이다(같은 종목의 마지막 두 종가) — 판단 · 점수 · 순위가 아니다.
+HOME_BENCH = [("SPY", "미국", "S&P 500 ETF (SPY)"), ("1306", "일본", "TOPIX ETF (1306)"),
+              ("069500", "한국", "KODEX 200 (069500)")]
+HOME_CHART_DAYS, HOME_SPARK_DAYS = 90, 30
+HOME_JUMP_MAX = 40.0          # 하루 ±40% 초과는 분할 · 결측 의심 — 값을 보이지 않는다
+HOME_FLAT = 0.005             # 보합 판정(%) — 소수점 둘째 자리 반올림이 같으면 보합
+HOME_CAL_DAYS, HOME_CAL_N, HOME_NEWS_N, HOME_NEWS_LEN = 60, 6, 5, 64
+HOME_CUR = {"USD": "$", "JPY": "¥", "KRW": "₩", "CNY": "¥", "HKD": "HK$"}
+HOME_PANEL_OF = (("미국", "미국"), ("일본", "일본"), ("한국", "한국"), ("중국", "중국"), ("홍콩", "홍콩"))
+HOME_CAL_FILE, HOME_NEWS_FILE = "ops/earnings/calendar.csv", "ops/news/headlines_latest.csv"
+
+
+def home_series(prices: dict[str, Input | None], wanted: set[str]) -> dict[str, list[tuple[date, float]]]:
+    """{티커: [(날짜, 종가)…]} 날짜순 — 시세 이력 위에 매일 시세(더 새로움)를 덮는다."""
+    acc: dict[str, dict[date, float]] = {t: {} for t in wanted}
+    for key, dcol in (("long_history", "timestamp"), ("daily_prices", "date")):
+        inp = prices.get(key)
+        if not inp:
+            continue
+        for r in inp.rows:
+            t = (r.get("ticker") or "").strip()
+            if t not in acc:
+                continue
+            d, v = parse_date(r.get(dcol)), _float(r.get("close"))
+            if d is not None and v is not None and v > 0:
+                acc[t][d] = v
+    return {t: sorted(v.items()) for t, v in acc.items()}
+
+
+def home_change(series: list[tuple[date, float]]) -> dict | None:
+    """마지막 두 종가의 전일 대비. 한 점뿐이면 None."""
+    if len(series) < 2:
+        return None
+    (_d0, p0), (d1, p1) = series[-2], series[-1]
+    pct = (p1 / p0 - 1) * 100
+    return {"date": d1, "last": p1, "prev": p0, "chg": p1 - p0, "pct": pct, "suspect": abs(pct) > HOME_JUMP_MAX}
+
+
+def _home_dir(pct: float) -> str:
+    return "flat" if abs(round(pct, 2)) < HOME_FLAT else ("up" if pct > 0 else "down")
+
+
+def _home_px(v: float, cur: str) -> str:
+    sym = HOME_CUR.get(cur, "")
+    return f"{sym}{v:,.0f}" if cur in ("JPY", "KRW") or v >= 10000 else f"{sym}{v:,.2f}"
+
+
+def _home_chg_html(ch: dict | None, cur: str) -> str:
+    if ch is None:
+        return '<span class="hm-chg flat">—</span>'
+    if ch["suspect"]:
+        return ('<span class="hm-chg flat" title="하루 변동이 ±40%를 넘어 분할 · 결측 의심 — 값을 보이지 않는다">—</span>')
+    k = _home_dir(ch["pct"])
+    arrow = {"up": "▲", "down": "▼", "flat": "–"}[k]
+    return (f'<span class="hm-chg {k}">{arrow} {_home_px(abs(ch["chg"]), cur)} ({ch["pct"]:+.2f}%)</span>')
+
+
+def home_svg(series: list[tuple[date, float]], big: bool) -> str:
+    """종가 선 그래프(SVG) — 마지막 N 거래일. 가로축은 거래일 순서(달력 간격 아님)."""
+    pts = series[-(HOME_CHART_DAYS if big else HOME_SPARK_DAYS):]
+    if len(pts) < 2:
+        return ""
+    w, h, pad = (600, 220, 30) if big else (84, 28, 2)
+    padr = 62 if big else pad          # 큰 차트는 오른쪽에 축 라벨 자리
+    lo, hi = min(p for _d, p in pts), max(p for _d, p in pts)
+    span = (hi - lo) or 1.0
+    xs = [pad + (w - pad - padr) * i / (len(pts) - 1) for i in range(len(pts))]
+    ys = [h - pad - (h - 2 * pad) * (p - lo) / span for _d, p in pts]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    k = _home_dir((pts[-1][1] / pts[0][1] - 1) * 100)
+    if not big:
+        return f'<svg class="hm-spark {k}" viewBox="0 0 {w} {h}" aria-hidden="true"><polyline points="{line}"/></svg>'
+    area = f"{xs[0]:.1f},{h - pad} {line} {xs[-1]:.1f},{h - pad}"
+    grid = "".join(
+        f'<line class="grid" x1="{pad}" x2="{w - padr + 8}" y1="{y:.1f}" y2="{y:.1f}"/>'
+        f'<text x="{w - 2}" y="{y - 3:.1f}" text-anchor="end">{v:,.2f}</text>'
+        for v, y in ((lo + span * f, h - pad - (h - 2 * pad) * f) for f in (0, 0.5, 1)))
+    return (f'<svg class="hm-big {k}" viewBox="0 0 {w} {h}" role="img" aria-label="최근 {len(pts)}거래일 종가">'
+            f'{grid}<polygon class="area" points="{area}"/><polyline points="{line}"/>'
+            f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="3.5"/>'
+            f'<text x="{pad}" y="{h - 6}">{esc(pts[0][0].isoformat())}</text>'
+            f'<text x="{w - padr}" y="{h - 6}" text-anchor="end">{esc(pts[-1][0].isoformat())}</text></svg>')
+
+
+HOME_EXCHANGE_PANEL = {"NASDAQ": "미국", "NYSE": "미국", "TYO": "일본", "KRX": "한국", "KOSDAQ": "한국",
+                       "SHA": "중국", "SHE": "중국", "HKG": "홍콩"}
+
+
+def _home_market_of(label: str) -> str:
+    """가격전용 표의 시장 글자(「일본·도쿄」) 또는 거래소 코드(「SHE」)를 시장 칸으로. 모르면 빈 문자열."""
+    for pre, panel in HOME_PANEL_OF:
+        if label.startswith(pre):
+            return panel
+    return HOME_EXCHANGE_PANEL.get(label.strip(), "")
+
+
+def render_home(got: dict[str, Input], opt: dict[str, Input | None], prices: dict[str, Input | None],
+                po_rows: list[dict] | None, root: Path, today: date) -> str:
+    # ── 대상 종목 · 시장 · 이름 ──
+    names: dict[str, str] = {}
+    market: dict[str, str] = {}
+    cur_of: dict[str, str] = {}
+    for r in got["sheet_export"].rows:
+        t = (r.get("티커") or "").strip()
+        if t:
+            names[t], market[t] = r.get("종목명", "") or t, "미국"
+    for r in po_rows or []:
+        t = (r.get("티커") or "").strip()
+        if t:
+            names[t] = r.get("종목명", "") or t
+            market[t] = _home_market_of(r.get("시장", "")) or market.get(t, "")
+            cur_of[t] = r.get("통화", "")
+    core = core_statuses(opt)
+    core_list = sorted(t for t, s in (core or {}).items() if s in CORE_STATUS)
+    for t in core_list:
+        names.setdefault(t, t)
+    wanted = set(market) | set(core_list) | {b[0] for b in HOME_BENCH}
+    ser = home_series(prices, wanted)
+    chg = {t: home_change(s) for t, s in ser.items()}
+    dp = prices.get("daily_prices")
+    if dp:
+        for r in dp.rows:
+            t = (r.get("ticker") or "").strip()
+            if t and r.get("currency"):
+                cur_of.setdefault(t, r["currency"].strip())
+
+    # ── 시장 카드 + 큰 차트 ──
+    cards, charts = [], []
+    for i, (tk, region, label) in enumerate(HOME_BENCH):
+        s, ch = ser.get(tk, []), chg.get(tk)
+        if ch is None:
+            cards.append(f'<div class="hm-card off"><div class="hm-k">{esc(region)} <span class="muted">{esc(label)}</span></div>'
+                         '<div class="hm-v">—</div><div class="hm-d muted">시세 입력 없음</div></div>')
+            continue
+        cur = {"SPY": "USD", "1306": "JPY", "069500": "KRW"}.get(tk, "")
+        late = ' <span class="badge stale">낡음</span>' if is_stale(ch["date"], today) else ""
+        cards.append(
+            f'<button type="button" class="hm-card" data-hm="{esc(tk)}" aria-pressed="{"true" if not charts else "false"}">'
+            f'<div class="hm-k">{esc(region)} <span class="muted">{esc(label)}</span></div>'
+            f'<div class="hm-v">{_home_px(ch["last"], cur)}</div>{_home_chg_html(ch, cur)}'
+            f'<div class="hm-d muted">{esc(ch["date"].isoformat())} 종가{late}</div>{home_svg(s, False)}</button>')
+        yr = [p for d, p in s if (ch["date"] - d).days <= 365]
+        lo52, hi52 = min(yr), max(yr)
+        pos = 50.0 if hi52 == lo52 else (ch["last"] - lo52) / (hi52 - lo52) * 100
+        rng = (f'<div class="hm-52" title="종가 기준 — 장중 최저 · 최고가 아니다"><span>52주 최저 {_home_px(lo52, cur)}</span>'
+               f'<span class="bar"><i style="left:{pos:.0f}%"></i></span><span>최고 {_home_px(hi52, cur)}</span></div>')
+        charts.append(f'<div class="hm-chart" data-hm-for="{esc(tk)}"{"" if len(charts) == 0 else " hidden"}>'
+                      f'<h3>{esc(region)} · {esc(label)}</h3>{home_svg(s, True)}{rng}</div>')
+    chart_html = "".join(charts) or '<div class="slot">차트를 그릴 시세 입력이 없다</div>'
+
+    # ── 유니버스 상승 · 보합 · 하락 수(시장별) ──
+    cnt = {p: {"up": 0, "flat": 0, "down": 0, "na": 0} for p, _ in HOME_PANEL_OF}
+    for t, p in market.items():
+        if p not in cnt:
+            continue
+        ch = chg.get(t)
+        cnt[p]["na" if ch is None or ch["suspect"] else _home_dir(ch["pct"])] += 1
+    rows = "".join(
+        f'<tr><td>{esc(p)}</td><td class="up">{c["up"]}</td><td class="flat">{c["flat"]}</td><td class="down">{c["down"]}</td>'
+        f'<td class="muted">{c["na"]}</td></tr>' for p, c in cnt.items() if sum(c.values()))
+    n_all = sum(sum(c.values()) for c in cnt.values())
+    status = (f'<div class="hm-box"><h3>유니버스 등락 <span class="muted">전일 대비 · {n_all}종목</span></h3>'
+              '<table class="hm-mini"><thead><tr><th></th><th>상승</th><th>보합</th><th>하락</th><th>계산불가</th></tr></thead>'
+              f'<tbody>{rows}</tbody></table>'
+              '<p class="hm-note">시장 전체가 아니라 이 시스템이 보는 종목만 센다 · 같은 종목의 마지막 두 종가 비교 · '
+              '±40% 초과는 분할 · 결측 의심이라 계산불가</p></div>') if n_all else ""
+
+    # ── 실적 일정 ──
+    cal = [r for r in (_soft_csv(root / HOME_CAL_FILE) or []) if parse_date(r.get("report_date"))
+           and 0 <= (parse_date(r["report_date"]) - today).days <= HOME_CAL_DAYS]
+    cal.sort(key=lambda r: (r["report_date"], r.get("ticker", "")))
+    cal_li = "".join(f'<li><span class="hm-date">{esc(r["report_date"][5:])}</span> <b>{esc(r.get("ticker", ""))}</b> '
+                     f'<span class="muted">{esc(names.get(r.get("ticker", ""), ""))}</span></li>' for r in cal[:HOME_CAL_N])
+    cal_html = (f'<div class="hm-box"><h3>실적 발표 일정 <span class="muted">향후 {HOME_CAL_DAYS}일</span></h3>'
+                f'<ul class="hm-list">{cal_li or "<li class=muted>예정 없음</li>"}</ul>'
+                '<p class="hm-note">미국 종목만 있다 — 일본 · 한국은 발표일 입력이 없다</p></div>')
+
+    # ── 최근 소식 ──
+    news = (_soft_csv(root / HOME_NEWS_FILE) or [])[:HOME_NEWS_N]
+    news_li = "".join(
+        '<li><b>{t}</b> <span class="muted">{d}</span><br>{a}</li>'.format(
+            t=esc(r.get("ticker", "")), d=esc(r.get("date", "")),
+            a=(_ext(r["url"], (r.get("title", "")[:HOME_NEWS_LEN] + ("…" if len(r.get("title", "")) > HOME_NEWS_LEN else "")))
+               if re.match(r"https://", r.get("url", "")) else esc(r.get("title", "")[:HOME_NEWS_LEN]))) for r in news)
+    news_html = (f'<div class="hm-box"><h3>최근 공시</h3><ul class="hm-list">{news_li or "<li class=muted>없음</li>"}</ul>'
+                 '<p class="hm-note">SEC 공시 제목 그대로(요약 아님) · 도쿄 · 한국은 수집 안 함</p></div>')
+
+    # ── 코어 종목 ──
+    if core is None:
+        mine = '<div class="slot">코어 명단 입력이 없다</div>'
+    else:
+        li = []
+        for t in core_list:
+            ch, cur = chg.get(t), cur_of.get(t, "USD" if market.get(t) == "미국" else "")
+            px = _home_px(ch["last"], cur) if ch else "—"
+            li.append(f'<li><span class="hm-nm"><b>{esc(names.get(t, t))}</b> <span class="muted">{esc(t)}</span></span>'
+                      f'<span class="hm-px">{px}{_home_chg_html(ch, cur)}</span></li>')
+        mine = (f'<div class="hm-box"><h3>코어 종목 <span class="muted">{len(core_list)}종목</span></h3>'
+                f'<ul class="hm-list hm-mine">{"".join(li) or "<li class=muted>없음</li>"}</ul>'
+                '<p class="hm-note">코어 명단 사본 기준 · 가격은 직전 수집 종가</p></div>')
+
+    seen: dict[str, dict[date, int]] = {}
+    for t, p in market.items():
+        ch = chg.get(t)
+        if ch is not None:
+            seen.setdefault(p, {})[ch["date"]] = seen.get(p, {}).get(ch["date"], 0) + 1
+    last = {p: max(c, key=lambda d: (c[d], d)) for p, c in seen.items()}   # 최빈 날짜(같으면 더 새것)
+    chips = "".join(
+        f'<span class="hm-chip{" late" if is_stale(last[p], today) else ""}"><i></i>{esc(p)} <span class="muted">종가 {last[p].strftime("%m-%d")}</span></span>'
+        for p, _ in HOME_PANEL_OF if p in last)
+    brief = ('<div class="slot hm-brief"><b>투자 브리핑</b> — 아직 없음. 영업 모닝 브리프와는 별개인 투자용 아침 브리핑 자리이며, '
+             '예약 작업을 새로 만들어야 채워진다(지금은 빈 자리).</div>')
+    head = (f'<h2>홈 <span class="muted" style="font-weight:400">실시간 아님 — 직전 수집 종가</span></h2>'
+            f'<div class="hm-status">{chips}</div>')
+    return (f'<div class="hm">{head}<div class="hm-grid"><div class="hm-main">'
+            f'<div class="hm-cards">{"".join(cards)}</div>'
+            f'<div class="hm-row">{chart_html}{status}</div>{brief}</div>'
+            f'<aside class="hm-side">{cal_html}{news_html}{mine}</aside></div></div>')
+
+
 def build(root: Path, out: Path | None, today: date, now: datetime | None = None) -> dict:
     """입력을 검사하고, out이 있으면 굽는다. build.json 내용을 돌려준다."""
     got, warnings = load_inputs(root)
@@ -1992,7 +2217,7 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
 
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
-        "today": render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)),
+        "today": render_home(got, opt, prices, po_rows, root, today) + render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)),
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html, lineup),
