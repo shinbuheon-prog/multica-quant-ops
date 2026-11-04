@@ -1,0 +1,5 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-11-01,signal,AAPL,확인요청,AAPL 어닝 D-1 — 발표 예정 2026-11-02 (남은 1일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-11-01,signal,PLTR,확인요청,PLTR 어닝 D-1 — 발표 예정 2026-11-02 (남은 1일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-11-01,signal,ANET,확인요청,ANET 어닝 D-2 — 발표 예정 2026-11-03 (남은 2일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-11-01,signal,NTRA,확인요청,NTRA 어닝 D-4 — 발표 예정 2026-11-05 (남은 4일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
