@@ -16,7 +16,14 @@
   · 머지는 사람이 하므로 머지율은 AI 품질과 사람의 시간이 섞인 값이다.
 
 ★ 산출 ops/quant/agent_scorecard.csv (주마다 한 줄 append · 같은 주를 다시 돌리면 그 줄을 덮는다)
-  week · from · to · prs · merged · closed · merge_rate · rework_rate · comment_rate · median_hours_to_merge · night_prs · night_merged · measured_on
+  week · from · to · prs · merged · closed · merge_rate · rework_rate · comment_rate · median_hours_to_merge · night_prs · night_merged · measured_on ·
+  rework_none · rework_ci · rework_review · rework_ledger · rework_conflict · rework_other · rework_unstated
+
+★ 재작업 사유 코드 (2026-10-15, 피드백 루프 ④)
+  PR 본문에 「재작업: 없음|CI빨강|리뷰반영|원장재스캔|충돌|기타」 한 줄을 적는다(야간 작업자 · 세션). 본문에서 그 줄을 찾아(여러 줄이면 **마지막** 것 —
+  끝에 「🤖 …」 줄이 더 붙는 PR이 있어 「본문의 마지막 줄」이 아니라 「마지막 재작업 줄」로 읽는다) 사유별로 더한다. 쉼표 · 가운뎃점 · 슬래시로 둘 이상 적으면 각각 센다.
+  줄이 없으면 rework_unstated(「미기재」) — 사유를 지어내지 않는다. 모르는 낱말은 rework_other. 이 열들은 PR 수의 합이 아니라 **사유 표 수**다(한 PR이 둘 이상일 수 있다).
+  옛 주(이 열이 생기기 전 줄)는 빈칸으로 둔다 — 다시 세지 않았다.
 
 ★ 쓰는 법
   python3 tools/agent_scorecard.py --days 7 --out ops/quant/agent_scorecard.csv
@@ -29,13 +36,19 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
 
 REPO = "shinbuheon-prog/multica-quant-ops"
+REWORK_COLS = ["rework_none", "rework_ci", "rework_review", "rework_ledger", "rework_conflict", "rework_other",
+               "rework_unstated"]
 COLS = ["week", "from", "to", "prs", "merged", "closed", "merge_rate", "rework_rate", "comment_rate",
-        "median_hours_to_merge", "night_prs", "night_merged", "measured_on"]
+        "median_hours_to_merge", "night_prs", "night_merged", "measured_on", *REWORK_COLS]
+# PR 본문 「재작업: …」 낱말 → 열. 표에 없는 낱말은 rework_other(지어내서 다른 열에 넣지 않는다).
+REWORK_WORDS = {"없음": "rework_none", "CI빨강": "rework_ci", "리뷰반영": "rework_review",
+                "원장재스캔": "rework_ledger", "충돌": "rework_conflict", "기타": "rework_other"}
 OK = NG = 0
 
 
@@ -78,12 +91,32 @@ def fetch(days: int, today: dt.date):
             d = gh(f"repos/{REPO}/pulls/{p['number']}")      # 상세 한 번에 commits · comments · review_comments가 있다(PR당 호출 1회)
             prs.append({"number": p["number"], "branch": p["head"]["ref"], "created_at": p["created_at"],
                         "merged_at": p.get("merged_at"), "state": p["state"],
-                        "commits": int(d.get("commits", 0)),
+                        "body": p.get("body") or "", "commits": int(d.get("commits", 0)),
                         "comments": int(d.get("comments", 0)) + int(d.get("review_comments", 0))})
         if stop or len(batch) < 100:
             break
         page += 1
     return prs, since
+
+
+def rework_reasons(body: str | None) -> list[str]:
+    """PR 본문의 마지막 「재작업: …」 줄을 열 이름 목록으로. 줄이 없으면 [rework_unstated]."""
+    found = None
+    for line in (body or "").splitlines():
+        t = line.strip().lstrip("-*> ").strip()
+        if t.startswith(("재작업:", "재작업：")):
+            found = t.split(":", 1)[-1].split("：", 1)[-1] if (":" in t or "：" in t) else ""
+    if found is None:
+        return ["rework_unstated"]
+    words = [w for w in re.split(r"[,，·/|\s]+", found) if w]
+    if not words:
+        return ["rework_unstated"]
+    cols = []
+    for w in words:
+        c = REWORK_WORDS.get(w, "rework_other")
+        if c not in cols:
+            cols.append(c)
+    return cols
 
 
 def score(prs: list[dict], since: dt.date, today: dt.date) -> dict:
@@ -100,7 +133,11 @@ def score(prs: list[dict], since: dt.date, today: dt.date) -> dict:
         hours.append((b - a).total_seconds() / 3600)
     night = [p for p in prs if p["branch"].startswith("claude/night-")]
     r = lambda x, d: f"{x / d:.2f}" if d else ""
-    return {"week": today.strftime("%G-W%V"), "from": since.isoformat(), "to": today.isoformat(), "prs": n,
+    reasons = {c: 0 for c in REWORK_COLS}
+    for p in prs:
+        for c in rework_reasons(p.get("body")):
+            reasons[c] += 1
+    return {**reasons, "week": today.strftime("%G-W%V"), "from": since.isoformat(), "to": today.isoformat(), "prs": n,
             "merged": len(merged), "closed": len(closed), "merge_rate": r(len(merged), n), "rework_rate": r(len(rework), n),
             "comment_rate": r(len(reviewed), n),
             "median_hours_to_merge": f"{statistics.median(hours):.1f}" if hours else "",
@@ -135,6 +172,16 @@ def self_test():
     chk("댓글률 = 댓글 1개 이상 2/4", s["comment_rate"], "0.50")
     chk("머지까지 중앙값 = median(2, 12, 9) = 9.0h", s["median_hours_to_merge"], "9.0")
     chk("야간 작업자 PR 2 · 머지 1", (s["night_prs"], s["night_merged"]), (2, 1))
+    chk("본문이 없는 PR 4개는 모두 미기재", (s["rework_unstated"], s["rework_none"]), (4, 0))
+    chk("사유 줄이 없으면 미기재", rework_reasons("본문\n끝"), ["rework_unstated"])
+    chk("마지막 줄 읽기(뒤에 🤖 줄이 있어도)", rework_reasons("재작업: CI빨강\n\n🤖 야간 작업자"), ["rework_ci"])
+    chk("여러 줄이면 마지막 것", rework_reasons("재작업: 충돌\n재작업: 없음"), ["rework_none"])
+    chk("둘 이상은 각각", rework_reasons("재작업: CI빨강, 리뷰반영"), ["rework_ci", "rework_review"])
+    chk("모르는 낱말은 기타 열", rework_reasons("재작업: 몰라요"), ["rework_other"])
+    chk("빈 값은 미기재", rework_reasons("재작업:"), ["rework_unstated"])
+    withbody = [dict(prs[0], body="x\n재작업: 없음"), dict(prs[1], body="재작업: 원장재스캔 / CI빨강"), dict(prs[2], body="")]
+    sb = score(withbody, today - dt.timedelta(days=7), today)
+    chk("사유별 합계", [sb[c] for c in REWORK_COLS], [1, 1, 0, 1, 0, 0, 1])
     e = score([], today - dt.timedelta(days=7), today)
     chk("PR이 없으면 비율은 빈칸(0으로 지어내지 않는다)", (e["prs"], e["merge_rate"], e["median_hours_to_merge"]), (0, "", ""))
     import tempfile
