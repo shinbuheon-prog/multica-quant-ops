@@ -1306,6 +1306,58 @@ def test_home_universe_counts_cover_every_ticker_and_match_an_independent_recoun
         assert cells[panel] == want, panel
 
 
+# ── 오늘 볼 것 띠 · 코어 카드 (2026-10-16) ─────────────────────────────────────
+def _focus(out: Path) -> dict[str, str]:
+    html = (out / "index.html").read_text(encoding="utf-8")
+    strip = html[html.index('class="hm-focus"'):]
+    strip = strip[:strip.index("</div>")]
+    return {m.group(1): m.group(2) for m in re.finditer(r'<span class="k">([^<]+)</span><b>([^<]+)</b>', strip)}
+
+
+def test_focus_strip_is_in_home_and_every_chip_target_exists(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert html.index('class="hm-focus"') < html.index("오늘 — 조건 상태")
+    for tid in re.findall(r'class="hm-focus-chip[^"]*" data-goto="[a-z]+" data-target="([^"]+)"', html):
+        assert f'id="{tid}"' in html, tid
+
+
+def test_focus_strip_numbers_match_an_independent_recount(real_build):
+    """칩 숫자는 원본 CSV에서 따로 센 값과 같다(킬 발동 · 근접 · 실적 D-7 · 결정함 대기 · 바뀐 신호)."""
+    out, _ = real_build
+    f = _focus(out)
+    kill = read_csv(REPO / "ops" / "quant" / "kill_status.csv")
+    fired = len({r["ticker"] for r in kill if r["status"] == "발동"})
+    near = len({r["ticker"] for r in kill if r["status"] == "근접"})
+    assert f["킬 발동·근접"] == f"{fired}·{near}"
+    today = date.fromisoformat(json.loads((out / "build.json").read_text(encoding="utf-8"))["today"])
+    cal = read_csv(REPO / "ops" / "earnings" / "calendar.csv")
+    n7 = sum(1 for r in cal if 0 <= (date.fromisoformat(r["report_date"]) - today).days <= bw.FOCUS_EARN_DAYS)
+    assert f[f"실적 D-{bw.FOCUS_EARN_DAYS}"] == str(n7)
+    inbox = read_csv(REPO / "ops" / "ledgers" / "decision_inbox.csv")
+    assert f["결정함 대기"] == str(sum(1 for r in inbox if not r["decision"].strip()))
+    sig = read_csv(REPO / "ops" / "quant" / "today_signals.csv")
+    assert f["바뀐 신호"] == str(len(sig))
+
+
+def test_focus_strip_has_no_directive_words(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    strip = html[html.index('class="hm-focus"'):html.index('class="hm-grid"')]
+    text = re.sub(r"<[^>]+>", " ", strip)
+    for w in ("매수", "매도", "추천", "보유", "평단", "수량"):
+        assert w not in text, w
+
+
+def test_core_cards_show_sparkline_and_52w_position_for_each_priced_core(real_build):
+    out, _ = real_build
+    html = (out / "index.html").read_text(encoding="utf-8")
+    box = html[html.index('class="hm-list hm-mine"'):]
+    box = box[:box.index("</ul>")]
+    lis = re.findall(r"<li>.*?</li>", box, flags=re.S)
+    assert lis and all('class="hm-spark' in li and 'class="hm-52s"' in li for li in lis)
+
+
 # 나란히 표 열 (2026-10-15 N2 — fundamentals_lineup.csv를 종목 표에 티커로 붙인다) ──────────────
 def _stocks_html(out: Path) -> str:
     html = (out / "index.html").read_text(encoding="utf-8")

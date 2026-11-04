@@ -227,6 +227,17 @@ footer a { color:var(--accent); }
 .hm-list li { padding:6px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; } .hm-list li:first-child { border-top:0; }
 .hm-date { display:inline-block; min-width:3.2em; color:var(--muted); font-variant-numeric:tabular-nums; }
 .hm-mine li { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.hm-focus { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 4px; }
+.hm-focus-h { font-size:12px; font-weight:700; margin-right:2px; }
+.hm-focus-chip { display:inline-flex; align-items:baseline; gap:6px; padding:5px 10px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--muted); text-decoration:none; background:var(--bg); }
+.hm-focus-chip b { font-variant-numeric:tabular-nums; font-size:13px; }
+.hm-focus-chip.on { color:var(--ink); border-color:var(--ink); } .hm-focus-chip.on b { font-weight:800; }
+.hm-focus-chip:hover { background:var(--upSoft); }
+.hm-mine li { flex-wrap:nowrap; align-items:center; gap:6px; }
+.hm-mine .hm-nm { flex:1 1 70px; min-width:0; overflow:hidden; text-overflow:ellipsis; display:flex; flex-direction:column; gap:3px; }
+.hm-mine .hm-spark { position:static; flex:0 0 56px; width:56px; height:24px; }
+.hm-52s { position:relative; display:block; width:48px; height:4px; border-radius:2px; background:var(--line); }
+.hm-52s i { position:absolute; top:-2px; width:3px; height:8px; margin-left:-1px; background:var(--ink); border-radius:1px; }
 .hm-px { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
 .hm-brief { margin:0; }
 @media (max-width: 960px) { .hm-grid, .hm-row { grid-template-columns:1fr; } .hm-cards { grid-template-columns:1fr; } }

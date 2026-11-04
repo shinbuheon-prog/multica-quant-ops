@@ -1515,7 +1515,7 @@ def render_inbox(rows: list[dict] | None, m: dict[str, int]) -> str:
     body = "".join("<tr>" + "".join(f"<td>{esc(r[c] or '—')}</td>" for c in INBOX_COLS) + "</tr>" for r in recent)
     table_html = ('<div class="scroll"><table><thead><tr>' + "".join(f"<th>{esc(c)}</th>" for c in INBOX_COLS)
                   + f"</tr></thead><tbody>{body}</tbody></table></div>") if recent else "<p>처리한 행 없음</p>"
-    return (f'<p class="asof">{esc(INBOX_PATH)}(기기 06 사본 · {COPY_NOTE}) — 사람이 시트에서 고른 결과만 보인다. '
+    return (f'<span id="ops-inbox"></span><p class="asof">{esc(INBOX_PATH)}(기기 06 사본 · {COPY_NOTE}) — 사람이 시트에서 고른 결과만 보인다. '
             f'고르는 곳은 시트 「결정함」 탭이다</p><p>{counts}</p>'
             + table_html)
 
@@ -1704,13 +1704,13 @@ def render_today(got: dict[str, Input], td: dict, m: dict[str, int], today: date
                        + " · ".join(f'{esc(r["조건ID"])} {esc(r["근거값"])}' for r in hits) + "</li>")
         return f'<ul class="plain">{"".join(out)}</ul>' if out else '<p class="d-none muted">없음</p>'
 
-    blk_profit = (f'<div class="blk"><h3>이익실현 구간 도달 <b data-measure="today.zone">{m["today.zone"]}</b>'
+    blk_profit = (f'<div class="blk" id="today-zone"><h3>이익실현 구간 도달 <b data-measure="today.zone">{m["today.zone"]}</b>'
                   f'{_stale_badge("profit", asofs, today)}</h3>'
                   + _tsrc(cpath, td["cards_asof"], today, " · B1~B3 중 하나라도 충족 · 구간 표시만")
                   + lines("이익실현 구간", lambda s: s["zone"]) + "</div>")
     pend = (f'<b data-measure="today.inbox.pending">{m["today.inbox.pending"]}</b>' if "today.inbox.pending" in m
             else '<b class="f-na">—</b>')
-    blk_check = (f'<div class="blk"><h3>논지 점검 필요 <b data-measure="today.check">{m["today.check"]}</b> · 결정함 대기 {pend}'
+    blk_check = (f'<div class="blk" id="today-check"><h3>논지 점검 필요 <b data-measure="today.check">{m["today.check"]}</b> · 결정함 대기 {pend}'
                  f'{_stale_badge("check", asofs, today)}</h3>'
                  + _tsrc(cpath, td["cards_asof"], today, f" · C1~C5 · 결정함 <code>{esc(INBOX_PATH)}</code>({COPY_NOTE})")
                  + lines("논지 점검", lambda s: s["checks"]) + "</div>")
@@ -2030,8 +2030,40 @@ def _home_market_of(label: str) -> str:
     return HOME_EXCHANGE_PANEL.get(label.strip(), "")
 
 
+# ── 오늘 볼 것 띠 (2026-10-16) ─────────────────────────────────────────────────
+# 홈 맨 위 한 줄 — 이미 계산돼 있는 값만 모아 보인다(새로 계산하지 않는다). 칩을 누르면 그 값이 있는 구역으로 간다.
+# 숫자 0도 그대로 보인다(0이라는 것도 정보다). 지시·추천이 아니라 「볼 곳」 안내다.
+FOCUS_EARN_DAYS = 7
+
+
+def render_focus(got: dict[str, Input], m: dict[str, int], td: dict | None, earn: list[str], today: date) -> str:
+    kill = [r for r in got["kill_status"].rows if r.get("status") in ("발동", "근접")]
+    fired = sorted({r["ticker"] for r in kill if r["status"] == "발동"})
+    near = sorted({r["ticker"] for r in kill if r["status"] == "근접"})
+    chips: list[tuple[str, str, str, int | None, str, str]] = []   # (라벨, 값 문구, 이동 탭, 개수, 대상 id, 제목)
+    if "today.signals" in m:
+        chips.append(("바뀐 신호", f'{m["today.signals"]}', "today", m["today.signals"], "today-signals", "직전 회차 대비 조건 상태가 바뀐 종목"))
+        chips.append(("이익실현 구간", f'{m["today.zone"]}', "today", m["today.zone"], "today-zone", "B1~B3 중 하나라도 충족한 종목 — 구간 표시만"))
+        chips.append(("논지 점검", f'{m["today.check"]}', "today", m["today.check"], "today-check", "C1~C5 조건에 걸린 종목"))
+    chips.append(("킬 발동·근접", f'{len(fired)}·{len(near)}', "today", len(fired) + len(near), "today-monitor",
+                  "발동: " + (", ".join(fired) or "없음") + " / 근접: " + (", ".join(near) or "없음")))
+    if "today.inbox.pending" in m:
+        chips.append(("결정함 대기", f'{m["today.inbox.pending"]}', "ops", m["today.inbox.pending"], "ops-inbox", "사람이 승인·기각·보류를 고를 제안 행"))
+    chips.append((f"실적 D-{FOCUS_EARN_DAYS}", f'{len(earn)}', "today", len(earn), "hm-cal",
+                  (", ".join(sorted(set(earn))) or "없음") + " · 미국 종목만 있다"))
+    old = [] if td is None else sorted(k for k, d in today_asofs(got, td).items() if d is None or is_stale(d, today))
+    chips.append(("낡은 입력", f'{len(old)}', "today", len(old), "today-signals",
+                  (" · ".join(old) or "없음") + f" — 기준일이 {STALE_DAYS}일 이상 오래된 입력 · 해당 블록 제목에 배지가 붙는다"))
+    body = "".join(
+        f'<a href="#{esc(tid)}" class="hm-focus-chip{" on" if (n or 0) else ""}" data-goto="{esc(tab)}" data-target="{esc(tid)}" title="{esc(ttl)}">'
+        f'<span class="k">{esc(lab)}</span><b>{esc(val)}</b></a>' for lab, val, tab, n, tid, ttl in chips)
+    return (f'<div class="hm-focus"><span class="hm-focus-h">오늘 볼 곳</span>{body}</div>'
+            '<p class="hm-note">이미 계산된 값을 모아 보인다 · 누르면 그 구역으로 간다 · 지시가 아니라 볼 곳 안내다</p>')
+
+
 def render_home(got: dict[str, Input], opt: dict[str, Input | None], prices: dict[str, Input | None],
-                po_rows: list[dict] | None, root: Path, today: date) -> str:
+                po_rows: list[dict] | None, root: Path, today: date,
+                m: dict[str, int] | None = None, td: dict | None = None) -> str:
     # ── 대상 종목 · 시장 · 이름 ──
     names: dict[str, str] = {}
     market: dict[str, str] = {}
@@ -2105,9 +2137,10 @@ def render_home(got: dict[str, Input], opt: dict[str, Input | None], prices: dic
     cal = [r for r in (_soft_csv(root / HOME_CAL_FILE) or []) if parse_date(r.get("report_date"))
            and 0 <= (parse_date(r["report_date"]) - today).days <= HOME_CAL_DAYS]
     cal.sort(key=lambda r: (r["report_date"], r.get("ticker", "")))
+    cal_n7 = [r.get("ticker", "") for r in cal if (parse_date(r["report_date"]) - today).days <= FOCUS_EARN_DAYS]
     cal_li = "".join(f'<li><span class="hm-date">{esc(r["report_date"][5:])}</span> <b>{esc(r.get("ticker", ""))}</b> '
                      f'<span class="muted">{esc(names.get(r.get("ticker", ""), ""))}</span></li>' for r in cal[:HOME_CAL_N])
-    cal_html = (f'<div class="hm-box"><h3>실적 발표 일정 <span class="muted">향후 {HOME_CAL_DAYS}일</span></h3>'
+    cal_html = (f'<div class="hm-box" id="hm-cal"><h3>실적 발표 일정 <span class="muted">향후 {HOME_CAL_DAYS}일</span></h3>'
                 f'<ul class="hm-list">{cal_li or "<li class=muted>예정 없음</li>"}</ul>'
                 '<p class="hm-note">미국 종목만 있다 — 일본 · 한국은 발표일 입력이 없다</p></div>')
 
@@ -2129,11 +2162,18 @@ def render_home(got: dict[str, Input], opt: dict[str, Input | None], prices: dic
         for t in core_list:
             ch, cur = chg.get(t), cur_of.get(t, "USD" if market.get(t) == "미국" else "")
             px = _home_px(ch["last"], cur) if ch else "—"
-            li.append(f'<li><span class="hm-nm"><b>{esc(names.get(t, t))}</b> <span class="muted">{esc(t)}</span></span>'
+            s_t = ser.get(t, [])
+            yr = [p for d, p in s_t if ch and (ch["date"] - d).days <= 365]
+            pos = ""
+            if ch and len(yr) >= 2 and max(yr) > min(yr):
+                at = (ch["last"] - min(yr)) / (max(yr) - min(yr)) * 100
+                pos = (f'<span class="hm-52s" title="52주 범위 안 위치(종가 기준) {at:.0f}%"><i style="left:{at:.0f}%"></i></span>')
+            li.append(f'<li><span class="hm-nm"><b>{esc(names.get(t, t))}</b> <span class="muted">{esc(t)}</span>{pos}</span>'
+                      f'{home_svg(s_t, False)}'
                       f'<span class="hm-px">{px}{_home_chg_html(ch, cur)}</span></li>')
         mine = (f'<div class="hm-box"><h3>코어 종목 <span class="muted">{len(core_list)}종목</span></h3>'
                 f'<ul class="hm-list hm-mine">{"".join(li) or "<li class=muted>없음</li>"}</ul>'
-                '<p class="hm-note">코어 명단 사본 기준 · 가격은 직전 수집 종가</p></div>')
+                '<p class="hm-note">코어 명단 사본 기준 · 가격은 직전 수집 종가 · 선은 최근 30거래일 · 막대는 52주 범위 안 위치</p></div>')
 
     seen: dict[str, dict[date, int]] = {}
     for t, p in market.items():
@@ -2147,7 +2187,7 @@ def render_home(got: dict[str, Input], opt: dict[str, Input | None], prices: dic
     brief = ('<div class="slot hm-brief"><b>투자 브리핑</b> — 아직 없음. 영업 모닝 브리프와는 별개인 투자용 아침 브리핑 자리이며, '
              '예약 작업을 새로 만들어야 채워진다(지금은 빈 자리).</div>')
     head = (f'<h2>홈 <span class="muted" style="font-weight:400">실시간 아님 — 직전 수집 종가</span></h2>'
-            f'<div class="hm-status">{chips}</div>')
+            f'<div class="hm-status">{chips}</div>{render_focus(got, m or {}, td, cal_n7, today)}')
     return (f'<div class="hm">{head}<div class="hm-grid"><div class="hm-main">'
             f'<div class="hm-cards">{"".join(cards)}</div>'
             f'<div class="hm-row">{chart_html}{status}</div>{brief}</div>'
@@ -2217,7 +2257,8 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
 
     detail_html, detail_counts_by = render_details(got, opt, det, po_rows, repo_web(root), today)
     panels = {
-        "today": render_home(got, opt, prices, po_rows, root, today) + render_today(got, td, m, today) + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)),
+        "today": render_home(got, opt, prices, po_rows, root, today, m, td) + render_today(got, td, m, today)
+                 + '<div id="today-monitor">' + render_market_monitor(got, td, po_rows, load_hq_regions(root), today, load_risk_units(root)) + "</div>",
         "overview": render_overview(got, opt, why, m, gates, gate_asof, warnings, today, macro, conc),
         "queue": render_queue(got, today),
         "stocks": render_stocks(got, today, render_priceonly(po_rows, prices, pwhy, today), detail_html, lineup),
