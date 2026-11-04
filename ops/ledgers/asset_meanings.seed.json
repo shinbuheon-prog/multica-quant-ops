@@ -9577,7 +9577,7 @@
   "경로": "ops/quant/agent_scorecard.csv",
   "파일": "agent_scorecard.csv",
   "블록": "H",
-  "의미": "AI 에이전트 성과표 산출물 — 주(week)마다 PR 수·머지·닫힘·머지율·재작업률·댓글률·머지 중앙값(h)·야간 작업자 PR/머지. 첫 줄 2026-W42",
+  "의미": "AI 에이전트 성과표 산출물 — 주(week)마다 PR 수·머지·닫힘·머지율·재작업률·댓글률·머지 중앙값(h)·야간 작업자 PR/머지 · (10-15 추가) PR 본문 「재작업: …」 사유별 열 rework_none/ci/review/ledger/conflict/other/unstated. 첫 줄 2026-W42(사유 열은 소급하지 않아 빈칸)",
   "아닌것": "품질 판정이 아니다(숫자뿐) · 사람의 머지 속도가 섞인 값",
   "소유자": "파이프라인",
   "근거": "tools/agent_scorecard.py COLS",
@@ -9593,6 +9593,39 @@
   "소유자": "세션",
   "근거": "tests/test_agent_scorecard.py 본문",
   "적은날": "2026-10-14",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tools/run_summary_history.py",
+  "파일": "run_summary_history.py",
+  "블록": "H",
+  "의미": "run_summary 추세 도구 — run_summary.json(최근 회차 하나)의 measured_on · ok · ng · died · ran을 ops/quant/run_summary_history.csv에 한 줄로 쌓는다. 같은 측정일은 덮고 날짜 오름차순. 못 읽으면 쓰지 않고 종료코드 1. run-pipeline이 매 회차 돈다(미달 회차에도)",
+  "아닌것": "파이프라인 값을 바꾸지 않는다(읽기만) · 해석하지 않는다(숫자만) · 못 읽은 회차를 지어내서 채우지 않는다",
+  "소유자": "세션",
+  "근거": "docs/피드백루프_설계_20261014.md §3 ③ + tools/run_summary_history.py 머리 docstring + --self-test 13건",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/run_summary_history.csv",
+  "파일": "run_summary_history.csv",
+  "블록": "H",
+  "의미": "run_summary 추세 산출물 — 측정일(measured_on)마다 ok · ng · died · ran 한 줄. 첫 줄은 2026-10-13(그 시점 run_summary.json 값). 이후 회차는 run-pipeline이 append",
+  "아닌것": "과거 회차를 소급해 채운 것이 아니다(10-13 이전 줄 없음) · 판정이 아니다(숫자뿐)",
+  "소유자": "파이프라인",
+  "근거": "tools/run_summary_history.py COLS · ops/quant/run_summary.json measured_on 2026-10-13 값과 대조(tests/test_run_summary_history.py)",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_run_summary_history.py",
+  "파일": "test_run_summary_history.py",
+  "블록": "H",
+  "의미": "추세 도구 시험 — 자체검사, 커밋된 산출물이 run_summary.json 값과 같은지, 같은 날짜 덮어쓰기, 못 읽으면 쓰지 않음, 워크플로 배선(커밋 전 · 미달 경로)",
+  "아닌것": "GitHub · 네트워크에 접속하지 않는다",
+  "소유자": "세션",
+  "근거": "tests/test_run_summary_history.py 본문",
+  "적은날": "2026-10-15",
   "적은이": "세션"
  },
  {
@@ -9853,6 +9886,39 @@
   "적은이": "세션"
  },
  {
+  "경로": "docs/GPT일본19사분석_대조표_20261015.md",
+  "파일": "GPT일본19사분석_대조표_20261015.md",
+  "블록": "H",
+  "의미": "대표가 가져온 GPT 일본 관심 19사 분석 두 건을 ops/ir 결산단신 원문과 대조한 표 — 일치 8항목(연간 전망에서 전기 역산), 불일치 1(히타치 마진 12.8% vs 13.0%), 미확인 · 원문 없음 목록, 시스템 위치(19사 수집목록 포함 · 코어 0 · 채점 0)",
+  "아닌것": "점수 · 순위 · 판정이 아니다. 사업질 초안의 근거가 아니다(근거는 ops/ir 원문만). GPT 원문 파일은 담지 않는다. 코어 편입 · 채점은 하지 않는다",
+  "소유자": "세션",
+  "근거": "ops/ir/{2802,4063,5801,6501,6503,6674}/2026-*_決算短信 원문의 연간 전망 표 · ops/tickers_jp.txt · 코어 표와 채점 표를 읽은 값(읽기만)",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "docs/일본원문6사_사업질질문_20261015.md",
+  "파일": "일본원문6사_사업질질문_20261015.md",
+  "블록": "H",
+  "의미": "원문(ops/ir 결산단신)이 있는 일본 6사(2802 · 4063 · 5801 · 6501 · 6503 · 6674)의 1분기 사업별 수치와, 원문이 말해 주는 것 · 못 말하는 것을 나눈 채점용 질문 목록 — GS유아사 산업전지전원 역성장 · 후루카와 금속 부문 구리값 효과 · 아지노모토 ABF 미분리 등",
+  "아닌것": "점수 · 순위 · 판정이 아니다. 사업질 초안을 대체하지 않는다(초안은 ops/analysis/quality). 연간 CAPEX · FCF · 순차입금은 담지 않는다(원문 없음). 코어 편입 · 채점은 하지 않는다",
+  "소유자": "세션",
+  "근거": "ops/ir/{2802,4063,5801,6501,6503,6674}/2026-*_決算短信 원문의 1분기 요약 · 부문 표 · 연간 전망 표를 읽은 값",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/core_watch_proposed_20261015.csv",
+  "파일": "core_watch_proposed_20261015.csv",
+  "블록": "H",
+  "의미": "코어 편입 제안 10행(4063 · 6501 · 2802 · 5801 · 5706 · 6503 · 5802 · 5803 · 6674 · 3110, status 편입, since 2026-10-15) — 대표가 메시지로 지정한 종목을 사람 소유 코어 표 형식(ticker · status · since · memo) 그대로 옮겨 적은 것. 사람이 06 원본에 붙여 넣으면 반영된다",
+  "아닌것": "정본이 아니다 — 코어 표(사람 소유)는 바꾸지 않았다. 기존 행과 겹치는 티커는 없다. 게이트B 통과 판정이 아니다(미측정으로 메모에 적음). 이 파일 자체는 코어를 정하지 않는다",
+  "소유자": "세션",
+  "근거": "2026-10-15 23:57 대표 메시지(종목 10개 + 「코어 편입」) · 코어 표의 현재 열 머리글과 status 정의(편입 · 보유 = 코어)",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
   "경로": "tools/risk_units.py",
   "파일": "risk_units.py",
   "의미": "종목별 ATR14(Wilder) · 스톱 거리% (2×, 3×) · 1R당 크기 환산(100÷스톱%) · 50/200일선 거리 · 55일 고점 거리 · 추세 상태를 수정 OHLC에서 계산해 risk_units.csv로 쓴다 (전략 설계 M1)",
@@ -9985,6 +10051,17 @@
   "적은이": "세션"
  },
  {
+  "경로": "tests/test_candidates_recent_close.py",
+  "파일": "test_candidates_recent_close.py",
+  "블록": "H",
+  "의미": "N10(2026-10-19) 투자대기 가격전용 행의 「최근종가 · 최근종가일」 시험 — 레포 데이터(watchlist_priceonly_export_generated.csv 50행 · daily_prices.csv)로 49/50 채워짐, 종목마다 daily_prices의 stale 아닌 최신 행 close와 값 단위로 같음, 기준종가(사람 손값 ref_price)는 그대로, US 행은 빈칸, 시세 없는 종목(PSTG)은 빈칸+「시세 없음」, write()가 candidate_rules.json(사람 소유)을 고치지 않고 태그 앞에 두 열을 붙임, 파일 없으면 빈칸",
+  "아닌것": "시세를 수집하지 않는다(daily_prices.csv를 읽기만). 시트 「투자대기」 현재가 수식(GAS)을 바꾸는 시험이 아니다 — 그건 사람이 GAS에서 「최근종가」 열을 대체 순서에 넣을 때의 일",
+  "소유자": "세션",
+  "근거": "tests/test_candidates_recent_close.py 머리 docstring · tools/candidates.py load_daily_latest · TOOL_COLS · ops/ledgers/night_queue.json N10(2026-10-14 재고: daily_prices 최신 close 49/50 · ref_price 19/50)",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
   "경로": "tests/test_yahoo_symbol_overrides.py",
   "파일": "test_yahoo_symbol_overrides.py",
   "블록": "H",
@@ -9993,6 +10070,94 @@
   "소유자": "세션",
   "근거": "tests/test_yahoo_symbol_overrides.py 머리 docstring · src/multica_quant_ops/data/providers/yahoo.py 모듈 docstring 「Symbol overrides」",
   "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "파일": "signal_outcomes.py",
+  "경로": "tools/signal_outcomes.py",
+  "의미": "피드백 루프 ② 신호 결과 대조 — ops/signals/local_change_events.csv의 50/200일선 교차 · 급변 신호를 정규식 어휘(notify_signals와 같음)로 종류별로 나누고, 장기 수정주가(prices_long_history.csv)로 신호 run_date 봉에서 20 · 60거래일 뒤 수익률 중앙값 · 양수 비율을 ops/quant/signal_outcomes.csv에 쓴다. 봉이 모자란 신호는 「미도달」 빈칸. signal_history.csv는 (run_date, ticker) 존재 대조에만 쓴다. 산출 문구는 notify_signals.FORBIDDEN으로 검사(「미도달」만 허용)",
+  "아닌것": "매매 기준 · 추천이 아니다(상태 어휘 「참고」 · 「미도달」뿐). 보유 · 평단 · NAV를 읽지도 쓰지도 않는다. 조건 카드(condition_cards)의 결과 대조는 아니다",
+  "근거": "tools/signal_outcomes.py 머리글 + --self-test 21건 + docs/피드백루프_설계_20261014.md §1-2 · §3 ② + .github/workflows/run-pipeline.yml 단계(2026-10-19)",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "파일": "signal_outcomes.csv",
+  "경로": "ops/quant/signal_outcomes.csv",
+  "의미": "피드백 루프 ② 산출물 — 신호(50일선 상향/하향돌파 · 200일선 상향/하향돌파 · 급변 상승/하락) × 지평(20 · 60거래일)마다 신호수 · 측정 · 미도달 · 수익률중앙값(%) · 양수비율(%) · 상태(참고/미도달) · 메모. run-pipeline이 회차마다 다시 쓴다. 첫 판(2026-10-19)은 이벤트가 09-25 이후라 전부 미도달(측정 0/158)",
+  "아닌것": "매매 기준 · 순위가 아니다. 미도달 칸의 빈 값은 지어내지 않은 것이지 0이 아니다",
+  "근거": "tools/signal_outcomes.py COLS · 머리글 + ops/signals/local_change_events.csv 64건 실측",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "파일": "test_signal_outcomes.py",
+  "경로": "tests/test_signal_outcomes.py",
+  "의미": "tools/signal_outcomes.py 시험 — 자체 시험 · 이벤트 문장 어휘 · 레포 변화 64건이 전부 읽히고 신호 79개 · 봉 부족은 미도달 빈칸 · 레포 입력으로 돌린 산출물 형식과 매매 낱말 없음 · run-pipeline 단계 연결",
+  "아닌것": "커밋된 산출물을 바이트로 맞추지 않는다(시세 이력이 늘면 측정 수가 바뀐다)",
+  "근거": "tests/test_signal_outcomes.py",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-10-19",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/ledgers/defect_ledger.제안_20261015.json",
+  "파일": "defect_ledger.제안_20261015.json",
+  "블록": "H",
+  "의미": "결함 대장 제안(야간 N9) — CLAUDE.md · docs/에 날짜가 적힌 사고 7건(09-21 스캔 순서 · 09-26 ISRG · 7203 · 09-26 사본 덮어쓰기 · 09-28 06 구버전 되돌림 · 10-13 012330 수집 목록 · 10-14 수집 주기 계산 · 10-14 원장 충돌)을 날짜 · 증상 · 원인 · 막는 검사 · 출처 경로로 옮겼다. 기기 원본 defect_ledger.json 반영은 대표",
+  "아닌것": "defect_ledger.json(MANIFEST 사본)을 고친 것이 아니다 · 지어낸 사고가 없다(각 항목의 출처 파일에 서술이 있다) · 막는 검사가 없으면 안막힘으로 적었다(4건 — 리뷰에서 3건 정정)",
+  "소유자": "세션",
+  "근거": "tests/test_defect_ledger_proposal_20261015.py가 출처 경로 존재와 막는 검사 주장을 tools/check_defect_ledger.py judge()로 대조",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "tests/test_defect_ledger_proposal_20261015.py",
+  "파일": "test_defect_ledger_proposal_20261015.py",
+  "블록": "H",
+  "의미": "결함 대장 제안 시험 — 항목 5개 이상 · id가 기존 대장과 안 겹침 · 출처 경로가 레포에 있음 · 막는 검사 주장이 judge() 판정과 같음(이사 · 끊김 0)",
+  "아닌것": "기존 defect_ledger.json 내용을 검사하지 않는다(그건 tests/test_defect_ledger.py)",
+  "소유자": "세션",
+  "근거": "tests/test_defect_ledger_proposal_20261015.py 본문",
+  "적은날": "2026-10-15",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/overview_latest.csv",
+  "파일": "overview_latest.csv",
+  "블록": "H",
+  "의미": "tools/collect_overview.py 산출 — Alpha Vantage OVERVIEW 종목별 최신값 한 줄(티커 · 수집일 · 통화 · PER · 선행PER · PBR · EPS · ROE · 영업이익률 · 순이익률 · 매출TTM · 애널리스트목표가 · 발행주식수 · 시가총액 · 원천 · 메모). 값은 원천 문자열 그대로, 비미국 코드는 「미지원(비미국 코드)」 한 줄",
+  "아닌것": "2차 원천(AV)이다 — SEC 원문 대조 전에는 정본이 아니다. 매매 지시 · 목표가 지시가 아니다",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_overview.py 머리 docstring 「산출」 · 머리행 실물",
+  "적은날": "2026-11-04",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/estimates_latest.csv",
+  "파일": "estimates_latest.csv",
+  "블록": "H",
+  "의미": "tools/collect_overview.py 산출 — Alpha Vantage EARNINGS_ESTIMATES 종목 · 구간(분기/연도)별 최신값(예상EPS 평균 · 고 · 저 · 애널리스트수 · 7일/30일 전 · 상향/하향 건수 · 예상매출 · 원천). 응답에 없는 필드는 빈칸",
+  "아닌것": "2차 원천(컨센서스 참고값)이다. 매매 지시가 아니다",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_overview.py 머리 docstring 「산출」 · 머리행 실물",
+  "적은날": "2026-11-04",
+  "적은이": "세션"
+ },
+ {
+  "경로": "ops/quant/overview_cursor.json",
+  "파일": "overview_cursor.json",
+  "블록": "H",
+  "의미": "tools/collect_overview.py의 커서 — {다음: 티커, 바퀴: n, updated_on: 날짜}. 예산을 다 쓴 회차가 아직 끝내지 못한 종목을 가리켜 다음 회차가 이어 받는다",
+  "아닌것": "값(재무 · 컨센서스)을 담지 않는다 — 진행 위치만",
+  "소유자": "파이프라인",
+  "근거": "tools/collect_overview.py 머리 docstring 「명단 · 커서」",
+  "적은날": "2026-11-04",
   "적은이": "세션"
  }
  ],
