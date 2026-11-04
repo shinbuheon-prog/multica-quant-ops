@@ -1304,3 +1304,137 @@ def test_home_universe_counts_cover_every_ticker_and_match_an_independent_recoun
         for t in mine:
             want[kind(t)] += 1
         assert cells[panel] == want, panel
+
+
+# 나란히 표 열 (2026-10-15 N2 — fundamentals_lineup.csv를 종목 표에 티커로 붙인다) ──────────────
+def _stocks_html(out: Path) -> str:
+    html = (out / "index.html").read_text(encoding="utf-8")
+    start = html.index('id="stocks-table"')
+    return html[start:html.index("</table>", start)]
+
+
+def _lineup_cells(table_html: str, ticker: str) -> dict[str, str]:
+    cols = re.findall(r'<th class="[^"]*" data-col="([^"]+)"', table_html)
+    row = re.search(rf'<tr[^>]*>(?:(?!</tr>).)*?data-t="{re.escape(ticker)}".*?</tr>', table_html, re.DOTALL)
+    if row is None:  # 상세가 없으면 티커 칸이 버튼이 아니라 글자다
+        row = re.search(rf"<tr[^>]*>(?:(?!</tr>).)*?<td[^>]*>{re.escape(ticker)}</td>.*?</tr>", table_html, re.DOTALL)
+    assert row, ticker
+    tds = re.findall(r"<td[^>]*>(.*?)</td>", row.group(0), re.DOTALL)
+    assert len(tds) == len(cols)
+    return dict(zip(cols, tds))
+
+
+def test_lineup_columns_are_classified_with_reasons():
+    for c in bw.LINEUP_COLS:
+        assert bw.column_kind(c) == bw.CALC, c
+        assert bw.COLUMN_KIND[c][1].strip(), c
+
+
+def test_real_stocks_table_has_lineup_columns_matching_the_csv(real_build):
+    out, _ = real_build
+    tbl = _stocks_html(out)
+    want = {r["티커"]: r for r in read_csv(REPO / bw.LINEUP_FILE)}
+    sx = read_csv(REPO / bw.INPUTS["sheet_export"]["path"])
+    checked = 0
+    for r in sx:
+        li = want.get(r["티커"])
+        if li is None:
+            continue
+        cells = _lineup_cells(tbl, r["티커"])
+        for c in ["PER", "PBR", "ROE", "영업이익률"]:
+            exp = li[c].strip()
+            got = re.sub(r"<[^>]+>", "", cells[c]).strip()
+            assert got == (exp or "—"), (r["티커"], c, got, exp)
+        got_k = re.sub(r"<[^>]+>", "", cells["기준선충족"]).strip()
+        exp_k = li["기준선충족"].strip()
+        assert got_k.startswith(exp_k or "—"), (r["티커"], got_k, exp_k)
+        if exp_k and li["기준선상태"]:
+            assert li["기준선상태"] in cells["기준선충족"]
+        checked += 1
+    assert checked >= 60, "종목 표 대부분이 나란히 표와 대조돼야 한다"
+
+
+def test_missing_lineup_file_shows_dash_and_still_builds(fixture_root, tmp_path):
+    assert not (fixture_root / bw.LINEUP_FILE).exists()
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    tbl = _stocks_html(tmp_path / "d")
+    for t in ["AAA", "BBB", "CCC"]:
+        cells = _lineup_cells(tbl, t)
+        assert [cells[c] for c in bw.LINEUP_COLS] == ["—"] * 5, t
+
+
+def test_lineup_attached_by_ticker_with_proposal_label(fixture_root, tmp_path):
+    cols = ["구분", "티커", "PER", "PBR", "ROE", "영업이익률", "기준선충족", "기준선상태"]
+    p = fixture_root / bw.LINEUP_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(cols)
+    w.writerow(["SEC", "AAA", "12.5", "1.8", "15.0", "22.0", "3/5", "제안 기준선(대표 확정 전)"])
+    w.writerow(["SEC", "BBB", "", "0.9", "", "-3.0", "1/4", "제안 기준선(대표 확정 전)"])
+    p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    tbl = _stocks_html(tmp_path / "d")
+    a = _lineup_cells(tbl, "AAA")
+    assert (a["PER"], a["PBR"], a["ROE"], a["영업이익률"]) == ("12.5", "1.8", "15.0", "22.0")
+    assert a["기준선충족"].startswith("3/5") and "제안 기준선" in a["기준선충족"]
+    b = _lineup_cells(tbl, "BBB")
+    assert (b["PER"], b["ROE"]) == ("—", "—") and b["PBR"] == "0.9"
+    c = _lineup_cells(tbl, "CCC")   # 나란히 표에 없는 종목
+    assert [c[x] for x in bw.LINEUP_COLS] == ["—"] * 5
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "{{" not in html
+
+
+def test_lineup_changes_input_sha(fixture_root):
+    before = bw.build(fixture_root, None, DAY)["input_sha"]
+    p = fixture_root / bw.LINEUP_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("구분,티커,PER,PBR,ROE,영업이익률,기준선충족,기준선상태\r\nSEC,AAA,1,1,1,1,1/1,제안 기준선\r\n",
+                 encoding="utf-8-sig", newline="")
+    assert bw.build(fixture_root, None, DAY)["input_sha"] != before
+
+
+# 나란히 표 리뷰 반영 (Codex P2 2건 · 2026-10-15) ────────────────────────────────────────────
+def _write_lineup(root: Path, rows: list[list[str]]) -> None:
+    p = root / bw.LINEUP_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(["구분", "티커", "주가일", "PER", "PBR", "ROE", "영업이익률", "기준선충족", "기준선상태"])
+    w.writerows(rows)
+    p.write_text(buf.getvalue(), encoding="utf-8-sig", newline="")
+
+
+def test_stocks_json_carries_the_lineup_columns_and_values_like_the_screen(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2026-09-30", "12.5", "1.8", "15.0", "22.0", "3/5", "제안 기준선(대표 확정 전)"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    snap = json.loads((tmp_path / "d" / "data" / "stocks.json").read_text(encoding="utf-8"))
+    for c in [*bw.LINEUP_COLS, *bw.LINEUP_EXTRA]:
+        assert c in snap["columns"] and snap["columns"][c] != "미분류", c
+    aaa = next(r for r in snap["rows"] if r["티커"] == "AAA")
+    assert (aaa["PER"], aaa["기준선충족"], aaa["기준선상태"], aaa["나란히주가일"]) == ("12.5", "3/5", "제안 기준선(대표 확정 전)", "2026-09-30")
+    ccc = next(r for r in snap["rows"] if r["티커"] == "CCC")
+    assert ccc["PER"] == "" and ccc["나란히주가일"] == "", "표에 없는 종목은 빈 값"
+    assert snap["lineup_asof"] == "2026-09-30"
+
+
+def test_stale_lineup_price_date_is_shown_not_hidden(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2020-01-01", "9.0", "1.0", "10.0", "11.0", "1/5", "확정 기준선"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "2020-01-01" in html, "나란히 표 주가일이 화면에 없다"
+    tbl = _stocks_html(tmp_path / "d")
+    cells = _lineup_cells(tbl, "AAA")
+    assert "낡음" in cells["PER"] and "2020-01-01" in cells["PER"] and "낡음" in cells["PBR"]
+    assert "낡음" not in cells["ROE"], "가격과 무관한 열에는 달지 않는다"
+    snap = json.loads((tmp_path / "d" / "data" / "stocks.json").read_text(encoding="utf-8"))
+    assert snap["lineup_asof"] == "2020-01-01"
+
+
+def test_fresh_lineup_shows_its_date_line_without_stale_badge(fixture_root, tmp_path):
+    _write_lineup(fixture_root, [["SEC", "AAA", "2026-09-30", "9.0", "1.0", "10.0", "11.0", "1/5", "확정 기준선"]])
+    bw.build(fixture_root, tmp_path / "d", DAY, NOW)
+    html = (tmp_path / "d" / "index.html").read_text(encoding="utf-8")
+    assert "주가일 최대 2026-09-30" in html
+    assert "낡음" not in _lineup_cells(_stocks_html(tmp_path / "d"), "AAA")["PER"]
