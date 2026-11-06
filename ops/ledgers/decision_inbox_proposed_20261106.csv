@@ -1,2 +1,56 @@
 ﻿proposed_on,source,ticker,kind,proposal,evidence_path
 2026-11-06,signal,MUFG,확인요청,MUFG 어닝 D-7 — 발표 예정 2026-11-13 (남은 7일 · 원천 AV EARNINGS_CALENDAR) — 직전 분기 브리프 · 공시 원문 확인 요청,ops/earnings/calendar.csv
+2026-11-06,signal,AAPL,확인요청,AAPL 킬 기준 K1 근접 — gross_margin_q 2026-09 47.9%* (임계 47.0% ± 1.0%) — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-11-06,signal,AAPL,확인요청,AAPL 킬 기준 K2 근접 — ni_yoy_q 2026-09 11.8%* · 2026-06 27.1% · 2026-03 19.4% (임계 10.0% ± 2.0%) — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-11-06,signal,GOOGL,확인요청,GOOGL 킬 기준 K1 발동 — fcf_yoy_q 2026-09 -137.1%* · 2026-06 -210.5%* <= -20.0% — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-11-06,signal,MSFT,확인요청,MSFT 킬 기준 K1 발동 — capex_to_rev_q 2026-09 42.7% · 2026-06 39.8%* · 2026-03 37.3% · 2025-12 36.8% > 30.0% — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-11-06,signal,ON,확인요청,ON 킬 기준 K3 근접 — gross_margin_q 2026-10 41.4% (임계 41.0% ± 1.0%) — 판정 근거를 확인해 주세요,ops/quant/kill_status.csv
+2026-11-06,signal,AAOI,확인요청,AAOI 신호 변화 — 2026-11-04 급변 -41.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,ABT,확인요청,ABT 신호 변화 — 2026-11-04 50일선 상향돌파 · 200일선 상향돌파 · 급변 +13.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,ALAB,확인요청,ALAB 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -31.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,ANET,확인요청,ANET 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -15.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,AVAV,확인요청,AVAV 신호 변화 — 2026-11-04 급변 -13.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,BE,확인요청,BE 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -23.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,BEAM,확인요청,BEAM 신호 변화 — 2026-11-04 50일선 상향돌파 · 급변 +10.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,BKR,확인요청,BKR 신호 변화 — 2026-11-04 급변 -11.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,BWXT,확인요청,BWXT 신호 변화 — 2026-11-04 급변 -13.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,CCJ,확인요청,CCJ 신호 변화 — 2026-11-04 급변 -16.8%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,COHR,확인요청,COHR 신호 변화 — 2026-11-04 급변 -32.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,COIN,확인요청,COIN 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -16.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,CRCL,확인요청,CRCL 신호 변화 — 2026-11-04 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,CRWD,확인요청,CRWD 신호 변화 — 2026-11-04 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,ETN,확인요청,ETN 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -17.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,FORM,확인요청,FORM 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -34.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,GLW,확인요청,GLW 신호 변화 — 2026-11-04 급변 -19.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,GOOGL,확인요청,GOOGL 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -18.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,HOOD,확인요청,HOOD 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -20.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,INSM,확인요청,INSM 신호 변화 — 2026-11-04 급변 +11.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,IONQ,확인요청,IONQ 신호 변화 — 2026-11-04 급변 -18.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,JNJ,확인요청,JNJ 신호 변화 — 2026-11-04 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,JPM,확인요청,JPM 신호 변화 — 2026-11-04 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,LEU,확인요청,LEU 신호 변화 — 2026-11-04 급변 -31.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,LHX,확인요청,LHX 신호 변화 — 2026-11-04 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,LLY,확인요청,LLY 신호 변화 — 2026-11-04 급변 +19.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,MDT,확인요청,MDT 신호 변화 — 2026-11-04 급변 +14.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,MP,확인요청,MP 신호 변화 — 2026-11-04 급변 -17.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,MRVL,확인요청,MRVL 신호 변화 — 2026-11-04 50일선 하향돌파 · 200일선 하향돌파 · 급변 -39.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,NEE,확인요청,NEE 신호 변화 — 2026-11-04 50일선 상향돌파 · 200일선 상향돌파 · 급변 +12.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,NRIX,확인요청,NRIX 신호 변화 — 2026-11-04 200일선 하향돌파 · 급변 -28.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,NTSK,확인요청,NTSK 신호 변화 — 2026-11-04 급변 +10.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,OII,확인요청,OII 신호 변화 — 2026-11-04 200일선 하향돌파 · 급변 -18.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,OKLO,확인요청,OKLO 신호 변화 — 2026-11-04 급변 -31.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,PANW,확인요청,PANW 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -13.8%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,PLTR,확인요청,PLTR 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -17.8%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,QBTS,확인요청,QBTS 신호 변화 — 2026-11-04 급변 -24.5%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,QCOM,확인요청,QCOM 신호 변화 — 2026-11-04 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,RGTI,확인요청,RGTI 신호 변화 — 2026-11-04 급변 -15.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,RKLB,확인요청,RKLB 신호 변화 — 2026-11-04 급변 -20.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,RMBS,확인요청,RMBS 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -18.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,RVMD,확인요청,RVMD 신호 변화 — 2026-11-04 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,SOFI,확인요청,SOFI 신호 변화 — 2026-11-04 50일선 상향돌파 · 급변 +14.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,SPCX,확인요청,SPCX 신호 변화 — 2026-11-04 50일선 하향돌파 · 급변 -16.8%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,TEM,확인요청,TEM 신호 변화 — 2026-11-04 급변 +11.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,TENB,확인요청,TENB 신호 변화 — 2026-11-04 급변 +16.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,TSLA,확인요청,TSLA 신호 변화 — 2026-11-04 200일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,TWST,확인요청,TWST 신호 변화 — 2026-11-04 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-06,signal,VRT,확인요청,VRT 신호 변화 — 2026-11-04 급변 -14.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
