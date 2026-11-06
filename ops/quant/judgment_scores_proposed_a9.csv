@@ -1,7 +1,7 @@
 ticker,rubric_매출성장,rubric_수익성,rubric_재무건전성,rubric_사업질,rubric_밸류에이션,judgment_score,rubric_n,note
-AAPL,0.24,,1.50,1.68,0.97,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
-BKR,0.31,,1.40,1.42,1.93,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
-HOOD,0.88,,1.44,1.43,0.62,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
-ISRG,1.49,1.65,2.00,1.65,0.76,7.55,5,재무건전성: v1 값 없어 v2(health_generated.csv) 사용 · 사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용
-JNJ,0.54,,1.70,1.53,1.28,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
-NTRA,1.63,0.55,1.44,1.47,0.55,5.64,5,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용
+AAPL,0.24,,1.50,1.68,0.90,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
+BKR,0.31,,1.40,1.42,1.97,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
+HOOD,0.88,,1.44,1.43,0.66,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
+ISRG,1.49,1.65,2.00,1.65,0.69,7.48,5,재무건전성: v1 값 없어 v2(health_generated.csv) 사용 · 사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용
+JNJ,0.54,,1.70,1.53,1.17,,4,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용 · 수익성: op_margin 값이 없어 모집단에서 빠짐
+NTRA,1.63,0.55,1.44,1.47,0.41,5.50,5,사업질: 승인값(quality_approved.csv) — judgment_scores.csv에 없어 둘째 원천 사용

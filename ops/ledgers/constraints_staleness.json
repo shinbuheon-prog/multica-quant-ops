@@ -1,13 +1,13 @@
 {
  "_설명": "제약 대장의 숫자가 실물과 갈라진 것. check_constraints_ledger.py --write 가 만든다. 값이 좋아진 쪽은 NG가 아니라 일감이다 — 대장을 실물에 맞추면 0이 된다.",
- "generated": "2026-10-13",
+ "generated": "2026-11-06",
  "낡은_항목수": 6,
  "낡은_항목": [
   "av-overseas-coverage 이력있는_관심종목 — 대장 9 · 실측 20",
   "av-overseas-coverage 이력없는_관심종목 — 대장 11 · 실측 0",
   "guide-cols-empty 빈_가이드열 — 대장 5 · 실측 4",
-  "long-series-1000-rows 종목수 — 대장 78 · 실측 119",
-  "long-series-1000-rows 행1000이상_종목수 — 대장 73 · 실측 110",
-  "long-series-1000-rows 중앙값_행 — 대장 1500 · 실측 1513"
+  "long-series-1000-rows 종목수 — 대장 78 · 실측 120",
+  "long-series-1000-rows 행1000이상_종목수 — 대장 73 · 실측 111",
+  "long-series-1000-rows 중앙값_행 — 대장 1500 · 실측 1529"
  ]
 }

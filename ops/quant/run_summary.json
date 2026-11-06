@@ -1,12 +1,12 @@
 {
- "measured_on": "2026-10-13",
+ "measured_on": "2026-11-06",
  "ok": 774,
- "ng": 5,
+ "ng": 6,
  "died": 12,
  "ran": 77,
  "skipped": 29,
  "steps": 106,
- "seconds": 27,
+ "seconds": 28,
  "layer_ok": {
   "s0_universe.py": 13,
   "s0b_prices.py": 7,
@@ -26,7 +26,7 @@
   "s3b_horizon.py": 10,
   "s4_view.py": 6,
   "s9n_clusters.py": 5,
-  "s9o_ytd_reconcile.py": 9,
+  "s9o_ytd_reconcile.py": 8,
   "build_ops.py": 52,
   "basket_build.py": 6,
   "s9f_valuation_signal.py": 86,
@@ -37,7 +37,7 @@
   "s9ai_nbim_esg.py": 3,
   "s9_sheet_export.py": 32,
   "s9an_signals.py": 3,
-  "s9ac_core_screen.py": 6,
+  "s9ac_core_screen.py": 7,
   "s9m_tag_stall.py": 3,
   "s9k_decision_boundary.py": 7,
   "s9s_doc_guard.py": 3,
@@ -75,6 +75,7 @@
  "ng_layers": {
   "s2_factors.py": 1,
   "s9x_score_evidence.py": 1,
+  "s9o_ytd_reconcile.py": 1,
   "s9s_doc_guard.py": 1,
   "s9g_ticker_detail.py": 1,
   "reproducibility_test.py": 1
