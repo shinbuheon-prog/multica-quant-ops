@@ -176,6 +176,14 @@
     "종목": "ALAB",
     "결과": "실패",
     "사유": "RuntimeError: AV 거절 응답 — Information: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly "
+   },
+   {
+    "날짜": "2026-11-07",
+    "주": "2026-W45",
+    "엔드포인트": "(전체)",
+    "종목": "",
+    "결과": "건너뜀(예산)",
+    "사유": "하루 한도 25 − 오늘 사용 24 − 예비 1 = 0 · 일_상한 20 · 주 2026-W45 남은 32/32 → 허용 0"
    }
   ]
  },
