@@ -204,9 +204,14 @@ def test_시트_연결상태는_파일의_마지막_커밋일(root):
     assert any(r["evidence_path"] == rel for r in rows(proposed(root)))
 
 
+EVERY_INPUT_IS_STALE_ON = date(2099, 1, 1)      # 어떤 입력도 이날엔 낡았다 — 실제 레포 시험의 기준일
+
+
 def test_실제_레포_입력으로_웹_신선도를_잰다():
     # 쓰지 않는다(--dry-run) — 레포의 입력이 렌더러 계약을 지키는 한 웹 절이 「미측정」이 아니다
-    rc, text = sd.run(ROOT, date(2026, 10, 30), dry_run=True)
+    # ★ 2026-11-12: 기준일을 2026-10-30으로 못 박았더니 시세가 그날보다 새로워지자(11-12) 「낡음」 줄이 안 나와 이 시험이 main에서
+    #   빨갛게 됐다. 아주 먼 미래를 기준일로 삼으면 입력이 얼마나 새로워도 항상 낡게 되어 「낡음 줄이 보고에 적힌다」만 시험한다.
+    rc, text = sd.run(ROOT, EVERY_INPUT_IS_STALE_ON, dry_run=True)
     assert rc == 0
     web = text.split("### 웹 대시보드 입력")[1].split("###")[0]
     assert "| universe |" in web and not web.lstrip().startswith("미측정")
@@ -279,6 +284,12 @@ if who == "diag":
     if hook and not state.exists():
         state.write_text("1")
         os.system(hook)
+    times = int(os.environ.get("FAKE_REJECT_TIMES", "0"))      # 앞 N번의 diag마다 다른 봇이 먼저 push한다
+    counter = Path(os.environ["FAKE_STATE"] + "_n")
+    done = int(counter.read_text()) if counter.exists() else 0
+    if done < times:
+        counter.write_text(str(done + 1))
+        os.system(os.environ["FAKE_REJECT_HOOK"].replace("@N@", str(done)))
     sys.exit(0)
 if who == "tag":
     if args[0] == "scan":
@@ -324,7 +335,7 @@ def run_bot(repo: dict[str, Path], **env: str) -> subprocess.CompletedProcess:
     py = f"{sys.executable} {repo['fake']}"
     full = {**os.environ, "SELF_DIAG_CLI": f"{py} diag", "TAG_CLI": f"{py} tag", "SEED_CLI": f"{py} seed",
             "INBOX_CLI": f"{py} inbox", "SELF_DIAG_BRANCH": "main", "PIPELINE_CONCLUSION": "failure",
-            "FAKE_STATE": str(repo["tmp"] / "hook_done"),
+            "FAKE_STATE": str(repo["tmp"] / "hook_done"), "SELF_DIAG_RETRY_SLEEP": "0",
             "GIT_AUTHOR_NAME": "github-actions[bot]", "GIT_COMMITTER_NAME": "github-actions[bot]",
             "GIT_AUTHOR_EMAIL": "bot@example.invalid", "GIT_COMMITTER_EMAIL": "bot@example.invalid", **env}
     return subprocess.run(["bash", str(BOT)], cwd=repo["work"], env=full, capture_output=True, text=True,
@@ -394,3 +405,40 @@ def test_push가_거절되면_main_최신에서_한_번만_다시_만든다(repo
     log = remote_log(repo)
     assert log[1] == "파이프라인 봇" and MARK in log[0] and len(log) == 3
     assert head_files(repo) == ["ops/analysis/self_diagnosis_20261009.md", "ops/ledgers/assets.jsonl"]
+
+
+def _reject_hook(repo) -> str:
+    """diag가 돌 때마다 다른 봇이 main에 먼저 push한 상황을 만든다(@N@ = 몇 번째인지)."""
+    other = repo["tmp"] / "other@N@"
+    return (f"git clone -q {repo['remote']} {other} && cd {other} && mkdir -p ops/quant && "
+            f"printf 'x' > ops/quant/run_@N@.json && git add -A && "
+            f"git -c user.name=o -c user.email=o@example.invalid commit -q -m '다른 봇 @N@' && git push -q origin main")
+
+
+def test_push가_연달아_거절돼도_기본_네_번까지_다시_만들어_성공한다(repo):
+    # 11-06 실패 재현: 같은 몇 초에 다른 봇이 몰려 한 번이 아니라 세 번 거절되는 경우
+    r = run_bot(repo, FAKE_REJECT_TIMES="3", FAKE_REJECT_HOOK=_reject_hook(repo))
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "재시도 3회" in r.stdout and r.stdout.count("push 거절") == 3
+    log = remote_log(repo)
+    assert MARK in log[0] and log[1:4] == ["다른 봇 2", "다른 봇 1", "다른 봇 0"] and len(log) == 5
+    assert head_files(repo) == ["ops/analysis/self_diagnosis_20261009.md", "ops/ledgers/assets.jsonl"]
+
+
+def test_시도_횟수를_넘게_거절되면_사람이_보도록_실패한다(repo):
+    r = run_bot(repo, FAKE_REJECT_TIMES="9", FAKE_REJECT_HOOK=_reject_hook(repo), SELF_DIAG_PUSH_TRIES="3")
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "3번 거절" in r.stdout + r.stderr and "사람이 봐야" in r.stdout + r.stderr
+    assert all(MARK not in s for s in remote_log(repo))          # 반쯤 만든 커밋이 원격에 남지 않는다
+
+
+def test_다시_만들어_보니_바뀐_것이_없으면_커밋하지_않고_성공한다(repo):
+    # 다른 봇이 같은 보고를 먼저 올린 경우 — 재시도에서 diff가 비면 조용히 끝난다
+    hook = (f"git clone -q {repo['remote']} {repo['tmp']}/o2 && cd {repo['tmp']}/o2 && mkdir -p ops/analysis && "
+            f"printf '# 보고 failure\\n' > ops/analysis/self_diagnosis_20261009.md && "
+            f"printf '지문\\nops/analysis/self_diagnosis_20261009.md\\n' > ops/ledgers/assets.jsonl && git add -A && "
+            f"git -c user.name=o -c user.email=o@example.invalid commit -q -m '같은 보고' && git push -q origin main")
+    r = run_bot(repo, FAKE_ON_FIRST=hook)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "바뀐 것이 없습니다" in r.stdout
+    assert all(MARK not in s for s in remote_log(repo))
