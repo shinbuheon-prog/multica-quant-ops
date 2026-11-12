@@ -10095,6 +10095,17 @@
   "적은이": "세션"
  },
  {
+  "파일": "test_add_ticker_promote.py",
+  "경로": "tests/test_add_ticker_promote.py",
+  "의미": "tools/add_ticker.py --from-priceonly(가격전용 → SEC 채점 승격, night_queue N12) 시험 — 가짜 레포·가짜 06에서 명령줄을 실제로 돌려 (a) 관심종목 대장에 행이 남아 있으면 종료코드 1 · 파일 무변경 · 지울 행과 backup-ledgers.ps1 안내 (b) 행을 지운 뒤엔 universe +1 · tickers_us_po −1 · 중복 0 · check() 통과 (c) 인자 부족이면 목록을 빼기 전에 멈춤 (d) 가격전용이 아니었던 종목 거부 · check()가 약해지지 않았음을 확인",
+  "아닌것": "실제 대장(watchlist_priceonly.csv 등 사람 소유 파일)을 건드리지 않는다. CIK·회사명은 시험용 가짜 값이다 — 실제 승격 명령의 값이 아니다",
+  "근거": "tests/test_add_ticker_promote.py 머리 docstring · ops/ledgers/night_queue.json N12 완료조건 「시험 (a)(b) 통과 · check() 무변경」",
+  "블록": "H",
+  "소유자": "세션",
+  "적은날": "2026-11-13",
+  "적은이": "세션"
+ },
+ {
   "파일": "test_signal_outcomes.py",
   "경로": "tests/test_signal_outcomes.py",
   "의미": "tools/signal_outcomes.py 시험 — 자체 시험 · 이벤트 문장 어휘 · 레포 변화 64건이 전부 읽히고 신호 79개 · 봉 부족은 미도달 빈칸 · 레포 입력으로 돌린 산출물 형식과 매매 낱말 없음 · run-pipeline 단계 연결",

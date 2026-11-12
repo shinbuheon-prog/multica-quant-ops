@@ -36,6 +36,17 @@
   python3 tools/add_ticker.py --exchange SHA --ticker 688521 --name "VeriSilicon Microelectronics (Shanghai) Co., Ltd." --basket B1
   python3 tools/add_ticker.py --check            # 명단 네 곳이 서로 맞는지만 본다 (Actions가 매 실행 부른다)
   python3 tools/add_ticker.py --self-test
+
+★ 가격전용 → SEC 채점 승격 (--from-priceonly, 2026-11-13 신설 · 결정함 20261013 #6 카드 02 대표 승인 2026-10-14)
+  python3 tools/add_ticker.py --from-priceonly --ticker NVDA --name "NVIDIA Corporation" --cik 0001045810 --sector semi --fye 1
+  순서가 핵심이다 — check()는 「유니버스와 관심종목이 겹치지 않는다」를 NG로 보므로, 관심종목 대장에 행이 남은 채로는
+  승격 뒤 사후조건을 만족할 수 없다(검사를 약하게 만들지 않는다).
+    ① 선행 조건 — 티커가 watchlist_priceonly.csv(06 원본·레포 사본 어느 쪽이든)에 아직 있으면 **아무것도 바꾸지 않고**
+       「대표가 06 원본에서 지울 행 + ops\\backup-ledgers.ps1」을 출력하고 종료코드 1로 멈춘다(부분 수정 없음).
+       watchlist_priceonly.csv는 사람 소유 파일이라 이 명령이 행을 지우지 않는다.
+    ② 행이 사라진 뒤 다시 돌리면 ops/tickers_us_po.txt에서 그 줄을 빼고(옮긴 기록을 주석으로 남긴다)
+       US 편입 절차(add_us)를 그대로 돈다. issuer_hq_region.csv 행은 이미 있으므로 기존 값 유지(지어내지 않음).
+    ③ 끝에 check()가 그대로 통과해야 한다.
 """
 import argparse, csv, datetime as dt, io, json, os, re, sys, tempfile
 
@@ -166,14 +177,19 @@ def add_reason(path, ticker, today, log):
 
 
 # ───────────────────────── 편입
-def add_us(a, repo, desk, today, log):
+def require_us_args(a):
+    """미국 종목 인자 검사 — 파일을 하나라도 바꾸기 전에 부른다(부분 수정 방지)."""
     for k in ('name', 'cik', 'sector'):
-        if not getattr(a, k):
+        if not getattr(a, k, None):
             raise SystemExit(f'미국 종목은 --{k} 가 필요하다 (지어내지 않는다 — SEC 회사 검색에서 확인해 넣으십시오)')
     if not re.fullmatch(r'\d{10}', a.cik):
         raise SystemExit('--cik 는 10자리 숫자(앞 0 포함)여야 한다')
     if a.sector not in SECTORS:
         raise SystemExit(f'--sector 는 {sorted(SECTORS)} 중 하나')
+
+
+def add_us(a, repo, desk, today, log):
+    require_us_args(a)
     row = {'ticker': a.ticker, 'name': a.name, 'sector': a.sector, 'cik': a.cik, 'fye_month': a.fye,
            'watch_added': today, 'list_date': '', 'exit_date': '', 'status': 'active',
            'periodic_filer': a.filer, 'note': a.note or f'{today} 편입 (tools/add_ticker.py)'}
@@ -232,6 +248,71 @@ def add_priceonly(a, repo, desk, today, log, exchange='TYO'):
 
 def add_tyo(a, repo, desk, today, log):
     add_priceonly(a, repo, desk, today, log, 'TYO')
+
+
+# ───────────────────────── 가격전용 → SEC 채점 승격
+US_PO_LIST = 'tickers_us_po.txt'   # 가격전용 미국(NASDAQ·NYSE)의 Yahoo 수집 목록 — PRICE_ONLY 표와 같은 이름
+
+
+def _watch_rows(path, ticker):
+    """관심종목 대장에서 그 티커의 행(없으면 []). 파일이 없으면 []."""
+    if not os.path.exists(path):
+        return []
+    return [r for r in read_csv(path)[0] if r['ticker'].strip() == ticker]
+
+
+def _remove_line(path, ticker, today, log):
+    """수집 목록에서 티커 줄을 뺀다. 그 티커를 가리키던 편입 주석(마지막 낱말이 티커)도 같이 뺀다.
+    줄이 없으면 「이미 없음」으로 지나간다(다시 돌려도 안전). 옮긴 기록을 주석 한 줄로 남긴다."""
+    if not os.path.exists(path):
+        log.append(f'  = {path} — 파일 없음'); return False
+    s = open(path, encoding='utf-8').read()
+    kept, dropped = [], 0
+    for l in s.splitlines():
+        t = l.strip()
+        if t == ticker or (t.startswith('#') and t.split() and t.split()[-1] == ticker):
+            dropped += 1; continue
+        kept.append(l)
+    if not dropped:
+        log.append(f'  = {path} — {ticker} 이미 없음'); return False
+    kept.append(f'# {today} 승격 — add_ticker.py --from-priceonly {ticker} (SEC 채점 명단으로 옮김 · 시세는 ops/tickers.txt 경로)')
+    open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(kept) + '\n')
+    log.append(f'  - {path} — {ticker} 줄 {dropped}개 뺌'); return True
+
+
+def promote_from_priceonly(a, repo, desk, today, log):
+    """가격전용(관심종목 대장 · tickers_us_po.txt) 종목을 SEC 채점 명단(universe)으로 옮긴다.
+    ① 관심종목 대장에 행이 남아 있으면 아무것도 바꾸지 않고 지울 행을 출력한 뒤 SystemExit(1).
+    ② 행이 없으면 tickers_us_po.txt에서 빼고 add_us()를 그대로 돈다(검사 check()는 호출자가 돌린다)."""
+    L = os.path.join(repo, 'ops', 'ledgers')
+    left = {}
+    for label, base in (('06 원본', desk), ('레포 사본', L)):
+        if base:
+            rows = _watch_rows(os.path.join(base, 'watchlist_priceonly.csv'), a.ticker)
+            if rows:
+                left[label] = rows[0]
+    if left:
+        print(f'■ {a.ticker} 승격 보류 — 관심종목 대장에 행이 아직 있다(사람 소유 파일이라 이 명령은 지우지 않는다). 바꾼 것 없음.')
+        for label, r in left.items():
+            print(f'  · {label} watchlist_priceonly.csv: {a.ticker},{r.get("name", "")},{r.get("exchange", "")},{r.get("basket", "")}')
+        print('  대표가 할 일:')
+        print(f'   1) 06_데이터·대장\\watchlist_priceonly.csv 에서 ticker={a.ticker} 행을 지운다')
+        print('   2) PowerShell에서 ops\\backup-ledgers.ps1 (06 원본 → 레포 사본)')
+        name = (left.get('06 원본') or left.get('레포 사본')).get('name', '')
+        print(f'   3) 다시: python3 tools/add_ticker.py --from-priceonly --ticker {a.ticker} --name "{a.name or name}" '
+              f'--cik {a.cik or "<SEC 회사 검색 CIK 10자리>"} --sector {a.sector or "<soft|semi|heal|…>"} --fye {a.fye}')
+        raise SystemExit(1)
+    po_path = os.path.join(repo, 'ops', US_PO_LIST)
+    po = {l.strip() for l in open(po_path, encoding='utf-8')} if os.path.exists(po_path) else set()
+    members = {r['ticker'].strip() for r in read_csv(os.path.join(L, 'universe_members.csv'))[0]}
+    if a.ticker not in po and a.ticker not in members:
+        raise SystemExit(f'{a.ticker} 는 가격전용 목록(ops/{US_PO_LIST})에도 명단(universe_members.csv)에도 없다 — '
+                         f'승격 대상이 아니다. 새 편입이면 --exchange US 로.')
+    require_us_args(a)   # 인자가 모자라면 여기서 멈춘다 — 목록을 빼기 전에
+    if not getattr(a, 'note', None):
+        a.note = f'{today} 가격전용→SEC 채점 승격 (tools/add_ticker.py --from-priceonly · 결정함 20261013 #6 카드 02)'
+    _remove_line(po_path, a.ticker, today, log)
+    add_us(a, repo, desk, today, log)   # 본사 지역 대장은 이미 행이 있어 append_csv가 건너뛴다 — 기존 값 유지
 
 
 # ───────────────────────── 검사 — 네 곳이 서로 맞는가
@@ -399,6 +480,43 @@ def self_test():
         _ng = NG; _caught = not check(repo, desk); NG = _ng
         chk('본사 지역 대장에서 종목이 빠진 것을 잡는다', _caught, True)
         open(hqp, 'wb').write(good)
+        # ── 가격전용 → SEC 승격 (ARQQ: 대장 두 벌 + tickers_us_po에 있다)
+        def _snap():
+            out = {}
+            for root in (repo, desk):
+                for dp, _, fs in os.walk(root):
+                    for f in fs:
+                        p = os.path.join(dp, f); out[p] = open(p, 'rb').read()
+            return out
+        p = argparse.Namespace(ticker='ARQQ', name='Arqit Quantum (시험)', cik='0000000001', sector='soft', fye='9',   # CIK는 시험용 가짜
+                               filer='no', note='', basket='')
+        before = _snap()
+        try:
+            promote_from_priceonly(p, repo, desk, '2026-11-13', [])
+            chk('관심종목 대장에 행이 남아 있으면 승격이 멈춘다(종료코드 1)', False, True)
+        except SystemExit as e:
+            chk('관심종목 대장에 행이 남아 있으면 승격이 멈춘다(종료코드 1)', e.code, 1)
+        chk('멈출 때는 파일을 하나도 바꾸지 않는다', _snap() == before, True)
+        for base in (desk, os.path.join(repo, 'ops', 'ledgers')):   # 사람이 06에서 지우고 backup-ledgers로 사본을 맞춘 상태
+            wp = os.path.join(base, 'watchlist_priceonly.csv')
+            raw = open(wp, 'rb').read().decode('utf-8')
+            open(wp, 'wb').write('\r\n'.join(l for l in raw.split('\r\n') if not l.startswith('ARQQ,')).encode('utf-8'))
+        log8 = []; promote_from_priceonly(p, repo, desk, '2026-11-13', log8)
+        chk('승격은 수집 목록에서 한 줄 빼고 미국 편입 여덟 자리에 넣는다(본사 지역 대장은 기존 행 유지라 안 센다)',
+            (sum(1 for l in log8 if l.startswith('  - ')), sum(1 for l in log8 if l.startswith('  + '))), (1, 7))
+        po_lines = [l.strip() for l in _txt(os.path.join(repo, 'ops', 'tickers_us_po.txt')).splitlines() if l.strip() and not l.startswith('#')]
+        chk('tickers_us_po에서 ARQQ 줄이 빠진다(주석의 옮긴 기록만 남는다)', ('ARQQ' in po_lines, 'BABA' in po_lines), (False, True))
+        chk('tickers.txt에 ARQQ가 들어간다', 'ARQQ' in _txt(os.path.join(repo, 'ops', 'tickers.txt')).split(), True)
+        hqr = {r['ticker']: r for r in read_csv(hqp)[0]}
+        chk('본사 지역 대장의 ARQQ 행은 기존 값(미정·세션제안) 그대로다', (hqr['ARQQ']['hq_region'], hqr['ARQQ']['status']), ('미정', '세션제안'))
+        chk('승격 뒤에도 check()가 그대로 통과한다', check(repo, desk), True)
+        log9 = []; promote_from_priceonly(p, repo, desk, '2026-11-13', log9)
+        chk('승격을 두 번 돌려도 더 바뀌지 않는다', sum(1 for l in log9 if l[:4] in ('  + ', '  - ')), 0)
+        try:
+            promote_from_priceonly(argparse.Namespace(ticker='MSFT', name='Microsoft', cik='0000789019', sector='soft', fye='6', filer='yes', note='', basket=''), repo, desk, '2026-11-13', [])
+            chk('가격전용이었던 적이 없는 종목은 승격하지 않는다', False, True)
+        except SystemExit:
+            chk('가격전용이었던 적이 없는 종목은 승격하지 않는다', True, True)
     print(f'\n  자체검사 OK {OK} · NG {NG}')
     return NG == 0
 
@@ -415,6 +533,9 @@ def main():
                     help='대표확정은 사용자가 값을 지정했을 때만. --hq-basis 에 누가 정했는지 적는다')
     ap.add_argument('--hq-basis', dest='hq_basis')
     ap.add_argument('--repo'); ap.add_argument('--desk'); ap.add_argument('--no-desk', action='store_true')
+    ap.add_argument('--from-priceonly', dest='from_priceonly', action='store_true',
+                    help='가격전용(관심종목 대장) 미국 종목을 SEC 채점 명단으로 옮긴다. --name·--cik·--sector 필요. '
+                         '관심종목 대장에 행이 남아 있으면 바꾸지 않고 종료코드 1 (머리 docstring 「승격」)')
     ap.add_argument('--check', action='store_true'); ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
@@ -426,12 +547,20 @@ def main():
         desk = None
     if a.check:
         sys.exit(0 if check(repo, desk) else 1)
-    if not (a.exchange and a.ticker):
-        ap.error('--exchange 와 --ticker 가 필요하다 (또는 --check / --self-test)')
+    if a.from_priceonly:
+        if a.exchange:
+            ap.error('--from-priceonly 는 --exchange 와 같이 쓰지 않는다 (승격 뒤 거래소는 US다)')
+        if not a.ticker:
+            ap.error('--from-priceonly 는 --ticker 가 필요하다')
+    elif not (a.exchange and a.ticker):
+        ap.error('--exchange 와 --ticker 가 필요하다 (또는 --check / --self-test / --from-priceonly)')
     a.ticker = a.ticker.strip().upper()
     today = dt.date.today().isoformat()
     log = []
-    if a.exchange == 'US':
+    if a.from_priceonly:
+        promote_from_priceonly(a, repo, desk, today, log)
+        a.exchange = 'US(가격전용에서 승격)'
+    elif a.exchange == 'US':
         add_us(a, repo, desk, today, log)
     else:
         add_priceonly(a, repo, desk, today, log, a.exchange)
