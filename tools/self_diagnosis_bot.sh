@@ -113,3 +113,5 @@ if ! git push origin "HEAD:${BRANCH}"; then
   exit 1
 fi
 echo "자기진단 보고를 커밋했습니다 (재시도 1회)."
+
+# (CI 기준 실험용 주석 — 동작 불변. 확인 뒤 이 브랜치는 지운다)
