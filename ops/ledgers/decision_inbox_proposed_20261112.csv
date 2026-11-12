@@ -1,0 +1,3 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-11-12,self-diagnosis,,확인요청,입력 ops/ledgers/loop_health.json의 기준일 2026-10-13(checked_on)가 30일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/ledgers/loop_health.json
+2026-11-12,self-diagnosis,,확인요청,시트가 받는 관심종목 파일 ops/quant/watchlist_priceonly_export_generated.csv의 마지막 커밋이 2026-10-13(30일 전) — 낡음 기준 10일. Run pipeline 커밋이 막혔는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/watchlist_priceonly_export_generated.csv
