@@ -1,12 +1,12 @@
 {
- "measured_on": "2026-11-06",
- "ok": 774,
- "ng": 6,
+ "measured_on": "2026-11-13",
+ "ok": 773,
+ "ng": 7,
  "died": 12,
  "ran": 77,
  "skipped": 29,
  "steps": 106,
- "seconds": 28,
+ "seconds": 21,
  "layer_ok": {
   "s0_universe.py": 13,
   "s0b_prices.py": 7,
@@ -14,7 +14,7 @@
   "s1b_vintage.py": 13,
   "s2_factors.py": 37,
   "s2b_panel.py": 21,
-  "s5_costs.py": 13,
+  "s5_costs.py": 12,
   "s6_ic.py": 19,
   "s9w_score_history.py": 9,
   "s9y_layer_graph.py": 8,
@@ -74,6 +74,7 @@
  ],
  "ng_layers": {
   "s2_factors.py": 1,
+  "s5_costs.py": 1,
   "s9x_score_evidence.py": 1,
   "s9o_ytd_reconcile.py": 1,
   "s9s_doc_guard.py": 1,

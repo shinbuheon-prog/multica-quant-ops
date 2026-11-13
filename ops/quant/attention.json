@@ -3,8 +3,10 @@
  "n_flags": 8,
  "tickers": {
   "AAOI": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "여력"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -44,10 +46,9 @@
    "kill_pending": []
   },
   "AMZN": {
-   "n": 4,
+   "n": 3,
    "on": [
     "킬",
-    "ARK",
     "코어",
     "논지"
    ],
@@ -57,9 +58,11 @@
    "kill_pending": []
   },
   "ANET": {
-   "n": 2,
+   "n": 4,
    "on": [
     "킬",
+    "돌파",
+    "코어",
     "논지"
    ],
    "kill": "미발동",
@@ -68,8 +71,9 @@
    "kill_pending": []
   },
   "ATI": {
-   "n": 1,
+   "n": 2,
    "on": [
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -80,7 +84,7 @@
   "AVAV": {
    "n": 1,
    "on": [
-    "ARK"
+    "논지"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -88,9 +92,8 @@
    "kill_pending": []
   },
   "AVGO": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -99,19 +102,20 @@
    "kill_pending": []
   },
   "BE": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "BEAM": {
-   "n": 4,
+   "n": 3,
    "on": [
     "여력",
     "돌파",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -130,10 +134,8 @@
    "kill_pending": []
   },
   "BWXT": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "근접",
    "kill_fired": [],
    "kill_near": [
@@ -142,9 +144,8 @@
    "kill_pending": []
   },
   "CCJ": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "",
@@ -153,8 +154,10 @@
    "kill_pending": []
   },
   "COHR": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "발동",
    "kill_fired": [
     "K3"
@@ -163,11 +166,9 @@
    "kill_pending": []
   },
   "COIN": {
-   "n": 3,
+   "n": 1,
    "on": [
-    "킬",
-    "ARK",
-    "논지"
+    "킬"
    ],
    "kill": "미발동",
    "kill_fired": [],
@@ -175,20 +176,17 @@
    "kill_pending": []
   },
   "CRCL": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "CRSP": {
-   "n": 3,
+   "n": 2,
    "on": [
     "여력",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -197,9 +195,8 @@
    "kill_pending": []
   },
   "CRWD": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -208,10 +205,8 @@
    "kill_pending": []
   },
   "ENPH": {
-   "n": 1,
-   "on": [
-    "논지"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -258,18 +253,17 @@
    "kill_pending": []
   },
   "HOOD": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "정성",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "INSM": {
-   "n": 1,
+   "n": 2,
    "on": [
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -286,9 +280,8 @@
    "kill_pending": []
   },
   "ISRG": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "",
@@ -331,11 +324,10 @@
    "kill_pending": []
   },
   "LHX": {
-   "n": 4,
+   "n": 3,
    "on": [
     "여력",
     "돌파",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -344,10 +336,8 @@
    "kill_pending": []
   },
   "LLY": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -417,7 +407,7 @@
   "NEE": {
    "n": 2,
    "on": [
-    "돌파",
+    "여력",
     "논지"
    ],
    "kill": "미구조화",
@@ -426,21 +416,17 @@
    "kill_pending": []
   },
   "NRIX": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "NTRA": {
-   "n": 4,
+   "n": 2,
    "on": [
     "킬",
-    "ARK",
-    "코어",
     "논지"
    ],
    "kill": "미발동",
@@ -457,8 +443,10 @@
    "kill_pending": []
   },
   "NVTS": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -473,10 +461,8 @@
    "kill_pending": []
   },
   "OKLO": {
-   "n": 1,
-   "on": [
-    "ARK"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -495,8 +481,10 @@
    "kill_pending": []
   },
   "ORCL": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -534,9 +522,8 @@
    "kill_pending": []
   },
   "PLTR": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "정성",
@@ -553,10 +540,9 @@
    "kill_pending": []
   },
   "PSNL": {
-   "n": 3,
+   "n": 2,
    "on": [
     "여력",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -591,10 +577,8 @@
    "kill_pending": []
   },
   "QS": {
-   "n": 1,
-   "on": [
-    "논지"
-   ],
+   "n": 0,
+   "on": [],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -611,7 +595,7 @@
   "RKLB": {
    "n": 2,
    "on": [
-    "ARK",
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -631,9 +615,8 @@
    "kill_pending": []
   },
   "RVMD": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -642,10 +625,8 @@
    "kill_pending": []
   },
   "SOFI": {
-   "n": 3,
+   "n": 1,
    "on": [
-    "돌파",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -654,10 +635,9 @@
    "kill_pending": []
   },
   "SPCX": {
-   "n": 3,
+   "n": 2,
    "on": [
     "킬",
-    "ARK",
     "논지"
    ],
    "kill": "미발동",
@@ -666,11 +646,9 @@
    "kill_pending": []
   },
   "TEM": {
-   "n": 3,
+   "n": 1,
    "on": [
-    "여력",
-    "ARK",
-    "논지"
+    "여력"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -686,10 +664,9 @@
    "kill_pending": []
   },
   "TSLA": {
-   "n": 3,
+   "n": 2,
    "on": [
     "돌파",
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
@@ -698,9 +675,8 @@
    "kill_pending": []
   },
   "TWST": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "ARK",
     "논지"
    ],
    "kill": "미구조화",
