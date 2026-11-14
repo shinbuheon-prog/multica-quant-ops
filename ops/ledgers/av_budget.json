@@ -216,6 +216,14 @@
     "종목": "ALAB",
     "결과": "실패",
     "사유": "RuntimeError: AV 거절 응답 — Information: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly "
+   },
+   {
+    "날짜": "2026-11-14",
+    "주": "2026-W46",
+    "엔드포인트": "OVERVIEW",
+    "종목": "ALAB",
+    "결과": "실패",
+    "사유": "RuntimeError: AV 거절 응답 — Information: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly "
    }
   ]
  },
