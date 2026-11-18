@@ -1,10 +1,8 @@
 ﻿ticker,date,source,title,url
-AAPL,2026-11-02,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm
-ALAB,2026-11-03,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1736297/000173629726000044/alab-20261103.htm
-AMZN,2026-10-29,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20261029.htm
-ANET,2026-11-03,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/anet-20261103.htm
-BWXT,2026-11-02,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1486957/000148695726000053/bwxt_93026x8k.htm
-BWXT,2026-11-03,sec,8-K · 1.01 Entry into a Material Definitive Agreement; 2.03 Creation of a Direct Financial Obligation; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1486957/000110465926121983/tm2628825d1_8k.htm
-ON,2026-11-02,sec,8-K · 2.02 Results of Operations and Financial Condition; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1097864/000114036126041580/ef20084671_8k.htm
-ON,2026-11-02,sec,8-K · 1.01 Entry into a Material Definitive Agreement; 7.01 Regulation FD Disclosure; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1097864/000119312526443681/d185557d8k.htm
-PLTR,2026-11-02,sec,8-K · 2.02 Results of Operations and Financial Condition; 7.01 Regulation FD Disclosure; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/pltr-20261102.htm
+BWXT,2026-11-13,sec,8-K · 1.01 Entry into a Material Definitive Agreement; 1.02 Termination of a Material Definitive Agreement; 2.03 Creation of a Direct Financial Obligation; 3.03; 8.01 Other Events; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1486957/000110465926127049/tm2629729d1_8k.htm
+JPM,2026-11-17,sec,8-K · 5.02 Departure or Election of Directors or Officers,https://www.sec.gov/Archives/edgar/data/19617/000001961726000407/jpm-20261117.htm
+MUFG,2026-11-13,sec,6-K · FORM 6-K,https://www.sec.gov/Archives/edgar/data/67088/000119312526459151/d138419d6k.htm
+MUFG,2026-11-13,sec,6-K · FORM 6-K,https://www.sec.gov/Archives/edgar/data/67088/000119312526459155/d429518d6k.htm
+MUFG,2026-11-13,sec,6-K · FORM 6-K,https://www.sec.gov/Archives/edgar/data/67088/000119312526459160/d264008d6k.htm
+ON,2026-11-12,sec,8-K · 1.01 Entry into a Material Definitive Agreement; 2.03 Creation of a Direct Financial Obligation; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1097864/000114036126043431/ef20085485_8k.htm
+VRT,2026-11-13,sec,8-K · 7.01 Regulation FD Disclosure; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1674101/000162828026073564/vrt-20261113.htm
