@@ -178,3 +178,35 @@ def test_check_function_itself_is_unchanged_in_meaning(fake):
     (repo / 'ops' / 'tickers.txt').write_text('# list\nAAPL\nARQQ\n', encoding='utf-8')
     r = run(repo, desk, '--check')
     assert r.returncode == 1 and '유니버스와 관심종목이 겹치지 않는다' in r.stdout
+
+
+def test_a_printed_retry_command_keeps_every_nondefault_flag(fake):
+    """코드 리뷰 2026-11-13(Codex P2) 재현: --filer no 로 불렀을 때 되돌이 명령이 --filer 를 빼면
+    사람이 그대로 쳤을 때 periodic_filer=yes 가 박힌다. 출력된 명령을 실제로 쳐서 no 가 유지되는지 본다."""
+    import shlex
+    repo, desk = fake
+    r = run(repo, desk, *PROMOTE)                       # PROMOTE 끝에 --filer no 가 있다
+    assert r.returncode == 1
+    line = next(l for l in r.stdout.splitlines() if '3) 다시:' in l)
+    cmd = shlex.split(line.split('다시:', 1)[1].strip())
+    assert cmd[:2] == ['python3', 'tools/add_ticker.py']
+    assert '--filer' in cmd and cmd[cmd.index('--filer') + 1] == 'no'
+    assert cmd[cmd.index('--repo') + 1] == str(repo) and cmd[cmd.index('--desk') + 1] == str(desk)
+    drop_watch_row(repo, desk, 'ARQQ')
+    r2 = subprocess.run([sys.executable, TOOL, *cmd[2:]], capture_output=True, text=True, encoding='utf-8', timeout=120, check=False)
+    assert r2.returncode == 0, r2.stdout + r2.stderr
+    for base in (desk, repo / 'ops' / 'ledgers'):
+        rows = {x['ticker']: x for x in at.read_csv(str(base / 'universe_members.csv'))[0]}
+        assert rows['ARQQ']['periodic_filer'] == 'no', base
+        assert rows['ARQQ']['cik'] == '0000000001' and rows['ARQQ']['fye_month'] == '9'
+
+
+def test_retry_command_reconstructs_optional_flags_too():
+    import argparse
+    a = argparse.Namespace(ticker='X', name='Two Words', cik='0000000002', sector='semi', fye='1', filer='no',
+                           basket='B1', note='', hq='미국', issuer=None, hq_status='대표확정', hq_basis='대표 지시', repo=None, desk=None, no_desk=True)
+    cmd = at.retry_command(a)
+    assert cmd == ('python3 tools/add_ticker.py --from-priceonly --ticker X --name "Two Words" --cik 0000000002 --sector semi '
+                   '--fye 1 --filer no --basket B1 --hq 미국 --hq-basis "대표 지시" --hq-status 대표확정 --no-desk')
+    a.filer = 'yes'; a.hq_status = '세션제안'
+    assert '--filer' not in at.retry_command(a) and '--hq-status' not in at.retry_command(a)

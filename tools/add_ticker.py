@@ -280,6 +280,36 @@ def _remove_line(path, ticker, today, log):
     log.append(f'  - {path} — {ticker} 줄 {dropped}개 뺌'); return True
 
 
+def retry_command(a, fallback_name=''):
+    """①에서 멈출 때 보여 주는 「다시 돌릴 명령」 — 처음 준 인자를 **전부** 그대로 옮긴다.
+    코드 리뷰 2026-11-13(Codex P2): --filer no 로 불렀는데 되돌이 명령이 --filer 를 빼먹으면
+    사람이 그대로 따라 쳤을 때 기본값 yes 가 두 universe 파일에 조용히 박힌다. 그래서 일부만 다시 만들지 않는다."""
+    def q(v):
+        v = str(v)
+        return f'"{v}"' if (' ' in v or ',' in v or not v) else v
+    parts = ['python3 tools/add_ticker.py --from-priceonly', '--ticker', a.ticker,
+             '--name', q(getattr(a, 'name', None) or fallback_name or '<SEC 회사명>'),
+             '--cik', getattr(a, 'cik', None) or '<SEC 회사 검색 CIK 10자리>',
+             '--sector', getattr(a, 'sector', None) or '<soft|semi|heal|…>',
+             '--fye', str(getattr(a, 'fye', None) or '12')]
+    filer = getattr(a, 'filer', None)
+    if filer and filer != 'yes':
+        parts += ['--filer', filer]
+    for flag, attr in (('--basket', 'basket'), ('--note', 'note'), ('--hq', 'hq'), ('--issuer', 'issuer'), ('--hq-basis', 'hq_basis')):
+        v = getattr(a, attr, None)
+        if v:
+            parts += [flag, q(v)]
+    if getattr(a, 'hq_status', None) and a.hq_status != '세션제안':
+        parts += ['--hq-status', a.hq_status]
+    for flag, attr in (('--repo', 'repo'), ('--desk', 'desk')):
+        v = getattr(a, attr, None)
+        if v:
+            parts += [flag, q(v)]
+    if getattr(a, 'no_desk', False):
+        parts.append('--no-desk')
+    return ' '.join(parts)
+
+
 def promote_from_priceonly(a, repo, desk, today, log):
     """가격전용(관심종목 대장 · tickers_us_po.txt) 종목을 SEC 채점 명단(universe)으로 옮긴다.
     ① 관심종목 대장에 행이 남아 있으면 아무것도 바꾸지 않고 지울 행을 출력한 뒤 SystemExit(1).
@@ -299,8 +329,7 @@ def promote_from_priceonly(a, repo, desk, today, log):
         print(f'   1) 06_데이터·대장\\watchlist_priceonly.csv 에서 ticker={a.ticker} 행을 지운다')
         print('   2) PowerShell에서 ops\\backup-ledgers.ps1 (06 원본 → 레포 사본)')
         name = (left.get('06 원본') or left.get('레포 사본')).get('name', '')
-        print(f'   3) 다시: python3 tools/add_ticker.py --from-priceonly --ticker {a.ticker} --name "{a.name or name}" '
-              f'--cik {a.cik or "<SEC 회사 검색 CIK 10자리>"} --sector {a.sector or "<soft|semi|heal|…>"} --fye {a.fye}')
+        print(f'   3) 다시: {retry_command(a, name)}')
         raise SystemExit(1)
     po_path = os.path.join(repo, 'ops', US_PO_LIST)
     po = {l.strip() for l in open(po_path, encoding='utf-8')} if os.path.exists(po_path) else set()
