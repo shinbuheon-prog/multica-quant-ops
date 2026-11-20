@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-13",
+ "generated": "2026-11-20",
  "factors": [
   "ps",
   "pb",
@@ -20,7 +20,7 @@
   63
  ],
  "step_trading_days": 5,
- "thin_break": "2020-10-01",
+ "thin_break": "2020-10-02",
  "min_names": 8,
  "min_indep": 5,
  "quantiles_horizon": 21,
@@ -28,90 +28,90 @@
  "n_wide": 36,
  "n_tests": 36,
  "t_bonferroni": 3.197,
- "n_sig_nominal": 2,
+ "n_sig_nominal": 1,
  "n_sig_bonferroni": 0,
  "power": {
   "5": {
-   "n": 303,
-   "n_indep": 303.0,
-   "ic_sd": 0.2534,
-   "mde": 0.0408
+   "n": 304,
+   "n_indep": 304.0,
+   "ic_sd": 0.2509,
+   "mde": 0.0403
   },
   "21": {
-   "n": 299,
-   "n_indep": 71.2,
-   "ic_sd": 0.2406,
-   "mde": 0.0799
+   "n": 300,
+   "n_indep": 71.4,
+   "ic_sd": 0.2433,
+   "mde": 0.0807
   },
   "63": {
-   "n": 291,
-   "n_indep": 23.1,
-   "ic_sd": 0.2344,
-   "mde": 0.1367
+   "n": 292,
+   "n_indep": 23.2,
+   "ic_sd": 0.2328,
+   "mde": 0.1355
   }
  },
  "power_sd_rule": "그 기간 넓은 구간 조합들의 IC 표준편차 **중앙값**. ★ 살아남은 표는 IR이 소수 둘째 자리까지만 실려 있어 중앙값인지 풀링인지 구분이 안 된다 — 역산이 아니라 고른 것이라 그대로 적어 둔다.",
  "quantiles": {
   "ps": {
-   "n_asof": 112,
-   "spread": -1.213,
-   "positive_ratio": 45.5
+   "n_asof": 113,
+   "spread": -1.507,
+   "positive_ratio": 44.2
   },
   "pb": {
-   "n_asof": 160,
-   "spread": 0.368,
-   "positive_ratio": 49.4
+   "n_asof": 161,
+   "spread": 0.411,
+   "positive_ratio": 51.6
   },
   "pe": {
-   "n_asof": 93,
-   "spread": 0.814,
-   "positive_ratio": 50.5
+   "n_asof": 95,
+   "spread": 0.999,
+   "positive_ratio": 48.4
   },
   "op_margin": {
-   "n_asof": 115,
-   "spread": -2.426,
-   "positive_ratio": 38.3
+   "n_asof": 116,
+   "spread": -2.479,
+   "positive_ratio": 39.7
   },
   "net_margin": {
-   "n_asof": 115,
-   "spread": -3.861,
-   "positive_ratio": 34.8
+   "n_asof": 116,
+   "spread": -3.994,
+   "positive_ratio": 32.8
   },
   "ocf_margin": {
-   "n_asof": 84,
-   "spread": -0.833,
-   "positive_ratio": 52.4
+   "n_asof": 85,
+   "spread": -0.747,
+   "positive_ratio": 50.6
   },
   "rev_yoy": {
-   "n_asof": 105,
-   "spread": 0.183,
-   "positive_ratio": 57.1
+   "n_asof": 106,
+   "spread": 0.434,
+   "positive_ratio": 57.5
   },
   "mom_21d": {
-   "n_asof": 299,
-   "spread": 0.651,
-   "positive_ratio": 53.8
+   "n_asof": 300,
+   "spread": 0.515,
+   "positive_ratio": 51.3
   },
   "mom_63d": {
-   "n_asof": 291,
-   "spread": -0.319,
-   "positive_ratio": 45.7
+   "n_asof": 292,
+   "spread": -0.462,
+   "positive_ratio": 47.6
   },
   "mom_126d": {
-   "n_asof": 278,
-   "spread": 0.252,
-   "positive_ratio": 54.3
+   "n_asof": 279,
+   "spread": 0.351,
+   "positive_ratio": 53.8
   },
   "mom_252d": {
-   "n_asof": 253,
-   "spread": 0.636,
-   "positive_ratio": 54.5
+   "n_asof": 254,
+   "spread": 0.792,
+   "positive_ratio": 57.5
   },
   "vol": {
-   "n_asof": 291,
-   "spread": -2.076,
-   "positive_ratio": 50.5
+   "n_asof": 292,
+   "spread": -2.335,
+   "positive_ratio": 53.4
   }
  },
- "contamination": "생존편향에 오염돼 있다. 패널은 2020-10-01까지 거슬러 가는데 70종목의 최초 감시 시작일은 2026-08-26다 — 그 이전 구간은 「살아남을 것을 이미 알고 고른 목록」으로 계산한 것이라 수익률이 과대평가된다. 이 층은 그 사실을 제거하지 않고 기록만 한다. 감시 시작일로 잘라내면 패널이 사실상 비어 IC를 아예 못 내기 때문이고, 어느 쪽이 옳은지는 판정하지 않는다."
+ "contamination": "생존편향에 오염돼 있다. 패널은 2020-10-02까지 거슬러 가는데 70종목의 최초 감시 시작일은 2026-08-26다 — 그 이전 구간은 「살아남을 것을 이미 알고 고른 목록」으로 계산한 것이라 수익률이 과대평가된다. 이 층은 그 사실을 제거하지 않고 기록만 한다. 감시 시작일로 잘라내면 패널이 사실상 비어 IC를 아예 못 내기 때문이고, 어느 쪽이 옳은지는 판정하지 않는다."
 }

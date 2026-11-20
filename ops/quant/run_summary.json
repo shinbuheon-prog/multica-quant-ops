@@ -1,6 +1,6 @@
 {
- "measured_on": "2026-11-13",
- "ok": 773,
+ "measured_on": "2026-11-20",
+ "ok": 772,
  "ng": 7,
  "died": 12,
  "ran": 77,
@@ -37,7 +37,7 @@
   "s9ai_nbim_esg.py": 3,
   "s9_sheet_export.py": 32,
   "s9an_signals.py": 3,
-  "s9ac_core_screen.py": 7,
+  "s9ac_core_screen.py": 6,
   "s9m_tag_stall.py": 3,
   "s9k_decision_boundary.py": 7,
   "s9s_doc_guard.py": 3,
