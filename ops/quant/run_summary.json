@@ -1,12 +1,12 @@
 {
- "measured_on": "2026-11-20",
+ "measured_on": "2026-11-27",
  "ok": 772,
  "ng": 7,
  "died": 12,
  "ran": 77,
  "skipped": 29,
  "steps": 106,
- "seconds": 21,
+ "seconds": 20,
  "layer_ok": {
   "s0_universe.py": 13,
   "s0b_prices.py": 7,
