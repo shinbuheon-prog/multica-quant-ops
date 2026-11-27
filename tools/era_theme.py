@@ -174,14 +174,19 @@ def check_ledger(rows: list[dict], slides: dict, status: dict[str, str]) -> list
             probs.append(f"{where}: ticker_basis 어휘 밖 — {r['ticker_basis']!r}")
         if not r["ticker"].strip():
             probs.append(f"{where}: 티커 빈칸")
-        in_sys = r["ticker"].strip() in status
-        if r["ticker_basis"] == BASIS_SYSTEM and not in_sys:
-            probs.append(f"{where}: 「{BASIS_SYSTEM}」이라 적었는데 {r['ticker']}가 유니버스 · 관심종목 · 코어 어디에도 없다")
-        if r["ticker_basis"] == BASIS_MEMORY and in_sys:
-            probs.append(f"{where}: {r['ticker']}가 이미 시스템 명단에 있다 — ticker_basis를 「{BASIS_SYSTEM}」으로")
+        # ticker_basis는 **장표를 읽은 날** 그 티커를 어디서 가져왔는가의 기록이다. 지금의 명단과 대조하지 않는다 —
+        # 승인된 편입(add_ticker.py)이나 제외로 명단이 바뀌어도 이 대장은 그대로이고, 다음 회차가 멈추지 않아야 루프가 돈다.
+        # 어긋남은 basis_drift()가 「할 일」로 알린다(2026-11-27 리뷰 지적 — 편입하면 검사가 막아 재고가 굳던 결함).
         if r["written_by"] != "세션":
             probs.append(f"{where}: written_by는 「세션」 — 사람이 고친 값은 이 파일이 아니라 결정함으로 받는다")
     return probs
+
+
+def basis_drift(rows: list[dict], status: dict[str, str]) -> list[str]:
+    """「시스템명단」이라 적은 티커가 지금 명단에 없으면 알린다(제외됐거나 코드가 바뀌었다). 멈추지 않는다."""
+    gone = [f"{r['name_ko']}({r['ticker'].strip()})" for r in rows
+            if r["ticker_basis"] == BASIS_SYSTEM and r["ticker"].strip() not in status]
+    return [f"테마 장표를 읽을 때 시스템 명단에 있던 {len(gone)}종목이 지금은 없다 — {' · '.join(gone)}. 제외된 것인지 코드가 바뀐 것인지 본다"] if gone else []
 
 
 # ── 대조 ────────────────────────────────────────────────────────────────────
@@ -233,12 +238,14 @@ def build_rows(root: Path, ledger: list[dict], slides: dict, status: dict[str, s
         n_ex = fnum(c.get("n_exdates")) if c else None
         div_q = UNMEASURED if n_ex is None else (f"배당락 {int(n_ex)}회 · 최근 {c.get('last_ex') or '—'}" if n_ex else "배당 없음(조회)")
         dp, bb = divpaid.get(t), buyback.get(t)
-        measured_ret = None   # True = 환원 있음 · False = 없음 · None = 재지 못함
-        if dp or bb:
-            measured_ret = bool((dp and dp[1] > 0) or (bb and bb[1] > 0))
-        elif n_ex is not None:
-            # 배당 조회만 있는 경우: 배당이 있으면 「있음」. 없으면 자사주를 모르니 판정하지 않는다.
-            measured_ret = True if n_ex else None
+        # True = 환원 있음 · False = 없음 · None = 재지 못함.
+        # 「있음」은 어느 한 원천이라도 양수면 된다. 「없음」은 배당 · 자사주 **두 길이 다** 0으로 확인될 때만 —
+        # 한쪽만 0이면 다른 길로 환원했을 수 있으니 판정하지 않는다(2026-11-27 리뷰 지적: BUYBACK=0 하나로 「없음」을 내던 결함).
+        has_div = (n_ex is not None and n_ex > 0) or bool(dp and dp[1] > 0)
+        has_bb = bool(bb and bb[1] > 0)
+        no_div = (dp is not None and dp[1] <= 0 and not n_ex) or (dp is None and n_ex is not None and n_ex == 0)
+        no_bb = bb is not None and bb[1] <= 0
+        measured_ret = True if (has_div or has_bb) else (False if (no_div and no_bb) else None)
         if measured_ret is None:
             ret = UNMEASURED
         elif measured_ret == (y > 0):
@@ -272,7 +279,7 @@ def human_decisions(root: Path) -> dict:
             "행": [{k: (r.get(k) or "") for k in ("proposed_on", "proposal", "decision", "decided_on", "note")} for r in mine]}
 
 
-def summarize(rows: list[dict], today: date, root: Path) -> dict:
+def summarize(rows: list[dict], today: date, root: Path, drift: list[str] | None = None) -> dict:
     by_status = {s: sum(1 for r in rows if r["시스템상태"] == s) for s in STATUS_ORDER}
     groups: list[dict] = []
     for g in dict.fromkeys(r["묶음"] for r in rows):
@@ -296,7 +303,7 @@ def summarize(rows: list[dict], today: date, root: Path) -> dict:
         "환원측정": sum(1 for r in rows if r["환원대조"] != UNMEASURED),
         "환원일치": sum(1 for r in rows if r["환원대조"].startswith("일치")),
         "환원불일치": sum(1 for r in rows if r["환원대조"].startswith("불일치")),
-        "티커미확인": sum(1 for r in rows if r["티커근거"] == BASIS_MEMORY),
+        "티커미확인": sum(1 for r in rows if r["티커근거"] == BASIS_MEMORY and r["시스템상태"] == ST_NONE),
         "장표3조건": sum(1 for r in rows if r["장표조건충족"] == "3/3"),
     }
     proposals = []
@@ -315,7 +322,7 @@ def summarize(rows: list[dict], today: date, root: Path) -> dict:
         proposals.append({"ticker": t, "evidence_path": OUT_CSV,
                           "proposal": f"{PROPOSAL_HEAD} {m['종목']} {m['축']} 대조 {m['내용']} — 장표 판독과 실측 중 어느 쪽이 맞는지 확인."
                                       " 승인이면 세션이 원문으로 다시 대조한다"})
-    todo = []
+    todo = list(drift or [])
     if summary["티커미확인"]:
         todo.append(f"테마 「시대의 주식」 티커 {summary['티커미확인']}개가 세션 기억으로 적혀 있다(미확인) — 편입 전에 거래소 코드를 확인한다")
     unm = summary["시스템등록"] - summary["이익측정"]
@@ -364,7 +371,7 @@ def run(root: Path, today: date, write: bool = True) -> tuple[list[dict], dict]:
     if probs:
         raise LedgerError("\n".join(probs))
     rows = build_rows(root, ledger, slides, status)
-    doc = summarize(rows, today, root)
+    doc = summarize(rows, today, root, basis_drift(ledger, status))
     if write:
         write_csv(root / OUT_CSV, OUT_COLS, rows)
         (root / OUT_JSON).write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -681,6 +688,31 @@ def self_test() -> int:
         bad = read_rows(root / LEDGER)
         bad[0]["x_op27f_usd100m"] = "999"
         assert check_ledger(bad, load_slides(root), system_status(root))
+        # 미등록이던 종목이 편입돼도(명단만 바뀌고 장표 대장은 그대로) 다음 회차가 돈다 — 재고가 새 숫자로 바뀐다
+        write_csv(root / "ops/ledgers/universe_members.csv", ["ticker", "status"],
+                  [{"ticker": t, "status": "active"} for t in ("AAA", "BBB", "000001")])
+        rows2, doc2 = run(root, date(2026, 1, 19))
+        assert {r["티커"]: r["시스템상태"] for r in rows2}["000001"] == ST_UNI
+        assert (doc2["요약"]["시스템등록"], doc2["요약"]["티커미확인"]) == (3, 0) and len(doc2["제안"]) == 1
+        # 명단에서 빠지면 멈추지 않고 「할 일」에 한 줄
+        write_csv(root / "ops/ledgers/universe_members.csv", ["ticker", "status"], [{"ticker": "AAA", "status": "active"}])
+        _, doc3 = run(root, date(2026, 1, 26))
+        assert any("지금은 없다" in t and "BBB" in t for t in doc3["할일"])
+        # 자사주 0 하나만으로는 「환원 없음」이 아니다 — 배당 조회가 있으면 「있음」, 없으면 미측정
+        (root / "ops/facts").mkdir()
+        fcols = ["ticker", "concept", "tag", "unit", "start", "end", "val", "accn", "form", "filed", "fy", "fp"]
+
+        def fact(t: str, c: str, v: str) -> dict:
+            return dict(zip(fcols, [t, c, c, "USD", "2025-01-01", "2025-12-31", v, "a", "10-K", "2026-02-01", "2025", "FY"], strict=True))
+
+        write_csv(root / "ops/facts/facts.csv", fcols, [fact("AAA", "BUYBACK", "0"), fact("BBB", "BUYBACK", "0")])
+        by3 = {r["티커"]: r for r in run(root, date(2026, 1, 26), write=False)[0]}
+        assert by3["AAA"]["환원대조"].startswith("일치 — 실측 환원 있음")
+        write_csv(root / "ops/facts/facts.csv", fcols, [fact("BBB", "BUYBACK", "0"), fact("BBB", "DIVPAID", "0")])
+        write_csv(root / "ops/ledgers/universe_members.csv", ["ticker", "status"],
+                  [{"ticker": "AAA", "status": "active"}, {"ticker": "BBB", "status": "active"}])
+        by4 = {r["티커"]: r for r in run(root, date(2026, 1, 26), write=False)[0]}
+        assert by4["BBB"]["환원대조"] == "일치 — 실측 환원 없음"      # 두 길이 다 0 · 장표도 0
     print("era_theme self-test OK")
     return 0
 
