@@ -1,0 +1,20 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-11-27,signal,ALAB,확인요청,ALAB 신호 변화 — 2026-11-25 급변 -12.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,AMZN,확인요청,AMZN 신호 변화 — 2026-11-25 50일선 하향돌파 · 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,ANET,확인요청,ANET 신호 변화 — 2026-11-25 50일선 하향돌파 · 200일선 하향돌파 · 급변 -15.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,AVGO,확인요청,AVGO 신호 변화 — 2026-11-25 50일선 하향돌파 · 급변 -13.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,BE,확인요청,BE 신호 변화 — 2026-11-25 급변 -10.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,BEAM,확인요청,BEAM 신호 변화 — 2026-11-25 급변 +13.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,CRWD,확인요청,CRWD 신호 변화 — 2026-11-25 급변 -11.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,FORM,확인요청,FORM 신호 변화 — 2026-11-25 급변 -11.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,INSM,확인요청,INSM 신호 변화 — 2026-11-25 급변 +17.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,JNJ,확인요청,JNJ 신호 변화 — 2026-11-25 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,NTSK,확인요청,NTSK 신호 변화 — 2026-11-25 급변 +12.5%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,OKLO,확인요청,OKLO 신호 변화 — 2026-11-25 급변 -10.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,PATH,확인요청,PATH 신호 변화 — 2026-11-25 200일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,RKLB,확인요청,RKLB 신호 변화 — 2026-11-25 급변 -11.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,RVMD,확인요청,RVMD 신호 변화 — 2026-11-25 200일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,SPCX,확인요청,SPCX 신호 변화 — 2026-11-25 급변 -11.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,TEM,확인요청,TEM 신호 변화 — 2026-11-25 200일선 하향돌파 · 급변 -14.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,TSLA,확인요청,TSLA 신호 변화 — 2026-11-25 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-11-27,signal,VRT,확인요청,VRT 신호 변화 — 2026-11-25 급변 -10.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
