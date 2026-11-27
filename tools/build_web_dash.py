@@ -1152,6 +1152,27 @@ def render_concentration(conc: dict | None, measured_on: str) -> str:
             f'{esc(KILL_DATE_NOTE)}{u}</p><div class="conc">{"".join(blocks)}</div>')
 
 
+# ── 테마 「시대의 주식」 한 장 (2026-11-27) ─────────────────────────────────
+# 탭을 늘리지 않는다(TABS는 그대로 5개) — 장표와 같은 틀의 별도 페이지 era.html로 굽고 꼬리말에서 잇는다.
+# tools/era_theme.py가 run-pipeline에서 쓴 산출물을 **그대로** 그린다. 여기서 다시 대조 · 계산하지 않는다.
+ERA_FILES = ["ops/quant/era_theme.csv", "ops/quant/era_theme.json", "ops/quant/era_theme_history.csv",
+             "ops/ledgers/theme_era_slides.json"]
+
+
+def _era():
+    spec = importlib.util.spec_from_file_location("era_theme_for_dash", REPO / "tools" / "era_theme.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault(spec.name, mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def render_era_page(root: Path) -> str | None:
+    """산출물이 다 있으면 한 장의 HTML, 하나라도 없으면 None(페이지를 만들지 않고 꼬리말 링크도 없다)."""
+    return _era().page_from_outputs(root)
+
+
 def table(rows: list[dict], cols: list[str], *, core: set[str], row_attrs=None, cell=None) -> str:
     th = "".join(
         f'<th class="k-{_kcls(c)}{" core" if c in core else ""}" data-col="{esc(c)}" '
@@ -1896,7 +1917,7 @@ def input_sha(root: Path, got: dict[str, Input]) -> str:
     detail = [DETAIL_FILES["ir"], DETAIL_FILES["quality_approved"]] + sorted(
         p.relative_to(root).as_posix() for d in ("quality_dir", "street_dir", "deep_dir")
         for p in (root / DETAIL_FILES[d]).glob("*") if p.is_file())
-    for rel in GATE_FILES + [CONCENTRATION_FILE, LINEUP_FILE] + list(TODAY_FILES.values()) + [RISK_UNITS_FILE] + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
+    for rel in GATE_FILES + ERA_FILES + [CONCENTRATION_FILE, LINEUP_FILE] + list(TODAY_FILES.values()) + [RISK_UNITS_FILE] + [sp["path"] for sp in (*OPTIONAL_INPUTS.values(), *PRICE_INPUTS.values())] + detail:
         p = root / rel
         parts.setdefault(rel, hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "없음")
     for rel in sorted(parts):
@@ -1922,6 +1943,8 @@ HEADERS_FILE = """# Cloudflare Pages 헤더 — tools/build_web_dash.py가 만�
 /
   Cache-Control: no-cache
 /index.html
+  Cache-Control: no-cache
+/era.html
   Cache-Control: no-cache
 /build.json
   Cache-Control: no-cache
@@ -2280,6 +2303,9 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
               f'<code id="git-sha">{esc((meta["git_sha"] or "알 수 없음")[:12])}</code> · 입력 해시 '
               f'<code id="input-sha">{esc(meta["input_sha"][:12])}</code> · 낡음 기준 {STALE_DAYS}일 · '
               f'<a href="build.json">build.json</a>')
+    era_page = render_era_page(root)
+    if era_page is not None:
+        footer += ' · <a href="era.html" id="era-link">테마 「시대의 주식」</a>'
     page = render_template("base", nav=nav, panels=body, footer=footer,
                            universe_n=f'<span data-measure="universe.n">{uni_n}</span>')
 
@@ -2309,6 +2335,8 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
             "signals": td["signals"] or []},
     }
     outputs = {"index.html": page, "build.json": dumps(meta), "_headers": HEADERS_FILE}
+    if era_page is not None:
+        outputs["era.html"] = era_page
     outputs.update({f"data/{k}": dumps(v) for k, v in snapshots.items()})
     problems = forbidden_findings(outputs) + today_forbidden(panels["today"])
     if problems:

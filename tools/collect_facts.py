@@ -105,6 +105,13 @@ CONCEPTS = {
               'PaymentsToAcquireProductiveAssets'],          # 설비투자 → FCF = OCF − CAPEX · CAPEX/매출
     'CASH':  ['CashAndCashEquivalentsAtCarryingValue',
               'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],  # 현금 → 존속 여력 규칙
+    # ★ 2026-11-27 추가 — 테마 「시대의 주식」의 주주환원 조건(tools/era_theme.py 환원 대조)의 재료.
+    #   태그는 후보일 뿐이다 — 이 세션은 SEC에 못 닿아(프록시) 실제로 걸리는지 아직 못 봤다. 다음 collect-facts 회차가
+    #   받아 오면 era_theme.csv의 「실측_배당지급 · 실측_자사주매입」 칸이 채워지고, 안 걸리는 종목은 「미측정」으로 남는다.
+    'BUYBACK': ['PaymentsForRepurchaseOfCommonStock',
+                'PaymentsForRepurchaseOfEquity'],            # 자사주 매입(현금흐름표 · 유출을 양수로 보고)
+    'DIVPAID': ['PaymentsOfDividendsCommonStock',
+                'PaymentsOfDividends'],                      # 배당 지급(현금흐름표)
     # ★ 2026-10-09 추가 — 건전성 v2.1 「레버리지 = 순부채 ÷ EBITDA」(결정함 2026-10-08 승인)의 재료.
     #   순부채 = LTD(위) + 단기차입 + 커머셜페이퍼 − CASH(위) − 단기투자. 태그 의미가 겹치는 곳(DebtCurrent는 CP를 품는다 ·
     #   LongTermDebt는 유동분을 품는다)은 tools/derive_metrics.py net_debt_at 이 태그 이름을 보고 이중 합산을 피한다.

@@ -15,6 +15,16 @@ EVENTS = REPO / "ops" / "signals" / "local_change_events.csv"
 PRICES = REPO / "ops" / "prices" / "prices_long_history.csv"
 
 
+def _events() -> list[dict]:
+    with open(EVENTS, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _pieces(rows: list[dict]) -> int:
+    """이벤트 문장을 「 · 」로 가른 조각 수 — 도구의 parse_event와 따로 센다."""
+    return sum(len(re.sub(so._WINDOW, "", r["event"]).split("·")) for r in rows)
+
+
 def test_self_test_passes() -> None:
     assert so.self_test()
 
@@ -28,14 +38,16 @@ def test_parse_event_uses_same_vocabulary_as_notify_signals() -> None:
 
 
 def test_repo_events_all_parse_and_signal_count_matches_pieces() -> None:
-    """레포의 변화 64건은 전부 정규식으로 읽힌다(미분류 0) · 신호 수 = 「 · 」 조각 수."""
-    with open(EVENTS, encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f))
-    assert len(rows) == 64, "설계 문서 §1-2의 「변화 64건」 — 바뀌면 문서와 같이 맞춘다"
+    """레포의 변화 이벤트는 전부 정규식으로 읽힌다(미분류 0) · 신호 수 = 「 · 」 조각 수.
+
+    이벤트 파일은 파이프라인이 매주 덧붙인다. 건수를 박아 두면(예전 64건 · 79조각 — 2026-10-14 설계 문서 §1-2의 기록)
+    회차마다 깨지므로 성질만 본다(2026-11-27, 그날 192건 · 253조각).
+    """
+    rows = _events()
+    assert rows, "이벤트가 0건이면 아래 검사는 빈 통과다"
     kinds = [k for r in rows for k in so.parse_event(r["event"])]
     assert so.UNKNOWN not in kinds
-    pieces = sum(len(re.sub(so._WINDOW, "", r["event"]).split("·")) for r in rows)
-    assert len(kinds) == pieces == 79
+    assert len(kinds) == _pieces(rows) >= len(rows)
 
 
 def test_insufficient_history_is_unreached_not_invented() -> None:
@@ -64,7 +76,8 @@ def test_main_writes_csv_from_repo_inputs_without_trade_words(tmp_path: Path) ->
         else:
             assert 0.0 <= float(r["양수비율"]) <= 100.0
     # 신호 수 합(지평 하나) = 레포 이벤트의 조각 수
-    assert sum(int(r["신호수"]) for r in rows if r["지평"] == "20") == 79
+    for h in so.HORIZONS:
+        assert sum(int(r["신호수"]) for r in rows if r["지평"] == str(h)) == _pieces(_events())
     text = out.read_text(encoding="utf-8")
     for w in ("매수", "매도", "추천", "목표가", "진입", "청산", "보유", "평단"):
         assert w not in text

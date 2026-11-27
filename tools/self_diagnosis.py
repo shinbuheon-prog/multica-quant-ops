@@ -206,6 +206,39 @@ def section_inbox(root: Path, today: date) -> dict:
     return out
 
 
+# ── ⑦ 테마 「시대의 주식」 (tools/era_theme.py 산출물 그대로) ─────────────────
+THEME_JSON = "ops/quant/era_theme.json"
+THEME_HEAD = "「시대의 주식」"      # tools/era_theme.py PROPOSAL_HEAD와 같다(시험이 대조) — 출처는 SOURCE 그대로, 문장 머리로 가른다
+
+
+def section_theme(root: Path) -> dict:
+    """era_theme.json을 그대로 옮긴다 — 다시 대조하지 않는다. 없으면 미측정."""
+    doc, why = _json(root / THEME_JSON)
+    if doc is None or "요약" not in doc:
+        return {"미측정": why or f"{THEME_JSON}에 요약이 없다"}
+    return doc
+
+
+def theme_proposals(root: Path, today: date, theme: dict) -> list[dict]:
+    """테마 도구가 낸 제안 문장 중 **어느 날의 제안 파일에도 아직 없는 것**만 오늘 행으로 만든다.
+
+    묶음 구성 · 불일치가 그대로면 문장도 그대로라 다시 붙지 않는다(매주 같은 것을 되묻지 않는다).
+    사람이 편입을 승인해 명단이 바뀌면 문장이 달라져 새 행이 된다 — 그것이 다음 바퀴다.
+    """
+    if "미측정" in theme:
+        return []
+    asked: set[str] = set()
+    for f in inbox.proposed_files(root):
+        try:
+            asked |= {(r.get("proposal") or "").strip() for r in inbox._read(f)[1] if (r.get("proposal") or "").startswith(THEME_HEAD)}
+        except (OSError, UnicodeDecodeError, csv.Error):
+            continue
+    day = today.isoformat()
+    return [{"proposed_on": day, "source": SOURCE, "ticker": p.get("ticker", ""), "kind": KIND,
+             "proposal": p["proposal"][: inbox.PROPOSAL_MAX], "evidence_path": p["evidence_path"]}
+            for p in theme.get("제안", []) if p["proposal"][: inbox.PROPOSAL_MAX].strip() not in asked]
+
+
 # ── 결정함 제안 행 ─────────────────────────────────────────────────────────
 def proposals(today: date, routines: dict, inputs: dict) -> list[dict]:
     day = today.isoformat()
@@ -238,7 +271,8 @@ def merge_proposals(path: Path, rows: list[dict]) -> int:
 
 
 # ── ⑥ 사람이 할 일 (규칙 문장) ─────────────────────────────────────────────
-def todo(g: dict, routines: dict, layers: dict, inputs: dict, box: dict, ours: int, prop_rel: str) -> list[str]:
+def todo(g: dict, routines: dict, layers: dict, inputs: dict, box: dict, ours: int, prop_rel: str,
+         theme: dict | None = None) -> list[str]:
     out: list[str] = []
     for x in g["관문"]:
         if x.verdict in gate.BLOCKING:
@@ -277,11 +311,15 @@ def todo(g: dict, routines: dict, layers: dict, inputs: dict, box: dict, ours: i
         out.append(f"시트에 아직 안 들어간 제안 {box['시트_미반영']}행 — 시트 「결정함」 탭을 새로고침한다")
     if ours:
         out.append(f"이 보고의 결정함 제안 {ours}행 — {prop_rel} (시트 「결정함」 탭에서 처리)")
+    if theme is not None:
+        if "미측정" in theme:
+            out.append(f"⑦ 테마 「시대의 주식」 미측정 — {theme['미측정']}")
+        out += list(theme.get("할일", []))
     return out
 
 
 def render(today: date, conclusion: str, g: dict, routines: dict, layers: dict, inputs: dict, box: dict,
-           todos: list[str], ours: int, prop_rel: str) -> str:
+           todos: list[str], ours: int, prop_rel: str, theme: dict | None = None) -> str:
     L = [f"# 주간 자기진단 보고 {today.isoformat()}", "",
          ("> `tools/self_diagnosis.py`가 기존 도구의 숫자를 모은 결정론 보고다. **해석하지 않는다** — "
           "해석과 「이번 주 결정」은 주간 통합 점검(Cowork 예약) 몫이다. 「미측정」은 통과가 아니다."), "",
@@ -356,6 +394,22 @@ def render(today: date, conclusion: str, g: dict, routines: dict, layers: dict, 
 
     L += ["", "## ⑥ 사람이 할 일 (규칙 문장 — 위 표에서 기계적으로 뽑았다)", ""]
     L += [f"{n}. {t}" for n, t in enumerate(todos, 1)] or ["없음"]
+    if theme is not None:
+        L += ["", f"## ⑦ 테마 「시대의 주식」 (`{THEME_JSON}` · tools/era_theme.py 그대로)", ""]
+        if "미측정" in theme:
+            L.append(f"{UNMEASURED} — {theme['미측정']}")
+        else:
+            s, b = theme["요약"], theme["요약"]["상태별"]
+            L.append(f"측정일 {theme.get('measured_on') or '—'} · 장표 등재 {s['등재']} · 시스템 등록 {s['시스템등록']}"
+                     f"({' · '.join(f'{k} {v}' for k, v in b.items() if k != '미등록')}) · 미등록 {b.get('미등록', 0)}")
+            L.append(f"이익 대조 {s['이익일치']}/{s['이익측정']} (불일치 {s['이익불일치']}) · 환원 대조 {s['환원일치']}/{s['환원측정']}"
+                     f" (불일치 {s['환원불일치']}) · 티커 미확인 {s['티커미확인']} — 재지 못한 칸은 통과가 아니다")
+            L.append("")
+            L += _table(["장표", "묶음", "등재", "시스템 등록", "코어", "미등록"],
+                        [[x["장표"], x["묶음"], x["등재"], x["시스템등록"], x["코어"], len(x["미등록"])] for x in theme.get("묶음", [])])
+            hd = theme.get("사람결정") or {}
+            L += ["", "이 테마 제안에 대한 사람 결정: "
+                  + (UNMEASURED if hd.get("상태") != "측정" else (" · ".join(f"{k} {v}" for k, v in sorted(hd.get("집계", {}).items())) or "0건"))]
     return "\n".join(L) + "\n"
 
 
@@ -375,7 +429,8 @@ def run(root: Path, today: date, conclusion: str = "", dry_run: bool = False) ->
         routines = section_routines(root)
         layers = section_layers(root)
         inputs = section_inputs(root, today)
-        rows = proposals(today, routines, inputs)
+        theme = section_theme(root)
+        rows = proposals(today, routines, inputs) + theme_proposals(root, today, theme)
         added = 0  # 이번 실행이 새로 붙인 행 — 같은 날 재실행이면 0이라 보고 본문에는 쓰지 않는다
         rc = 0
         if rows and not dry_run:
@@ -385,8 +440,8 @@ def run(root: Path, today: date, conclusion: str = "", dry_run: bool = False) ->
                 rc = 1
                 print("\n".join(["결정함 제안 파일 NG:"] + [f"   {p}" for p in probs]), file=sys.stderr)
         box = section_inbox(root, today)
-        todos = todo(g, routines, layers, inputs, box, len(rows), prop_rel)
-        text = render(today, conclusion, g, routines, layers, inputs, box, todos, len(rows), prop_rel)
+        todos = todo(g, routines, layers, inputs, box, len(rows), prop_rel, theme)
+        text = render(today, conclusion, g, routines, layers, inputs, box, todos, len(rows), prop_rel, theme)
     except BaseException:
         if stub:
             report.unlink(missing_ok=True)
