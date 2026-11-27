@@ -3,7 +3,7 @@
 # suffix (AAPL); non-US tickers use Stooq's own suffix (e.g. 7203.jp).
 #
 # Populated 2026-09-03, resynced 2026-09-07 from the Cowork pipeline's
-# universe.csv (70 tickers — ISRG added 2026-09-26,
+# universe.csv (79 tickers — ISRG added 2026-09-26, +9 「시대의 주식」 2026-11-27,
 # see docs/FUNDAMENTALS_INTEGRATION.md Phase 6/9-4) -- all NASDAQ/NYSE listed,
 # so Stooq's default ".us" suffix (StooqMarketDataProvider._build_url) applies
 # cleanly to every line below.
@@ -93,3 +93,21 @@ TWST
 VRT
 XOM
 ISRG
+# 2026-11-27 편입 — add_ticker.py
+MU
+# 2026-11-27 편입 — add_ticker.py
+GEV
+# 2026-11-27 편입 — add_ticker.py
+HUBB
+# 2026-11-27 편입 — add_ticker.py
+CEG
+# 2026-11-27 편입 — add_ticker.py
+CW
+# 2026-11-27 편입 — add_ticker.py
+PWR
+# 2026-11-27 편입 — add_ticker.py
+EME
+# 2026-11-27 편입 — add_ticker.py
+ACM
+# 2026-11-27 편입 — add_ticker.py
+J

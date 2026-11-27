@@ -85,3 +85,12 @@ XOM,B4,전력·에너지,sec,sheet_export.csv
 6762,B2,항공우주·방위·산업재,priceonly,watchlist_priceonly_export.csv
 ARQQ,B1,테크·소프트웨어·반도체,priceonly,watchlist_priceonly_export.csv
 ISRG,B5,헬스케어·바이오·정밀계측,sec,2026-09-26 편입 — 섹터 heal은 기존 15종목 전부 B5라 같은 자리에 둠(사람이 바꾸면 그 값)
+MU,B1,테크·소프트웨어·반도체,sec,2026-11-27 편입 — 섹터 semi→B1 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+GEV,B4,전력·에너지,sec,2026-11-27 편입 — 섹터 power→B4 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+HUBB,B4,전력·에너지,sec,2026-11-27 편입 — 섹터 power→B4 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+CEG,B4,전력·에너지,sec,2026-11-27 편입 — 섹터 power→B4 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+CW,B2,항공우주·방위·산업재,sec,2026-11-27 편입 — 섹터 aero→B2 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+PWR,B3,금융·인프라,sec,2026-11-27 편입 — 섹터 infra→B3 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+EME,B3,금융·인프라,sec,2026-11-27 편입 — 섹터 infra→B3 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+ACM,B3,금융·인프라,sec,2026-11-27 편입 — 섹터 infra→B3 규칙(add_ticker.py) · 사람이 바꾸면 그 값
+J,B3,금융·인프라,sec,2026-11-27 편입 — 섹터 infra→B3 규칙(add_ticker.py) · 사람이 바꾸면 그 값

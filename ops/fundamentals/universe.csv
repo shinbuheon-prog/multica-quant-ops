@@ -69,3 +69,12 @@ TSLA,Tesla Inc,power,0001318605,12,2026-09-03,,,active,2024-03-31,2026-06-30,10,
 TWST,Twist Bioscience,heal,0001581280,9,2026-09-01,,,active,2022-09-30,2026-06-30,16,2020-09-28,2026-11-25,1549,long,yes,
 VRT,Vertiv Holdings,infra,0001674101,12,2026-08-26,,,active,2024-03-31,2026-06-30,10,2020-09-28,2026-11-25,1549,long,yes,
 XOM,ExxonMobil,power,0002115436,12,2026-09-07,,,active,2026-06-30,2026-06-30,1,2020-09-28,2026-11-25,1549,long,yes,
+MU,Micron Technology,semi,0000723125,8,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+GEV,GE Vernova,power,0001996810,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+HUBB,Hubbell,power,0000048898,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+CEG,Constellation Energy,power,0001868275,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+CW,Curtiss-Wright,aero,0000026324,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+PWR,Quanta Services,infra,0001050915,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+EME,EMCOR Group,infra,0000105634,12,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+ACM,AECOM,infra,0000868857,9,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)
+J,Jacobs Solutions,infra,0000052988,9,2026-11-27,,,active,,,,,,,,yes,2026-11-27 편입 — 재무·시세는 수집 전이라 비움 (add_ticker.py)

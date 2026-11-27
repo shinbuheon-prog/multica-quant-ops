@@ -17,3 +17,15 @@
 307950.KS
 # 2026-10-13 편입 — add_ticker.py
 012330.KS
+# 2026-11-27 편입 — add_ticker.py
+005930.KS
+# 2026-11-27 편입 — add_ticker.py
+000660.KS
+# 2026-11-27 편입 — add_ticker.py
+009150.KS
+# 2026-11-27 편입 — add_ticker.py
+010120.KS
+# 2026-11-27 편입 — add_ticker.py
+298040.KS
+# 2026-11-27 편입 — add_ticker.py
+005380.KS
