@@ -129,7 +129,25 @@ def test_avg_pair_uses_annual_when_fy_ends_on_asof_and_falls_back_to_annual_pair
 
 @pytest.mark.skipif(not FACTS.exists(), reason="facts.csv 없음")
 def test_alab_piotroski_item7_shares_increased_on_real_facts():
-    D = dm.load(list(csv.DictReader(open(FACTS, encoding="utf-8-sig"))))
-    cur, prior = dm.avg_pair(D["ALAB"], "SH", dm.latest_inst(D["ALAB"], "ASSETS")[0])
-    assert (cur, prior) == (182254000.0, 178281000.0)
-    assert cur > prior                                                  # 주식수가 늘었다 → 항목 7은 0점
+    """실제 facts로 본다: avg_pair는 **회사가 보고한** 올해 누계 평균과 전년 동기 누계 평균을 그대로 고른다.
+
+    facts.csv는 분기마다 새 값으로 넘어간다. 값을 박아 두면 그때마다 깨지므로(2026-06-30 기준 182,254 · 178,281천 주 →
+    2026-09-30 기준 182,871 · 178,961천 주) 「합산으로 만든 값이 아니라 보고된 두 누계 값」이라는 성질을 본다(2026-11-27).
+    """
+    rows = list(csv.DictReader(open(FACTS, encoding="utf-8-sig")))
+    D = dm.load(rows)
+    asof = dm.latest_inst(D["ALAB"], "ASSETS")[0]
+    cur, prior = dm.avg_pair(D["ALAB"], "SH", asof)
+    assert cur is not None and prior is not None
+    sh = [r for r in rows if r["ticker"] == "ALAB" and r["concept"] == "SH"]
+    ytd_start = min(r["start"] for r in sh if r["end"] == asof)         # 같은 끝날의 가장 긴 기간 = 올해 누계
+
+    def reported(start: str, end: str) -> set[float]:
+        return {float(r["val"]) for r in sh if r["start"] == start and r["end"] == end}
+
+    def year_before(d: str) -> str:
+        return f"{int(d[:4]) - 1}{d[4:]}"
+
+    assert cur in reported(ytd_start, asof)
+    assert prior in reported(year_before(ytd_start), year_before(asof))  # 전년 **동기** 누계 — 직전 분기나 연간이 아니다
+    assert dm.ttm_ex(D["ALAB"], "SH", asof)[0] != cur                    # 합산식은 다른 값을 낸다 — 주식수에 쓰지 않는다

@@ -12,6 +12,7 @@
 import csv
 import datetime as dt
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,7 @@ sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sc)
 
 TODAY = dt.date(2026, 9, 29)
+IR_SOURCE = re.compile(r"^ops/ir/(?P<ticker>[A-Z0-9.]+)/(?P<filed>\d{4}-\d{2}-\d{2})_[A-Za-z0-9-]+\.txt\.gz$")
 
 
 def _row(**kw: str) -> dict[str, str]:
@@ -70,8 +72,20 @@ def test_repo_sources_point_at_existing_files() -> None:
     _, rows = sc.load(SNAPSHOT)
     repo_rows = [r for r in rows if r["source_url"].startswith("repo:")]
     assert repo_rows
+    live = 0
     for r in repo_rows:
-        assert (REPO / r["source_url"][len("repo:"):]).exists(), r["source_url"]
+        rel = r["source_url"][len("repo:"):]
+        if (REPO / rel).exists():
+            live += 1
+            continue
+        # ops/ir은 매주 종류별 최신 원문으로 교체된다(공시 수집 워크플로). 이 스냅샷은 2026-09-29의 기록이라
+        # 그날 읽은 원문이 교체돼 없을 수 있다 — 기록을 고치지 않고, 「교체된 원문을 바르게 가리키는가」만 본다:
+        # 같은 종목 폴더가 지금도 있고 · 이름이 수집 규칙(<공시일>_<종류>.txt.gz)이고 · 공시일이 수집일보다 늦지 않다.
+        mo = IR_SOURCE.match(rel)
+        assert mo, f"없는 파일인데 교체되는 원문 폴더도 아니다: {r['source_url']}"
+        assert mo["ticker"] == r["ticker"] and (REPO / "ops" / "ir" / mo["ticker"]).is_dir(), r["source_url"]
+        assert mo["filed"] <= r["collected_on"], r["source_url"]
+    assert live, "살아 있는 repo: 출처가 하나도 없으면 이 검사는 빈 통과다"
 
 
 def test_primary_document_rows_cite_a_real_filing() -> None:
