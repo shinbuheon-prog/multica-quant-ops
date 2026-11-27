@@ -75,7 +75,12 @@ def test_web_build_adds_one_page_and_no_tab(tmp_path: Path) -> None:
     bw.build(REPO, out, DAY, datetime(2026, 11, 27, 3, 0, tzinfo=UTC))
     assert [k for k, _ in bw.TABS] == ["today", "overview", "queue", "stocks", "ops"]      # 탭은 그대로
     page = (out / "era.html").read_text(encoding="utf-8")
-    assert 'id="era-link"' in (out / "index.html").read_text(encoding="utf-8")
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="era-link"' in index
+    # 개요 탭 맨 위에도 링크 한 줄 — 개요 패널 안, 첫 제목(입력 신선도)보다 앞
+    overview = index[index.index('id="panel-overview"'):index.index('id="panel-queue"')]
+    assert overview.count('id="era-banner"') == 1 and 'href="era.html"' in overview
+    assert overview.index('id="era-banner"') < overview.index("<h2>")
     n = len(et.read_rows(REPO / et.OUT_CSV))
     assert page.count("<circle") == n and page.count('data-era-group="') == 7
     assert f'data-era="등재">{n}<' in page
@@ -88,7 +93,8 @@ def test_web_build_without_theme_outputs_has_no_page_or_link(tmp_path: Path) -> 
     out = tmp_path / "dist"
     bw.build(root, out, DAY, datetime(2026, 11, 27, 3, 0, tzinfo=UTC))
     assert not (out / "era.html").exists()
-    assert "era-link" not in (out / "index.html").read_text(encoding="utf-8")
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert "era-link" not in index and "era-banner" not in index
 
 
 def test_self_diagnosis_asks_each_theme_proposal_only_once(tmp_path: Path) -> None:

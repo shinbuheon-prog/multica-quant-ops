@@ -2306,6 +2306,13 @@ def build(root: Path, out: Path | None, today: date, now: datetime | None = None
     era_page = render_era_page(root)
     if era_page is not None:
         footer += ' · <a href="era.html" id="era-link">테마 「시대의 주식」</a>'
+        # 꼬리말만으로는 찾기 어렵다(2026-11-27 대표 지적) — 개요 탭 맨 위에도 한 줄 둔다. 탭은 늘리지 않는다.
+        banner = ('<p class="asof" id="era-banner">테마 모니터링 — <a href="era.html" style="color:var(--accent);font-weight:600">「시대의 주식」 '
+                  '(AI + 지속적인 이익 + 주주환원) 장표 명단 · 실측 대조 →</a></p>')
+        body = body.replace('id="panel-overview" aria-labelledby="tab-overview" hidden>',
+                            'id="panel-overview" aria-labelledby="tab-overview" hidden>' + banner, 1)
+        if 'id="era-banner"' not in body:
+            raise BuildError("개요 탭 머리에 테마 링크를 넣을 자리를 못 찾았다")
     page = render_template("base", nav=nav, panels=body, footer=footer,
                            universe_n=f'<span data-measure="universe.n">{uni_n}</span>')
 
