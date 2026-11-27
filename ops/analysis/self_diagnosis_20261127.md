@@ -51,7 +51,7 @@ NG 층 7개 · NG 7건: reproducibility_test.py 1, s2_factors.py 1, s5_costs.py 
 |---|---|---|---|---|---|
 | universe | ops/quant/universe_generated.csv | 2026-11-25 | 2 | — | px_last 최대 |
 | sheet_export | ops/quant/sheet_export_generated.csv | 2026-11-25 | 2 | — | 가격일 최대 |
-| candidates | ops/quant/candidates.csv | 2026-11-26 | 1 | — | 가격일 최대 |
+| candidates | ops/quant/candidates.csv | 2026-11-27 | 0 | — | 가격일 최대 |
 | changes | ops/signals/local_change_events.csv | 2026-11-25 | 2 | — | run_date 최대 |
 | run_summary | ops/quant/run_summary.json | 2026-11-27 | 0 | — | measured_on |
 | loop_health | ops/ledgers/loop_health.json | 2026-10-13 | 45 | 낡음 | checked_on |
@@ -61,7 +61,7 @@ NG 층 7개 · NG 7건: reproducibility_test.py 1, s2_factors.py 1, s5_costs.py 
 | priceonly (사람 파일) | ops/ledgers/watchlist_priceonly.csv | 2026-09-26 | 62 | 낡음 | 가격일 |
 | deep_index (사람 파일) | ops/ledgers/deep_analysis_index.csv | 2026-10-08 | 50 | 낡음 | 마지막 분석일 |
 | daily_prices | ops/prices/daily_prices.csv | 2026-11-26 | 1 | — | date 최대 |
-| long_history | ops/prices/prices_long_history.csv | 2026-11-26 | 1 | — | timestamp 최대 |
+| long_history | ops/prices/prices_long_history.csv | 2026-11-27 | 0 | — | timestamp 최대 |
 
 빌드 경고 0건
 
@@ -77,7 +77,7 @@ NG 층 7개 · NG 7건: reproducibility_test.py 1, s2_factors.py 1, s5_costs.py 
 - 대기(사람 결정 전) 0행
 - 지난 7일(2026-11-21~2026-11-27) 처리 0행 · 누적 처리 11 · 마지막 처리 2026-10-09
 - 제안 파일 12개 · 시트에 아직 안 들어간 제안 182행
-- 이 보고의 제안(source=self-diagnosis) 9행 → `ops/ledgers/decision_inbox_proposed_20261127.csv`
+- 이 보고의 제안(source=self-diagnosis) 2행 → `ops/ledgers/decision_inbox_proposed_20261127.csv`
 
 ## ⑥ 사람이 할 일 (규칙 문장 — 위 표에서 기계적으로 뽑았다)
 
@@ -92,7 +92,7 @@ NG 층 7개 · NG 7건: reproducibility_test.py 1, s2_factors.py 1, s5_costs.py 
 9. 사람 파일 ops/ledgers/deep_analysis_index.csv 기준일 2026-10-08 (50일 전) — 갱신이 필요한지 사람이 본다
 10. 시트 연결 관심종목 ops/quant/watchlist_priceonly_export_generated.csv 마지막 커밋 2026-10-13 (45일 전) — 지연
 11. 시트에 아직 안 들어간 제안 182행 — 시트 「결정함」 탭을 새로고침한다
-12. 이 보고의 결정함 제안 9행 — ops/ledgers/decision_inbox_proposed_20261127.csv (시트 「결정함」 탭에서 처리)
+12. 이 보고의 결정함 제안 2행 — ops/ledgers/decision_inbox_proposed_20261127.csv (시트 「결정함」 탭에서 처리)
 13. 테마 「시대의 주식」 티커 48개가 세션 기억으로 적혀 있다(미확인) — 편입 전에 거래소 코드를 확인한다
 14. 테마 등록 종목 19개 중 11개는 실측 손익이 없다(가격전용 · SEC 비대상) — 이익 조건을 이 시스템으로 재지 못한다
 15. 테마 등록 종목 19개 중 환원을 잰 것은 2개 — 배당 조회 기록 · XBRL 배당 지급 · 자사주 매입 수집 범위를 본다
