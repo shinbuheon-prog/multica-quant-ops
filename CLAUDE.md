@@ -12,6 +12,7 @@
 - `ops/` — 산출물(`fundamentals/sheet_export.csv`·`universe.csv`, `prices/`) — GitHub Actions와 세션이 쓴다
 - `tools/` — 수집·복원 스크립트(`backfill_prices.py`·`collect_filings.py` 등)
 - `.github/workflows/` — 시세·공시 수집 등 스케줄 작업(yfinance·SEC는 여기서만 된다)
+- 테마 「시대의 주식」(2026-11-27): 장표 명단 `ops/ledgers/theme_era_stocks.csv` → `tools/era_theme.py` → `ops/quant/era_theme.*` · 웹 `era.html` · 자기진단 ⑦절. 설계 `docs/시대의주식_테마루프_설계_20261127.md`
 - 설계 문서: `docs/ARCHITECTURE.md` · `docs/OPERATIONS.md` · 최신 점검 `docs/고도화현황점검_*.md`
 
 ## 자주 쓰는 명령
