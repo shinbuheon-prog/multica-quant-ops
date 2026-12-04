@@ -36,6 +36,16 @@
    "kill_near": [],
    "kill_pending": []
   },
+  "ACM": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
   "ALAB": {
    "n": 0,
    "on": [],
@@ -45,9 +55,11 @@
    "kill_pending": []
   },
   "AMZN": {
-   "n": 2,
+   "n": 4,
    "on": [
     "킬",
+    "돌파",
+    "코어",
     "논지"
    ],
    "kill": "미발동",
@@ -56,9 +68,11 @@
    "kill_pending": []
   },
   "ANET": {
-   "n": 2,
+   "n": 4,
    "on": [
     "킬",
+    "돌파",
+    "코어",
     "논지"
    ],
    "kill": "미발동",
@@ -67,8 +81,9 @@
    "kill_pending": []
   },
   "ATI": {
-   "n": 1,
+   "n": 2,
    "on": [
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -85,8 +100,10 @@
    "kill_pending": []
   },
   "AVGO": {
-   "n": 1,
+   "n": 3,
    "on": [
+    "돌파",
+    "코어",
     "논지"
    ],
    "kill": "미구조화",
@@ -95,17 +112,22 @@
    "kill_pending": []
   },
   "BE": {
-   "n": 0,
-   "on": [],
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "BEAM": {
-   "n": 1,
+   "n": 3,
    "on": [
-    "여력"
+    "여력",
+    "돌파",
+    "논지"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -123,8 +145,12 @@
    "kill_pending": []
   },
   "BWXT": {
-   "n": 0,
-   "on": [],
+   "n": 3,
+   "on": [
+    "돌파",
+    "코어",
+    "논지"
+   ],
    "kill": "근접",
    "kill_fired": [],
    "kill_near": [
@@ -142,9 +168,22 @@
    "kill_near": [],
    "kill_pending": []
   },
+  "CEG": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
   "COHR": {
-   "n": 0,
-   "on": [],
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
    "kill": "발동",
    "kill_fired": [
     "K3"
@@ -163,14 +202,6 @@
    "kill_pending": []
   },
   "CRCL": {
-   "n": 0,
-   "on": [],
-   "kill": "미구조화",
-   "kill_fired": [],
-   "kill_near": [],
-   "kill_pending": []
-  },
-  "CRSP": {
    "n": 1,
    "on": [
     "여력"
@@ -180,12 +211,43 @@
    "kill_near": [],
    "kill_pending": []
   },
+  "CRSP": {
+   "n": 2,
+   "on": [
+    "여력",
+    "논지"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
   "CRWD": {
+   "n": 1,
+   "on": [
+    "돌파"
+   ],
+   "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
+  "CW": {
    "n": 1,
    "on": [
     "논지"
    ],
-   "kill": "미구조화",
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
+  "EME": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
@@ -199,17 +261,31 @@
    "kill_pending": []
   },
   "ETN": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "FORM": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "논지"
+   ],
    "kill": "미구조화",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
+  "GEV": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
@@ -242,6 +318,16 @@
    "kill_near": [],
    "kill_pending": []
   },
+  "HUBB": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
   "INSM": {
    "n": 0,
    "on": [],
@@ -251,8 +337,10 @@
    "kill_pending": []
   },
   "IONQ": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "돌파"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -268,11 +356,19 @@
    "kill_near": [],
    "kill_pending": []
   },
-  "JNJ": {
-   "n": 3,
+  "J": {
+   "n": 1,
    "on": [
-    "돌파",
-    "코어",
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
+  "JNJ": {
+   "n": 1,
+   "on": [
     "논지"
    ],
    "kill": "정성",
@@ -330,9 +426,11 @@
    "kill_pending": []
   },
   "MP": {
-   "n": 1,
+   "n": 3,
    "on": [
-    "여력"
+    "여력",
+    "돌파",
+    "코어"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -369,9 +467,20 @@
    "kill_near": [],
    "kill_pending": []
   },
-  "MUFG": {
+  "MU": {
    "n": 1,
    "on": [
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
+  "MUFG": {
+   "n": 2,
+   "on": [
+    "돌파",
     "논지"
    ],
    "kill": "정성",
@@ -380,9 +489,10 @@
    "kill_pending": []
   },
   "NEE": {
-   "n": 2,
+   "n": 3,
    "on": [
     "여력",
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -464,7 +574,7 @@
   "PANW": {
    "n": 1,
    "on": [
-    "논지"
+    "돌파"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -472,10 +582,9 @@
    "kill_pending": []
   },
   "PATH": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "돌파",
-    "논지"
+    "여력"
    ],
    "kill": "미구조화",
    "kill_fired": [],
@@ -530,6 +639,16 @@
    "kill_near": [],
    "kill_pending": []
   },
+  "PWR": {
+   "n": 1,
+   "on": [
+    "논지"
+   ],
+   "kill": "",
+   "kill_fired": [],
+   "kill_near": [],
+   "kill_pending": []
+  },
   "QBTS": {
    "n": 0,
    "on": [],
@@ -557,16 +676,21 @@
    "kill_pending": []
   },
   "RGTI": {
-   "n": 0,
-   "on": [],
+   "n": 1,
+   "on": [
+    "돌파"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
    "kill_pending": []
   },
   "RKLB": {
-   "n": 0,
-   "on": [],
+   "n": 2,
+   "on": [
+    "돌파",
+    "논지"
+   ],
    "kill": "미구조화",
    "kill_fired": [],
    "kill_near": [],
@@ -614,9 +738,10 @@
    "kill_pending": []
   },
   "TEM": {
-   "n": 2,
+   "n": 3,
    "on": [
     "여력",
+    "돌파",
     "논지"
    ],
    "kill": "미구조화",
@@ -633,10 +758,9 @@
    "kill_pending": []
   },
   "TSLA": {
-   "n": 2,
+   "n": 1,
    "on": [
-    "돌파",
-    "논지"
+    "돌파"
    ],
    "kill": "미구조화",
    "kill_fired": [],
