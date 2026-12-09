@@ -1,4 +1,7 @@
 ﻿ticker,date,source,title,url
-JNJ,2026-12-01,sec,8-K · 7.01 Regulation FD Disclosure; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/200406/000020040626000201/jnj-20261201.htm
-MUFG,2026-11-30,sec,6-K · FORM 6-K,https://www.sec.gov/Archives/edgar/data/67088/000119312526480743/d190065d6k.htm
-MUFG,2026-12-01,sec,6-K · FORM 6-K,https://www.sec.gov/Archives/edgar/data/67088/000119312526482790/d590418d6k.htm
+AMZN,2026-12-04,sec,8-K · 8.01 Other Events; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm
+JNJ,2026-12-08,sec,8-K · 7.01 Regulation FD Disclosure; 9.01 Financial Statements and Exhibits,https://www.sec.gov/Archives/edgar/data/200406/000020040626000207/jnj-20261208.htm
+JPM,2026-12-07,sec,8-K · 5.02 Departure or Election of Directors or Officers,https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm
+ON,2026-12-07,sec,8-K · 8.01 Other Events,https://www.sec.gov/Archives/edgar/data/1097864/000114036126047209/ef20087028_8k.htm
+SPCX,2026-12-04,sec,8-K · 2.03 Creation of a Direct Financial Obligation,https://www.sec.gov/Archives/edgar/data/1181412/000162828026077444/spcx-20261201.htm
+SPCX,2026-12-07,sec,8-K · 8.01 Other Events,https://www.sec.gov/Archives/edgar/data/1181412/000162828026077534/spcx-20261207.htm
