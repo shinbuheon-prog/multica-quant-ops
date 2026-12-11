@@ -1,0 +1,2 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-12-11,self-diagnosis,,확인요청,입력 ops/ledgers/loop_health.json의 기준일 2026-10-13(checked_on)가 59일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/ledgers/loop_health.json
