@@ -1,0 +1,8 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-12-18,self-diagnosis,,확인요청,입력 ops/quant/universe_generated.csv의 기준일 2026-12-03(px_last 최대)가 15일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/universe_generated.csv
+2026-12-18,self-diagnosis,,확인요청,입력 ops/quant/sheet_export_generated.csv의 기준일 2026-12-03(가격일 최대)가 15일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/sheet_export_generated.csv
+2026-12-18,self-diagnosis,,확인요청,입력 ops/quant/candidates.csv의 기준일 2026-12-04(가격일 최대)가 14일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/candidates.csv
+2026-12-18,self-diagnosis,,확인요청,입력 ops/signals/local_change_events.csv의 기준일 2026-12-03(run_date 최대)가 15일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/signals/local_change_events.csv
+2026-12-18,self-diagnosis,,확인요청,입력 ops/ledgers/loop_health.json의 기준일 2026-10-13(checked_on)가 66일 전 — 낡음 기준 10일. 상류 수집·파이프라인이 멈췄는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/ledgers/loop_health.json
+2026-12-18,self-diagnosis,,확인요청,시트가 받는 지표 파일 ops/quant/sheet_export_generated.csv의 마지막 커밋이 2026-12-04(14일 전) — 낡음 기준 10일. Run pipeline 커밋이 막혔는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/sheet_export_generated.csv
+2026-12-18,self-diagnosis,,확인요청,시트가 받는 관심종목 파일 ops/quant/watchlist_priceonly_export_generated.csv의 마지막 커밋이 2026-12-04(14일 전) — 낡음 기준 10일. Run pipeline 커밋이 막혔는지 확인. 승인이면 다음 세션이 원인을 조사한다,ops/quant/watchlist_priceonly_export_generated.csv
