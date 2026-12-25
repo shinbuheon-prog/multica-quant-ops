@@ -1,0 +1,29 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2026-12-25,signal,AAOI,확인요청,AAOI 신호 변화 — 2026-12-23 급변 -26.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,AAPL,확인요청,AAPL 신호 변화 — 2026-12-23 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,ABT,확인요청,ABT 신호 변화 — 2026-12-23 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,ANET,확인요청,ANET 신호 변화 — 2026-12-23 급변 +15.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,AVAV,확인요청,AVAV 신호 변화 — 2026-12-23 50일선 상향돌파 · 급변 +26.5%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,AVGO,확인요청,AVGO 신호 변화 — 2026-12-23 200일선 상향돌파 · 급변 +16.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,BE,확인요청,BE 신호 변화 — 2026-12-23 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,BEAM,확인요청,BEAM 신호 변화 — 2026-12-23 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,CRSP,확인요청,CRSP 신호 변화 — 2026-12-23 급변 -15.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,FORM,확인요청,FORM 신호 변화 — 2026-12-23 급변 -12.5%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,LEU,확인요청,LEU 신호 변화 — 2026-12-23 급변 -12.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,LLY,확인요청,LLY 신호 변화 — 2026-12-23 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,MUFG,확인요청,MUFG 신호 변화 — 2026-12-23 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,NEE,확인요청,NEE 신호 변화 — 2026-12-23 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,NVTS,확인요청,NVTS 신호 변화 — 2026-12-23 급변 -18.9%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,ON,확인요청,ON 신호 변화 — 2026-12-23 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,ORCL,확인요청,ORCL 신호 변화 — 2026-12-23 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,PATH,확인요청,PATH 신호 변화 — 2026-12-23 급변 -21.2%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,PFE,확인요청,PFE 신호 변화 — 2026-12-23 200일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,PLTR,확인요청,PLTR 신호 변화 — 2026-12-23 50일선 상향돌파 · 급변 +14.3%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,PLUG,확인요청,PLUG 신호 변화 — 2026-12-23 급변 -10.5%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,QBTS,확인요청,QBTS 신호 변화 — 2026-12-23 급변 -15.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,QS,확인요청,QS 신호 변화 — 2026-12-23 급변 -25.6%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,RGTI,확인요청,RGTI 신호 변화 — 2026-12-23 50일선 하향돌파 · 급변 -11.4%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,RMBS,확인요청,RMBS 신호 변화 — 2026-12-23 50일선 상향돌파 · 급변 +15.1%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,RVMD,확인요청,RVMD 신호 변화 — 2026-12-23 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,SPCX,확인요청,SPCX 신호 변화 — 2026-12-23 50일선 상향돌파 · 급변 +11.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2026-12-25,signal,TEM,확인요청,TEM 신호 변화 — 2026-12-23 50일선 상향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
