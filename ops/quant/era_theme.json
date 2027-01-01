@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "measured_on": "2026-12-25",
+  "measured_on": "2027-01-01",
   "theme": "시대의 주식을 꾸준히 모아라",
   "ledger": "ops/ledgers/theme_era_stocks.csv",
   "요약": {

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2027-01-01",
  "groups": [
   "밸류",
   "퀄리티",
@@ -46,11 +46,11 @@
   "AAOI": {
    "sector": "infra",
    "comp": {
-    "밸류": 0.5654645,
+    "밸류": 0.5668055,
     "퀄리티": 0.286952,
     "성장": 1.211263,
-    "모멘텀": -0.871616,
-    "저변동": -2.061288
+    "모멘텀": -0.8891199999999999,
+    "저변동": -2.062728
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -59,15 +59,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.17384489999999994,
+   "comp_overall": -0.17736549999999998,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -80,7 +80,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -88,11 +88,11 @@
   "AAPL": {
    "sector": "soft",
    "comp": {
-    "밸류": -1.3929479999999999,
+    "밸류": -1.3747470000000002,
     "퀄리티": null,
     "성장": -0.781131,
-    "모멘텀": -0.5408165,
-    "저변동": 1.14693
+    "모멘텀": -0.438596,
+    "저변동": 1.147245
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -101,15 +101,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.391991375,
+   "comp_overall": -0.36180725,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 181,
+    "n_px": 1572,
+    "fin_age_days": 188,
     "adj": "adjusted",
     "n_factors": 6,
     "n_factors_total": 10,
@@ -122,7 +122,7 @@
     "last_period_type": "9M",
     "last_period_known": "2026-07-31",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -130,11 +130,11 @@
   "ABT": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.437475,
+    "밸류": 0.42032566666666665,
     "퀄리티": 0.360587,
     "성장": -0.462128,
-    "모멘텀": -0.595662,
-    "저변동": 1.293785
+    "모멘텀": -0.3056615,
+    "저변동": 1.29434
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -143,15 +143,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.20681139999999998,
+   "comp_overall": 0.26149263333333334,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 269,
+    "n_px": 1572,
+    "fin_age_days": 276,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -164,7 +164,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-04-29",
     "last_lag_days": 29,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -175,8 +175,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.605909,
-    "저변동": 1.128455
+    "모멘텀": -0.6188199999999999,
+    "저변동": 1.128571
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -185,14 +185,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.261273,
+   "comp_overall": 0.25487550000000003,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -206,7 +206,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -214,11 +214,11 @@
   "ALAB": {
    "sector": "semi",
    "comp": {
-    "밸류": -0.5434573333333333,
+    "밸류": -0.45417833333333335,
     "퀄리티": 0.3520466666666667,
     "성장": 1.582383,
-    "모멘텀": -0.6008340000000001,
-    "저변동": -1.589823
+    "모멘텀": -0.7398085000000001,
+    "저변동": -1.588548
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -227,15 +227,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.15993693333333334,
+   "comp_overall": -0.16962103333333334,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 694,
-    "fin_age_days": 178,
+    "n_px": 698,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -248,7 +248,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-05",
     "last_lag_days": 36,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -256,11 +256,11 @@
   "AMZN": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.431072,
+    "밸류": 0.427388,
     "퀄리티": 0.332668,
     "성장": -0.161199,
-    "모멘텀": -0.3687185,
-    "저변동": 0.857032
+    "모멘텀": -0.225933,
+    "저변동": 0.857293
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -269,15 +269,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.2181709,
+   "comp_overall": 0.2460434,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -290,7 +290,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-31",
     "last_lag_days": 31,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -298,11 +298,11 @@
   "ANET": {
    "sector": "infra",
    "comp": {
-    "밸류": -0.31251633333333334,
+    "밸류": -0.3266696666666667,
     "퀄리티": 0.37944300000000003,
     "성장": 0.20998,
-    "모멘텀": 2.099965,
-    "저변동": 0.35917
+    "모멘텀": 2.3397810000000003,
+    "저변동": 0.358934
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -311,15 +311,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.5472083333333333,
+   "comp_overall": 0.5922936666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -332,7 +332,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-05",
     "last_lag_days": 36,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -340,11 +340,11 @@
   "ATI": {
    "sector": "aero",
    "comp": {
-    "밸류": -0.12795966666666667,
+    "밸류": -0.13787866666666668,
     "퀄리티": 0.3542115,
     "성장": -0.551581,
-    "모멘텀": 1.8840495,
-    "저변동": 0.447253
+    "모멘텀": 1.9663315,
+    "저변동": 0.447115
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -353,15 +353,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.40119466666666664,
+   "comp_overall": 0.41563966666666663,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 271,
+    "n_px": 1572,
+    "fin_age_days": 278,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -374,7 +374,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-04-30",
     "last_lag_days": 32,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -382,11 +382,11 @@
   "AVAV": {
    "sector": "aero",
    "comp": {
-    "밸류": 0.714022,
+    "밸류": 0.710776,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.7797559999999999,
-    "저변동": -0.088928
+    "모멘텀": 0.8588905,
+    "저변동": -0.090485
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -395,15 +395,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.46828333333333333,
+   "comp_overall": 0.4930605,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 239,
+    "n_px": 1572,
+    "fin_age_days": 246,
     "adj": "adjusted",
     "n_factors": 4,
     "n_factors_total": 10,
@@ -416,7 +416,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-06-29",
     "last_lag_days": 60,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -427,8 +427,8 @@
     "밸류": null,
     "퀄리티": 0.47011,
     "성장": 1.433201,
-    "모멘텀": 1.908261,
-    "저변동": 0.541132
+    "모멘텀": 1.946716,
+    "저변동": 0.540721
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -437,15 +437,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 1.088176,
+   "comp_overall": 1.0976869999999999,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 145,
+    "n_px": 1572,
+    "fin_age_days": 152,
     "adj": "adjusted",
     "n_factors": 5,
     "n_factors_total": 10,
@@ -458,7 +458,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-09-10",
     "last_lag_days": 39,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -466,11 +466,11 @@
   "BE": {
    "sector": "power",
    "comp": {
-    "밸류": 0.144279,
+    "밸류": 0.151613,
     "퀄리티": null,
     "성장": 2.837185,
-    "모멘텀": 2.073338,
-    "저변동": -1.26613
+    "모멘텀": 1.4676675000000001,
+    "저변동": -1.268204
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -479,15 +479,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.947168,
+   "comp_overall": 0.797065375,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 5,
     "n_factors_total": 10,
@@ -500,7 +500,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-28",
     "last_lag_days": 28,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -508,11 +508,11 @@
   "BEAM": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.42398899999999995,
+    "밸류": 0.415512,
     "퀄리티": -0.0621405,
     "성장": -1.63633,
-    "모멘텀": -0.15905149999999996,
-    "저변동": -0.827918
+    "모멘텀": -0.403438,
+    "저변동": -0.829763
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -521,15 +521,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.45229020000000003,
+   "comp_overall": -0.5032319000000001,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -542,7 +542,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-04",
     "last_lag_days": 35,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -550,11 +550,11 @@
   "BKR": {
    "sector": "power",
    "comp": {
-    "밸류": 0.5500085,
+    "밸류": 0.544721,
     "퀄리티": 0.278048,
     "성장": -0.614282,
-    "모멘텀": -0.11729550000000001,
-    "저변동": 0.808434
+    "모멘텀": -0.0396875,
+    "저변동": 0.808423
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -563,15 +563,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.1809826,
+   "comp_overall": 0.19544450000000002,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 7,
     "n_factors_total": 10,
@@ -584,7 +584,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-27",
     "last_lag_days": 27,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -592,11 +592,11 @@
   "BWXT": {
    "sector": "power",
    "comp": {
-    "밸류": 0.25117533333333336,
+    "밸류": 0.259611,
     "퀄리티": 0.35196700000000003,
     "성장": -0.194336,
-    "모멘텀": 0.35946300000000003,
-    "저변동": 0.925496
+    "모멘텀": 0.294871,
+    "저변동": 0.925471
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -605,15 +605,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.33875306666666666,
+   "comp_overall": 0.3275168,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -626,7 +626,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-03",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -637,8 +637,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.459419,
-    "저변동": 0.251813
+    "모멘텀": 0.2224555,
+    "저변동": 0.251331
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -647,14 +647,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.35561600000000004,
+   "comp_overall": 0.23689325,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
+    "n_px": 1572,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -668,7 +668,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -679,8 +679,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.5541515,
-    "저변동": 0.289977
+    "모멘텀": 0.8282655000000001,
+    "저변동": 0.289202
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -689,14 +689,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.42206425000000003,
+   "comp_overall": 0.55873375,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1238,
+    "n_px": 1242,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -710,7 +710,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -718,11 +718,11 @@
   "COHR": {
    "sector": "infra",
    "comp": {
-    "밸류": 0.15856133333333333,
+    "밸류": 0.18458233333333332,
     "퀄리티": 0.319727,
     "성장": -0.033041,
-    "모멘텀": 0.8461135,
-    "저변동": -0.384224
+    "모멘텀": 0.1747705,
+    "저변동": -0.385627
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -731,15 +731,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.18142736666666665,
+   "comp_overall": 0.05208236666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -752,7 +752,7 @@
     "last_period_type": "FY",
     "last_period_known": "2026-08-14",
     "last_lag_days": 45,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -760,11 +760,11 @@
   "COIN": {
    "sector": "fin",
    "comp": {
-    "밸류": 0.5504695,
+    "밸류": 0.5513505,
     "퀄리티": 0.32461249999999997,
     "성장": -0.94465,
-    "모멘텀": -1.2378179999999999,
-    "저변동": -1.099439
+    "모멘텀": -1.1030875,
+    "저변동": -1.102016
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -773,15 +773,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.481365,
+   "comp_overall": -0.45475810000000005,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1432,
-    "fin_age_days": 178,
+    "n_px": 1436,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -794,7 +794,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-30",
     "last_lag_days": 30,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -802,11 +802,11 @@
   "CRCL": {
    "sector": "fin",
    "comp": {
-    "밸류": 0.45695166666666664,
+    "밸류": 0.46869833333333333,
     "퀄리티": 0.3504585,
     "성장": -0.430392,
-    "모멘텀": -1.1654265000000001,
-    "저변동": -1.848196
+    "모멘텀": -1.0729465,
+    "저변동": -1.839065
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -815,15 +815,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.5273208666666667,
+   "comp_overall": -0.5046493333333333,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 391,
-    "fin_age_days": 178,
+    "n_px": 395,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -836,7 +836,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-05",
     "last_lag_days": 36,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -844,11 +844,11 @@
   "CRSP": {
    "sector": "heal",
    "comp": {
-    "밸류": -1.472673,
+    "밸류": -1.472123,
     "퀄리티": -3.612128333333333,
     "성장": -1.63633,
-    "모멘텀": -1.13053,
-    "저변동": -0.16737
+    "모멘텀": -1.0536590000000001,
+    "저변동": -0.16822
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -857,15 +857,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -1.6038062666666666,
+   "comp_overall": -1.5884920666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -878,7 +878,7 @@
     "last_period_type": "H",
     "last_period_known": "2026-08-03",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -886,11 +886,11 @@
   "CRWD": {
    "sector": "soft",
    "comp": {
-    "밸류": -0.016575499999999993,
+    "밸류": -0.05989649999999999,
     "퀄리티": 0.30853633333333336,
     "성장": -0.038871,
-    "모멘텀": 1.0723125,
-    "저변동": 0.137657
+    "모멘텀": 1.1131395,
+    "저변동": 0.136572
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -899,15 +899,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.29261186666666666,
+   "comp_overall": 0.2918960666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 239,
+    "n_px": 1572,
+    "fin_age_days": 246,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -920,7 +920,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-06-04",
     "last_lag_days": 35,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -931,8 +931,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.130467,
-    "저변동": 1.087787
+    "모멘텀": 0.293441,
+    "저변동": 1.088045
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -941,14 +941,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.609127,
+   "comp_overall": 0.690743,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -962,7 +962,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -973,8 +973,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.47249,
-    "저변동": 0.847165
+    "모멘텀": 0.640073,
+    "저변동": 0.847448
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -983,14 +983,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.6598275,
+   "comp_overall": 0.7437605,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -1004,7 +1004,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1012,11 +1012,11 @@
   "ENPH": {
    "sector": "power",
    "comp": {
-    "밸류": 0.5291886666666666,
+    "밸류": 0.5226666666666667,
     "퀄리티": 0.3443765,
     "성장": -1.092847,
-    "모멘텀": -0.736193,
-    "저변동": -0.563928
+    "모멘텀": -0.7040885,
+    "저변동": -0.565703
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1025,15 +1025,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.30388056666666663,
+   "comp_overall": -0.29911906666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 269,
+    "n_px": 1572,
+    "fin_age_days": 276,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1046,7 +1046,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-04-28",
     "last_lag_days": 28,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1054,11 +1054,11 @@
   "ETN": {
    "sector": "power",
    "comp": {
-    "밸류": 0.462463,
+    "밸류": 0.46057766666666666,
     "퀄리티": 0.33420066666666665,
     "성장": -0.124927,
-    "모멘텀": -0.393127,
-    "저변동": 0.970383
+    "모멘텀": -0.1805985,
+    "저변동": 0.970668
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1067,15 +1067,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.24979853333333332,
+   "comp_overall": 0.29198416666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1088,7 +1088,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-31",
     "last_lag_days": 31,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1096,11 +1096,11 @@
   "FORM": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.293968,
+    "밸류": 0.31187966666666667,
     "퀄리티": 0.3303316666666667,
     "성장": 0.090936,
-    "모멘텀": -0.75182,
-    "저변동": -0.219435
+    "모멘텀": -0.810965,
+    "저변동": -0.221218
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1109,15 +1109,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.05120386666666667,
+   "comp_overall": -0.05980713333333334,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 181,
+    "n_px": 1572,
+    "fin_age_days": 188,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1130,7 +1130,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-04",
     "last_lag_days": 38,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1141,8 +1141,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.281903,
-    "저변동": 0.066902
+    "모멘텀": 0.3505735,
+    "저변동": 0.069896
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1151,14 +1151,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.17440250000000002,
+   "comp_overall": 0.21023475,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 689,
+    "n_px": 693,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -1172,7 +1172,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1180,11 +1180,11 @@
   "GLW": {
    "sector": "infra",
    "comp": {
-    "밸류": 0.25441566666666665,
+    "밸류": 0.266646,
     "퀄리티": 0.3574135,
     "성장": -0.222244,
-    "모멘텀": -0.313265,
-    "저변동": 0.591871
+    "모멘텀": -0.330289,
+    "저변동": 0.591407
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1193,15 +1193,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.13363823333333333,
+   "comp_overall": 0.1325867,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1214,7 +1214,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-29",
     "last_lag_days": 29,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1222,11 +1222,11 @@
   "GOOGL": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.43543,
+    "밸류": 0.437084,
     "퀄리티": 0.378946,
     "성장": -0.066416,
-    "모멘텀": -0.2307265,
-    "저변동": 0.988854
+    "모멘텀": -0.3405945,
+    "저변동": 0.9886
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1235,15 +1235,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.3012175,
+   "comp_overall": 0.2795239,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1256,7 +1256,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-23",
     "last_lag_days": 23,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1264,11 +1264,11 @@
   "HOOD": {
    "sector": "fin",
    "comp": {
-    "밸류": 0.257666,
+    "밸류": 0.28272566666666665,
     "퀄리티": 0.380238,
     "성장": -0.254028,
-    "모멘텀": -0.08575650000000001,
-    "저변동": -0.645151
+    "모멘텀": -0.34559,
+    "저변동": -0.647005
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1277,15 +1277,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.0694063,
+   "comp_overall": -0.11673186666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1358,
-    "fin_age_days": 178,
+    "n_px": 1362,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -1298,7 +1298,7 @@
     "last_period_type": "H",
     "last_period_known": "2026-07-30",
     "last_lag_days": 30,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1309,8 +1309,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.370141,
-    "저변동": 1.073682
+    "모멘텀": -0.2391755,
+    "저변동": 1.074011
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1319,14 +1319,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.3517705,
+   "comp_overall": 0.41741775000000003,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -1340,7 +1340,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1348,11 +1348,11 @@
   "INSM": {
    "sector": "heal",
    "comp": {
-    "밸류": -1.559631,
+    "밸류": -1.545463,
     "퀄리티": 0.17916566666666667,
     "성장": 2.837185,
-    "모멘텀": 0.3841335,
-    "저변동": -0.191455
+    "모멘텀": 0.027593000000000006,
+    "저변동": -0.192035
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -1361,15 +1361,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.3298796333333333,
+   "comp_overall": 0.2612891333333333,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1382,7 +1382,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1390,11 +1390,11 @@
   "IONQ": {
    "sector": "infra",
    "comp": {
-    "밸류": 0.10587733333333332,
+    "밸류": 0.04317833333333335,
     "퀄리티": -0.23869749999999998,
     "성장": 2.837185,
-    "모멘텀": 0.8701625,
-    "저변동": -1.585785
+    "모멘텀": 1.005766,
+    "저변동": -1.591551
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1403,15 +1403,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.39774846666666663,
+   "comp_overall": 0.4111761666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1501,
-    "fin_age_days": 178,
+    "n_px": 1505,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1424,7 +1424,7 @@
     "last_period_type": "?",
     "last_period_known": "2026-08-10",
     "last_lag_days": 41,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1432,11 +1432,11 @@
   "ISRG": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.16578366666666666,
+    "밸류": 0.16611399999999998,
     "퀄리티": 0.3957665,
     "성장": 0.018216,
-    "모멘텀": -0.43839100000000003,
-    "저변동": 0.909027
+    "모멘텀": -0.4223755,
+    "저변동": 0.909242
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1445,15 +1445,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.21008043333333334,
+   "comp_overall": 0.2133926,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1562,
-    "fin_age_days": 178,
+    "n_px": 1566,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1466,7 +1466,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-21",
     "last_lag_days": 21,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1477,8 +1477,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.927927,
-    "저변동": 1.199578
+    "모멘텀": -0.4606025,
+    "저변동": 1.199826
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1487,14 +1487,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.13582550000000004,
+   "comp_overall": 0.36961175,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -1508,7 +1508,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1516,11 +1516,11 @@
   "JNJ": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.3073595,
+    "밸류": 0.3008275,
     "퀄리티": null,
     "성장": -0.428726,
-    "모멘텀": -0.7928945000000001,
-    "저변동": 1.293785
+    "모멘텀": -0.6139355,
+    "저변동": 1.29434
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -1529,15 +1529,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.09488099999999998,
+   "comp_overall": 0.13812650000000004,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 180,
+    "n_px": 1572,
+    "fin_age_days": 187,
     "adj": "adjusted",
     "n_factors": 6,
     "n_factors_total": 10,
@@ -1550,7 +1550,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-23",
     "last_lag_days": 25,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1558,11 +1558,11 @@
   "JPM": {
    "sector": "fin",
    "comp": {
-    "밸류": 0.5534926666666666,
+    "밸류": 0.5488756666666667,
     "퀄리티": 0.35277766666666666,
     "성장": 0.004548,
-    "모멘텀": -0.469022,
-    "저변동": 1.269092
+    "모멘텀": -0.3610535,
+    "저변동": 1.269569
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1571,15 +1571,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.34217766666666666,
+   "comp_overall": 0.36294336666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1592,7 +1592,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1600,11 +1600,11 @@
   "LEU": {
    "sector": "power",
    "comp": {
-    "밸류": 0.46956366666666666,
+    "밸류": 0.4711706666666667,
     "퀄리티": 0.33740899999999996,
     "성장": -0.277079,
-    "모멘텀": 0.014002999999999988,
-    "저변동": -1.156018
+    "모멘텀": -0.05797249999999998,
+    "저변동": -1.157678
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1613,15 +1613,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.12242426666666668,
+   "comp_overall": -0.13682996666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1634,7 +1634,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1642,11 +1642,11 @@
   "LHX": {
    "sector": "aero",
    "comp": {
-    "밸류": 0.4948106666666667,
+    "밸류": 0.4880676666666667,
     "퀄리티": 0.3239106666666667,
     "성장": -0.392036,
-    "모멘텀": -0.339673,
-    "저변동": 1.275717
+    "모멘텀": -0.3058485,
+    "저변동": 1.276301
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1655,15 +1655,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.2725458666666667,
+   "comp_overall": 0.27807896666666665,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1676,7 +1676,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-30",
     "last_lag_days": 30,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1687,8 +1687,8 @@
     "밸류": null,
     "퀄리티": 0.374614,
     "성장": 0.415108,
-    "모멘텀": 0.325363,
-    "저변동": 0.946899
+    "모멘텀": 0.48196500000000003,
+    "저변동": 0.947007
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1697,15 +1697,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.515496,
+   "comp_overall": 0.5546735,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 7,
     "n_factors_total": 10,
@@ -1718,7 +1718,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-05",
     "last_lag_days": 36,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1726,11 +1726,11 @@
   "MDT": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.499921,
+    "밸류": 0.49501633333333334,
     "퀄리티": 0.3614365,
     "성장": -0.384684,
-    "모멘텀": -1.0359505,
-    "저변동": 1.293785
+    "모멘텀": -0.6229345,
+    "저변동": 1.29434
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1739,15 +1739,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.1469016,
+   "comp_overall": 0.2286348666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 336,
+    "n_px": 1572,
+    "fin_age_days": 343,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -1760,7 +1760,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-02-24",
     "last_lag_days": 32,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1768,11 +1768,11 @@
   "MP": {
    "sector": "aero",
    "comp": {
-    "밸류": 0.32364750000000003,
+    "밸류": 0.2997605,
     "퀄리티": 0.220343,
     "성장": 1.046671,
-    "모멘텀": 0.01778650000000001,
-    "저변동": -0.581222
+    "모멘텀": 0.311936,
+    "저변동": -0.583031
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -1781,15 +1781,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.2054452,
+   "comp_overall": 0.2591359,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -1802,7 +1802,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-07",
     "last_lag_days": 38,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1810,11 +1810,11 @@
   "MRK": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.28461200000000003,
+    "밸류": 0.2827255,
     "퀄리티": null,
     "성장": -0.460206,
-    "모멘텀": -0.525899,
-    "저변동": 1.293785
+    "모멘텀": -0.5516384999999999,
+    "저변동": 1.29434
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -1823,15 +1823,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.148073,
+   "comp_overall": 0.14130525000000005,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 6,
     "n_factors_total": 10,
@@ -1844,7 +1844,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-07",
     "last_lag_days": 38,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1852,11 +1852,11 @@
   "MRVL": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.212672,
+    "밸류": 0.225711,
     "퀄리티": 0.392466,
     "성장": 0.002097,
-    "모멘텀": 0.2473835,
-    "저변동": -0.276049
+    "모멘텀": 0.2759205,
+    "저변동": -0.277236
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -1865,15 +1865,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.1157139,
+   "comp_overall": 0.1237917,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 237,
+    "n_px": 1572,
+    "fin_age_days": 244,
     "adj": "adjusted",
     "n_factors": 7,
     "n_factors_total": 10,
@@ -1886,7 +1886,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-05-28",
     "last_lag_days": 26,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1894,11 +1894,11 @@
   "MSFT": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.31764333333333333,
+    "밸류": 0.31059566666666666,
     "퀄리티": 0.38217866666666667,
     "성장": -0.199692,
-    "모멘텀": -0.833626,
-    "저변동": 1.160484
+    "모멘텀": -0.5931325000000001,
+    "저변동": 1.160794
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -1907,15 +1907,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.1653976,
+   "comp_overall": 0.21214876666666668,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -1928,7 +1928,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-29",
     "last_lag_days": 29,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1939,8 +1939,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.997887,
-    "저변동": -0.024405
+    "모멘텀": 0.76093,
+    "저변동": -0.026746
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1949,14 +1949,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.486741,
+   "comp_overall": 0.367092,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -1970,7 +1970,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -1981,8 +1981,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.3246005,
-    "저변동": 1.107739
+    "모멘텀": -0.310717,
+    "저변동": 1.108211
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -1991,14 +1991,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.39156925,
+   "comp_overall": 0.398747,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
+    "n_px": 1572,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -2012,7 +2012,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2020,11 +2020,11 @@
   "NEE": {
    "sector": "power",
    "comp": {
-    "밸류": 0.49797233333333335,
+    "밸류": 0.49358466666666667,
     "퀄리티": 0.397424,
     "성장": -0.308573,
-    "모멘텀": -0.71992,
-    "저변동": 1.211661
+    "모멘텀": -0.597143,
+    "저변동": 1.212076
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2033,15 +2033,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.2157128666666667,
+   "comp_overall": 0.23947373333333333,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2054,7 +2054,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-24",
     "last_lag_days": 24,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2062,11 +2062,11 @@
   "NRIX": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.117849,
+    "밸류": 0.127304,
     "퀄리티": -1.3161856666666667,
     "성장": -1.63633,
-    "모멘텀": -0.19490249999999998,
-    "저변동": -0.862756
+    "모멘텀": -0.450452,
+    "저변동": -0.864268
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2075,15 +2075,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.7784650333333334,
+   "comp_overall": -0.8279863333333334,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 208,
+    "n_px": 1572,
+    "fin_age_days": 215,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2096,7 +2096,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-09",
     "last_lag_days": 39,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2104,11 +2104,11 @@
   "NTRA": {
    "sector": "heal",
    "comp": {
-    "밸류": -0.5008524999999999,
+    "밸류": -0.49091799999999997,
     "퀄리티": 0.29265233333333335,
     "성장": 0.387686,
-    "모멘텀": 0.020342499999999996,
-    "저변동": -0.058063
+    "모멘텀": -0.2046645,
+    "저변동": -0.058761
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2117,15 +2117,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.02835306666666668,
+   "comp_overall": -0.014801033333333328,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2138,7 +2138,7 @@
     "last_period_type": "H",
     "last_period_known": "2026-08-07",
     "last_lag_days": 38,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2146,11 +2146,11 @@
   "NTSK": {
    "sector": "soft",
    "comp": {
-    "밸류": -3.10057,
+    "밸류": -3.06408,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.710831,
-    "저변동": -0.949495
+    "모멘텀": 0.8454575,
+    "저변동": -0.948787
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -2159,15 +2159,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -1.113078,
+   "comp_overall": -1.0558031666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 319,
-    "fin_age_days": 147,
+    "n_px": 323,
+    "fin_age_days": 154,
     "adj": "adjusted",
     "n_factors": 4,
     "n_factors_total": 10,
@@ -2180,7 +2180,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-09-02",
     "last_lag_days": 33,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2188,11 +2188,11 @@
   "NVTS": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.2756445,
+    "밸류": 0.28748399999999996,
     "퀄리티": -0.11622599999999998,
     "성장": -1.63633,
-    "모멘텀": -0.943659,
-    "저변동": -2.061288
+    "모멘텀": -1.0625235,
+    "저변동": -2.062728
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2201,15 +2201,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.8963717,
+   "comp_overall": -0.9180647,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1300,
-    "fin_age_days": 178,
+    "n_px": 1304,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -2222,7 +2222,7 @@
     "last_period_type": "H",
     "last_period_known": "2026-07-27",
     "last_lag_days": 27,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2230,11 +2230,11 @@
   "OII": {
    "sector": "power",
    "comp": {
-    "밸류": 0.5451436666666667,
+    "밸류": 0.541286,
     "퀄리티": 0.326178,
     "성장": -0.358335,
-    "모멘텀": 0.46046400000000004,
-    "저변동": -0.00645
+    "모멘텀": 0.394697,
+    "저변동": -0.00734
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2243,15 +2243,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.19340013333333334,
+   "comp_overall": 0.17929720000000002,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2264,7 +2264,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-23",
     "last_lag_days": 23,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2272,11 +2272,11 @@
   "OKLO": {
    "sector": "power",
    "comp": {
-    "밸류": -1.446131,
+    "밸류": -1.443916,
     "퀄리티": -3.612128333333333,
     "성장": null,
-    "모멘텀": -0.6612325,
-    "저변동": -1.227605
+    "모멘텀": -0.8660405,
+    "저변동": -1.22931
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2285,15 +2285,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -1.7367742083333333,
+   "comp_overall": -1.7878487083333332,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1373,
-    "fin_age_days": 178,
+    "n_px": 1377,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -2306,7 +2306,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-07",
     "last_lag_days": 38,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2314,11 +2314,11 @@
   "ON": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.37753366666666666,
+    "밸류": 0.38372533333333336,
     "퀄리티": 0.327979,
     "성장": -0.37575,
-    "모멘텀": -0.2939505,
-    "저변동": 0.066057
+    "모멘텀": -0.3765695,
+    "저변동": 0.065169
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2327,15 +2327,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.02037383333333334,
+   "comp_overall": 0.004910766666666682,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 175,
+    "n_px": 1572,
+    "fin_age_days": 182,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2348,7 +2348,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-03",
     "last_lag_days": 31,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2356,11 +2356,11 @@
   "ORCL": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.35393433333333335,
+    "밸류": 0.36192033333333334,
     "퀄리티": 0.359224,
     "성장": -0.14043,
-    "모멘텀": -0.444705,
-    "저변동": 0.574502
+    "모멘텀": -0.2809295,
+    "저변동": 0.573459
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2369,15 +2369,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.14050506666666665,
+   "comp_overall": 0.17464876666666668,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 208,
+    "n_px": 1572,
+    "fin_age_days": 215,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2390,7 +2390,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-06-22",
     "last_lag_days": 22,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2398,11 +2398,11 @@
   "PANW": {
    "sector": "soft",
    "comp": {
-    "밸류": -1.3824896666666666,
+    "밸류": -1.4161486666666665,
     "퀄리티": 0.327634,
     "성장": 0.075669,
-    "모멘텀": 2.1429905,
-    "저변동": 0.522626
+    "모멘텀": 2.3519265000000003,
+    "저변동": 0.521907
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2411,15 +2411,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.33728596666666666,
+   "comp_overall": 0.37219756666666676,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 239,
+    "n_px": 1572,
+    "fin_age_days": 246,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2432,7 +2432,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-06-03",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2440,11 +2440,11 @@
   "PATH": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.537467,
+    "밸류": 0.529744,
     "퀄리티": 0.345357,
     "성장": -0.255336,
-    "모멘텀": -1.2412109999999998,
-    "저변동": -0.318666
+    "모멘텀": -1.2351675,
+    "저변동": -0.319728
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2453,15 +2453,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.18647779999999997,
+   "comp_overall": -0.1870261,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1427,
-    "fin_age_days": 147,
+    "n_px": 1431,
+    "fin_age_days": 154,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2474,7 +2474,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-09-08",
     "last_lag_days": 39,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2482,11 +2482,11 @@
   "PFE": {
    "sector": "heal",
    "comp": {
-    "밸류": 0.4700823333333334,
+    "밸류": 0.46289566666666665,
     "퀄리티": 0.3209943333333333,
     "성장": -0.510905,
-    "모멘텀": -0.8845434999999999,
-    "저변동": 1.257828
+    "모멘텀": -0.8605665,
+    "저변동": 1.258356
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2495,15 +2495,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.13069123333333332,
+   "comp_overall": 0.1341549,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 180,
+    "n_px": 1572,
+    "fin_age_days": 187,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2516,7 +2516,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-04",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2524,11 +2524,11 @@
   "PLTR": {
    "sector": "soft",
    "comp": {
-    "밸류": -1.801342,
+    "밸류": -1.836652,
     "퀄리티": 0.38657366666666665,
     "성장": 1.343059,
-    "모멘텀": 2.1161035,
-    "저변동": -0.475237
+    "모멘텀": 2.268055,
+    "저변동": -0.476276
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2537,15 +2537,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.3138314333333333,
+   "comp_overall": 0.33695193333333334,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1566,
-    "fin_age_days": 178,
+    "n_px": 1570,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2558,7 +2558,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-04",
     "last_lag_days": 35,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2566,11 +2566,11 @@
   "PLUG": {
    "sector": "power",
    "comp": {
-    "밸류": 0.539684,
+    "밸류": 0.5408105,
     "퀄리티": -0.037357,
     "성장": -0.86433,
-    "모멘텀": -0.361459,
-    "저변동": -1.468483
+    "모멘텀": -0.7734525,
+    "저변동": -1.470443
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2579,15 +2579,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.438389,
+   "comp_overall": -0.5209544,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2600,7 +2600,7 @@
     "last_period_type": "H",
     "last_period_known": "2026-08-10",
     "last_lag_days": 41,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2629,7 +2629,7 @@
     "재무신선도": null,
     "데이터품질": null,
     "n_px": 1556,
-    "fin_age_days": 178,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 0,
     "n_factors_total": 10,
@@ -2650,11 +2650,11 @@
   "PTC": {
    "sector": "soft",
    "comp": {
-    "밸류": 0.4065433333333333,
+    "밸류": 0.40044133333333337,
     "퀄리티": 0.41835599999999995,
     "성장": -0.118972,
-    "모멘텀": -0.552303,
-    "저변동": 0.897631
+    "모멘텀": -0.3433025,
+    "저변동": 0.897996
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2663,15 +2663,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.21025106666666665,
+   "comp_overall": 0.2509037666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 269,
+    "n_px": 1572,
+    "fin_age_days": 276,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2684,7 +2684,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-05-07",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2695,8 +2695,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.834424,
-    "저변동": 0.731194
+    "모멘텀": 1.234084,
+    "저변동": 0.731477
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -2705,14 +2705,14 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.7828090000000001,
+   "comp_overall": 0.9827805000000001,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1514,
+    "n_px": 1518,
     "fin_age_days": null,
     "adj": "adjusted",
     "n_factors": 3,
@@ -2726,7 +2726,7 @@
     "last_period_type": null,
     "last_period_known": null,
     "last_lag_days": null,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2734,11 +2734,11 @@
   "QBTS": {
    "sector": "infra",
    "comp": {
-    "밸류": -1.508886,
+    "밸류": -1.507717,
     "퀄리티": -3.4562299999999997,
     "성장": -0.576942,
-    "모멘텀": 0.14662999999999998,
-    "저변동": -2.061288
+    "모멘텀": -0.19193750000000004,
+    "저변동": -2.062728
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2747,15 +2747,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -1.4913432,
+   "comp_overall": -1.5591108999999999,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1515,
-    "fin_age_days": 178,
+    "n_px": 1519,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -2768,7 +2768,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2776,11 +2776,11 @@
   "QCOM": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.3673775,
+    "밸류": 0.37029599999999996,
     "퀄리티": null,
     "성장": -0.647188,
-    "모멘텀": -0.699856,
-    "저변동": 0.566523
+    "모멘텀": -0.720541,
+    "저변동": 0.566313
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2789,15 +2789,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.103285875,
+   "comp_overall": -0.10778000000000001,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 180,
+    "n_px": 1572,
+    "fin_age_days": 187,
     "adj": "adjusted",
     "n_factors": 6,
     "n_factors_total": 10,
@@ -2810,7 +2810,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-29",
     "last_lag_days": 31,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2818,11 +2818,11 @@
   "QS": {
    "sector": "power",
    "comp": {
-    "밸류": 0.714022,
+    "밸류": 0.710776,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -1.2412109999999998,
-    "저변동": -1.530061
+    "모멘텀": -1.2351675,
+    "저변동": -1.5321
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -2831,15 +2831,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.6857499999999999,
+   "comp_overall": -0.6854971666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 4,
     "n_factors_total": 10,
@@ -2852,7 +2852,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-24",
     "last_lag_days": 24,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2860,11 +2860,11 @@
   "RGTI": {
    "sector": "infra",
    "comp": {
-    "밸류": -1.6233469999999999,
+    "밸류": -1.6177595,
     "퀄리티": -1.559172,
     "성장": 2.837185,
-    "모멘텀": 0.5380575,
-    "저변동": -2.061288
+    "모멘텀": 0.2341005,
+    "저변동": -2.062728
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2873,15 +2873,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.37371289999999996,
+   "comp_overall": -0.4336748,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1426,
-    "fin_age_days": 178,
+    "n_px": 1430,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2894,7 +2894,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2902,11 +2902,11 @@
   "RKLB": {
    "sector": "infra",
    "comp": {
-    "밸류": -0.1129655,
+    "밸류": -0.0677025,
     "퀄리티": 0.261917,
     "성장": 0.709249,
-    "모멘텀": 0.555446,
-    "저변동": -0.844409
+    "모멘텀": 0.011666499999999996,
+    "저변동": -0.846387
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -2915,15 +2915,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.11384750000000002,
+   "comp_overall": 0.013748600000000005,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1527,
-    "fin_age_days": 178,
+    "n_px": 1531,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -2936,7 +2936,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-10",
     "last_lag_days": 41,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2944,11 +2944,11 @@
   "RMBS": {
    "sector": "semi",
    "comp": {
-    "밸류": 0.23131666666666667,
+    "밸류": 0.244253,
     "퀄리티": 0.3671586666666667,
     "성장": -0.06232,
-    "모멘텀": 1.2071675000000002,
-    "저변동": 0.012441
+    "모멘텀": 1.212332,
+    "저변동": 0.01138
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -2957,15 +2957,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.3511527666666667,
+   "comp_overall": 0.3545607333333333,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -2978,7 +2978,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-28",
     "last_lag_days": 28,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -2986,11 +2986,11 @@
   "RVMD": {
    "sector": "heal",
    "comp": {
-    "밸류": -0.401165,
+    "밸류": -0.333274,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": 0.220555,
-    "저변동": -0.21164
+    "모멘텀": -0.1461285,
+    "저변동": -0.213471
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -2999,15 +2999,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.13075,
+   "comp_overall": -0.23095783333333333,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 4,
     "n_factors_total": 10,
@@ -3020,7 +3020,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-05",
     "last_lag_days": 36,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3028,11 +3028,11 @@
   "SOFI": {
    "sector": "fin",
    "comp": {
-    "밸류": 0.3712226666666667,
+    "밸류": 0.377827,
     "퀄리티": 0.405812,
     "성장": -0.371206,
-    "모멘텀": -0.6713775,
-    "저변동": -0.505072
+    "모멘텀": -0.800995,
+    "저변동": -0.506315
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -3041,15 +3041,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.15412416666666665,
+   "comp_overall": -0.17897539999999998,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1501,
-    "fin_age_days": 178,
+    "n_px": 1505,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -3062,7 +3062,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-06",
     "last_lag_days": 37,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3073,8 +3073,8 @@
     "밸류": null,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.10339499999999996,
-    "저변동": -0.796107
+    "모멘텀": -0.138386,
+    "저변동": -0.758668
    },
    "comp_cov": {
     "밸류": "0/3",
@@ -3083,15 +3083,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.449751,
+   "comp_overall": -0.448527,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 135,
-    "fin_age_days": 178,
+    "n_px": 139,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 3,
     "n_factors_total": 10,
@@ -3104,7 +3104,7 @@
     "last_period_type": "?",
     "last_period_known": "2026-08-04",
     "last_lag_days": 35,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3112,11 +3112,11 @@
   "TEM": {
    "sector": "heal",
    "comp": {
-    "밸류": -0.588255,
+    "밸류": -0.5431159999999999,
     "퀄리티": 0.274927,
     "성장": -0.120878,
-    "모멘텀": 0.058968999999999994,
-    "저변동": -1.548096
+    "모멘텀": -0.10361300000000001,
+    "저변동": -1.543112
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -3125,15 +3125,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.38466659999999997,
+   "comp_overall": -0.4071584,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 634,
-    "fin_age_days": 178,
+    "n_px": 638,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -3146,7 +3146,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-30",
     "last_lag_days": 30,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3154,11 +3154,11 @@
   "TENB": {
    "sector": "soft",
    "comp": {
-    "밸류": -0.8741709999999999,
+    "밸류": -1.0669885000000001,
     "퀄리티": 0.327801,
     "성장": -0.311977,
-    "모멘텀": 0.14307649999999994,
-    "저변동": 0.317897
+    "모멘텀": 0.7510460000000001,
+    "저변동": 0.315204
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -3167,15 +3167,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.0794747,
+   "comp_overall": 0.003017099999999995,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 8,
     "n_factors_total": 10,
@@ -3188,7 +3188,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-04",
     "last_lag_days": 35,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3196,11 +3196,11 @@
   "TSLA": {
    "sector": "power",
    "comp": {
-    "밸류": -1.2954193333333335,
+    "밸류": -1.2867433333333334,
     "퀄리티": 0.316324,
     "성장": -0.040076,
-    "모멘텀": -0.41132749999999996,
-    "저변동": -0.096075
+    "모멘텀": -0.5844365,
+    "저변동": -0.096846
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -3209,15 +3209,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.3053147666666667,
+   "comp_overall": -0.33835556666666666,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -3230,7 +3230,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-23",
     "last_lag_days": 23,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3238,11 +3238,11 @@
   "TWST": {
    "sector": "heal",
    "comp": {
-    "밸류": -0.21172499999999997,
+    "밸류": -0.1820965,
     "퀄리티": 0.25572666666666666,
     "성장": -0.086931,
-    "모멘텀": -0.16734350000000003,
-    "저변동": -0.953518
+    "모멘텀": -0.3270465,
+    "저변동": -0.95528
    },
    "comp_cov": {
     "밸류": "2/3",
@@ -3251,15 +3251,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": -0.23275816666666665,
+   "comp_overall": -0.2591254666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 9,
     "n_factors_total": 10,
@@ -3272,7 +3272,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-03",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3280,11 +3280,11 @@
   "VRT": {
    "sector": "infra",
    "comp": {
-    "밸류": 0.05397433333333334,
+    "밸류": 0.07076999999999999,
     "퀄리티": 0.33896133333333334,
     "성장": -0.068836,
-    "모멘텀": 0.6560955,
-    "저변동": -0.231812
+    "모멘텀": 0.638616,
+    "저변동": -0.232962
    },
    "comp_cov": {
     "밸류": "3/3",
@@ -3293,15 +3293,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.14967663333333334,
+   "comp_overall": 0.14930986666666665,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 10,
     "n_factors_total": 10,
@@ -3314,7 +3314,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-07-29",
     "last_lag_days": 29,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3322,11 +3322,11 @@
   "XOM": {
    "sector": "power",
    "comp": {
-    "밸류": 0.635776,
+    "밸류": 0.622319,
     "퀄리티": null,
     "성장": null,
-    "모멘텀": -0.034471500000000016,
-    "저변동": 1.122147
+    "모멘텀": 0.1382655,
+    "저변동": 1.122501
    },
    "comp_cov": {
     "밸류": "1/3",
@@ -3335,15 +3335,15 @@
     "모멘텀": "2/2",
     "저변동": "1/1"
    },
-   "comp_overall": 0.5744838333333333,
+   "comp_overall": 0.6276951666666667,
    "conf": {
     "overall": null,
     "팩터커버리지": null,
     "가격표본": null,
     "재무신선도": null,
     "데이터품질": null,
-    "n_px": 1568,
-    "fin_age_days": 178,
+    "n_px": 1572,
+    "fin_age_days": 185,
     "adj": "adjusted",
     "n_factors": 4,
     "n_factors_total": 10,
@@ -3356,7 +3356,7 @@
     "last_period_type": "Q",
     "last_period_known": "2026-08-03",
     "last_lag_days": 34,
-    "px_date": "2026-12-23",
+    "px_date": "2026-12-30",
     "px_flags": [],
     "px_source": "long"
    }
@@ -3365,235 +3365,235 @@
  "queue": [
   {
    "t": "BE",
-   "dev": 300.6012,
-   "price": 217.51,
-   "mean_price": 54.2959,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 284.6017,
+   "price": 210.36,
+   "mean_price": 54.6955,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "MU",
-   "dev": 297.5169,
-   "price": 771.03,
-   "mean_price": 193.9616,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ATI",
-   "dev": 253.1988,
-   "price": 221.82,
-   "mean_price": 62.8032,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "RVMD",
-   "dev": 244.5156,
-   "price": 183.29,
-   "mean_price": 53.2022,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "PLTR",
-   "dev": 243.4738,
-   "price": 207.83,
-   "mean_price": 60.5083,
-   "n_px": 1566,
-   "px_date": "2026-12-23"
+   "dev": 257.3798,
+   "price": 698.22,
+   "mean_price": 195.372,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PANW",
-   "dev": 239.0827,
-   "price": 496.6,
-   "mean_price": 146.454,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 254.8258,
+   "price": 522.92,
+   "mean_price": 147.3737,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "ANET",
-   "dev": 214.1987,
-   "price": 231.83,
-   "mean_price": 73.7845,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "ATI",
+   "dev": 252.3426,
+   "price": 222.72,
+   "mean_price": 63.2112,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "PLTR",
+   "dev": 249.6978,
+   "price": 212.92,
+   "mean_price": 60.8869,
+   "n_px": 1570,
+   "px_date": "2026-12-30"
   },
   {
    "t": "CRWD",
-   "dev": 213.5357,
-   "price": 257.07,
-   "mean_price": 81.9907,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 230.0077,
+   "price": 272.1,
+   "mean_price": 82.4526,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "RVMD",
+   "dev": 222.3857,
+   "price": 172.54,
+   "mean_price": 53.5197,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "ANET",
+   "dev": 214.3749,
+   "price": 233.24,
+   "mean_price": 74.1917,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "INSM",
-   "dev": 178.6635,
-   "price": 169.85,
-   "mean_price": 60.9516,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "AVGO",
-   "dev": 161.0098,
-   "price": 399.65,
-   "mean_price": 153.1169,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "COHR",
-   "dev": 160.1426,
-   "price": 261.73,
-   "mean_price": 100.6102,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "NTRA",
-   "dev": 153.0267,
-   "price": 313.49,
-   "mean_price": 123.896,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "PWR",
-   "dev": 144.8576,
-   "price": 664.85,
-   "mean_price": 271.5252,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "RKLB",
-   "dev": 140.9542,
-   "price": 57.395,
-   "mean_price": 23.8199,
-   "n_px": 1527,
-   "px_date": "2026-12-23"
+   "dev": 178.1986,
+   "price": 170.34,
+   "mean_price": 61.2296,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "NTSK",
-   "dev": 130.2976,
-   "price": 39.02,
-   "mean_price": 16.9433,
-   "n_px": 319,
-   "px_date": "2026-12-23"
+   "dev": 160.1776,
+   "price": 44.88,
+   "mean_price": 17.2498,
+   "n_px": 323,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "AVGO",
+   "dev": 156.073,
+   "price": 393.69,
+   "mean_price": 153.7413,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "NTRA",
+   "dev": 149.4816,
+   "price": 310.28,
+   "mean_price": 124.3699,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "PWR",
+   "dev": 145.5276,
+   "price": 669.24,
+   "mean_price": 272.5722,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "COHR",
+   "dev": 142.1189,
+   "price": 244.52,
+   "mean_price": 100.9917,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "RKLB",
+   "dev": 123.6831,
+   "price": 53.46,
+   "mean_price": 23.8999,
+   "n_px": 1531,
+   "px_date": "2026-12-30"
   },
   {
    "t": "LLY",
-   "dev": 122.5087,
-   "price": 1329.23,
-   "mean_price": 597.3835,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 123.473,
+   "price": 1339.25,
+   "mean_price": 599.2894,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "VRT",
-   "dev": 118.2075,
-   "price": 186.97,
-   "mean_price": 85.6845,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "MRVL",
-   "dev": 106.1236,
-   "price": 164.58,
-   "mean_price": 79.8453,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "TWST",
-   "dev": 106.005,
-   "price": 124.91,
-   "mean_price": 60.6345,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 110.1346,
+   "price": 180.58,
+   "mean_price": 85.9354,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "EME",
-   "dev": 101.9021,
-   "price": 691.94,
-   "mean_price": 342.7107,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
+   "dev": 99.2738,
+   "price": 684.75,
+   "mean_price": 343.6227,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "GLW",
-   "dev": 96.5994,
-   "price": 109.1,
-   "mean_price": 55.4935,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "TWST",
+   "dev": 97.7305,
+   "price": 120.2,
+   "mean_price": 60.7898,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "MRVL",
+   "dev": 97.3284,
+   "price": 157.96,
+   "mean_price": 80.0493,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "MUFG",
-   "dev": 89.8826,
-   "price": 18.98,
-   "mean_price": 9.9957,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 88.4513,
+   "price": 18.88,
+   "mean_price": 10.0185,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "RMBS",
-   "dev": 79.3735,
-   "price": 96.78,
-   "mean_price": 53.9544,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "HOOD",
-   "dev": 74.9749,
-   "price": 75.76,
-   "mean_price": 43.2976,
-   "n_px": 1358,
-   "px_date": "2026-12-23"
+   "t": "GLW",
+   "dev": 87.7661,
+   "price": 104.44,
+   "mean_price": 55.6224,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "AAPL",
-   "dev": 74.9382,
-   "price": 342.43,
-   "mean_price": 195.7434,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 73.3543,
+   "price": 339.98,
+   "mean_price": 196.1186,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "CW",
-   "dev": 68.4336,
-   "price": 506.94,
-   "mean_price": 300.9731,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "GOOGL",
-   "dev": 68.4335,
-   "price": 289.42,
-   "mean_price": 171.8304,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "RMBS",
+   "dev": 71.3592,
+   "price": 92.63,
+   "mean_price": 54.056,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "XOM",
-   "dev": 66.7721,
-   "price": 159.18,
-   "mean_price": 95.4476,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 69.2293,
+   "price": 161.81,
+   "mean_price": 95.6158,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "JPM",
-   "dev": 61.1015,
-   "price": 308.99,
-   "mean_price": 191.7983,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "CW",
+   "dev": 65.5254,
+   "price": 499.08,
+   "mean_price": 301.5126,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "GOOGL",
+   "dev": 63.8633,
+   "price": 282.05,
+   "mean_price": 172.1252,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "HOOD",
+   "dev": 61.9897,
+   "price": 70.28,
+   "mean_price": 43.3855,
+   "n_px": 1362,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "IONQ",
+   "dev": 61.764,
+   "price": 33.92,
+   "mean_price": 20.9688,
+   "n_px": 1505,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PSNL",
@@ -3604,405 +3604,405 @@
    "px_date": "2026-12-10"
   },
   {
+   "t": "JPM",
+   "dev": 60.4472,
+   "price": 308.22,
+   "mean_price": 192.1006,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
    "t": "OII",
-   "dev": 58.1925,
-   "price": 33.36,
-   "mean_price": 21.0882,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 56.5357,
+   "price": 33.06,
+   "mean_price": 21.1198,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "JNJ",
-   "dev": 55.4942,
-   "price": 256.17,
-   "mean_price": 164.7457,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "AMZN",
-   "dev": 55.1317,
-   "price": 273.24,
-   "mean_price": 176.1342,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "FORM",
-   "dev": 54.7978,
-   "price": 75.78,
-   "mean_price": 48.9542,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "CEG",
-   "dev": 49.6128,
-   "price": 281.66,
-   "mean_price": 188.2593,
-   "n_px": 1238,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "MRK",
-   "dev": 49.3485,
-   "price": 137.88,
-   "mean_price": 92.321,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "IONQ",
-   "dev": 49.0422,
-   "price": 31.21,
-   "mean_price": 20.9404,
-   "n_px": 1501,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "BWXT",
-   "dev": 46.638,
-   "price": 141.3,
-   "mean_price": 96.3597,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "CCJ",
-   "dev": 45.3911,
-   "price": 67.7,
-   "mean_price": 46.5641,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "GEV",
-   "dev": 43.997,
-   "price": 814.77,
-   "mean_price": 565.8245,
-   "n_px": 689,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "BKR",
-   "dev": 41.1173,
-   "price": 48.28,
-   "mean_price": 34.2127,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "HUBB",
-   "dev": 40.9236,
-   "price": 443.03,
-   "mean_price": 314.376,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "TSLA",
-   "dev": 40.474,
-   "price": 394.02,
-   "mean_price": 280.4932,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ETN",
-   "dev": 39.6107,
-   "price": 335.89,
-   "mean_price": 240.5904,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ALAB",
-   "dev": 38.9799,
-   "price": 211.97,
-   "mean_price": 152.5185,
-   "n_px": 694,
-   "px_date": "2026-12-23"
+   "dev": 56.3358,
+   "price": 257.93,
+   "mean_price": 164.9846,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "TENB",
-   "dev": 37.5892,
-   "price": 55.27,
-   "mean_price": 40.1703,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 54.8543,
+   "price": 62.28,
+   "mean_price": 40.2185,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "AMZN",
+   "dev": 54.12,
+   "price": 271.84,
+   "mean_price": 176.382,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "MRK",
+   "dev": 48.4247,
+   "price": 137.2,
+   "mean_price": 92.4374,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "FORM",
+   "dev": 44.9984,
+   "price": 71.07,
+   "mean_price": 49.0143,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "CEG",
+   "dev": 43.7284,
+   "price": 270.99,
+   "mean_price": 188.5431,
+   "n_px": 1242,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "GEV",
+   "dev": 42.276,
+   "price": 807.05,
+   "mean_price": 567.2427,
+   "n_px": 693,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "BWXT",
+   "dev": 41.9311,
+   "price": 136.92,
+   "mean_price": 96.4694,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "BKR",
+   "dev": 41.8402,
+   "price": 48.58,
+   "mean_price": 34.2498,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "CCJ",
+   "dev": 40.4695,
+   "price": 65.48,
+   "mean_price": 46.6151,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "HUBB",
+   "dev": 39.8995,
+   "price": 440.29,
+   "mean_price": 314.7189,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "TSLA",
+   "dev": 38.0294,
+   "price": 387.54,
+   "mean_price": 280.7662,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "ETN",
+   "dev": 37.5007,
+   "price": 331.14,
+   "mean_price": 240.8279,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PTC",
-   "dev": 32.7713,
-   "price": 196.43,
-   "mean_price": 147.9461,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 33.1387,
+   "price": 197.14,
+   "mean_price": 148.0711,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "MSFT",
-   "dev": 31.041,
-   "price": 460.21,
-   "mean_price": 351.1956,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 31.492,
+   "price": 462.17,
+   "mean_price": 351.4816,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "AAOI",
-   "dev": 26.7898,
-   "price": 32.34,
-   "mean_price": 25.5068,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "J",
-   "dev": 26.5772,
-   "price": 146.11,
-   "mean_price": 115.4315,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
+   "t": "ALAB",
+   "dev": 27.6349,
+   "price": 195.03,
+   "mean_price": 152.803,
+   "n_px": 698,
+   "px_date": "2026-12-30"
   },
   {
    "t": "LHX",
-   "dev": 24.097,
-   "price": 274.41,
-   "mean_price": 221.1255,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 24.6988,
+   "price": 275.91,
+   "mean_price": 221.2612,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "RGTI",
-   "dev": 22.9665,
-   "price": 10.66,
-   "mean_price": 8.669,
-   "n_px": 1426,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ISRG",
-   "dev": 18.3916,
-   "price": 436.0,
-   "mean_price": 368.2694,
-   "n_px": 1562,
-   "px_date": "2026-12-23"
+   "t": "J",
+   "dev": 24.5501,
+   "price": 143.87,
+   "mean_price": 115.5117,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
   },
   {
    "t": "MP",
-   "dev": 17.979,
-   "price": 40.08,
-   "mean_price": 33.9721,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 23.7024,
+   "price": 42.05,
+   "mean_price": 33.9929,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "RGTI",
+   "dev": 20.7031,
+   "price": 10.47,
+   "mean_price": 8.6742,
+   "n_px": 1430,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "AAOI",
+   "dev": 17.9404,
+   "price": 30.1,
+   "mean_price": 25.5214,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "NEE",
-   "dev": 17.5582,
-   "price": 83.53,
-   "mean_price": 71.0542,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 16.9276,
+   "price": 83.12,
+   "mean_price": 71.0867,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "ISRG",
+   "dev": 16.6438,
+   "price": 429.76,
+   "mean_price": 368.4379,
+   "n_px": 1566,
+   "px_date": "2026-12-30"
   },
   {
    "t": "QCOM",
-   "dev": 16.0588,
-   "price": 164.19,
-   "mean_price": 141.4714,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 13.3214,
+   "price": 160.38,
+   "mean_price": 141.5267,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "TEM",
-   "dev": 14.6363,
-   "price": 67.18,
-   "mean_price": 58.6027,
-   "n_px": 634,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ON",
-   "dev": 9.2146,
-   "price": 69.32,
-   "mean_price": 63.4714,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 10.4084,
+   "price": 64.75,
+   "mean_price": 58.6459,
+   "n_px": 638,
+   "px_date": "2026-12-30"
   },
   {
    "t": "MDT",
-   "dev": 8.0817,
-   "price": 93.34,
-   "mean_price": 86.3606,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 7.6537,
+   "price": 92.99,
+   "mean_price": 86.3789,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "ON",
+   "dev": 4.7839,
+   "price": 66.52,
+   "mean_price": 63.483,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "SPCX",
-   "dev": 7.5571,
-   "price": 154.91,
-   "mean_price": 144.0258,
-   "n_px": 135,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "SOFI",
-   "dev": 1.0415,
-   "price": 13.305,
-   "mean_price": 13.1679,
-   "n_px": 1501,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "ACM",
-   "dev": -0.3052,
-   "price": 81.34,
-   "mean_price": 81.589,
-   "n_px": 1514,
-   "px_date": "2026-12-23"
+   "dev": 4.6384,
+   "price": 151.0,
+   "mean_price": 144.3065,
+   "n_px": 139,
+   "px_date": "2026-12-30"
   },
   {
    "t": "ABT",
-   "dev": -0.423,
-   "price": 106.77,
-   "mean_price": 107.2236,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": 3.9292,
+   "price": 111.44,
+   "mean_price": 107.2268,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "ORCL",
-   "dev": -1.969,
-   "price": 117.82,
-   "mean_price": 120.1864,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "ACM",
+   "dev": -2.3122,
+   "price": 79.7,
+   "mean_price": 81.5865,
+   "n_px": 1518,
+   "px_date": "2026-12-30"
   },
   {
-   "t": "AVAV",
-   "dev": -2.7895,
-   "price": 137.47,
-   "mean_price": 141.4148,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "t": "SOFI",
+   "dev": -3.5497,
+   "price": 12.7,
+   "mean_price": 13.1674,
+   "n_px": 1505,
+   "px_date": "2026-12-30"
   },
   {
    "t": "QBTS",
-   "dev": -3.0073,
-   "price": 8.965,
-   "mean_price": 9.243,
-   "n_px": 1515,
-   "px_date": "2026-12-23"
+   "dev": -4.6756,
+   "price": 8.81,
+   "mean_price": 9.2421,
+   "n_px": 1519,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "ORCL",
+   "dev": -5.6228,
+   "price": 113.42,
+   "mean_price": 120.1773,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "LEU",
-   "dev": -4.2498,
-   "price": 79.49,
-   "mean_price": 83.0181,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
-  },
-  {
-   "t": "NVTS",
-   "dev": -5.9019,
-   "price": 7.09,
-   "mean_price": 7.5347,
-   "n_px": 1300,
-   "px_date": "2026-12-23"
+   "dev": -7.5973,
+   "price": 76.7,
+   "mean_price": 83.0063,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PFE",
-   "dev": -9.0635,
-   "price": 26.45,
-   "mean_price": 29.0862,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -8.7003,
+   "price": 26.55,
+   "mean_price": 29.08,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "AVAV",
+   "dev": -8.9948,
+   "price": 128.67,
+   "mean_price": 141.3876,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
+  },
+  {
+   "t": "NVTS",
+   "dev": -10.9229,
+   "price": 6.71,
+   "mean_price": 7.5328,
+   "n_px": 1304,
+   "px_date": "2026-12-30"
   },
   {
    "t": "NRIX",
-   "dev": -13.7185,
-   "price": 15.82,
-   "mean_price": 18.3353,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -16.6866,
+   "price": 15.27,
+   "mean_price": 18.3284,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "OKLO",
-   "dev": -26.6227,
-   "price": 20.48,
-   "mean_price": 27.9105,
-   "n_px": 1373,
-   "px_date": "2026-12-23"
+   "dev": -30.2572,
+   "price": 19.45,
+   "mean_price": 27.8882,
+   "n_px": 1377,
+   "px_date": "2026-12-30"
   },
   {
    "t": "BEAM",
-   "dev": -37.506,
-   "price": 26.23,
-   "mean_price": 41.9721,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -36.9224,
+   "price": 26.45,
+   "mean_price": 41.9325,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "CRSP",
-   "dev": -41.1635,
-   "price": 39.97,
-   "mean_price": 67.934,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -42.2359,
+   "price": 39.2,
+   "mean_price": 67.8623,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "COIN",
-   "dev": -45.9739,
-   "price": 98.23,
-   "mean_price": 181.8196,
-   "n_px": 1432,
-   "px_date": "2026-12-23"
+   "dev": -48.6189,
+   "price": 93.3,
+   "mean_price": 181.5844,
+   "n_px": 1436,
+   "px_date": "2026-12-30"
   },
   {
    "t": "CRCL",
-   "dev": -53.59,
-   "price": 46.82,
-   "mean_price": 100.8833,
-   "n_px": 391,
-   "px_date": "2026-12-23"
+   "dev": -56.7601,
+   "price": 43.38,
+   "mean_price": 100.324,
+   "n_px": 395,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PATH",
-   "dev": -57.9608,
-   "price": 8.99,
-   "mean_price": 21.3848,
-   "n_px": 1427,
-   "px_date": "2026-12-23"
+   "dev": -57.1911,
+   "price": 9.14,
+   "mean_price": 21.3507,
+   "n_px": 1431,
+   "px_date": "2026-12-30"
   },
   {
    "t": "QS",
-   "dev": -80.5898,
-   "price": 2.58,
-   "mean_price": 13.292,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -80.9269,
+   "price": 2.53,
+   "mean_price": 13.2647,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "ENPH",
-   "dev": -82.8975,
-   "price": 21.46,
-   "mean_price": 125.4788,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -82.7258,
+   "price": 21.63,
+   "mean_price": 125.2154,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   },
   {
    "t": "PLUG",
-   "dev": -91.1692,
-   "price": 1.11,
-   "mean_price": 12.5697,
-   "n_px": 1568,
-   "px_date": "2026-12-23"
+   "dev": -91.5474,
+   "price": 1.06,
+   "mean_price": 12.5405,
+   "n_px": 1572,
+   "px_date": "2026-12-30"
   }
  ],
  "limits": {
   "n_names": 79,
   "n_priced": 79,
-  "px_obs_min": 135,
-  "px_obs_median": 1568,
-  "px_obs_max": 1568,
+  "px_obs_min": 139,
+  "px_obs_median": 1572,
+  "px_obs_max": 1572,
   "known_pct": 99.1,
-  "note": "종목 79개 중 가격 보유 79개. 가격 관측치는 135~1568개(중앙값 1568)로 종목마다 다르고, 합성 팩터는 그 차이를 담지 못한다 — 같은 z라도 근거의 두께가 다르다. 그 두께를 재는 자리가 「신뢰도」인데 **이번 회차는 비어 있다**(환산 곡선 유실, conf_rules 참고). 공시일 확보율 99.1%."
+  "note": "종목 79개 중 가격 보유 79개. 가격 관측치는 139~1572개(중앙값 1572)로 종목마다 다르고, 합성 팩터는 그 차이를 담지 못한다 — 같은 z라도 근거의 두께가 다르다. 그 두께를 재는 자리가 「신뢰도」인데 **이번 회차는 비어 있다**(환산 곡선 유실, conf_rules 참고). 공시일 확보율 99.1%."
  }
 }
