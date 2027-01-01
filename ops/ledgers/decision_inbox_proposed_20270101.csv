@@ -1,0 +1,9 @@
+﻿proposed_on,source,ticker,kind,proposal,evidence_path
+2027-01-01,signal,NEE,확인요청,NEE 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,NTSK,확인요청,NTSK 신호 변화 — 2026-12-30 급변 +15.0%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,ON,확인요청,ON 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,ORCL,확인요청,ORCL 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,RKLB,확인요청,RKLB 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,RVMD,확인요청,RVMD 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,TEM,확인요청,TEM 신호 변화 — 2026-12-30 50일선 하향돌파. 차트를 확인해 주세요,ops/signals/local_change_events.csv
+2027-01-01,signal,TENB,확인요청,TENB 신호 변화 — 2026-12-30 급변 +12.7%. 차트를 확인해 주세요,ops/signals/local_change_events.csv
